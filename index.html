@@ -627,6 +627,18 @@ html[data-theme="light"] .icon-btn .ico-sun{ display: none; }
 .type-badge, .status-pill{ position: absolute; top: 10px; left: 10px; z-index: 3; }
 .badge-pill.trailer{ background: rgba(255,92,168,.65); border-color: rgba(255,255,255,.35); }
 .badge-pill.version{ font-family: var(--mono); font-size: 10.5px; }
+.badge-pill.planned{ background: rgba(148,163,184,.32); border-color: rgba(255,255,255,.2); }
+/* 제작 예정(planned) 플레이스홀더 카드 — 점선 빈 슬롯 스타일 */
+.game-card.planned-card{ border-style: dashed; border-color: rgba(148,163,184,.42); background: transparent; box-shadow: none; opacity: .88; animation: none; }
+.game-card.planned-card:hover{ transform: none; border-color: rgba(148,163,184,.55); box-shadow: none; }
+.game-card.planned-card .card-banner{ background: repeating-linear-gradient(135deg, rgba(148,163,184,.11) 0 14px, rgba(148,163,184,.035) 14px 28px); }
+.game-card.planned-card .card-banner::before{ opacity: .22; }
+.game-card.planned-card .card-banner::after{ background: none; }
+.game-card.planned-card .card-emoji{ font-size: 46px; opacity: .5; filter: none; }
+.game-card.planned-card:hover .card-emoji{ transform: none; }
+.game-card.planned-card .card-title{ color: var(--muted); }
+.game-card.planned-card .card-desc{ color: var(--muted); opacity: .8; }
+.planned-badge{ display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; padding: 10px 14px; border-radius: 12px; border: 1.5px dashed rgba(148,163,184,.5); background: rgba(148,163,184,.08); color: var(--muted); font-weight: 800; font-size: 13.5px; cursor: default; user-select: none; }
 .audio-wave{
   display: flex; align-items: flex-end; gap: 5px; height: 44px;
   filter: drop-shadow(0 6px 12px rgba(0,0,0,.3));
@@ -1989,7 +2001,7 @@ html[data-theme="light"] .swap-dock{ box-shadow: 0 -8px 20px rgba(30,40,90,.08);
 
   var UI = {
     active: 'games',
-    games:  { query: '', tag: null, type: null, status: null, favOnly: false, sort: 'new', idFilter: null },
+    games:  { query: '', tag: null, type: null, status: null, favOnly: false, sort: 'new', idFilter: null, hidePlanned: false },
     assets: { query: '', tag: null, type: null, status: null, favOnly: false, sort: 'new', idFilter: null },
     docs:   { query: '', tag: null, type: null, status: null, favOnly: false, sort: 'new', idFilter: null }
   };
@@ -2075,7 +2087,8 @@ html[data-theme="light"] .swap-dock{ box-shadow: 0 -8px 20px rgba(30,40,90,.08);
 
     if (kind === 'games') {
       var url = str(g.url) || str(g.path); // url 우선, 같은 허브 상대경로(path)도 호환
-      if (!url) return null;
+      var status = str(g.status).toLowerCase();
+      if (!url && status !== 'planned') return null; // 제작 예정 빈 슬롯은 url 없이도 카드로 표시
       var downloads = [];
       if (g.downloads && typeof g.downloads === 'object' && !Array.isArray(g.downloads)) {
         Object.keys(g.downloads).forEach(function (k) {
@@ -2107,6 +2120,8 @@ html[data-theme="light"] .swap-dock{ box-shadow: 0 -8px 20px rgba(30,40,90,.08);
         tags: arr(g.tags),
         changelog: normalizeChangelog(g.changelog),
         date: str(g.date),
+        status: status,
+        owner: str(g.owner),
         order: i
       };
     }
@@ -2448,7 +2463,7 @@ html[data-theme="light"] .swap-dock{ box-shadow: 0 -8px 20px rgba(30,40,90,.08);
      필터 / 정렬
      ========================================================= */
   function haystack(kind, it) {
-    if (kind === 'games') return (it.title + ' ' + it.description + ' ' + it.tags.join(' ') + ' ' + it.repo + ' ' + it.changelog.map(function (c) { return c.version + ' ' + c.note; }).join(' ')).toLowerCase();
+    if (kind === 'games') return (it.title + ' ' + it.description + ' ' + it.tags.join(' ') + ' ' + it.owner + ' ' + it.repo + ' ' + it.changelog.map(function (c) { return c.version + ' ' + c.note; }).join(' ')).toLowerCase();
     if (kind === 'assets') return (it.title + ' ' + it.description + ' ' + it.tags.join(' ') + ' ' + it.type + ' ' + assetType(it.type).label + ' ' + it.usedIn.map(function (u) { return u.id + ' ' + u.title; }).join(' ')).toLowerCase();
     return (it.title + ' ' + it.summary + ' ' + it.tags.join(' ') + ' ' + it.status + ' ' + docStatus(it.status).label + ' ' + it.gameId + ' ' + it.gameTitle).toLowerCase();
   }
@@ -2463,6 +2478,7 @@ html[data-theme="light"] .swap-dock{ box-shadow: 0 -8px 20px rgba(30,40,90,.08);
     var u = UI[kind];
     var q = u.query.trim().toLowerCase();
     var list = DATA[kind].filter(function (it) {
+      if (kind === 'games' && u.hidePlanned && it.status === 'planned') return false;
       if (kind === 'assets' && u.type && it.type !== u.type) return false;
       if (kind === 'docs' && u.status && it.status !== u.status) return false;
       if (kind === 'assets' && u.idFilter && u.idFilter.ids.indexOf(it.id) === -1) return false;
@@ -2504,10 +2520,24 @@ html[data-theme="light"] .swap-dock{ box-shadow: 0 -8px 20px rgba(30,40,90,.08);
     var pinned = kind === 'assets' && u.idFilter;
 
     // 전체
-    frag.appendChild(makeChip('전체', items.length, !u.tag && !u.favOnly && !pinned && (kind === 'assets' ? !u.type : kind === 'docs' ? !u.status : true), function () {
+    frag.appendChild(makeChip('전체', items.length, !u.tag && !u.favOnly && !pinned && !(kind === 'games' && u.hidePlanned) && (kind === 'assets' ? !u.type : kind === 'docs' ? !u.status : true), function () {
       u.tag = null; u.type = null; u.status = null; u.favOnly = false; u.idFilter = null;
+      if (kind === 'games') u.hidePlanned = false;
       renderChips(kind); renderGrid(kind);
     }));
+
+    // 게임: 제작 예정 플레이스홀더 카드 숨기기 토글
+    if (kind === 'games') {
+      var plannedCount = items.filter(function (it) { return it.status === 'planned'; }).length;
+      if (plannedCount) {
+        var hideChip = makeChip('⏳ 제작 예정 숨기기', plannedCount, !!u.hidePlanned, function () {
+          u.hidePlanned = !u.hidePlanned;
+          renderChips(kind); renderGrid(kind);
+        }, 'hide-planned');
+        hideChip.setAttribute('aria-label', '제작 예정 빈 슬롯 카드 숨기기');
+        frag.appendChild(hideChip);
+      }
+    }
 
     // 게임에서 넘어온 고정 필터 칩
     if (pinned) {
@@ -2651,7 +2681,42 @@ html[data-theme="light"] .swap-dock{ box-shadow: 0 -8px 20px rgba(30,40,90,.08);
     return a;
   }
 
+  function buildPlannedCard(g, index) {
+    var card = el('article', 'card game-card planned-card');
+    card.style.setProperty('--k', String(Math.min(index, 12)));
+    card.setAttribute('data-status', 'planned');
+
+    var snap = el('div', 'card-banner snap');
+    snap.appendChild(el('span', 'card-emoji', g.emoji));
+    var badges = el('div', 'snap-badges');
+    badges.appendChild(el('span', 'badge-pill planned', '⏳ ' + (g.version || '대기')));
+    snap.appendChild(badges);
+    card.appendChild(snap);
+
+    var body = el('div', 'card-body');
+    body.appendChild(el('h3', 'card-title', g.title));
+    if (g.description) body.appendChild(el('p', 'card-desc game-desc', g.description));
+    if (g.tags.length) body.appendChild(tagsRow(g.tags));
+    card.appendChild(body);
+
+    var foot = el('div', 'card-foot');
+    var meta = el('div', 'card-meta');
+    if (g.owner) meta.appendChild(el('span', '', '👤 담당 ' + g.owner));
+    meta.appendChild(el('span', '', '🕒 ' + (g.version || '대기')));
+    foot.appendChild(meta);
+
+    var actions = el('div', 'card-actions');
+    var badge = el('span', 'planned-badge', '⏳ 제작 예정');
+    badge.setAttribute('role', 'status');
+    badge.setAttribute('aria-label', g.title + ' — 아직 제작 전');
+    actions.appendChild(badge);
+    foot.appendChild(actions);
+    card.appendChild(foot);
+    return card;
+  }
+
   function buildGameCard(g, index) {
+    if (g.status === 'planned') return buildPlannedCard(g, index);
     var card = el('article', 'card game-card');
     card.style.setProperty('--k', String(Math.min(index, 12)));
 
@@ -3052,7 +3117,7 @@ html[data-theme="light"] .swap-dock{ box-shadow: 0 -8px 20px rgba(30,40,90,.08);
     var u = UI[kind];
     var list = getFiltered(kind);
     var total = DATA[kind].length;
-    var filtered = u.query.trim() !== '' || !!u.tag || u.favOnly || !!u.type || !!u.status || !!u.idFilter;
+    var filtered = u.query.trim() !== '' || !!u.tag || u.favOnly || !!u.type || !!u.status || !!u.idFilter || (kind === 'games' && !!u.hidePlanned);
 
     host.textContent = '';
     var frag = document.createDocumentFragment();
@@ -3168,6 +3233,7 @@ html[data-theme="light"] .swap-dock{ box-shadow: 0 -8px 20px rgba(30,40,90,.08);
      ========================================================= */
   function openPlayer(game, opts) {
     if (!game) return;
+    if (game.status === 'planned' || !game.url) return; // 제작 예정 슬롯은 플레이할 수 없음
     opts = opts || {};
     stopCardAudio();
     active.gameId = game.id;
@@ -4612,6 +4678,7 @@ html[data-theme="light"] .swap-dock{ box-shadow: 0 -8px 20px rgba(30,40,90,.08);
     if (resetBtn) {
       resetBtn.addEventListener('click', function () {
         u.query = ''; u.tag = null; u.type = null; u.status = null; u.favOnly = false; u.idFilter = null;
+        if (kind === 'games') u.hidePlanned = false;
         search.value = '';
         clear.hidden = true;
         renderChips(kind);
