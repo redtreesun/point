@@ -70,4 +70,5 @@
 
 - Playwright 핵심 스모크 **20 / 20 PASS** (390×800 모바일 + 1280×800 데스크톱 + 스프라이트 데모 · 오류 0 · 외부 요청 0 · 가로 넘침 0) — `_tests/results_ultra_019_smoke.json`
 - 허브 로컬 검증(카드·썸네일/플레이어 iframe/POINT_ASSET_SWAP/히스토리/기획서/데모/에셋 탭): **16 / 16 PASS** — `_tests/results_ultra_019_hub_local.json`
-- 라이브(redtreesun.github.io/point) 검증: 푸시 후 확인 예정 — `_tests/results_ultra_019_live.json`
+- 라이브(redtreesun.github.io/point) 검증: **7 / 7 PASS** — 게임 200 · 부팅/훅 · CHOP→SEND RUSH · 오류 0/4xx 0 · 허브 카드 · 데모 200 · 에셋 3종 200 — `_tests/results_ultra_019_live.json`
+- 라이브: https://redtreesun.github.io/point/games/019-bento-rush-ultra.html
