@@ -64,6 +64,6 @@
 ## 7. 검증 결과
 
 - Playwright 핵심 스모크 **20 / 20 PASS** (390×800 모바일 + 1280×800 데스크톱 + 스프라이트 데모 + 1280×720 썸네일 · 오류 0 · 외부 요청 0 · 가로 넘침 0) — `_tests/results_ultra_023_smoke.json`
-- 허브 로컬 검증: (예정) — `_tests/results_ultra_023_hub_local.json`
-- 라이브(redtreesun.github.io/point) 검증: (예정) — `_tests/results_ultra_023_live.json`
+- 허브 로컬 검증(카드·썸네일 1280×720/플레이어 iframe/POINT_ASSET_SWAP/히스토리/기획서/데모/에셋 탭): **16 / 16 PASS** — `_tests/results_ultra_023_hub_local.json`
+- 라이브(redtreesun.github.io/point) 검증: **8 / 8 PASS** — 게임 200 · 부팅/훅 · 잠수→어획→HARPOON BURST 격추 · 오류 0/4xx 0 · 허브 카드 · 데모 200 · 에셋·GDD 200 · JSON 100/213/98(다른 슬롯 보존) — `_tests/results_ultra_023_live.json`
 - 라이브: https://redtreesun.github.io/point/games/023-abyss-cast-ultra.html
