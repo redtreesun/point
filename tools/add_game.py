@@ -26,6 +26,10 @@
   # 같은 허브에 단일 HTML로 올리는 경우
   python3 tools/add_game.py ./my-game.html --id my-game --title "마이 게임" --emoji 🕹️
 
+  # 같은 id로 새 버전을 등록하고 업데이트 히스토리(changelog[])에 자동 기록
+  python3 tools/add_game.py --id my-game --title "마이 게임" --url ./games/my-game-v2.html \
+      --version v2.0 --updated-at "2026-12-30 10:00" --changelog-note "새 스테이지·보스 추가"
+
 표준 라이브러리만 사용한다.
 """
 from __future__ import annotations
@@ -101,6 +105,37 @@ def parse_list(value: str) -> list[str]:
     return out
 
 
+def normalize_changelog(value) -> list[dict]:
+    """기존 changelog[] 를 안전하게 정리한다 (version/date/note/url 문자열만 유지)."""
+    out: list[dict] = []
+    if not isinstance(value, list):
+        return out
+    for c in value:
+        if not isinstance(c, dict):
+            continue
+        item: dict = {}
+        for k in ("version", "date", "note", "url"):
+            v = str(c.get(k, "") or "").strip()
+            if v:
+                item[k] = v
+        if item.get("version") or item.get("date") or item.get("note"):
+            out.append(item)
+    return out
+
+
+def make_prev_changelog_entry(prev: dict) -> dict | None:
+    """새 버전 등록 직전의 현재 url을 이전 버전 이력 항목으로 만든다."""
+    url = str(prev.get("url", "") or "").strip()
+    if not url:
+        return None
+    return {
+        "version": str(prev.get("version", "") or "").strip() or "이전 버전",
+        "date": str(prev.get("updatedAt", "") or "").strip() or str(prev.get("date", "") or "").strip(),
+        "note": str(prev.get("description", "") or "").strip() or "이전 버전",
+        "url": url,
+    }
+
+
 def parse_args(argv=None):
     p = argparse.ArgumentParser(
         description="POINT STUDIO 허브 games.json에 새 게임을 등록하고 에셋·기획서를 자동 연결합니다.",
@@ -119,6 +154,7 @@ def parse_args(argv=None):
     p.add_argument("--started-at", dest="started_at", default="", help='시작일시 (예: "2026-12-29 14:20")')
     p.add_argument("--updated-at", dest="updated_at", default="", help='최근 업데이트 (예: "2026-12-30 10:00")')
     p.add_argument("--version", default="", help='버전 (예: v0.1.0)')
+    p.add_argument("--changelog-note", dest="changelog_note", default="", help="업데이트 히스토리 한 줄 요약 (같은 id 재등록 시 changelog[] 맨 위에 자동 추가, 직전 url은 이전 버전으로 보존)")
     p.add_argument("--tags", default="", help="태그 (쉼표 구분: arcade,puzzle)")
     p.add_argument("--assets-used", dest="assets_used", default="", help="쓰는 공용 에셋 ID (쉼표 구분)")
     p.add_argument("--doc-id", dest="doc_id", default="", help="연결할 기획서 ID (docs.json)")
@@ -175,6 +211,8 @@ def main(argv=None) -> int:
         sys.exit("오류: --date 는 YYYY-MM-DD 형식이어야 합니다.")
 
     # 3) games.json 항목 구성 (빈 선택 필드는 생략)
+    games = load_list(GAMES_JSON)
+    prev = next((g for g in games if isinstance(g, dict) and g.get("id") == slug), None)
     entry: dict = {
         "id": slug,
         "title": title,
@@ -206,13 +244,41 @@ def main(argv=None) -> int:
         entry["downloadUrl"] = args.download_url.strip()
     entry["date"] = date
 
-    games = load_list(GAMES_JSON)
+    # 4) 업데이트 히스토리(changelog[]): 기존 이력 보존 + 새 버전을 맨 위에 추가
+    old_changelog = normalize_changelog(prev.get("changelog")) if prev else []
+    changelog = old_changelog
+    changelog_note = args.changelog_note.strip()
+    if changelog_note:
+        history = [
+            {
+                "version": args.version.strip() or (str(prev.get("version", "") or "").strip() if prev else "") or "업데이트",
+                "date": args.updated_at.strip() or _dt.datetime.now().strftime("%Y-%m-%d %H:%M"),
+                "note": changelog_note,
+                "url": url,
+            }
+        ] + [dict(c) for c in old_changelog]
+        old_url = str(prev.get("url", "") or "").strip() if prev else ""
+        if prev and old_url and old_url.replace("./", "", 1) != url.replace("./", "", 1):
+            already = any(str(c.get("url", "") or "").strip() == old_url for c in old_changelog)
+            if not already:
+                if old_changelog and not str(old_changelog[0].get("url", "") or "").strip():
+                    # 직전 이력 항목에 url이 비어 있었다면 직전 현재 url을 채워 보존
+                    history[1]["url"] = old_url
+                else:
+                    prev_entry = make_prev_changelog_entry(prev)
+                    if prev_entry:
+                        history.insert(1, prev_entry)
+        changelog = history
+        print(f"· changelog[] 맨 위 추가: {changelog[0].get('version', '')} — {changelog_note[:50]}")
+    if changelog:
+        entry["changelog"] = changelog
+
     games = [g for g in games if not (isinstance(g, dict) and g.get("id") == slug)]
     games.insert(0, entry)
     save_list(GAMES_JSON, games)
     print(f"✓ games.json 등록: {slug}  ({title})")
 
-    # 4) 공용 에셋 양방향 연결: assets.json usedIn[] 에 {id,title,repo,url} 추가
+    # 5) 공용 에셋 양방향 연결: assets.json usedIn[] 에 {id,title,repo,url} 추가
     if assets_used:
         assets = load_list(ASSETS_JSON)
         by_id = {a.get("id"): a for a in assets if isinstance(a, dict)}
@@ -244,7 +310,7 @@ def main(argv=None) -> int:
         if missing:
             print("  ! assets.json 에 없어 연결하지 못한 에셋: " + ", ".join(missing))
 
-    # 5) 기획서 양방향 연결: docs.json gameId/gameTitle
+    # 6) 기획서 양방향 연결: docs.json gameId/gameTitle
     if doc_id:
         docs = load_list(DOCS_JSON)
         target = None

@@ -728,6 +728,12 @@ html[data-theme="light"] .icon-btn .ico-sun{ display: none; }
   background: var(--accent-soft);
 }
 html[data-theme="light"] .link-chip.doc{ color: #5330c9; }
+.link-chip.history{
+  color: #ffb3d4;
+  border-color: color-mix(in srgb, var(--accent-3) 40%, transparent);
+  background: color-mix(in srgb, var(--accent-3) 14%, transparent);
+}
+html[data-theme="light"] .link-chip.history{ color: #b81d68; }
 .jump-chip{
   display: inline-flex; align-items: center; gap: 4px;
   padding: 2px 8px; border-radius: 999px;
@@ -837,6 +843,7 @@ html[data-theme="light"] .link-chip.doc{ color: #5330c9; }
 .overlay.open .overlay-shell{ transform: none; }
 .overlay-reader .overlay-shell{ width: min(880px, 100%); }
 .overlay-asset .overlay-shell{ width: min(1060px, 100%); height: min(820px, calc(100dvh - 36px)); }
+.overlay-changelog .overlay-shell{ width: min(640px, 100%); height: auto; max-height: min(760px, calc(100dvh - 36px)); }
 .overlay-bar{
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
   padding: 9px 10px 9px 14px;
@@ -1028,6 +1035,63 @@ html[data-theme="light"] .overlay-actions .link-btn.doc{ color: #5330c9; }
   max-width: 760px; margin: 0 auto;
 }
 
+/* Changelog modal */
+.cl-body{
+  padding: 20px clamp(16px, 4vw, 26px) 26px;
+  overflow: auto;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.cl-lead{ margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.55; }
+.cl-lead b{ color: var(--text); }
+.cl-list{ list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.cl-item{
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  min-width: 0;
+}
+.cl-item.latest{
+  border-color: color-mix(in srgb, var(--accent-2) 45%, transparent);
+  background: linear-gradient(140deg, var(--accent-soft-2), var(--surface-2));
+}
+.cl-head{ display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; }
+.cl-version{
+  display: inline-flex; align-items: center;
+  height: 24px; padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  background: var(--accent-soft);
+  color: #d3b4ff;
+  font-family: var(--mono); font-size: 11.5px; font-weight: 700; white-space: nowrap;
+}
+html[data-theme="light"] .cl-version{ color: #5330c9; }
+.cl-latest{
+  display: inline-flex; align-items: center;
+  height: 22px; padding: 0 8px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--accent-2), var(--accent));
+  color: #fff;
+  font-size: 10px; font-weight: 800; letter-spacing: .08em; white-space: nowrap;
+}
+.cl-date{ margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--faint); white-space: nowrap; }
+.cl-note{ margin: 0; font-size: 13.5px; line-height: 1.6; color: var(--text); overflow-wrap: anywhere; }
+.cl-actions{ display: flex; flex-wrap: wrap; gap: 6px; }
+.cl-open{
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 32px; padding: 0 12px;
+  border-radius: 9px;
+  border: 1px solid color-mix(in srgb, var(--accent-2) 40%, transparent);
+  background: var(--accent-soft-2);
+  color: var(--accent-2);
+  font-size: 12px; font-weight: 700; white-space: nowrap;
+  text-decoration: none;
+  transition: filter .15s ease, border-color .15s ease;
+}
+.cl-open:hover{ filter: brightness(1.12); border-color: var(--accent-2); }
+html[data-theme="light"] .cl-open{ color: #0e7490; }
+
 /* ---------- Responsive ---------- */
 @media (max-width: 860px){
   .slots{ grid-template-columns: 1fr; gap: 12px; }
@@ -1059,15 +1123,18 @@ html[data-theme="light"] .overlay-actions .link-btn.doc{ color: #5330c9; }
   .chips::-webkit-scrollbar{ display: none; }
   .grid{ grid-template-columns: 1fr; gap: 14px; }
   .overlay{ padding: 0; }
-  .overlay-shell, .overlay-reader .overlay-shell, .overlay-asset .overlay-shell{
+  .overlay-shell, .overlay-reader .overlay-shell, .overlay-asset .overlay-shell, .overlay-changelog .overlay-shell{
     width: 100%; height: 100dvh;
     border-radius: 0; border: 0;
   }
+  .overlay-changelog .overlay-shell{ max-height: none; }
   .overlay-titles small{ display: none; }
   .overlay-actions .btn-label{ display: none; }
   .overlay-actions .btn{ padding: 0 9px; }
   .overlay-bar{ gap: 6px; padding-left: 10px; }
   .reader-body{ padding: 20px 16px 44px; }
+  .cl-body{ padding: 16px 14px 28px; }
+  .cl-item{ padding: 12px 13px; }
   .markdown{ font-size: 15px; }
   .markdown h1{ font-size: 23px; }
   .markdown h2{ font-size: 19px; }
@@ -1521,6 +1588,29 @@ html[data-theme="light"] .overlay-actions .link-btn.doc{ color: #5330c9; }
   </div>
 </div>
 
+<!-- ============ 업데이트 히스토리 모달 ============ -->
+<div class="overlay overlay-changelog" id="changelogModal" role="dialog" aria-modal="true" aria-labelledby="changelogTitle" hidden>
+  <div class="overlay-backdrop" data-close="changelog"></div>
+  <div class="overlay-shell">
+    <div class="overlay-bar">
+      <div class="overlay-id">
+        <span class="overlay-emoji" id="changelogEmoji" aria-hidden="true">📜</span>
+        <div class="overlay-titles">
+          <strong id="changelogTitle">업데이트 히스토리</strong>
+          <small id="changelogMeta"></small>
+        </div>
+      </div>
+      <div class="overlay-actions">
+        <button class="btn btn-danger" id="btnCloseChangelog" type="button" title="닫기">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+          <span class="btn-label">닫기</span>
+        </button>
+      </div>
+    </div>
+    <div class="overlay-body cl-body" id="changelogBody"></div>
+  </div>
+</div>
+
 <script>
 (function () {
   'use strict';
@@ -1591,6 +1681,17 @@ html[data-theme="light"] .overlay-actions .link-btn.doc{ color: #5330c9; }
     }
     return out;
   }
+  function normalizeChangelog(v) {
+    if (!Array.isArray(v)) return [];
+    var out = [];
+    for (var i = 0; i < v.length; i++) {
+      var c = v[i];
+      if (!c || typeof c !== 'object') continue;
+      var item = { version: str(c.version), date: str(c.date), note: str(c.note), url: str(c.url) };
+      if (item.version || item.date || item.note) out.push(item);
+    }
+    return out;
+  }
   function findById(list, id) {
     for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
     return null;
@@ -1626,7 +1727,7 @@ html[data-theme="light"] .overlay-actions .link-btn.doc{ color: #5330c9; }
     docs:   { query: '', tag: null, type: null, status: null, favOnly: false, sort: 'new', idFilter: null }
   };
 
-  var active = { gameId: null, assetId: null, docId: null, lastFocus: null };
+  var active = { gameId: null, assetId: null, docId: null, changelogId: null, lastFocus: null };
   var cardAudio = null; // { id, audio, btn }
 
   /* =========================================================
@@ -1737,6 +1838,7 @@ html[data-theme="light"] .overlay-actions .link-btn.doc{ color: #5330c9; }
         docId: str(g.docId),
         downloads: downloads,
         tags: arr(g.tags),
+        changelog: normalizeChangelog(g.changelog),
         date: str(g.date),
         order: i
       };
@@ -1940,7 +2042,7 @@ html[data-theme="light"] .overlay-actions .link-btn.doc{ color: #5330c9; }
   }
 
   function resetOverlayState() {
-    ['playerModal', 'assetModal', 'docModal'].forEach(function (id) {
+    ['playerModal', 'assetModal', 'docModal', 'changelogModal'].forEach(function (id) {
       var node = byId(id);
       if (node) { node.classList.remove('open'); node.hidden = true; }
     });
@@ -1948,8 +2050,8 @@ html[data-theme="light"] .overlay-actions .link-btn.doc{ color: #5330c9; }
     try { if (active.gameId !== null) byId('playerFrame').src = 'about:blank'; } catch (e) {}
     try { if (active.docId !== null) { byId('docFrame').src = 'about:blank'; byId('docFrame').hidden = true; } } catch (e) {}
     stopCardAudio();
-    var hadOpen = active.gameId !== null || active.assetId !== null || active.docId !== null;
-    active.gameId = null; active.assetId = null; active.docId = null;
+    var hadOpen = active.gameId !== null || active.assetId !== null || active.docId !== null || active.changelogId !== null;
+    active.gameId = null; active.assetId = null; active.docId = null; active.changelogId = null;
     return hadOpen;
   }
 
@@ -1963,6 +2065,13 @@ html[data-theme="light"] .overlay-actions .link-btn.doc{ color: #5330c9; }
       switchTab('games');
       var g = findById(DATA.games, dec.slice(6));
       if (g) openPlayer(g, { fromHash: true });
+      return;
+    }
+    if (dec.indexOf('#changelog=') === 0) {
+      resetOverlayState();
+      switchTab('games');
+      var chg = findById(DATA.games, dec.slice(11));
+      if (chg) openChangelog(chg, { fromHash: true });
       return;
     }
     if (dec.indexOf('#asset=') === 0) {
@@ -2062,7 +2171,7 @@ html[data-theme="light"] .overlay-actions .link-btn.doc{ color: #5330c9; }
      필터 / 정렬
      ========================================================= */
   function haystack(kind, it) {
-    if (kind === 'games') return (it.title + ' ' + it.description + ' ' + it.tags.join(' ') + ' ' + it.repo).toLowerCase();
+    if (kind === 'games') return (it.title + ' ' + it.description + ' ' + it.tags.join(' ') + ' ' + it.repo + ' ' + it.changelog.map(function (c) { return c.version + ' ' + c.note; }).join(' ')).toLowerCase();
     if (kind === 'assets') return (it.title + ' ' + it.description + ' ' + it.tags.join(' ') + ' ' + it.type + ' ' + assetType(it.type).label + ' ' + it.usedIn.map(function (u) { return u.id + ' ' + u.title; }).join(' ')).toLowerCase();
     return (it.title + ' ' + it.summary + ' ' + it.tags.join(' ') + ' ' + it.status + ' ' + docStatus(it.status).label + ' ' + it.gameId + ' ' + it.gameTitle).toLowerCase();
   }
@@ -2390,6 +2499,14 @@ html[data-theme="light"] .overlay-actions .link-btn.doc{ color: #5330c9; }
       docBtn.title = '연결된 기획서 바로 읽기';
       docBtn.addEventListener('click', function () { openDocById(g.docId); });
       links.appendChild(docBtn);
+    }
+    if (g.changelog.length) {
+      var histBtn = el('button', 'link-chip history', '📜 히스토리 ' + g.changelog.length);
+      histBtn.type = 'button';
+      histBtn.title = '이 게임의 업데이트 히스토리 보기';
+      histBtn.setAttribute('aria-label', g.title + ' 업데이트 히스토리 ' + g.changelog.length + '개 보기');
+      histBtn.addEventListener('click', function () { openChangelog(g); });
+      links.appendChild(histBtn);
     }
     if (g.repo) {
       var repoA = el('a', 'link-chip', '<> GitHub 저장소');
@@ -2778,6 +2895,79 @@ html[data-theme="light"] .overlay-actions .link-btn.doc{ color: #5330c9; }
     });
     if (/^#play=/.test(location.hash)) setHash(tabHash(UI.active));
     if (UI.active === 'games' && DATA.games.length > 0) renderGrid('games');
+    restoreFocus();
+  }
+
+  /* =========================================================
+     업데이트 히스토리 모달
+     ========================================================= */
+  function normChangelogUrl(u) {
+    return String(u || '').trim().replace(/^\.\//, '').replace(/^\/+/, '');
+  }
+  function openChangelog(game, opts) {
+    if (!game) return;
+    opts = opts || {};
+    stopCardAudio();
+    active.changelogId = game.id;
+    if (!opts.fromHash) active.lastFocus = document.activeElement;
+
+    var items = game.changelog || [];
+    byId('changelogEmoji').textContent = '📜';
+    byId('changelogTitle').textContent = game.title;
+    byId('changelogMeta').textContent = ['📜 업데이트 히스토리', '총 ' + items.length + '개 버전'].join(' · ');
+
+    var body = byId('changelogBody');
+    body.textContent = '';
+    if (!items.length) {
+      body.appendChild(el('p', 'cl-lead', '아직 등록된 업데이트 히스토리가 없어요.'));
+    } else {
+      var lead = el('p', 'cl-lead');
+      lead.appendChild(document.createTextNode('최신 버전이 맨 위에 표시돼요. '));
+      if (items[0].version) {
+        lead.appendChild(el('b', '', items[0].version));
+        lead.appendChild(document.createTextNode(' · '));
+      }
+      if (items[0].date) lead.appendChild(document.createTextNode(items[0].date));
+      lead.appendChild(document.createTextNode(' · 이전 버전은 “▶ 이 버전 열기”로 바로 플레이할 수 있어요.'));
+      body.appendChild(lead);
+
+      var list = el('ol', 'cl-list');
+      items.forEach(function (c, i) {
+        var li = el('li', 'cl-item' + (i === 0 ? ' latest' : ''));
+        var head = el('div', 'cl-head');
+        head.appendChild(el('span', 'cl-version', c.version || ('버전 ' + (items.length - i))));
+        if (i === 0) head.appendChild(el('span', 'cl-latest', 'LATEST'));
+        if (c.date) head.appendChild(el('span', 'cl-date', '🕒 ' + c.date));
+        li.appendChild(head);
+        if (c.note) li.appendChild(el('p', 'cl-note', c.note));
+        if (c.url && normChangelogUrl(c.url) !== normChangelogUrl(game.url)) {
+          var row = el('div', 'cl-actions');
+          var openA = el('a', 'cl-open', '▶ 이 버전 열기');
+          openA.href = c.url;
+          openA.target = '_blank';
+          openA.rel = 'noopener';
+          openA.setAttribute('aria-label', game.title + ' ' + (c.version || '이전 버전') + ' 열기');
+          row.appendChild(openA);
+          li.appendChild(row);
+        }
+        list.appendChild(li);
+      });
+      body.appendChild(list);
+    }
+
+    showOverlay('changelogModal');
+    if (!opts.fromHash) {
+      setHash('#changelog=' + encodeURIComponent(game.id));
+      try { byId('btnCloseChangelog').focus({ preventScroll: true }); } catch (e) {}
+    }
+  }
+  function closeChangelog() {
+    if (active.changelogId === null) return;
+    active.changelogId = null;
+    hideOverlay('changelogModal', function () {
+      byId('changelogBody').textContent = '';
+    });
+    if (/^#changelog=/.test(location.hash)) setHash(tabHash(UI.active));
     restoreFocus();
   }
 
@@ -3243,6 +3433,7 @@ html[data-theme="light"] .overlay-actions .link-btn.doc{ color: #5330c9; }
   byId('btnClosePlayer').addEventListener('click', closePlayer);
   byId('btnCloseAsset').addEventListener('click', closeAsset);
   byId('btnCloseDoc').addEventListener('click', closeDoc);
+  byId('btnCloseChangelog').addEventListener('click', closeChangelog);
   document.addEventListener('click', function (e) {
     var t = e.target;
     if (!t || !t.getAttribute) return;
@@ -3250,11 +3441,13 @@ html[data-theme="light"] .overlay-actions .link-btn.doc{ color: #5330c9; }
     if (which === 'player') closePlayer();
     else if (which === 'asset') closeAsset();
     else if (which === 'doc') closeDoc();
+    else if (which === 'changelog') closeChangelog();
   });
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
     if (document.fullscreenElement) return;
-    if (active.gameId !== null) closePlayer();
+    if (active.changelogId !== null) closeChangelog();
+    else if (active.gameId !== null) closePlayer();
     else if (active.assetId !== null) closeAsset();
     else if (active.docId !== null) closeDoc();
   });
