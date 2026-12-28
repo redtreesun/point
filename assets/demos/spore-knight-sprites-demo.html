@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#06140F">
+<title>SporeKnightSprites 스포어 나이트 코드 아트 · 실시간 데모</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{--bg:#06140F;--panel:#F7F2DC;--panel2:#EAE2C4;--line:#0B120E;--text:#0B120E;--muted:#3f4a3a;--moss:#7CE3A1;--mossL:#CDEBB0;--aqua:#58E3D8;--gold:#F2C45A;--goldL:#FFE79A;--violet:#A97BFF;--ruby:#E8505B;--cream:#F4F0D8;--font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;--serif:"Noto Serif CJK KR","Nanum Myeongjo","Batang",Georgia,serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+html,body{margin:0;min-height:100%}
+body{font-family:var(--font);color:var(--text);background:radial-gradient(95% 70% at 50% 0%,#184A3A 0%,#0A241C 46%,#04120D 100%);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;color:inherit;cursor:pointer}
+code{font-family:var(--mono);font-size:10px;color:#1F7A55}
+.wrap{max-width:980px;margin:0 auto;padding:16px 14px 42px;display:flex;flex-direction:column;gap:12px}
+.head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{width:48px;height:48px;flex:none;display:grid;place-items:center;font-size:25px;border-radius:15px;background:linear-gradient(140deg,#D6F5B2,#7CE3A1);border:3px solid #0B120E;box-shadow:3px 3px 0 #0B120E;color:#0B120E}
+.head h1{margin:0;font-size:19px;font-weight:900;letter-spacing:-.01em;color:var(--cream);font-family:var(--serif)}
+.head p{margin:2px 0 0;font-size:11.5px;color:#B7D8C4;line-height:1.5}
+.badge{margin-left:auto;font-size:10px;font-weight:900;letter-spacing:.1em;color:#0B120E;border:2px solid #0B120E;border-radius:999px;padding:5px 11px;background:var(--mossL);box-shadow:2px 2px 0 #0B120E;white-space:nowrap}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{font-size:12px;font-weight:900;padding:9px 12px;border-radius:12px;border:2px solid #0B120E;background:#F2EED6;color:#0B120E;box-shadow:2px 2px 0 #0B120E}
+.tab.on{background:#0B120E;color:var(--mossL);box-shadow:2px 2px 0 #2F8F6A}
+.pane{display:none;flex-direction:column;gap:10px}
+.pane.on{display:flex}
+.card{background:var(--panel);border:2.5px solid #0B120E;border-radius:16px;padding:11px;display:flex;flex-direction:column;gap:8px;box-shadow:4px 4px 0 #0B120E}
+.card h2{margin:0;font-size:12px;font-weight:900;letter-spacing:.05em;color:#1F7A55}
+.card h2 code{font-weight:600;letter-spacing:0;color:#1F7A55}
+.stage-box{position:relative;border-radius:14px;overflow:hidden;border:3px solid #0B120E;background:#06140F;line-height:0;max-width:340px;width:100%;margin:0 auto;box-shadow:4px 4px 0 #0B120E}
+.stage-box canvas{display:block;width:100%;height:auto}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pill{font-size:11px;font-weight:900;padding:7px 10px;border-radius:10px;border:2px solid #0B120E;background:#FFFDF2;color:#0B120E;box-shadow:2px 2px 0 #0B120E}
+.pill.on{background:var(--goldL)}
+.pill.sm{font-size:10px;padding:6px 8px;border-radius:9px}
+.grid{display:grid;gap:8px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g5{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media (max-width:620px){.tabs .tab{padding:8px 9px;font-size:11px}.g4,.g5{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mini{background:var(--panel2);border:2px solid #0B120E;border-radius:13px;padding:7px;display:flex;flex-direction:column;gap:4px;box-shadow:2px 2px 0 #0B120E}
+.mini canvas{display:block;width:100%;height:auto;border-radius:9px;background:#06140F}
+.mini .nm{font-size:10.6px;font-weight:900;color:#0B120E;line-height:1.25}
+.mini .sub{font-size:9px;color:var(--muted);line-height:1.4}
+.port{background:var(--panel2);border:2px solid #0B120E;border-radius:13px;padding:7px;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:2px 2px 0 #0B120E}
+.port canvas{width:84px;height:84px;border-radius:50%;display:block}
+.port .nm{font-size:10px;font-weight:900;text-align:center}
+.read{font-size:10.5px;color:#2a352c;line-height:1.6;background:#FFF3C4;border:2px solid #0B120E;border-radius:10px;padding:7px 9px}
+.read b{color:#1F7A55}
+.cod-cell{background:var(--panel2);border:2px solid #0B120E;border-radius:11px;padding:5px 3px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:2px 2px 0 #0B120E;cursor:pointer}
+.cod-cell.on{background:var(--goldL);box-shadow:3px 3px 0 #2F8F6A}
+.cod-cell canvas{width:100%;height:auto;display:block;border-radius:9px}
+.cod-cell .nm{font-size:9.4px;font-weight:900;line-height:1.15;text-align:center}
+.cod-cell .sub{font-size:8.2px;font-weight:900;color:#1F7A55}
+.foot{font-size:10.5px;color:#B7D8C4;line-height:1.6;margin:4px 2px 0}
+.foot code{color:var(--mossL)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div class="logo">🍄</div>
+    <div>
+      <h1>SporeKnightSprites <span style="color:#CDEBB0">코드 아트 라이브 데모</span></h1>
+      <p>#018 스포어 나이트: 야광 숲 소울라이크 ULTRA — 지브리 동화 숲 수채화 × 바이오루미네센스 · 구역 배경 4종 · 포자 기사 리프 3폼 · 적 5종 · 버섯 수호 보스 4종 · 균류 도감 12종</p>
+    </div>
+    <span class="badge">POINT STUDIO 공용 에셋</span>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-tab="bg">🌲 타이틀 · 구역 배경 4</button>
+    <button class="tab" data-tab="hero">🍄 리프 · 변신 3폼 · 베기/패링</button>
+    <button class="tab" data-tab="enemy">👾 포자 생물 적 5종</button>
+    <button class="tab" data-tab="boss">👑 버섯 수호 보스 4종</button>
+    <button class="tab" data-tab="codex">📖 균류 도감 12종</button>
+    <button class="tab" data-tab="fx">💥 이펙트 · 초상화</button>
+  </div>
+
+  <!-- BG -->
+  <div class="pane on" id="pane-bg">
+    <div class="card">
+      <h2>타이틀 장면 · 구역 배경 4종 — <code>drawTitleScene(c, t)</code> · <code>drawBackground(c, zoneIdx, t)</code> · <code>drawArenaFrame</code></h2>
+      <div class="stage-box"><canvas id="cvBg" width="312" height="560"></canvas></div>
+      <div class="row" id="bgPills"></div>
+      <div class="read" id="bgRead"></div>
+      <div class="grid g5" id="bgCards"></div>
+    </div>
+  </div>
+
+  <!-- HERO -->
+  <div class="pane" id="pane-hero">
+    <div class="card">
+      <h2>포자 기사 리프 · 변신 3폼 · 베기/패링/구르기 — <code>drawHero</code> · <code>drawSlash</code> · <code>drawParryBurst</code></h2>
+      <div class="stage-box"><canvas id="cvHero" width="312" height="560"></canvas></div>
+      <div class="row" id="formPills"></div>
+      <div class="row" id="posePills"></div>
+      <div class="read" id="heroRead"></div>
+    </div>
+    <div class="card">
+      <h2>3폼 비교 — 균갑 방패폼 · 석양 불꽃폼 · 안개 독폼</h2>
+      <div class="grid g4" id="heroCards"></div>
+    </div>
+  </div>
+
+  <!-- ENEMY -->
+  <div class="pane" id="pane-enemy">
+    <div class="card">
+      <h2>포자 생물 적 5종 — <code>drawEnemy(c, type, x, y, t, opts)</code></h2>
+      <div class="stage-box"><canvas id="cvEnemy" width="312" height="300"></canvas></div>
+      <div class="row" id="enemyPills"></div>
+      <div class="read" id="enemyRead"></div>
+      <div class="grid g5" id="enemyCards"></div>
+    </div>
+  </div>
+
+  <!-- BOSS -->
+  <div class="pane" id="pane-boss">
+    <div class="card">
+      <h2>버섯 수호 보스 4종 · 3페이즈 — <code>drawBoss(c, idx, x, y, t, {phase, stagger})</code></h2>
+      <div class="stage-box"><canvas id="cvBoss" width="312" height="340"></canvas></div>
+      <div class="row" id="bossPills"></div>
+      <div class="row" id="phasePills"></div>
+      <div class="read" id="bossRead"></div>
+    </div>
+  </div>
+
+  <!-- CODEX -->
+  <div class="pane" id="pane-codex">
+    <div class="card">
+      <h2>균류 도감 12종 — <code>drawCodexGlyph(c, id, cx, cy, size, t, locked)</code> · <code>drawCodexGlyph</code></h2>
+      <div class="grid g4" id="codGrid"></div>
+      <div class="row"><button class="pill sm" id="btnLocked">🔒 잠금 미리보기 ON/OFF</button></div>
+      <div class="read" id="codRead"></div>
+    </div>
+  </div>
+
+  <!-- FX -->
+  <div class="pane" id="pane-fx">
+    <div class="card">
+      <h2>이펙트 — <code>drawSlash</code> · <code>drawParryBurst</code> · <code>drawProjectile</code> · <code>drawHazard</code> · <code>drawSporeMote</code></h2>
+      <div class="stage-box"><canvas id="cvFx" width="312" height="240"></canvas></div>
+      <div class="read"><b>베기 궤적</b>은 약(밝은 초승달)·강(굵은 이중 호) 두 종류와 폼별 색(방패=청록, 불꽃=주황, 독=보라)을 지원한다. <b>패링 섬광</b>은 황금 별·확산 링, <b>위험 지대</b>는 원형 예고→포자 폭발, 독안개 웅덩이, 뿌리 가시 라인, 확산 충격파 링.</div>
+    </div>
+    <div class="card">
+      <h2>초상화 — <code>drawPortrait(c, who, x, t, size)</code></h2>
+      <div class="grid g4" id="portCards"></div>
+    </div>
+  </div>
+
+  <div class="foot">공용 코드 에셋 <code>assets/code/spore-knight-sprites.js</code> → <code>window.SporeKnightSprites</code> · 사용 게임: <b>#018 스포어 나이트: 야광 숲 소울라이크 ULTRA</b> · 모든 그림은 Canvas 2D 벡터 드로잉(외부 이미지 0건).</div>
+</div>
+
+<script src="../code/spore-knight-sprites.js"></script>
+<script>
+(function () {
+  'use strict';
+  var SPR = window.SporeKnightSprites, TAU = Math.PI * 2;
+  function $(id) { return document.getElementById(id); }
+  var fns = ['drawBackground', 'drawTitleScene', 'drawArenaFrame', 'drawZoneThumb', 'drawHero', 'drawSlash', 'drawParryBurst', 'drawEnemy', 'drawBoss', 'drawProjectile', 'drawHazard', 'drawSporeMote', 'drawCodexGlyph', 'drawPortrait', 'drawHpIcon', 'drawStaminaIcon', 'drawMushroom', 'hexA', 'glow', 'rr', 'circ'];
+  var S = { tab: 'bg', zone: -1, form: 'none', pose: 'idle', enemyIdx: 0, bossIdx: 0, phase: 1, codexSel: SPR.CODEX[0].id, locked: false };
+
+  // ---------- BG ----------
+  var bgPills = $('bgPills');
+  var bgOpts = [{ id: -1, name: '🏞 타이틀 장면' }].concat(SPR.ZONES.map(function (z, i) { return { id: i, name: '0' + z.no + ' ' + z.short }; }));
+  bgOpts.forEach(function (o) {
+    var b = document.createElement('button'); b.className = 'pill sm'; b.textContent = o.name;
+    b.addEventListener('click', function () { S.zone = o.id; sync(); });
+    bgPills.appendChild(b);
+  });
+  var bgCards = $('bgCards');
+  SPR.ZONES.forEach(function (z, i) {
+    var w = document.createElement('div'); w.className = 'mini';
+    var c = document.createElement('canvas'); c.width = 168; c.height = 112; w.appendChild(c);
+    var nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = '0' + z.no + ' ' + z.name; w.appendChild(nm);
+    var sb = document.createElement('div'); sb.className = 'sub'; sb.textContent = z.tag; w.appendChild(sb);
+    bgCards.appendChild(w);
+    SPR.drawZoneThumb(c.getContext('2d'), i);
+  });
+
+  // ---------- HERO ----------
+  var formPills = $('formPills');
+  var forms = [{ id: 'none', name: '기본' }].concat(SPR.FORMS.map(function (f) { return { id: f.id, name: f.sign + ' ' + f.short }; }));
+  forms.forEach(function (f) {
+    var b = document.createElement('button'); b.className = 'pill sm'; b.textContent = f.name; b.setAttribute('data-form', f.id);
+    b.addEventListener('click', function () { S.form = f.id; sync(); });
+    formPills.appendChild(b);
+  });
+  var poseList = [['idle', '대기'], ['light', '약베기'], ['heavy', '강베기'], ['roll', '구르기'], ['parry', '패링'], ['hurt', '피격']];
+  var posePills = $('posePills');
+  poseList.forEach(function (p) {
+    var b = document.createElement('button'); b.className = 'pill sm'; b.textContent = p[1]; b.setAttribute('data-pose', p[0]);
+    b.addEventListener('click', function () { S.pose = p[0]; sync(); });
+    posePills.appendChild(b);
+  });
+  var heroCards = $('heroCards');
+  var heroMini = [];
+  [{ id: 'none', name: '리프 (기본)' }].concat(SPR.FORMS.map(function (f) { return { id: f.id, name: f.name }; })).forEach(function (f) {
+    var w = document.createElement('div'); w.className = 'mini';
+    var c = document.createElement('canvas'); c.width = 150; c.height = 150; w.appendChild(c);
+    var nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = f.name; w.appendChild(nm);
+    var sb = document.createElement('div'); sb.className = 'sub'; sb.textContent = f.id === 'none' ? '기본 — 약베기·강베기·구르기·패링' : SPR.FORM_MAP[f.id].desc; w.appendChild(sb);
+    heroCards.appendChild(w); heroMini.push({ cvs: c, form: f.id });
+  });
+
+  // ---------- ENEMY ----------
+  var enemyPills = $('enemyPills');
+  SPR.ENEMIES.forEach(function (e, i) {
+    var b = document.createElement('button'); b.className = 'pill sm'; b.textContent = e.name; b.setAttribute('data-enemy', i);
+    b.addEventListener('click', function () { S.enemyIdx = i; sync(); });
+    enemyPills.appendChild(b);
+  });
+  var enemyCards = $('enemyCards');
+  SPR.ENEMIES.forEach(function (e) {
+    var w = document.createElement('div'); w.className = 'mini';
+    var c = document.createElement('canvas'); c.width = 120; c.height = 120; w.appendChild(c);
+    var nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = e.name; w.appendChild(nm);
+    var sb = document.createElement('div'); sb.className = 'sub'; sb.textContent = 'HP ' + e.hp + ' · 🪙 ' + e.coins; w.appendChild(sb);
+    enemyCards.appendChild(w);
+    drawEnemyMini(c, e.id);
+  });
+
+  // ---------- BOSS ----------
+  var bossPills = $('bossPills');
+  SPR.BOSSES.forEach(function (b, i) {
+    var btn = document.createElement('button'); btn.className = 'pill sm'; btn.textContent = b.sign + ' ' + b.short; btn.setAttribute('data-boss', i);
+    btn.addEventListener('click', function () { S.bossIdx = i; sync(); });
+    bossPills.appendChild(btn);
+  });
+  var phasePills = $('phasePills');
+  [1, 2, 3].forEach(function (ph) {
+    var b = document.createElement('button'); b.className = 'pill sm'; b.textContent = 'PHASE ' + ph; b.setAttribute('data-phase', ph);
+    b.addEventListener('click', function () { S.phase = ph; sync(); });
+    phasePills.appendChild(b);
+  });
+
+  // ---------- CODEX ----------
+  var codGrid = $('codGrid');
+  SPR.CODEX.forEach(function (k) {
+    var w = document.createElement('div'); w.className = 'cod-cell'; w.setAttribute('data-cod', k.id);
+    var c = document.createElement('canvas'); c.width = 144; c.height = 144; w.appendChild(c);
+    var nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = k.name; w.appendChild(nm);
+    var sb = document.createElement('div'); sb.className = 'sub'; sb.textContent = '🍄 ' + k.stars + '등급 · ' + (k.kind === 'form' ? '변신' : '균류'); w.appendChild(sb);
+    w.addEventListener('click', function () { S.codexSel = k.id; sync(); });
+    codGrid.appendChild(w);
+  });
+  $('btnLocked').addEventListener('click', function () { S.locked = !S.locked; sync(); });
+
+  // ---------- PORTRAITS ----------
+  var portCards = $('portCards');
+  [['lir', '리프 — 포자 기사'], ['mir', '미르 — 숲의 도깨불'], ['heart', '부패한 심장'], ['narr', '나레이션 · 버섯 군락']].forEach(function (p) {
+    var w = document.createElement('div'); w.className = 'port';
+    var c = document.createElement('canvas'); c.width = 168; c.height = 168; c.setAttribute('data-who', p[0]); w.appendChild(c);
+    var nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = p[1]; w.appendChild(nm);
+    portCards.appendChild(w);
+  });
+
+  function drawEnemyMini(cvs, id) {
+    var c = cvs.getContext('2d'), w = cvs.width, h = cvs.height;
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, w, h);
+    var g = c.createRadialGradient(w / 2, h / 2, 6, w / 2, h / 2, w / 1.5);
+    g.addColorStop(0, '#17402F'); g.addColorStop(1, '#06140F'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+    SPR.drawEnemy(c, id, w / 2, h / 2 + 8, 0.4, { look: { x: 0, y: 0 } });
+  }
+
+  function sync() {
+    document.querySelectorAll('#tabs .tab').forEach(function (t) { t.classList.toggle('on', t.getAttribute('data-tab') === S.tab); });
+    document.querySelectorAll('.pane').forEach(function (p) { p.classList.toggle('on', p.id === 'pane-' + S.tab); });
+    bgPills.querySelectorAll('button').forEach(function (b, i) { b.classList.toggle('on', bgOpts[i].id === S.zone); });
+    formPills.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-form') === S.form); });
+    posePills.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-pose') === S.pose); });
+    enemyPills.querySelectorAll('button').forEach(function (b, i) { b.classList.toggle('on', i === S.enemyIdx); });
+    bossPills.querySelectorAll('button').forEach(function (b, i) { b.classList.toggle('on', i === S.bossIdx); });
+    phasePills.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', +b.getAttribute('data-phase') === S.phase); });
+    codGrid.querySelectorAll('.cod-cell').forEach(function (w) { w.classList.toggle('on', w.getAttribute('data-cod') === S.codexSel); });
+    // reads
+    $('bgRead').innerHTML = S.zone < 0 ? '<b>타이틀 장면</b> — 야광 숲의 달빛 아래 거대한 발광 버섯과 포자 기사 리프. <code>drawTitleScene(c, t)</code>' : ('<b>' + SPR.ZONES[S.zone].name + '</b> — ' + SPR.ZONES[S.zone].desc + ' <code>theme: ' + SPR.ZONES[S.zone].theme + ' · color ' + SPR.ZONES[S.zone].color + '</code>');
+    var fm = S.form === 'none' ? { name: '기본 리프', desc: '포자를 흡수하기 전의 포자 기사. 약베기·강베기·구르기·패링 모두 스태미나를 쓴다.' } : SPR.FORM_MAP[S.form];
+    $('heroRead').innerHTML = '<b>' + fm.name + '</b> — ' + fm.desc + (S.pose !== 'idle' ? ' · 현재 포즈: <b>' + S.pose + '</b>' : '');
+    $('enemyRead').innerHTML = '<b>' + SPR.ENEMIES[S.enemyIdx].name + '</b> — ' + SPR.ENEMIES[S.enemyIdx].desc + ' <code>HP ' + SPR.ENEMIES[S.enemyIdx].hp + ' · r ' + SPR.ENEMIES[S.enemyIdx].r + ' · 🪙 ' + SPR.ENEMIES[S.enemyIdx].coins + '</code>';
+    var bb = SPR.BOSSES[S.bossIdx];
+    $('bossRead').innerHTML = '<b>' + bb.sign + ' ' + bb.name + '</b> — ' + bb.desc + ' <code>HP ' + bb.hp + ' · r ' + bb.r + ' · PHASE ' + S.phase + '</code>';
+    var ck = SPR.CODEX_MAP[S.codexSel];
+    $('codRead').innerHTML = '<b>' + ck.sign + ' ' + ck.name + '</b> (' + ck.stars + '등급 · ' + (ck.kind === 'form' ? '포자 변신 폼' : '숲의 균류') + ') — ' + ck.desc + ' <code>해금: ' + ck.unlock + '</code>' + (S.locked ? ' · 🔒 잠금 미리보기' : '');
+  }
+  $('tabs').addEventListener('click', function (e) { var b = e.target.closest('[data-tab]'); if (b) { S.tab = b.getAttribute('data-tab'); sync(); } });
+
+  // ---------- 애니메이션 루프 ----------
+  function drawBg(t) {
+    var c = $('cvBg').getContext('2d');
+    if (S.zone < 0) SPR.drawTitleScene(c, t);
+    else { SPR.drawBackground(c, S.zone, t); SPR.drawArenaFrame(c, S.zone, t); }
+  }
+  function drawHeroPane(t) {
+    var c = $('cvHero').getContext('2d'), W = 312, H = 560;
+    SPR.drawBackground(c, S.zone < 0 ? 0 : S.zone, t);
+    SPR.drawArenaFrame(c, S.zone < 0 ? 0 : S.zone, t);
+    // 표적 슬라임 1기
+    SPR.drawEnemy(c, 'slime', 232, 330, t, { look: { x: -1, y: 0 } });
+    var px = 130, py = 372, face = -0.35;
+    var pose = S.pose;
+    if (pose === 'light' || pose === 'heavy') {
+      var kind = pose === 'heavy' ? 'heavy' : 'light';
+      var pr = (t * 1.35) % 1;
+      SPR.drawSlash(c, px, py, face, kind, pr, S.form);
+      SPR.drawHero(c, px, py, t, { face: face, form: S.form, scale: 2.0, noSword: pr < 0.5 });
+    } else if (pose === 'roll') {
+      var rp = (t * 1.1) % 1;
+      SPR.drawHero(c, px + rp * 30, py, t, { face: face, form: S.form, roll: rp, scale: 2.0 });
+    } else if (pose === 'parry') {
+      var pp = (t * 1.8) % 1;
+      SPR.drawHero(c, px, py, t, { face: face, form: S.form, parry: true, scale: 2.0 });
+      SPR.drawParryBurst(c, px + 22, py - 16, pp, S.form === 'shield');
+    } else {
+      SPR.drawHero(c, px, py, t, { face: face, form: S.form, hurt: pose === 'hurt', scale: 2.0 });
+    }
+    // 폼 미니 카드
+    heroMini.forEach(function (m) {
+      var mc = m.cvs.getContext('2d'), w = m.cvs.width, h = m.cvs.height;
+      mc.setTransform(1, 0, 0, 1, 0, 0); mc.clearRect(0, 0, w, h);
+      var g = mc.createRadialGradient(w / 2, h / 2, 8, w / 2, h / 2, w / 1.4);
+      g.addColorStop(0, '#1A4A38'); g.addColorStop(1, '#06140F'); mc.fillStyle = g; mc.fillRect(0, 0, w, h);
+      SPR.drawHero(mc, w / 2, h / 2 + 10, t, { face: -Math.PI / 2 + 0.4, form: m.form, scale: 2.2 });
+    });
+  }
+  function drawEnemyPane(t) {
+    var c = $('cvEnemy').getContext('2d');
+    c.fillStyle = '#0E3024'; c.fillRect(0, 0, 312, 300);
+    SPR.glow(c, 156, 150, 140, SPR.PAL.glow, 0.16);
+    var e = SPR.ENEMIES[S.enemyIdx];
+    SPR.drawEnemy(c, e.id, 156, 168, t, { look: { x: Math.sin(t) * 0.6, y: 0.5 }, wind: (t % 2.2) < 0.7 ? (t % 2.2) / 0.7 : 0, aim: 0.4, scale: 2.6, stagger: 0 });
+    c.font = '900 11px ' + SPR.SERIF; c.textAlign = 'center'; c.fillStyle = SPR.PAL.lime; c.fillText(e.name, 156, 282);
+  }
+  function drawBossPane(t) {
+    var c = $('cvBoss').getContext('2d');
+    SPR.drawBackground(c, S.bossIdx, t);
+    SPR.drawBoss(c, S.bossIdx, 156, 168, t, { phase: S.phase, intro: 1, stagger: 0 });
+    c.font = '900 11px ' + SPR.SERIF; c.textAlign = 'center'; c.fillStyle = SPR.PAL.lime;
+    c.fillText(SPR.BOSSES[S.bossIdx].name + ' · P' + S.phase, 156, 324);
+  }
+  function drawCodexPane(t) {
+    codGrid.querySelectorAll('.cod-cell').forEach(function (w) {
+      var id = w.getAttribute('data-cod'), c = w.querySelector('canvas').getContext('2d');
+      c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 144, 144);
+      SPR.drawCodexGlyph(c, id, 72, 72, 136, t, S.locked && id !== S.codexSel);
+    });
+  }
+  function drawFxPane(t) {
+    var c = $('cvFx').getContext('2d');
+    c.fillStyle = '#0B261C'; c.fillRect(0, 0, 312, 240);
+    SPR.glow(c, 156, 120, 150, SPR.PAL.glow, 0.14);
+    var pr = (t * 1.2) % 1;
+    SPR.drawSlash(c, 70, 70, 0.2, 'light', pr, 'none');
+    SPR.drawSlash(c, 70, 150, 0.2, 'heavy', (pr + 0.4) % 1, 'ember');
+    SPR.drawSlash(c, 70, 206, -0.1, 'light', (pr + 0.7) % 1, 'miasma');
+    SPR.drawParryBurst(c, 220, 60, (t * 1.5) % 1, false);
+    SPR.drawProjectile(c, { x: 214 + Math.sin(t * 2) * 14, y: 112, r: 8, kind: 'spore', col: SPR.PAL.goldL, vx: 1, vy: 0 }, t);
+    SPR.drawProjectile(c, { x: 250, y: 112, r: 8, kind: 'poison', col: SPR.PAL.poison, vx: -1, vy: 0 }, t);
+    SPR.drawProjectile(c, { x: 282, y: 112, r: 8, kind: 'spike', col: SPR.PAL.violetL, vx: -1, vy: 0 }, t);
+    SPR.drawHazard(c, { kind: 'cloud', x: 232, y: 176, r: 34, warn: 0, life: 2, maxLife: 3, t: t, dps: 7 }, t);
+    SPR.drawHazard(c, { kind: 'ring', x: 232, y: 176, r: 20 + ((t * 120) % 70), life: 1, t: t, col: SPR.PAL.goldL, dmg: 10 }, t);
+    SPR.drawHazard(c, { kind: 'circle', x: 286, y: 190, r: 26, warn: 0.5, warnMax: 0.9, life: 0.2, t: t, col: SPR.PAL.ruby }, t);
+    for (var i = 0; i < 4; i++) SPR.drawSporeMote(c, 24 + i * 16, 222 - (i % 2) * 10, t, [SPR.PAL.glow, SPR.PAL.goldL, SPR.PAL.violet, SPR.PAL.aqua][i], 1.3);
+    // 초상화
+    portCards.querySelectorAll('canvas').forEach(function (cv) {
+      var who = cv.getAttribute('data-who'), c2 = cv.getContext('2d');
+      c2.setTransform(1, 0, 0, 1, 0, 0); c2.clearRect(0, 0, 168, 168);
+      SPR.drawPortrait(c2, who, 0, t, 168);
+    });
+  }
+
+  function frame(ts) {
+    requestAnimationFrame(frame);
+    var t = ts / 1000;
+    if (S.tab === 'bg') drawBg(t);
+    else if (S.tab === 'hero') drawHeroPane(t);
+    else if (S.tab === 'enemy') drawEnemyPane(t);
+    else if (S.tab === 'boss') drawBossPane(t);
+    else if (S.tab === 'codex') drawCodexPane(t);
+    else if (S.tab === 'fx') drawFxPane(t);
+  }
+
+  window.__demo = {
+    state: function () {
+      return {
+        tab: S.tab, zone: S.zone, form: S.form, pose: S.pose, enemyIdx: S.enemyIdx, bossIdx: S.bossIdx, phase: S.phase,
+        codexSel: S.codexSel, locked: S.locked,
+        counts: { zones: SPR.ZONES.length, bosses: SPR.BOSSES.length, enemies: SPR.ENEMIES.length, codex: SPR.CODEX.length, upgrades: SPR.UPGRADES.length, forms: SPR.FORMS.length, fns: fns.length }
+      };
+    },
+    setTab: function (t) { S.tab = t; sync(); },
+    setZone: function (i) { S.zone = +i; sync(); },
+    setForm: function (f) { S.form = f; sync(); },
+    setPose: function (p) { S.pose = p; sync(); },
+    setEnemy: function (i) { S.enemyIdx = +i; sync(); },
+    setBoss: function (i) { S.bossIdx = +i; sync(); },
+    setPhase: function (p) { S.phase = +p; sync(); },
+    setCodex: function (id) { S.codexSel = id; sync(); },
+    setLocked: function (v) { S.locked = !!v; sync(); },
+    fns: fns
+  };
+  sync();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
