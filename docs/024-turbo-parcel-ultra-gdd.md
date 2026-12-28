@@ -75,10 +75,10 @@
 - **16:9 썸네일** `assets/images/ultra-024.png` (1280×720)
 - **🛠️ DEV 패널** (`?dev=1` 또는 우상단 🛠️): 구역 점프 4 · 보스 점프 4 · 무적 GOD · 무한 니트로 · 배속 0.5/1/2× · 크레딧 +5000 · 강화 전부 MAX · 도감 전부 해금 · 4구역 클리어 · 즉시 클리어 · 에셋 오버라이드 초기화 + **`window.__assetHooks` / `POINT_ASSET_SWAP`**
 - **계측 API**: `window.__game.state()`(screen·run·targets·drones·obstacles·boss·hud·geom·assets) · `startDistrict/clickDistrict/openHub/enterTitle/jump/toss/slide/setProgress/enterBoss/openHatch/setBossHp/forceWin/forceLose/snapToTarget/spawnDrone/buyUpgrade/dev` · `window.__gameReady`
-- **검증 결과 (Playwright 핵심 스모크 35/35 · 허브 로컬 9/9 · 라이브 대기)**:
+- **검증 결과 (Playwright 핵심 스모크 35/35 · 허브 로컬 9/9 · 라이브 10/10 PASS)**:
   - **모바일 390×800 (M01~M29)**: 부팅·타이틀(4구역/4보스/4강화/12도감/6키 20컷)·캔버스 애니메이션 · 타이틀 UI(배지·로고·버튼 3종·기록) · 타이틀→허브 구역 탭(4카드 1활성/3잠김·미니 캔버스) · 허브 4탭(강화 4·도감 12·연대기 6키+캐릭터 7인) · 스토리 프롤로그 4컷→다음×4→닫힘 · 구역1 진입(13옥상·창문 16·루트 3,382px·가로 넘침 0) · 점프→2단 파쿠르→착지 · 옥상 간격 추락(-14·콤보 리셋)→다음 옥상 재출발 · TOSS PERFECT 창문 배달(+200·콤보·니트로 25·도감 '일반 소포') · TOSS GOOD 배달(+100) · 창문 놓침 · 방해 드론 TOSS 격추 · NITRO SLIDE(니트로 35·1.55배 가속) · 슬라이드 장애물 돌파 · 장애물 피격(-12) · 보스 등장(브루트박스 140·보스 HUD) · 수취구 OPEN CRITICAL(140→119) · 닫힘 장갑(-2) · 3단 페이즈(66%→PHASE 2·33%→PHASE 3) · 보스 격파→결과(랭크·크레딧·클리어 저장·신기록) · 결과→허브(구역1 CLEAR·구역2 해금) · 구역2 카드→스토리 d2→건너뛰기→플레이 · 일시정지/재개·패배→다시 도전 · 새로고침 세이브 유지 · ?dev=1 DEV 패널(19버튼·GOD·무한 니트로·배속 2×·크레딧 +5000·강화 MAX·도감 12·4구역 클리어) · DEV 보스 점프(스카이바론 400)→즉시 클리어→결과 · 구역4 클리어→엔딩 오버레이 · POINT_ASSET_SWAP 코드 에셋 적용→리셋 · 가로 넘침 0
   - **라이브 데모 (M30)**: Sprites 라이브 데모 `__demo`(13장면 전환·모듈 메타 4구역/4보스/12도감/4강화)
   - **데스크톱 1280×800 (D01~D03)**: 캐비닛 좌우 사이드·HOW TO PLAY 6단계·구역1 TOSS PERFECT·가로 넘침 0
   - **전역 (G01~G02)**: 콘솔/페이지 오류 0 · 외부 네트워크 요청 0
   - **허브 로컬 9/9** (game-hub-site-024 `index.html`): [024] 게임 카드(100개)·썸네일 1280×720 · 플레이어 iframe 부팅·iframe 안 TOSS PERFECT · 연결 버튼(에셋 2·기획서) · GDD 뷰어 렌더 · 에셋 라이브 데모 iframe(13장면) · 에셋 탭 TurboParcelSprites 노출 · 오류 0 · 외부 요청 0
-  - **라이브 (redtreesun.github.io/point)**: 푸시 후 검증 예정
+  - **라이브 10/10** (redtreesun.github.io/point): game·sprites·demo·thumb·gdd·games/assets/docs.json HTTP 200 · 라이브 JSON(games 100·에셋 215·GDD 99, #024 등록·기존 항목 유지) · 게임 부팅(타이틀·geom 4/4/4/12/6키 20컷) · 구역1 TOSS PERFECT(니트로 25) · ?dev=1 DEV 19버튼 · 허브 페이지 [024] 카드·썸네일 1280×720 · 허브 플레이어 iframe 부팅 · 데모 13장면 · 오류 0 · 외부 도메인 요청 0
