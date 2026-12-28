@@ -67,5 +67,5 @@
 
 - Playwright 핵심 스모크 **20 / 20 PASS** (390×800 모바일 + 1280×800 데스크톱 + 스프라이트 데모 · 오류 0 · 외부 요청 0 · 가로 넘침 0) — `_tests/results_ultra_022_smoke.json`
 - 허브 로컬 검증(카드·썸네일 1280×720/플레이어 iframe/POINT_ASSET_SWAP/히스토리/기획서/데모/에셋 탭): **16 / 16 PASS** — `_tests/results_ultra_022_hub_local.json`
-- 라이브(redtreesun.github.io/point) 검증: (푸시 후 갱신)
+- 라이브(redtreesun.github.io/point) 검증: **8 / 8 PASS** — 게임 200 · 부팅/훅 · FORGE PERFECT×3→BLADE TEST(전설 명검!)→SLASH→PERFECT GUARD · 오류 0/4xx 0 · 허브 카드 · 데모 200 · 에셋 3종 200 · games.json 100슬롯 유지 — `_tests/results_ultra_022_live.json`
 - 라이브: https://redtreesun.github.io/point/games/022-ironhorn-forge-ultra.html
