@@ -1,0 +1,432 @@
+<!doctype html>
+<!--
+[038/레일 드리프트 ULTRA] 038 rail-drift
+[장르/조작] 열차 레이싱 / 드리프트(커브에서 좌우 드래그·A/D, 드리프트 버튼 또는 Space로 게이지 충전 후 해제 부스트) · 분기기(스냅)는 주행 중 좌우로 선택
+[스토리/장기] 3개 노선 구역 · 구역 끝 라이벌 열차 레이스 · 엔진·보일러·화물칸 성장 · 유물 4종 · 도감 · 엔딩 후 무한 모드
+[화풍/BGM] 일본 우키요에 목판(검은 키라인·세가이하 파도·판화 결) / 시티팝 × 와후 118 BPM (Web Audio 절차 생성, 음소거)
+[DEV/에셋] ?dev=1 또는 🛠️ 패널 · window.GameSprites / GameFX / GameSFX 분리 · __assetHooks + POINT_ASSET_SWAP
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>038 레일 드리프트 ULTRA</title>
+<style>
+html,body{margin:0;height:100%;background:#0a0b10;overflow:hidden;font-family:system-ui,-apple-system,sans-serif;color:#eee;}
+#frame{position:relative;width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#0a0b10;}
+@media (min-width:800px){#frame{width:1280px;height:800px;max-width:100vw;max-height:100vh;background:#14131a;}}
+#game{position:relative;height:100%;max-width:100%;aspect-ratio:390/800;}
+canvas{display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;}
+.ui{position:absolute;top:8px;width:40px;height:32px;border:2px solid #111;background:#f3e6c8;color:#111;border-radius:6px;font-size:16px;cursor:pointer;z-index:5;}
+#mute{right:8px}#dev{left:8px}
+#panel{position:absolute;left:8px;bottom:120px;width:200px;padding:8px;background:#f3e6c8ee;border:2px solid #111;border-radius:8px;display:none;z-index:6;font-size:12px;color:#111;}
+#panel.on{display:block}
+#panel button{margin:2px;padding:5px 6px;background:#fff;color:#111;border:1px solid #111;border-radius:4px;font-size:12px;}
+</style>
+</head>
+<body>
+<div id="frame">
+  <div id="game">
+    <canvas id="c" width="390" height="800"></canvas>
+    <button class="ui" id="dev" title="개발자 패널">🛠️</button>
+    <button class="ui" id="mute" title="음소거">🔊</button>
+    <div id="panel">
+      <div><b>DEV</b></div>
+      <div>노선: <button data-a="zone1">1</button><button data-a="zone2">2</button><button data-a="zone3">3</button><button data-a="endless">무한</button></div>
+      <div>즉시 라이벌: <button data-a="boss">라이벌</button></div>
+      <div>GOD: <button data-a="god">토글</button> <span id="godS">OFF</span></div>
+      <div>배속: <button data-a="s0.5">0.5×</button><button data-a="s1">1×</button><button data-a="s2">2×</button></div>
+      <div>재화: <button data-a="gold">골드 +500</button></div>
+      <div>전체 해금: <button data-a="unlock">도감/무한</button></div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+'use strict';
+const W=390,H=800;
+const cv=document.getElementById('c'), g=cv.getContext('2d');
+const KEY='point.038.rail-drift.v1';
+const ZONES=[{name:'해안 노선',len:1400,curve:60,col:['#f3c98b','#2f5d8a','#e8705a']},{name:'산악 노선',len:1800,curve:95,col:['#b7d7a8','#3e6b4f','#d98c52']},{name:'설원 노선',len:2200,curve:120,col:['#e6eef5','#4a5d80','#c24b6b']}];
+const RIVAL=[{name:'해풍 특급',spd:300},{name:'산악 쾌속',spd:340},{name:'설원 대장',spd:380}];
+const CODEX={rock:['낙석','레일 위 바위. 맞으면 속도가 크게 떨어진다.'],cow:['길잡이 소','느리게 길을 가로지른다. 피하거나 드리프트로 넘겨라.'],rival:['라이벌 열차','구역 끝에서 레이스를 건다. 앞서면 보너스.'],coin:['엽전','주우면 골드.'],rockB:['거대 낙석','큰 바위. 드리프트 부스트로 튕겨라.']};
+const RELICS=[{id:'boiler',name:'강철 보일러',desc:'최고 속도 +20',fx:s=>s.topspd+=20},{id:'grip',name:'레일 그립',desc:'조향 반응 +25%',fx:s=>s.grip*=1.25},{id:'cargo',name:'화물 보강',desc:'충돌 피해 -30%',fx:s=>s.armor*=0.7},{id:'lucky',name:'행운 부적',desc:'엽전 +50%',fx:s=>s.gold*=1.5}];
+
+let save={best:0,gold:0,engine:1,boiler:1,cargo:1,relic:[],codex:{},zone:1,cleared:false,endless:false};
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s)Object.assign(save,s);}catch(e){}}
+function sv(){try{localStorage.setItem(KEY,JSON.stringify(save));}catch(e){}}
+load();
+
+let scene='title',god=false,speed=1,muted=false,dev=false,runZone=1,endlessGo=false;
+let T=null,obs=[],coins=[],parts=[],msg='',msgT=0,shake=0,rel={},relicChoices=[],btns=[],ptrs={},keys={},lastT=performance.now(),rivalObj=null,scrollY=0;
+
+/* ---------- GameFX ---------- */
+const GameFX={
+  burst(x,y,col,n){for(let i=0;i<n;i++){const a=Math.random()*6.28,v=40+Math.random()*150;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:0.5,max:0.5,col});}},
+  shake(n){shake=Math.max(shake,n);},
+  update(dt){for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;if(p.life<=0)parts.splice(i,1);}},
+  draw(g){for(const p of parts){g.globalAlpha=Math.max(0,p.life/p.max);g.fillStyle=p.col;g.fillRect(p.x-2,p.y-2,4,4);}g.globalAlpha=1;}
+};
+
+/* ---------- GameSFX (shiti-pop x wahu, 118 BPM) ---------- */
+let AC=null,master=null,musicOn=false,nextT=0,sIdx=0,timer=null;
+const BPM=118,S16=60/BPM/4;
+const BASS=[50,0,0,53,0,0,55,0, 50,0,0,57,0,0,55,0, 48,0,0,50,0,0,53,0, 55,0,57,0,55,0,53,0];
+const CHORD=[[62,66,69],[60,64,67],[58,62,65],[62,66,69]];
+const LEAD=[74,0,71,0,69,0,66,0,74,0,76,0,78,0,76,0, 74,0,71,0,69,0,66,0,67,0,69,0,71,0,0,0];
+function mtof(m){return 440*Math.pow(2,(m-69)/12);}
+function ensureAC(){
+  if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=muted?0:0.42;master.connect(AC.destination);}catch(e){AC=null;return;}}
+  if(AC.state==='suspended')AC.resume();
+}
+function tone(f,t,d,type,vol,bend){
+  const o=AC.createOscillator(),gn=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
+  if(bend)o.frequency.exponentialRampToValueAtTime(f*bend,t+d*0.5);
+  gn.gain.setValueAtTime(0.0001,t);gn.gain.exponentialRampToValueAtTime(vol,t+0.01);gn.gain.exponentialRampToValueAtTime(0.0001,t+d);
+  o.connect(gn);gn.connect(master);o.start(t);o.stop(t+d+0.05);
+}
+function noise(t,d,vol,hp){
+  const len=Math.floor(AC.sampleRate*d),b=AC.createBuffer(1,len,AC.sampleRate),da=b.getChannelData(0);
+  for(let i=0;i<len;i++)da[i]=(Math.random()*2-1)*(1-i/len);
+  const s=AC.createBufferSource(),f=AC.createBiquadFilter(),gn=AC.createGain();
+  s.buffer=b;f.type='highpass';f.frequency.value=hp;gn.gain.value=vol;s.connect(f);f.connect(gn);gn.connect(master);s.start(t);
+}
+function schedule(step,t){
+  const s=step%32,bar=Math.floor(step/32)%4,ch=CHORD[bar];
+  if(BASS[s])tone(mtof(BASS[s]),t,S16*1.6,'triangle',0.2);
+  if(s%8===0)ch.forEach(m=>tone(mtof(m),t,S16*3,'sine',0.04,1.01));
+  if(s%4===0)noise(t,0.08,0.18,2000);
+  if(s%8===4)noise(t,0.12,0.22,1200);
+  if(s%2===0)tone(mtof(ch[0]+24),t,S16*0.6,'square',0.02);
+  if(LEAD[s]&&bar%2===1)tone(mtof(LEAD[s]),t,S16*1.2,'triangle',0.08,1.02);
+}
+function pump(){
+  if(!AC||!musicOn)return;
+  while(nextT<AC.currentTime+0.12){schedule(sIdx,nextT);nextT+=S16;sIdx++;}
+}
+function startMusic(){ensureAC();if(!AC||musicOn)return;musicOn=true;nextT=AC.currentTime+0.05;timer=setInterval(pump,25);}
+const GameSFX={
+  play(name){
+    if(!AC||muted)return;const t=AC.currentTime;
+    if(name==='coin')tone(1318,t,0.09,'triangle',0.12,1.5);
+    else if(name==='crash')noise(t,0.35,0.4,80);
+    else if(name==='drift')noise(t,0.18,0.12,2500);
+    else if(name==='boost')tone(440,t,0.25,'sawtooth',0.1,2);
+    else if(name==='click')tone(660,t,0.05,'triangle',0.1);
+  },
+  setMute(m){muted=m;if(master)master.gain.value=m?0:0.42;},
+  startBGM:startMusic
+};
+window.GameSFX=GameSFX;
+
+/* ---------- GameSprites (ukiyo-e woodblock) ---------- */
+const GameSprites={
+  bg(g,t,z){
+    const sky=g.createLinearGradient(0,0,0,H);
+    const pal=[['#f6d7a7','#d9825a'],['#c8e1d0','#4f7d6a'],['#e9f1f7','#7d93b6']][Math.min(2,z-1)];
+    sky.addColorStop(0,pal[0]);sky.addColorStop(1,pal[1]);g.fillStyle=sky;g.fillRect(0,0,W,H);
+    g.fillStyle='#fff3e0';g.beginPath();g.arc(300,140,46,0,6.3);g.fill();g.strokeStyle='#111';g.lineWidth=2;g.stroke();
+    g.fillStyle='rgba(20,20,40,.55)';
+    for(let i=0;i<4;i++){const y=520+i*40;g.beginPath();g.moveTo(0,y);for(let x=0;x<=W;x+=30){g.quadraticCurveTo(x+15,y-18,x+30,y);}g.lineTo(W,H);g.lineTo(0,H);g.fill();}
+    g.strokeStyle='#111';g.lineWidth=1;
+    for(let x=-20;x<W+40;x+=40){for(let y=t*30%40;y<H;y+=40){g.beginPath();g.arc(x+(Math.floor(y/40)%2)*20,y,18,Math.PI,0);g.stroke();}}
+  },
+  ground(g,x0,y0,L){
+    g.fillStyle='#5d4a3a';g.fillRect(0,0,W,H);
+  },
+  rail(g,pts,col){
+    g.save();g.strokeStyle='#111';g.lineWidth=14;g.lineJoin='round';
+    g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();
+    g.strokeStyle=col;g.lineWidth=8;g.stroke();
+    g.strokeStyle='#111';g.lineWidth=1.5;
+    g.restore();
+  },
+  train(g,x,y,col,lean,ghost){
+    g.save();g.translate(x,y);g.rotate(lean);
+    const gr=g.createLinearGradient(-20,0,20,0);gr.addColorStop(0,col);gr.addColorStop(1,'#2b1a12');
+    g.fillStyle=gr;g.strokeStyle='#111';g.lineWidth=3;
+    g.beginPath();g.roundRect(-18,-30,36,60,8);g.fill();g.stroke();
+    g.fillStyle='#f3e6c8';g.fillRect(-12,-22,24,10);
+    g.strokeStyle='#111';g.lineWidth=1.2;for(let i=-10;i<=10;i+=5){g.beginPath();g.moveTo(i,-10);g.lineTo(i,26);g.stroke();}
+    g.fillStyle='#ffd166';g.fillRect(-8,-34,16,6);g.strokeStyle='#111';g.strokeRect(-8,-34,16,6);
+    if(ghost){g.globalAlpha=0.4;g.fillStyle='#fff';g.fillRect(-18,-30,36,60);g.globalAlpha=1;}
+    g.restore();
+  },
+  rock(g,o){
+    g.save();g.translate(o.x,o.y);g.fillStyle='#8a7f72';g.strokeStyle='#111';g.lineWidth=2.5;
+    g.beginPath();g.moveTo(-o.r,0);g.lineTo(-o.r*0.5,-o.r*0.9);g.lineTo(o.r*0.4,-o.r);g.lineTo(o.r,-o.r*0.2);g.lineTo(o.r*0.6,o.r*0.8);g.lineTo(-o.r*0.6,o.r*0.9);g.closePath();g.fill();g.stroke();
+    g.fillStyle='#4a4238';g.beginPath();g.moveTo(-o.r*0.2,-o.r*0.1);g.lineTo(o.r*0.4,-o.r*0.5);g.lineTo(o.r*0.2,o.r*0.2);g.fill();
+    g.restore();
+  },
+  cow(g,o){
+    g.save();g.translate(o.x,o.y);g.fillStyle='#fff';g.strokeStyle='#111';g.lineWidth=2.5;
+    g.beginPath();g.ellipse(0,0,20,12,0,0,6.3);g.fill();g.stroke();
+    g.fillStyle='#111';g.beginPath();g.ellipse(-6,-2,5,4,0,0,6.3);g.fill();g.beginPath();g.ellipse(7,3,6,4,0,0,6.3);g.fill();
+    g.restore();
+  },
+  coin(g,c){
+    g.save();g.translate(c.x,c.y);g.rotate(c.t*3);g.fillStyle='#e8b04a';g.strokeStyle='#111';g.lineWidth=2;
+    g.beginPath();g.arc(0,0,8,0,6.3);g.fill();g.stroke();g.fillStyle='#111';g.fillRect(-1.5,-4,3,8);
+    g.restore();
+  }
+};
+window.GameSprites=GameSprites;
+window.GameFX=GameFX;
+const defaults={};
+for(const k of ['bg','ground','rail','train','rock','cow','coin'])defaults[k]=GameSprites[k];
+window.__assetHooks={
+  apply(o){o=o||{};for(const k in o){if(typeof o[k]==='function'&&k in defaults)GameSprites[k]=o[k];}},
+  reset(){for(const k in defaults)GameSprites[k]=defaults[k];},
+  summary(){return Object.keys(defaults).map(k=>k+(GameSprites[k]===defaults[k]?':default':':swapped'));}
+};
+window.addEventListener('message',e=>{if(e.data&&e.data.type==='POINT_ASSET_SWAP'){window.__assetHooks.apply(e.data.overrides||{});}});
+
+/* ---------- logic ---------- */
+function relicMods(){const s={topspd:0,grip:1,armor:1,gold:1};for(const id of save.relic){const r=RELICS.find(x=>x.id===id);if(r)r.fx(s);}return s;}
+// curve: lateral center of rail at distance d (in units along track)
+function railX(d,z){const c=ZONES[Math.min(2,z-1)].curve;return W/2+Math.sin(d*0.004)*c+Math.sin(d*0.0013+1)*c*0.5;}
+function newRun(z){
+  rel=relicMods();runZone=z||save.zone||1;
+  const Z=ZONES[Math.min(2,runZone-1)];
+  const topspd=(260+save.engine*14+rel.topspd)*(runZone>3?1+(runZone-3)*0.1:1);
+  T={d:0,spd:180,topspd,x:W/2,lane:0,drift:0,dgauge:0,boost:0,hp:100+save.cargo*10,maxhp:100+save.cargo*10,lap:0,inDrift:false,dash:0,finished:false,rivalD:0,rivalSpd:RIVAL[Math.min(2,runZone-1)].spd*(1+(runZone-3>0?(runZone-3)*0.1:0)),rivalOn:false,zoneLen:Z.len,steerT:0};
+  obs=[];coins=[];parts.length=0;rivalObj=null;
+  T.rivalSpd=T.topspd*(0.7+(runZone-1)*0.03);
+  scene='play';setMsg(Z.name+' 출발',2);
+}
+function setMsg(t,s){msg=t;msgT=s;}
+function discover(k){if(!save.codex[k]){save.codex[k]=true;sv();setMsg('도감 등록: '+CODEX[k][0],1.6);}}
+function spawnStuff(){
+  const z=runZone;
+  if(Math.random()<0.02+z*0.004){obs.push({x:0,off:(Math.random()-0.5)*120,y:-40,d:T.d+900,kind:Math.random()<0.6?'rock':'cow',r:14+Math.random()*6,hit:false,t:0});}
+  if(Math.random()<0.05){coins.push({x:0,off:(Math.random()-0.5)*120,y:-20,d:T.d+900,t:0,got:false});}
+}
+function playUpdate(dt){
+  T.steerT=Math.max(0,T.steerT-dt);
+  // steer input
+  let st=0;if(keys.KeyA||keys.ArrowLeft)st-=1;if(keys.KeyD||keys.ArrowRight)st+=1;
+  for(const id in ptrs){const q=ptrs[id];if(q.side==='L'){const dx=q.x-q.sx;st+=Math.max(-1,Math.min(1,dx/40));}}
+  st=Math.max(-1,Math.min(1,st));
+  const drift=!!(keys.Space||keys.ShiftLeft||keys.ShiftRight||(function(){for(const id in ptrs)if(ptrs[id].side==='R')return true;return false;})());
+  // speed
+  const accel=(T.spd<T.topspd?120:-30)+(T.boost>0?160:0);
+  T.spd=Math.max(90,Math.min(T.topspd+(T.boost>0?80:0),T.spd+accel*dt*speed));
+  if(T.boost>0)T.boost-=dt;
+  const rx=railX(T.d,runZone);
+  const curveAmt=Math.abs(railX(T.d+30,runZone)-railX(T.d,runZone))/30;
+  T.inDrift=drift&&curveAmt>0.2&&T.spd>160;
+  if(T.inDrift){T.dgauge=Math.min(100,T.dgauge+dt*40);}
+  else if(T.dgauge>0&&!drift){if(T.dgauge>30){T.boost=Math.min(2.2,T.dgauge/50);GameSFX.play('boost');setMsg('드리프트 부스트!',0.8);}T.dgauge=0;}
+  const grip=(relicMods().grip||1)*(T.inDrift?0.6:1);
+  T.x=Math.max(W*0.15,Math.min(W*0.85,T.x+st*280*grip*dt));
+  T.drift=st;
+  T.d+=T.spd*dt*speed;
+  T.trainX=T.x;
+  // rival
+  if(!T.rivalOn&&T.d>T.zoneLen*0.85){T.rivalOn=true;rivalObj={d:T.d-60,spd:T.rivalSpd,done:false};}
+  if(rivalObj&&!rivalObj.done){rivalObj.d+=rivalObj.spd*dt*speed;if(rivalObj.d>=T.zoneLen){rivalObj.done=true;}}
+  // spawn
+  if(Math.floor(T.d/70)!==Math.floor((T.d-T.spd*dt*speed)/70))spawnStuff();
+  // obstacles
+  for(let i=obs.length-1;i>=0;i--){const o=obs[i];o.t+=dt;
+    const dd=o.d-T.d;
+    o.y=H*0.6-dd*0.6;
+    o.x=railX(o.d,runZone)+o.off+(o.kind==='cow'?Math.sin(o.t*2)*30:0);
+    if(o.y>H+60||o.y<-120){if(o.y>H+60)obs.splice(i,1);continue;}
+    if(!o.hit&&Math.abs(o.y-H*0.82)<22&&Math.abs(o.x-T.x)<(o.r+24)*(relicMods().armor?1:1)){
+      o.hit=true;discover(o.kind);
+      if(!(T.inDrift&&o.kind==='rock'&&o.r<17)){
+        const dmg=(o.kind==='rock'?12:8)*(relicMods().armor||1);
+        window.__hit=(window.__hit||0)+1;if(!god)T.hp-=dmg;T.spd*=0.55;GameFX.shake(6);GameSFX.play('crash');GameFX.burst(o.x,o.y,'#fff',10);
+      }else{GameFX.burst(o.x,o.y,'#ffd166',14);}
+    }
+  }
+  for(let i=coins.length-1;i>=0;i--){const c=coins[i];c.t+=dt;c.y=H*0.6-(c.d-T.d)*0.6;
+    c.x=railX(c.d,runZone)+c.off;
+    if(!c.got&&Math.abs(c.y-H*0.82)<22&&Math.abs(c.x-T.x)<26){c.got=true;save.gold+=Math.round(1*(relicMods().gold||1));GameSFX.play('coin');GameFX.burst(c.x,c.y,'#e8b04a',6);}
+    if(c.y>H+40||c.got)coins.splice(i,1);}
+  if(T.hp<=0){T.hp=0;scene='over';save.best=Math.max(save.best,runZone);sv();GameSFX.play('crash');}
+  // rival race
+  if(rivalObj&&!rivalObj.hit&&T.d>=rivalObj.d+20){/* passed */}
+  // finish
+  if(T.d>=T.zoneLen&&scene==='play'){
+    const won=!(rivalObj&&rivalObj.done);
+    window.__race=won?'win':'lose';
+    if(won)setMsg('구역 클리어!',2);
+    save.gold+=won?40:15;
+    if(!save.cleared&&runZone>=3)save.cleared=true;
+    relicChoices=RELICS.filter(r=>!save.relic.includes(r.id)).sort(()=>Math.random()-0.5).slice(0,3);
+    runZone++;save.zone=runZone;sv();
+    scene=(runZone===4&&save.cleared&&!endlessGo)?'ending':'relic';
+    if(scene==='relic'&&!relicChoices.length)scene='shop';
+  }
+  if(T.d>=0){/* noop */}
+}
+function nextZoneShop(){scene='shop';}
+function startEndless(){endlessGo=true;save.endless=true;sv();runZone=Math.max(runZone,4);scene='shop';}
+
+/* ---------- drawing ---------- */
+function text(s,x,y,size,col,align){g.fillStyle=col||'#111';g.font='bold '+(size||14)+'px system-ui,sans-serif';g.textAlign=align||'left';g.fillText(s,x,y);}
+function button(x,y,w,h,label,fn,dim){
+  btns.push({x,y,w,h,fn});
+  g.fillStyle=dim?'#c9bda5':'#f3e6c8';g.strokeStyle='#111';g.lineWidth=2.5;
+  g.beginPath();g.roundRect(x,y,w,h,8);g.fill();g.stroke();
+  text(label,x+w/2,y+h/2+5,15,'#111','center');
+}
+function bar(x,y,w,h,v,max,col){g.fillStyle='#111';g.fillRect(x,y,w,h);g.fillStyle=col;g.fillRect(x+1,y+1,(w-2)*Math.max(0,Math.min(1,v/max)),h-2);}
+function drawPlay(){
+  const z=runZone;
+  GameSprites.bg(g,performance.now()/1000,z);
+  // rails: sample the curve over the visible range
+  const pts1=[],pts2=[],pts3=[];
+  for(let y=-20;y<=H+20;y+=20){const d=T.d+(H*0.6-y)/0.6;const cx=railX(d,z);pts1.push([cx-70,y]);pts2.push([cx,y]);pts3.push([cx+70,y]);}
+  GameSprites.rail(g,pts1,ZONES[Math.min(2,z-1)].col[0]);
+  GameSprites.rail(g,pts2,ZONES[Math.min(2,z-1)].col[1]);
+  GameSprites.rail(g,pts3,ZONES[Math.min(2,z-1)].col[2]);
+  for(const c of coins)if(!c.got)GameSprites.coin(g,c);
+  for(const o of obs){if(o.kind==='cow')GameSprites.cow(g,o);else GameSprites.rock(g,o);}
+  if(rivalObj){const ry=H*0.6-(rivalObj.d-T.d)*0.6;if(ry>-60&&ry<H+60)GameSprites.train(g,railX(rivalObj.d,z)+0,ry,'#c24b6b',0,false);}
+  const lean=T.drift*0.14;
+  GameSprites.train(g,T.x,H*0.82,T.inDrift?'#ffd166':'#8b4a2b',lean,T.inDrift);
+  GameFX.draw(g);
+  // HUD
+  bar(10,46,140,10,T.hp,T.maxhp,'#e8705a');text('차체',10,40,11,'#111');
+  bar(10,64,140,8,T.spd,T.topspd+80,'#4f7d6a');text('속도 '+Math.round(T.spd),10,86,11,'#111');
+  bar(10,96,140,8,T.dgauge,100,'#ffd166');text('드리프트 게이지',10,116,10,'#111');
+  text('골드 '+save.gold,W-12,58,13,'#111','right');
+  text(ZONES[Math.min(2,z-1)].name+(z>3?' (무한)':''),W/2,26,13,'#111','center');
+  const prog=Math.min(1,T.d/T.zoneLen);g.fillStyle='#111';g.fillRect(40,W*0+34,0,0);
+  bar(W/2-80,36,160,6,prog,1,'#2f5d8a');
+  if(msgT>0)text(msg,W/2,H/2-120,18,'#111','center');
+  // touch controls
+  for(const id in ptrs){const q=ptrs[id];g.strokeStyle='#11111166';g.lineWidth=2;g.beginPath();g.arc(q.sx,q.sy,30,0,6.3);g.stroke();g.beginPath();g.arc(q.x,q.y,8,0,6.3);g.fillStyle='#111a';g.fill();}
+  button(W-120,H-80,108,44,'드리프트',()=>{},true);
+  button(12,H-80,96,44,'일시정지',()=>{scene='pause';});
+}
+function drawTitle(){
+  drawBG();g.fillStyle='#14131ab0';g.fillRect(0,0,W,H);
+  g.fillStyle='#f3e6c8';g.fillRect(40,150,310,190);g.strokeStyle='#111';g.lineWidth=3;g.strokeRect(40,150,310,190);
+  text('레일 드리프트',W/2,200,30,'#111','center');
+  text('ULTRA',W/2,230,18,'#8b4a2b','center');
+  text('최고 구역 '+save.best+' · 골드 '+save.gold,W/2,266,13,'#333','center');
+  button(W/2-100,310,200,50,save.zone>1?'출발(이어서)':'출발',()=>{newRun(save.zone);});
+  button(W/2-100,376,200,46,'노선 도감',()=>{scene='codex';});
+  button(W/2-100,438,200,46,save.cleared?'무한 모드':'무한 모드 (엔딩 후)',()=>{if(save.cleared){endlessGo=true;newRun(Math.max(save.zone,4));}else setMsg('엔딩 이후 열립니다',1.6);},!save.cleared);
+  button(W/2-100,500,200,46,'기록 초기화',()=>{localStorage.removeItem(KEY);save={best:0,gold:0,engine:1,boiler:1,cargo:1,relic:[],codex:{},zone:1,cleared:false,endless:false};},true);
+  text('좌우 드래그 · A/D 조향 · 커브에서 드리프트 버튼/Space',W/2,620,12,'#333','center');
+  if(msgT>0)text(msg,W/2,700,14,'#111','center');
+}
+function drawBG(){GameSprites.bg(g,performance.now()/1000,runZone);}
+function drawShop(){
+  drawBG();g.fillStyle='#f3e6c8ee';g.fillRect(0,0,W,H);
+  text('정비소',W/2,80,26,'#111','center');
+  text('골드 '+save.gold,W/2,110,15,'#111','center');
+  const rows=[['엔진 Lv'+save.engine,'engine',10*save.engine],['보일러 Lv'+save.boiler,'boiler',12*save.boiler],['화물칸 Lv'+save.cargo,'cargo',10*save.cargo]];
+  rows.forEach((r,i)=>{const y=150+i*70;text(r[0],40,y+26,15,'#111');
+    button(230,y,120,40,'강화 '+r[2]+'G',()=>{if(save.gold<r[2]){setMsg('골드 부족',1.2);return;}save.gold-=r[2];save[r[1]]++;sv();GameSFX.play('coin');});});
+  text('보유 유물: '+(save.relic.map(id=>RELICS.find(r=>r.id===id).name).join(', ')||'없음'),40,400,12,'#333');
+  button(40,620,310,56,'다음 노선 출발',()=>{newRun(runZone);});
+  if(msgT>0)text(msg,W/2,700,14,'#111','center');
+}
+function drawRelic(){
+  drawBG();g.fillStyle='#f3e6c8ee';g.fillRect(0,0,W,H);
+  text('구역 통과! 유물 선택',W/2,100,22,'#111','center');
+  relicChoices.forEach((r,i)=>button(40,160+i*120,310,96,r.name+' — '+r.desc,()=>{save.relic.push(r.id);rel=relicMods();sv();setMsg('유물 획득: '+r.name,1.6);scene='shop';}));
+}
+function drawEnding(){
+  drawBG();g.fillStyle='#f3e6c8ee';g.fillRect(0,0,W,H);
+  text('세 노선을 모두 달렸다',W/2,200,24,'#111','center');
+  text('이제 끝없는 철도가 이어진다.',W/2,240,13,'#333','center');
+  button(W/2-110,300,220,50,'무한 모드 시작',()=>{startEndless();});
+  button(W/2-110,370,220,50,'제목으로',()=>{scene='title';});
+}
+function drawCodex(){
+  drawBG();g.fillStyle='#f3e6c8f0';g.fillRect(0,0,W,H);
+  text('노선 도감',W/2,80,24,'#111','center');
+  ['rock','cow','rival','coin','rockB'].forEach((k,i)=>{const y=120+i*88;g.fillStyle='#e6d6b4';g.fillRect(24,y,342,72);g.strokeStyle='#111';g.strokeRect(24,y,342,72);
+    const seen=!!(save.codex[k]||window.__codexAll);
+    text(seen?CODEX[k][0]:'???',40,y+28,16,seen?'#111':'#777');text(seen?CODEX[k][1]:'아직 만나지 못했다',40,y+52,12,'#333');});
+  button(W/2-80,640,160,46,'뒤로',()=>{scene='title';});
+}
+function drawPause(){
+  drawPlay();g.fillStyle='#0008';g.fillRect(0,0,W,H);
+  text('일시정지',W/2,320,26,'#fff','center');
+  button(W/2-100,360,200,46,'계속',()=>{scene='play';});
+  button(W/2-100,420,200,46,'저장 후 제목',()=>{save.zone=runZone;sv();scene='title';});
+}
+function drawOver(){
+  drawPlay();g.fillStyle='#000a';g.fillRect(0,0,W,H);
+  text('탈선!',W/2,320,30,'#ff6b7a','center');
+  text('구역 '+runZone+'에서 탈선. 골드는 유지된다.',W/2,350,13,'#eee','center');
+  button(W/2-100,380,200,46,'재출발 (구역 '+save.zone+')',()=>{newRun(save.zone);});
+  button(W/2-100,440,200,46,'제목으로',()=>{scene='title';});
+}
+
+/* ---------- loop ---------- */
+function frame(now){
+  const dt0=Math.min(0.05,(now-lastT)/1000);lastT=now;
+  const dt=dt0*speed;
+  if(msgT>0)msgT-=dt0;
+  if(shake>0)shake=Math.max(0,shake-dt0*30);
+  if(scene==='play'){playUpdate(dt);GameFX.update(dt);}else GameFX.update(dt0);
+  btns=[];
+  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);
+  const sx=shake?(Math.random()-0.5)*shake:0,sy=shake?(Math.random()-0.5)*shake:0;
+  g.save();g.translate(sx,sy);
+  if(scene==='play')drawPlay();
+  else if(scene==='title')drawTitle();
+  else if(scene==='shop')drawShop();
+  else if(scene==='relic')drawRelic();
+  else if(scene==='ending')drawEnding();
+  else if(scene==='codex')drawCodex();
+  else if(scene==='pause')drawPause();
+  else if(scene==='over')drawOver();
+  g.restore();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ---------- input ---------- */
+function pos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+cv.addEventListener('pointerdown',e=>{
+  ensureAC();GameSFX.startBGM&&GameSFX.startBGM();e.preventDefault();
+  const p=pos(e);
+  const b=btns.find(b=>p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h);
+  if(b){GameSFX.play('click');b.fn();return;}
+  ptrs[e.pointerId]={sx:p.x,sy:p.y,x:p.x,y:p.y,side:p.x<W/2?'L':'R'};
+  try{cv.setPointerCapture(e.pointerId);}catch(_){}
+});
+cv.addEventListener('pointermove',e=>{const q=ptrs[e.pointerId];if(!q)return;const p=pos(e);q.x=p.x;q.y=p.y;});
+const upH=e=>{delete ptrs[e.pointerId];};
+cv.addEventListener('pointerup',upH);cv.addEventListener('pointercancel',upH);
+window.addEventListener('keydown',e=>{
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();
+  ensureAC();GameSFX.startBGM&&GameSFX.startBGM();
+  keys[e.code]=true;
+  if((e.code==='KeyP'||e.code==='Escape')&&scene==='play')scene='pause';
+  else if((e.code==='KeyP'||e.code==='Escape')&&scene==='pause')scene='play';
+});
+window.addEventListener('keyup',e=>{keys[e.code]=false;});
+window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false;for(const k in ptrs)delete ptrs[k];});
+
+/* ---------- mute / dev ---------- */
+const muteBtn=document.getElementById('mute'),devBtn=document.getElementById('dev'),panelEl=document.getElementById('panel');
+muteBtn.addEventListener('click',()=>{ensureAC();muted=!muted;GameSFX.setMute(muted);muteBtn.textContent=muted?'🔇':'🔊';});
+devBtn.addEventListener('click',()=>{panelEl.classList.toggle('on');});
+dev=/[?&]dev=1/.test(location.search);
+if(dev)panelEl.classList.add('on');
+panelEl.addEventListener('click',e=>{
+  const a=e.target.dataset&&e.target.dataset.a;if(!a)return;
+  if(a==='zone1'||a==='zone2'||a==='zone3'){const z=+a[4];save.zone=z;sv();newRun(z);}
+  else if(a==='endless'){endlessGo=true;save.cleared=true;sv();newRun(4);}
+  else if(a==='boss'){if(scene==='play'&&T){T.d=T.zoneLen*0.9;}}
+  else if(a==='god'){god=!god;document.getElementById('godS').textContent=god?'ON':'OFF';}
+  else if(a==='s0.5')speed=0.5;else if(a==='s1')speed=1;else if(a==='s2')speed=2;
+  else if(a==='gold'){save.gold+=500;sv();}
+  else if(a==='unlock'){save.cleared=true;window.__codexAll=true;for(const k of ['rock','cow','rival','coin','rockB'])save.codex[k]=true;sv();}
+});
+window.__state=()=>({scene,zone:runZone,d:T?Math.round(T.d):null,hp:T?Math.round(T.hp):null,spd:T?Math.round(T.spd):null,obs:obs.length,rival:rivalObj?Math.round(rivalObj.d):null,race:window.__race||null,hit:window.__hit||0,boost:T?+T.boost.toFixed(2):null});
+})();
+</script>
+</body>
+</html>

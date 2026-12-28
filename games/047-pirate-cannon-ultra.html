@@ -1,0 +1,546 @@
+<!--
+[번호/제목] #047 해적 캐논 ULTRA
+[장르/조작] 해상 포격 슈터 RPG / 드래그로 포격 각도·세기 조준, 놓으면 발사 (바람 보정)
+[스토리/장기] 3개 항구 제패 · 웨이브 4단계 + 함대장 보스 · 해도 조각 12종 도감 · 엔딩 후 무한 항해
+[화풍/BGM] 고지도 해도 잉크·양피지 그림 / 시 샨티 × 메탈 144 BPM (Web Audio 절차 생성)
+[DEV/에셋] ?dev=1 또는 🛠️ 패널 · GameSprites / GameFX / GameSFX 분리 · __assetHooks + POINT_ASSET_SWAP
+-->
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>047 해적 캐논 ULTRA</title>
+<style>
+html,body{margin:0;height:100%;background:#0d0a06;overflow:hidden;font-family:system-ui,-apple-system,sans-serif;color:#f1e3bf;touch-action:none;user-select:none;-webkit-user-select:none}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#game{position:relative;overflow:hidden;background:#000;box-shadow:0 0 0 1px #3a2a16}
+canvas{display:block;position:absolute;left:0;top:0}
+#ui{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(18,12,4,.74);z-index:5}
+.pn{width:86%;max-width:330px;background:#2b1f10;border:2px solid #a8844a;border-radius:6px;padding:18px;text-align:center;box-shadow:0 0 30px #000}
+.pn h1{font-size:26px;margin:4px 0 6px;color:#ffd98a;letter-spacing:2px}
+.pn h2{font-size:18px;margin:4px 0;color:#ffd98a}
+.pn p{font-size:13px;line-height:1.5;margin:6px 0}
+.pn .sm{font-size:11px;opacity:.8}
+.pn .li{text-align:left;font-size:12px;line-height:1.6;max-height:300px;overflow:auto;margin:8px 0;background:#1a120a;padding:8px;border-radius:4px}
+.bt{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+button{font:inherit;background:#5a3a18;color:#ffeccb;border:1px solid #cfa25c;border-radius:5px;padding:10px;font-size:15px;cursor:pointer;touch-action:manipulation}
+button:active{background:#7d5224}
+#mute{position:absolute;right:6px;top:6px;z-index:9;width:38px;height:34px;padding:0;font-size:16px;background:rgba(0,0,0,.45);border:1px solid #6b4a2a}
+#devb{position:absolute;left:6px;bottom:6px;z-index:9;width:40px;height:34px;padding:0;font-size:16px;background:rgba(0,0,0,.45);border:1px solid #6b4a2a}
+#dev{position:absolute;left:6px;bottom:46px;z-index:10;width:230px;display:none;background:rgba(15,10,4,.94);border:1px solid #a8844a;border-radius:6px;padding:8px}
+#dev button{font-size:12px;padding:6px;margin:2px;width:calc(50% - 6px)}
+#dev .t{font-size:11px;color:#ffd98a;margin-bottom:4px}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="game">
+    <canvas id="c"></canvas>
+    <div id="ui"></div>
+    <button id="mute" title="음소거">🔊</button>
+    <button id="devb" title="개발자 패널">🛠️</button>
+    <div id="dev"></div>
+  </div>
+</div>
+<script>
+(function(){
+'use strict';
+const W = 390, H = 800, SLUG = 'pirate-cannon', KEY = 'point.047.' + SLUG + '.v1';
+const cv = document.getElementById('c'), ui = document.getElementById('ui'), gameEl = document.getElementById('game');
+const muteBtn = document.getElementById('mute'), devBtn = document.getElementById('devb'), devPanel = document.getElementById('dev');
+const ctx = cv.getContext('2d');
+let S = 1, DPR = 1;
+const GROUND = 600, GRAV = 260, CANNON = { x: 70, y: 590 };
+const CH_NAMES = ['', '북부 항구', '사략선의 만', '폭풍 해협'];
+const BOSS_NAMES = ['', '검은 깃발 로드', '철갈고리 선장', '해골 제독'];
+const CHARTS = ['북극 해역 지도','산호 암초 해도','검은 섬의 등고선','보물 상자 좌표','폭풍 경보 해도','유령선 항로','용의 이빨 암초','나침반 장미','잃어버린 항구','별의 항해표','해적왕의 지도','바다 괴물 스케치'];
+const P = { ch:1, wave:1, hp:100, maxHp:100, gold:0, up:{pow:0,reload:0,hull:0,wind:0}, charts:[], endless:false };
+const G = { t:0, state:'title', aimA:0.6, aimP:300, dragging:false, reloadT:0, balls:[], enemies:[], queue:0, spawnT:0, boss:null,
+  parts:[], msg:'', msgT:0, shake:0, flash:0, wind:0, god:false, speed:1, keys:{}, ripple:0 };
+const rnd = (a,b) => a + Math.random()*(b-a);
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const lvl = () => P.ch - 1;
+const chName = () => P.ch > 3 ? '무한 항해 ' + P.ch : CH_NAMES[P.ch];
+const bossName = () => P.ch > 3 ? '무한 함대장 ' + P.ch : BOSS_NAMES[P.ch];
+const reloadTime = () => Math.max(0.35, 1.2 - P.up.reload*0.15);
+const windK = () => 1 - P.up.wind*0.12;
+
+/* ---------- Sprites ---------- */
+const overrides = {};
+const GameSprites = {
+  chart(c, t, pal){
+    const g = c.createLinearGradient(0,0,0,H);
+    g.addColorStop(0, pal.sky0); g.addColorStop(0.5, pal.sky1); g.addColorStop(0.62, pal.sea0); g.addColorStop(1, pal.sea1);
+    c.fillStyle = g; c.fillRect(0,0,W,H);
+    c.strokeStyle = 'rgba(60,40,18,0.35)'; c.lineWidth = 1;
+    for (let y=GROUND-120; y<H; y+=18){ c.beginPath(); for (let x=0;x<=W;x+=12){ const yy = y + Math.sin(x*0.05 + t*1.4 + y*0.1)*2; x ? c.lineTo(x,yy) : c.moveTo(x,yy); } c.stroke(); }
+    c.strokeStyle = 'rgba(70,45,20,0.45)'; c.lineWidth = 1.2;
+    for (let i=0;i<10;i++){ const cx = 30 + i*45, cy = 40 + (i%3)*12; c.beginPath(); c.moveTo(cx,cy); c.bezierCurveTo(cx+10,cy-14,cx+26,cy-6,cx+30,cy+4); c.stroke(); }
+    c.strokeStyle = 'rgba(70,45,20,0.25)'; c.setLineDash([3,5]);
+    for (let i=0;i<4;i++){ c.beginPath(); c.moveTo(0,130+i*60); c.quadraticCurveTo(195,110+i*60+Math.sin(t+i)*6,W,140+i*60); c.stroke(); }
+    c.setLineDash([]);
+    GameSprites.compass(c, 330, 170, 34);
+  },
+  compass(c, x, y, r){
+    c.save(); c.translate(x,y); c.strokeStyle = 'rgba(90,55,20,0.7)'; c.lineWidth = 1.2;
+    c.beginPath(); c.arc(0,0,r,0,Math.PI*2); c.stroke(); c.beginPath(); c.arc(0,0,r*0.7,0,Math.PI*2); c.stroke();
+    for (let i=0;i<8;i++){ c.rotate(Math.PI/4); c.beginPath(); c.moveTo(0,0); c.lineTo(0,-r*(i%2?0.7:1)); c.stroke(); }
+    c.fillStyle = '#7a3e1c'; c.font = 'bold 11px serif'; c.textAlign = 'center'; c.fillText('N', 0, -r-4);
+    c.restore();
+  },
+  ship(c, x, y, w, hp, maxHp, dir, boss, sinkK){
+    if (overrides.ship) return overrides.ship(c,x,y,w,hp,maxHp,dir,boss,sinkK);
+    c.save(); c.translate(x, y); c.scale(dir, 1);
+    c.globalAlpha = Math.max(0, 1 - sinkK); c.translate(0, sinkK*80); c.rotate(sinkK*0.6*dir);
+    const h = boss ? 60 : 42;
+    c.fillStyle = '#e9d6a6'; c.strokeStyle = '#2a1d10'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(-w/2,-h*0.45); c.lineTo(w/2,-h*0.45); c.lineTo(w/2-10,0); c.lineTo(-w/2+12,0); c.closePath(); c.fill(); c.stroke();
+    c.save(); c.clip(); c.strokeStyle = 'rgba(42,29,16,0.45)'; c.lineWidth = 1;
+    for (let i=-w/2;i<w/2;i+=5){ c.beginPath(); c.moveTo(i,-h*0.45); c.lineTo(i-6,0); c.stroke(); } c.restore();
+    c.strokeStyle = '#2a1d10'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(0,-h*0.45); c.lineTo(0,-h*(boss?1.2:0.95)); c.stroke();
+    c.fillStyle = 'rgba(245,235,210,0.95)';
+    c.beginPath(); c.moveTo(-2,-h*0.42); c.lineTo(-w*0.35,-h*0.9); c.lineTo(-w*0.35,-h*0.42); c.closePath(); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(2,-h*0.42); c.lineTo(w*0.3,-h*0.8); c.lineTo(w*0.3,-h*0.42); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = boss ? '#2a1d10' : '#8a2a1a';
+    c.beginPath(); c.moveTo(0,-h*(boss?1.2:0.95)); c.lineTo(10,-h*(boss?1.2:0.95)+6); c.lineTo(0,-h*(boss?1.2:0.95)+12); c.fill();
+    c.fillStyle = '#2a1d10'; c.fillRect(-w*0.3, -h*0.45-4, 5, 4); c.fillRect(w*0.2, -h*0.45-4, 5, 4);
+    c.restore();
+    const bw = w*0.8, bx = x - bw/2, by = y - h - 16;
+    c.fillStyle = 'rgba(30,18,8,0.7)'; c.fillRect(bx, by, bw, 4);
+    c.fillStyle = '#c63e1c'; c.fillRect(bx, by, bw*Math.max(0,hp/maxHp), 4);
+  },
+  player(c, hp, maxHp){
+    if (overrides.player) return overrides.player(c, hp, maxHp);
+    const x = CANNON.x, y = CANNON.y;
+    c.save(); c.translate(x, y);
+    c.fillStyle = '#c9a36a'; c.strokeStyle = '#2a1d10'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(-44,-12); c.lineTo(44,-12); c.lineTo(34,6); c.lineTo(-34,6); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#2a1d10'; c.fillRect(-2,-62,3,50);
+    c.fillStyle = 'rgba(245,235,210,0.9)'; c.beginPath(); c.moveTo(0,-58); c.lineTo(28,-44); c.lineTo(0,-30); c.closePath(); c.fill(); c.stroke();
+    c.restore();
+    c.fillStyle = '#2a1d10'; c.save(); c.translate(CANNON.x, CANNON.y - 10); c.rotate(-G.aimA);
+    c.fillRect(0,-5,36,10); c.restore();
+    c.fillStyle = '#6b4a2a'; c.beginPath(); c.arc(CANNON.x, CANNON.y-10, 8, 0, Math.PI*2); c.fill();
+    c.fillStyle = '#c63e1c'; c.fillRect(CANNON.x-40, CANNON.y+12, 80*Math.max(0,hp/maxHp), 4);
+  },
+  ball(c, x, y, enemy){
+    if (overrides.ball) return overrides.ball(c,x,y,enemy);
+    c.fillStyle = enemy ? '#5a4a3a' : '#1e1408'; c.beginPath(); c.arc(x, y, enemy ? 4 : 4.5, 0, Math.PI*2); c.fill();
+    c.strokeStyle = 'rgba(42,29,16,0.4)'; c.lineWidth = 1; c.beginPath(); c.arc(x,y,7,0,Math.PI*2); c.stroke();
+  },
+  trajectory(c, pts){
+    c.setLineDash([2,4]); c.strokeStyle = 'rgba(90,40,20,0.8)'; c.lineWidth = 1.5; c.beginPath();
+    pts.forEach((p,i) => i ? c.lineTo(p.x,p.y) : c.moveTo(p.x,p.y)); c.stroke(); c.setLineDash([]);
+  },
+  wind(c, w){
+    const x = 195, y = 60, len = w * 0.6;
+    c.strokeStyle = '#2a1d10'; c.lineWidth = 2; c.beginPath(); c.moveTo(x-40,y); c.lineTo(x+40,y); c.stroke();
+    c.beginPath(); c.moveTo(x+40*Math.sign(len||1), y); c.lineTo(x+40*Math.sign(len||1)-6*Math.sign(len||1), y-4); c.lineTo(x+40*Math.sign(len||1)-6*Math.sign(len||1), y+4); c.fill();
+    c.fillStyle = '#2a1d10'; c.font = '11px serif'; c.textAlign = 'center'; c.fillText('바람 ' + (w>0?'→ ':'← ') + Math.abs(Math.round(w)), x, y-8);
+  }
+};
+const GameFX = {
+  splash(x, y, n){ for (let i=0;i<n;i++) G.parts.push({x, y, vx: rnd(-70,70), vy: rnd(-180,-60), life: rnd(0.4,0.8), max:0.8, col:'#3a4a58'}); G.ripple = 0.4; },
+  burst(x, y, n, col){ for (let i=0;i<n;i++) G.parts.push({x, y, vx: rnd(-120,120), vy: rnd(-140,40), life: rnd(0.3,0.6), max:0.6, col}); },
+  update(dt){ for (const p of G.parts){ p.life -= dt; p.x += p.vx*dt; p.y += p.vy*dt; p.vy += 300*dt; } G.parts = G.parts.filter(p => p.life > 0); if (G.ripple > 0) G.ripple -= dt; },
+  draw(c){ for (const p of G.parts){ c.globalAlpha = Math.max(0, p.life/p.max); c.fillStyle = p.col; c.fillRect(p.x, p.y, 3, 3); } c.globalAlpha = 1; },
+  post(c){
+    const v = c.createRadialGradient(W/2,H/2,160,W/2,H/2,480);
+    v.addColorStop(0,'rgba(0,0,0,0)'); v.addColorStop(1,'rgba(40,24,6,0.55)');
+    c.fillStyle = v; c.fillRect(0,0,W,H);
+    c.fillStyle = 'rgba(160,110,40,0.10)'; c.fillRect(0,0,W,H);
+    if (G.flash > 0){ c.fillStyle = 'rgba(255,240,200,' + Math.min(0.5, G.flash) + ')'; c.fillRect(0,0,W,H); }
+  }
+};
+
+/* ---------- Audio: shanty × metal, 144 BPM ---------- */
+let AC = null, master = null, nextT = 0, step = 0, muted = false, noiseBuf = null;
+const mtof = m => 440 * Math.pow(2, (m-69)/12);
+const MEL = [52,0,55,0,59,0,57,0, 55,0,52,0,50,0,52,0];
+const BAS = [40,40,0,40, 40,0,43,0, 38,38,0,38, 36,0,40,0];
+function note(f, t, dur, vol, type, lp){
+  const o = AC.createOscillator(), g = AC.createGain(), fl = AC.createBiquadFilter();
+  o.type = type; o.frequency.value = f; fl.type = 'lowpass'; fl.frequency.value = lp || 2200;
+  g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.0008, t+dur);
+  o.connect(fl).connect(g).connect(master); o.start(t); o.stop(t+dur+0.05);
+}
+function kick(t){ const o = AC.createOscillator(), g = AC.createGain(); o.frequency.setValueAtTime(110,t); o.frequency.exponentialRampToValueAtTime(38,t+0.12);
+  g.gain.setValueAtTime(0.7,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.18); o.connect(g).connect(master); o.start(t); o.stop(t+0.2); }
+function snare(t){ if (!noiseBuf) return; const s = AC.createBufferSource(), h = AC.createBiquadFilter(), g = AC.createGain();
+  s.buffer = noiseBuf; h.type = 'highpass'; h.frequency.value = 1500; g.gain.setValueAtTime(0.35,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.14);
+  s.connect(h).connect(g).connect(master); s.start(t, 0.1); s.stop(t+0.15); }
+function schedule(){
+  if (!AC) return;
+  const eighth = 60/144/2;
+  while (nextT < AC.currentTime + 0.15){
+    const s = step % 16;
+    if (MEL[s]) note(mtof(MEL[s]), nextT, eighth*1.6, 0.07, 'sawtooth', 2600);
+    if (BAS[s]) note(mtof(BAS[s]), nextT, eighth*0.8, 0.16, 'square', 700);
+    if (s % 8 === 0 || s === 10) kick(nextT);
+    if (s === 4 || s === 12) snare(nextT);
+    nextT += eighth; step++;
+  }
+}
+const GameSFX = {
+  init(){
+    if (AC) return;
+    try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){ return; }
+    master = AC.createGain(); master.gain.value = muted ? 0 : 0.5; master.connect(AC.destination);
+    const len = AC.sampleRate * 0.5; noiseBuf = AC.createBuffer(1, len, AC.sampleRate); const d = noiseBuf.getChannelData(0);
+    for (let i=0;i<len;i++) d[i] = Math.random()*2-1;
+    nextT = AC.currentTime + 0.1; setInterval(schedule, 25);
+  },
+  tone(f, dur, vol, type){ if (!AC) return; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.type = type||'square'; o.frequency.setValueAtTime(f,t); o.frequency.exponentialRampToValueAtTime(f*0.5, t+dur); g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.001,t+dur); o.connect(g).connect(master); o.start(t); o.stop(t+dur+0.02); },
+  boom(){ if (!AC || !noiseBuf) return; const t = AC.currentTime, s = AC.createBufferSource(), fl = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = noiseBuf; fl.type = 'lowpass'; fl.frequency.value = 500; g.gain.setValueAtTime(0.8,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.5); s.connect(fl).connect(g).connect(master); s.start(t); },
+  fire(){ this.boom(); this.tone(140, 0.2, 0.2, 'sawtooth'); },
+  hit(){ this.tone(320, 0.15, 0.15, 'square'); },
+  hurt(){ this.tone(90, 0.35, 0.3, 'sawtooth'); },
+  click(){ this.tone(660, 0.05, 0.1, 'square'); },
+  relic(){ this.tone(523, 0.12, 0.15, 'triangle'); setTimeout(() => this.tone(784, 0.2, 0.15, 'triangle'), 120); }
+};
+window.GameSprites = GameSprites; window.GameFX = GameFX; window.GameSFX = GameSFX;
+
+/* ---------- Save ---------- */
+function saveGame(){ try { localStorage.setItem(KEY, JSON.stringify({ v:1, P })); } catch(e){} }
+function loadGame(){ try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.P) Object.assign(P, d.P); return !!(d && d.P); } catch(e){ return false; } }
+function hasSave(){ try { return localStorage.getItem(KEY) !== null; } catch(e){ return false; } }
+
+/* ---------- Logic ---------- */
+function resetP(){ P.ch=1; P.wave=1; P.hp=P.maxHp=100; P.gold=0; P.up={pow:0,reload:0,hull:0,wind:0}; P.charts=[]; P.endless=false; }
+function showMsg(s){ G.msg = s; G.msgT = 2.2; }
+function randomWind(){ G.wind = rnd(-50, 50) * (1 + lvl()*0.15); }
+function startWave(){
+  G.balls = []; G.enemies = []; G.boss = null; G.parts = []; G.reloadT = 0;
+  randomWind();
+  if (P.wave >= 4){
+    const hp = 260 + 90*lvl() + (P.ch>3 ? (P.ch-3)*160 : 0);
+    G.boss = mkShip(true, hp, 2.2, 240, 0);
+    G.queue = 0;
+  } else {
+    G.queue = 2 + P.wave + lvl();
+    G.spawnT = 0.6;
+  }
+  G.state = 'play';
+  showMsg(chName() + (P.wave >= 4 ? ' · 함대장 출현' : ' · 웨이브 ' + P.wave + '/3'));
+  saveGame();
+}
+function mkShip(boss, hp, _k, tx, delay){
+  return { boss, name: boss ? bossName() : '', x: 430, y: GROUND, w: boss ? 110 : 70, hp, maxHp: hp, tx: tx || rnd(230, 320),
+    st: 'enter', fireT: rnd(1.2, 2.2), sinkT: 0, dir: -1, delay: delay||0 };
+}
+function spawnShip(){
+  const kinds = [[60,70],[110,95],[180,120]];
+  const k = kinds[Math.min(2, Math.random()*(1+ (P.wave-1)*0.6 +lvl()*0.4)|0)];
+  const hp = Math.round(k[0]*(1 + lvl()*0.25));
+  G.enemies.push(mkShip(false, hp, 0, rnd(210,320)));
+  G.enemies[G.enemies.length-1].w = k[1];
+  G.queue--;
+}
+function enemyFire(e){
+  // lob toward player hull
+  const sx = e.x - 20, sy = GROUND - 40, tx = CANNON.x + rnd(-10,10), ty = GROUND + 8;
+  const T = 1.6 + rnd(0,0.4) + (e.boss ? 0.2 : 0);
+  const vx = (tx - sx)/T, vy = (ty - sy - 0.5*GRAV*T*T)/T;
+  G.balls.push({ en:true, x:sx, y:sy, vx, vy, dmg: (e.boss ? 14 : 8) + lvl()*2, life: 6 });
+  GameSFX.fire();
+}
+function update(dt){
+  G.t += dt;
+  if (G.msgT > 0) G.msgT -= dt;
+  if (G.shake > 0) G.shake -= dt;
+  if (G.flash > 0) G.flash -= dt;
+  GameFX.update(dt);
+  if (G.state !== 'play') return;
+  const sp = dt * G.speed;
+  G.reloadT = Math.max(0, G.reloadT - sp);
+  if (G.keys.left) G.aimA = clamp(G.aimA + 1.1*sp, 0.08, 1.45);
+  if (G.keys.right) G.aimA = clamp(G.aimA - 1.1*sp, 0.08, 1.45);
+  if (G.keys.up) G.aimP = clamp(G.aimP + 260*sp, 180, 540);
+  if (G.keys.down) G.aimP = clamp(G.aimP - 260*sp, 180, 540);
+  // spawn
+  if (G.boss === null && G.queue > 0){
+    G.spawnT -= sp;
+    const alive = G.enemies.filter(e => e.st !== 'sink').length;
+    if (alive < 3 && G.spawnT <= 0){ spawnShip(); G.spawnT = rnd(1.0, 1.8); }
+  }
+  // enemies
+  for (const e of G.enemies.concat(G.boss ? [G.boss] : [])){
+    if (e.st === 'sink'){ e.sinkT += sp; continue; }
+    if (e.delay > 0){ e.delay -= sp; continue; }
+    if (e.st === 'enter'){ e.x += (e.tx - e.x) * Math.min(1, 1.4*sp); if (Math.abs(e.x - e.tx) < 2){ e.x = e.tx; e.st = 'fight'; } }
+    if (e.st === 'fight'){ e.fireT -= sp; if (e.fireT <= 0){ enemyFire(e); e.fireT = e.boss ? rnd(1.6,2.2) : rnd(2.4,3.4) - lvl()*0.2; } }
+  }
+  // balls
+  for (const b of G.balls){
+    b.life -= sp;
+    b.vx += (b.en ? 0 : G.wind * 0.9 * windK()) * sp;
+    b.vy += GRAV * sp;
+    b.x += b.vx * sp; b.y += b.vy * sp;
+    if (!b.en){ // player shots hit enemies
+      for (const e of G.enemies.concat(G.boss ? [G.boss] : [])){
+        if (e.st === 'sink' || e.st === 'enter' && false) continue;
+        if (e.delay > 0) continue;
+        if (b.x > e.x - e.w/2 && b.x < e.x + e.w/2 && b.y > GROUND - (e.boss?80:52) && b.y < GROUND + 4){
+          damageShip(e, (14 + P.up.pow*4 + lvl()*3) * 1);
+          b.life = 0; break;
+        }
+      }
+      if (b.life > 0 && b.y >= GROUND){ GameFX.splash(b.x, GROUND, 10); b.life = 0; GameSFX.hit(); }
+    } else {
+      if (b.y >= GROUND - 6){
+        if (b.x > CANNON.x - 40 && b.x < CANNON.x + 40) hurtPlayer(b.dmg);
+        GameFX.splash(b.x, GROUND, 10); b.life = 0;
+      }
+    }
+    if (b.y > H + 40 || b.x < -40 || b.x > W + 40) b.life = 0;
+  }
+  G.balls = G.balls.filter(b => b.life > 0);
+  G.enemies = G.enemies.filter(e => e.st !== 'sink' || e.sinkT < 1.2);
+  if (G.boss === null && G.queue <= 0 && G.enemies.filter(e => e.st !== 'sink').length === 0 && G.state === 'play') onWaveClear();
+  if (G.boss && G.boss.st === 'sink' && G.boss.sinkT >= 1.2) onBossDown();
+}
+function damageShip(e, d){
+  if (e.st === 'sink') return;
+  d = Math.round(d); e.hp -= d; GameSFX.hit(); GameFX.burst(e.x, GROUND - 30, 8, '#8a2a1a');
+  if (e.hp <= 0){ e.st = 'sink'; e.sinkT = 0; GameFX.splash(e.x, GROUND, 24); if (!e.boss) P.gold += Math.round((20 + lvl()*8) * (1 + 0.03*P.charts.length)); }
+}
+function hurtPlayer(d){
+  if (G.god || P.god) return;
+  P.hp = Math.max(0, P.hp - d); G.shake = 0.25; G.flash = 0.2; GameSFX.hurt();
+  if (P.hp <= 0) gameOver();
+}
+function fire(){
+  if (G.state !== 'play' || G.reloadT > 0) return;
+  G.reloadT = reloadTime();
+  const p = P.up.pow;
+  const pw = G.aimP * (1 + p*0.05);
+  const vx = Math.cos(G.aimA) * pw, vy = -Math.sin(G.aimA) * pw;
+  G.balls.push({ en:false, x: CANNON.x + Math.cos(G.aimA)*36, y: CANNON.y - 10 - Math.sin(G.aimA)*36, vx, vy, life: 6 });
+  GameSFX.fire(); G.shake = 0.08; GameFX.burst(CANNON.x+30, CANNON.y-20, 6, '#6b4a2a');
+  saveGame();
+}
+function trajectory(){
+  const pts = []; const pw = G.aimP * (1 + P.up.pow*0.05);
+  let x = CANNON.x + Math.cos(G.aimA)*36, y = CANNON.y - 10 - Math.sin(G.aimA)*36;
+  let vx = Math.cos(G.aimA)*pw, vy = -Math.sin(G.aimA)*pw;
+  for (let i=0;i<60;i++){ vx += G.wind*0.9*windK()*0.03; vy += GRAV*0.03; x += vx*0.03; y += vy*0.03; if (y > GROUND) break; if (i%2===0) pts.push({x,y}); }
+  return pts;
+}
+function onWaveClear(){
+  G.state = 'between';
+  const before = P.gold; P.gold += 50 + lvl()*15;
+  let rel = Math.random() < 0.6 ? foundChart() : '';
+  P.wave += 1; saveGame();
+  showMsg('웨이브 클리어 +' + (P.gold - before) + 'G ' + rel);
+  setTimeout(() => { if (G.state === 'between'){ startWave(); } }, 1800);
+}
+function foundChart(){
+  const c = []; for (let i=0;i<CHARTS.length;i++) if (!P.charts.includes(i)) c.push(i);
+  if (!c.length){ P.gold += 200; return ''; }
+  const i = c[Math.random()*c.length|0]; P.charts.push(i); GameSFX.relic();
+  return '[해도] ' + CHARTS[i];
+}
+function onBossDown(){
+  if (G.state === 'between') return;
+  G.state = 'between'; G.boss = null;
+  P.gold += 160 + lvl()*50;
+  const rel = foundChart();
+  saveGame();
+  const cleared = P.ch;
+  setTimeout(() => {
+    P.ch += 1; P.wave = 1; if (P.ch > 3) P.endless = true; saveGame();
+    shopScreen(cleared + '항구 제압!' + (rel ? '<p>' + rel + '</p>' : ''));
+  }, 900);
+}
+function gameOver(){
+  G.state = 'over'; P.hp = 0; saveGame();
+  panel('<h2>배가 침몰했다</h2><p>' + chName() + ' 해역에서 침몰. 골드와 강화는 유지된다.</p>', [
+    { t:'다시 출항', fn: () => { P.hp = P.maxHp; saveGame(); closePanel(); startWave(); } },
+    { t:'상점', fn: () => shopScreen('') },
+    { t:'제목으로', fn: titleScreen }
+  ]);
+}
+
+/* ---------- Screens ---------- */
+function panel(html, btns){
+  ui.innerHTML = '<div class="pn">' + html + '<div class="bt"></div></div>';
+  const bt = ui.querySelector('.bt');
+  for (const b of btns){ const el = document.createElement('button'); el.textContent = b.t; el.onclick = () => { ensureAudio(); GameSFX.click(); b.fn(); }; bt.appendChild(el); }
+  ui.style.display = 'flex';
+}
+function closePanel(){ ui.style.display = 'none'; ui.innerHTML = ''; }
+function titleScreen(){
+  G.state = 'title';
+  const cont = hasSave() && P.hp > 0;
+  panel('<h1>해적 캐논</h1><p>ULTRA · 해상 포격 슈터 RPG</p>' +
+    '<p class="sm">화면을 끌어서 포신 각도와 화약 세기를 잡고 놓으면 발사. 바람을 읽어라.</p>' +
+    '<p class="sm">키보드: 좌우 각도, 상하 세기, 스페이스 발사.</p>',
+    [].concat(cont ? [{ t:'이어하기', fn: () => { closePanel(); startWave(); } }] : [])
+      .concat([{ t:'새로 시작', fn: () => { resetP(); saveGame(); closePanel(); startWave(); } },
+               { t:'해도 도감', fn: chartScreen }]));
+}
+function shopScreen(prefix){
+  G.state = 'shop';
+  const row = (k, name) => '<div>' + name + ' Lv' + P.up[k] + ' <small>(' + (P.up[k]>=5 ? 'MAX' : (40*(P.up[k]+1)) + 'G') + ')</small></div>';
+  panel((prefix ? '<h2>' + prefix + '</h2>' : '') + '<h2>보급 상점</h2><p class="sm">보유 골드 ' + P.gold + 'G</p>' +
+    '<div class="li">' + row('pow','화약 세기') + row('reload','장전 속도') + row('hull','선체 (+25)') + row('wind','바람 보정') + '</div>',
+    [{ t:'구입: 화약 세기', fn: () => buy('pow') }, { t:'구입: 장전 속도', fn: () => buy('reload') },
+     { t:'구입: 선체 보강', fn: () => buy('hull') }, { t:'구입: 바람 보정', fn: () => buy('wind') },
+     { t:'다음 항구로 출항', fn: () => { P.hp = P.maxHp; saveGame(); closePanel(); startWave(); } }]);
+}
+function buy(k){
+  if (P.up[k] >= 5){ showMsg('최대 레벨'); return; }
+  const c = 40*(P.up[k]+1);
+  if (P.gold < c){ showMsg('골드 부족'); return; }
+  P.gold -= c; P.up[k]++; if (k === 'hull'){ P.maxHp += 25; P.hp = P.maxHp; }
+  saveGame(); shopScreen('');
+}
+function chartScreen(){
+  let html = '<h2>해도 도감 ' + P.charts.length + '/' + CHARTS.length + '</h2><div class="li">';
+  CHARTS.forEach((r,i) => { html += (P.charts.includes(i) ? '✔ ' + r : '？ ???') + '<br>'; });
+  html += '</div>';
+  panel(html, [{ t:'돌아가기', fn: titleScreen }]);
+}
+
+/* ---------- Render ---------- */
+function drawWorld(c){
+  const pal = [
+    { sky0:'#efdcaa', sky1:'#d7b77c', sea0:'#6f8790', sea1:'#33434c' },
+    { sky0:'#e6c79a', sky1:'#c59a66', sea0:'#5d7a7a', sea1:'#2a3d40' },
+    { sky0:'#b9a88a', sky1:'#7d6a52', sea0:'#4a5a66', sea1:'#1d2630' }
+  ][(P.ch-1) % 3];
+  GameSprites.chart(c, G.t, pal);
+  if (G.ripple > 0){ c.strokeStyle = 'rgba(40,30,20,0.5)'; c.beginPath(); c.ellipse(CANNON.x, GROUND, 40*(1-G.ripple/0.4)+10, 6, 0, 0, Math.PI*2); c.stroke(); }
+  GameSprites.player(c, P.hp, P.maxHp);
+  const list = G.enemies.slice(); if (G.boss) list.push(G.boss);
+  for (const e of list){
+    const k = e.st === 'sink' ? Math.min(1, e.sinkT/1.2) : 0;
+    if (e.delay > 0) continue;
+    GameSprites.ship(c, e.x, GROUND, e.w, Math.max(0,e.hp), e.maxHp, e.dir, e.boss, k);
+  }
+  for (const b of G.balls) GameSprites.ball(c, b.x, b.y, b.en);
+  GameFX.draw(c);
+}
+function render(){
+  const c = ctx;
+  c.setTransform(S*DPR,0,0,S*DPR,0,0);
+  c.save();
+  if (G.shake > 0) c.translate(rnd(-3,3)*G.shake*3, rnd(-3,3)*G.shake*3);
+  drawWorld(c);
+  if (G.state === 'play' || G.state === 'between'){
+    if (G.dragging){ GameSprites.trajectory(c, trajectory()); }
+    GameSprites.wind(c, G.wind*windK());
+  }
+  c.restore();
+  GameFX.post(c);
+  drawHUD(c);
+}
+function drawHUD(c){
+  c.fillStyle = 'rgba(20,12,4,0.55)'; c.fillRect(0,0,W,56);
+  c.fillStyle = '#2a1a0a'; c.fillRect(12,12,150,12);
+  c.fillStyle = P.hp/P.maxHp > 0.3 ? '#c63e1c' : '#ff2a1a'; c.fillRect(12,12,150*P.hp/P.maxHp,12);
+  c.strokeStyle = '#cfa25c'; c.strokeRect(12,12,150,12);
+  c.fillStyle = '#ffeccb'; c.font = 'bold 12px system-ui'; c.textAlign = 'left';
+  c.fillText('선체 ' + Math.ceil(P.hp) + '/' + P.maxHp, 12, 40);
+  c.textAlign = 'right'; c.fillText(P.gold + 'G', W-50, 26);
+  c.fillText(chName() + (P.wave>=4 ? ' · 함대장' : ' · ' + P.wave + '/3'), W-50, 42);
+  if (G.state === 'play'){
+    c.textAlign = 'left'; c.fillStyle = '#ffd98a';
+    c.fillText('각도 ' + Math.round(G.aimA*180/Math.PI) + '°  세기 ' + Math.round(G.aimP), 12, 74);
+    c.fillStyle = 'rgba(0,0,0,0.45)'; c.fillRect(12, 84, 120, 8);
+    c.fillStyle = G.reloadT > 0 ? '#8a6a3a' : '#e0b060'; c.fillRect(12, 84, 120*(1 - G.reloadT/reloadTime()), 8);
+  }
+  if (G.msgT > 0){ c.globalAlpha = Math.min(1, G.msgT); c.fillStyle = '#ffeccb'; c.font = 'bold 15px system-ui'; c.textAlign = 'center'; c.fillText(G.msg, W/2, 230); c.globalAlpha = 1; }
+  if (G.god || P.god){ c.fillStyle = '#ffd53a'; c.font = 'bold 11px system-ui'; c.textAlign = 'left'; c.fillText('GOD', 12, 100); }
+}
+
+/* ---------- Input ---------- */
+function toLogical(e){ const r = cv.getBoundingClientRect(); return { x:(e.clientX-r.left)*W/r.width, y:(e.clientY-r.top)*H/r.height }; }
+function aimFrom(p){
+  const dx = p.x - CANNON.x, dy = CANNON.y - 10 - p.y;
+  G.aimA = clamp(Math.atan2(Math.max(dy, 1), Math.max(dx, 1)), 0.08, 1.45);
+  G.aimP = clamp(Math.hypot(dx, dy) * 1.6, 180, 540);
+}
+cv.addEventListener('pointerdown', e => {
+  ensureAudio(); if (G.state !== 'play') return;
+  G.dragging = true; try { cv.setPointerCapture(e.pointerId); } catch(_){}
+  aimFrom(toLogical(e)); e.preventDefault();
+});
+cv.addEventListener('pointermove', e => { if (G.dragging && G.state === 'play') aimFrom(toLogical(e)); });
+function release(){ if (!G.dragging) return; G.dragging = false; fire(); }
+cv.addEventListener('pointerup', e => { e.preventDefault(); release(); });
+cv.addEventListener('pointercancel', () => { G.dragging = false; });
+const KEYMAP = { ArrowLeft:'left', ArrowRight:'right', ArrowUp:'up', ArrowDown:'down', KeyA:'left', KeyD:'right', KeyW:'up', KeyS:'down' };
+window.addEventListener('keydown', e => {
+  ensureAudio();
+  if (KEYMAP[e.code]){ G.keys[KEYMAP[e.code]] = true; e.preventDefault(); }
+  if (e.code === 'Space'){ e.preventDefault(); if (!e.repeat) fire(); }
+});
+window.addEventListener('keyup', e => { if (KEYMAP[e.code]) G.keys[KEYMAP[e.code]] = false; });
+window.addEventListener('pointerdown', ensureAudio);
+function ensureAudio(){ GameSFX.init(); if (AC && AC.state === 'suspended') AC.resume(); }
+muteBtn.onclick = () => { muted = !muted; if (master) master.gain.value = muted ? 0 : 0.5; muteBtn.textContent = muted ? '🔇' : '🔊'; ensureAudio(); };
+
+/* ---------- Dev panel ---------- */
+function devRender(){
+  devPanel.innerHTML = '<div class="t">개발자 패널</div>' +
+    '<button data-a="ch1">항구 1</button><button data-a="ch2">항구 2</button>' +
+    '<button data-a="ch3">항구 3</button><button data-a="boss">함대장 점프</button>' +
+    '<button data-a="god">GOD ' + (P.god?'ON':'OFF') + '</button><button data-a="gold">재화 +1000</button>' +
+    '<button data-a="s05">배속 0.5×</button><button data-a="s1">배속 1×</button>' +
+    '<button data-a="s2">배속 2×</button><button data-a="unlock">전체 해금</button>';
+}
+devPanel.addEventListener('click', e => {
+  const a = e.target.dataset && e.target.dataset.a; if (!a) return;
+  if (a==='ch1'||a==='ch2'||a==='ch3'){ P.ch = +a[2]; P.wave = 1; closePanel(); startWave(); }
+  if (a==='boss'){ P.wave = 4; closePanel(); startWave(); }
+  if (a==='god') P.god = !P.god;
+  if (a==='gold') P.gold += 1000;
+  if (a==='s05') G.speed = 0.5; if (a==='s1') G.speed = 1; if (a==='s2') G.speed = 2;
+  if (a==='unlock'){ P.charts = CHARTS.map((_,i)=>i); P.up = {pow:5,reload:5,hull:5,wind:5}; P.maxHp = 225; P.hp = P.maxHp; P.endless = true; }
+  saveGame(); devRender();
+});
+devBtn.onclick = () => { devPanel.style.display = devPanel.style.display === 'block' ? 'none' : 'block'; devRender(); };
+
+/* ---------- Asset hooks ---------- */
+window.__assetHooks = {
+  apply(o){ Object.assign(overrides, o || {}); },
+  reset(){ for (const k of Object.keys(overrides)) delete overrides[k]; },
+  summary(){ return Object.keys(overrides); }
+};
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'POINT_ASSET_SWAP') window.__assetHooks.apply(e.data.overrides || {});
+});
+
+/* ---------- Layout & loop ---------- */
+function layout(){
+  const iw = window.innerWidth, ih = window.innerHeight;
+  let s = Math.min(iw / W, ih / H); if (iw > 700) s = Math.min(s, 1);
+  S = Math.max(0.5, s);
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  gameEl.style.width = (W*S) + 'px'; gameEl.style.height = (H*S) + 'px';
+  cv.style.width = (W*S) + 'px'; cv.style.height = (H*S) + 'px';
+  cv.width = Math.round(W*S*DPR); cv.height = Math.round(H*S*DPR);
+}
+window.addEventListener('resize', layout);
+layout();
+loadGame();
+if (/[?&]dev=1/.test(location.search)) devPanel.style.display = 'block';
+devRender();
+randomWind();
+let last = performance.now();
+function frame(now){
+  const dt = Math.min(0.05, (now - last)/1000); last = now;
+  update(dt);
+  render();
+  requestAnimationFrame(frame);
+}
+titleScreen();
+requestAnimationFrame(frame);
+window.__game = { P, G, startWave, fire, saveGame, get state(){ return G.state; } };
+})();
+</script>
+</body>
+</html>

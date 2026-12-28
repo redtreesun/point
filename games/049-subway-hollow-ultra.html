@@ -1,0 +1,476 @@
+<!--
+[번호/제목] #049 서브웨이 할로우 ULTRA
+[장르/조작] 서바이벌 호러 액션 RPG / 드래그로 이동, 누르고 있으면 손전등, 짧게 탭하면 대시 (키보드: 방향키 이동, 스페이스 손전등, Shift 대시)
+[스토리/장기] 3개 노선 × 구역 3개 · 손전등·배터리·대시·체력 성장 · 괴담 도감 12종 · 엔딩 후 무한 터널
+[화풍/BGM] 흐린 로파이 지하철 타일 / 앰비언트 노이즈 × 칩튠 90 BPM (Web Audio 절차 생성)
+[DEV/에셋] ?dev=1 또는 🛠️ 패널 · GameSprites / GameFX / GameSFX 분리 · __assetHooks + POINT_ASSET_SWAP
+-->
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>049 서브웨이 할로우 ULTRA</title>
+<style>
+html,body{margin:0;height:100%;background:#050608;overflow:hidden;font-family:system-ui,-apple-system,sans-serif;color:#c9d6c4;touch-action:none;user-select:none;-webkit-user-select:none}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#game{position:relative;overflow:hidden;background:#000;box-shadow:0 0 0 1px #1a2020}
+canvas{display:block;position:absolute;left:0;top:0}
+#ui{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(3,5,5,.8);z-index:5}
+.pn{width:86%;max-width:330px;background:#0f1514;border:1px solid #4a6a5a;border-radius:3px;padding:18px;text-align:center;box-shadow:0 0 30px #000}
+.pn h1{font-size:24px;margin:4px 0 6px;color:#9fe8c0;letter-spacing:2px}
+.pn h2{font-size:18px;margin:4px 0;color:#9fe8c0}
+.pn p{font-size:13px;line-height:1.5;margin:6px 0}
+.pn .sm{font-size:11px;opacity:.75}
+.pn .li{text-align:left;font-size:12px;line-height:1.6;max-height:300px;overflow:auto;margin:8px 0;background:#081010;padding:8px;border-radius:2px}
+.bt{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+button{font:inherit;background:#1f3a31;color:#d8f5e4;border:1px solid #4a6a5a;border-radius:3px;padding:10px;font-size:15px;cursor:pointer;touch-action:manipulation}
+button:active{background:#2d5545}
+#mute{position:absolute;right:6px;top:6px;z-index:9;width:38px;height:34px;padding:0;font-size:16px;background:rgba(0,0,0,.45);border:1px solid #333}
+#devb{position:absolute;left:6px;bottom:6px;z-index:9;width:40px;height:34px;padding:0;font-size:16px;background:rgba(0,0,0,.45);border:1px solid #333}
+#dev{position:absolute;left:6px;bottom:46px;z-index:10;width:230px;display:none;background:rgba(5,8,8,.95);border:1px solid #4a6a5a;border-radius:3px;padding:8px}
+#dev button{font-size:12px;padding:6px;margin:2px;width:calc(50% - 6px)}
+#dev .t{font-size:11px;color:#9fe8c0;margin-bottom:4px}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="game">
+    <canvas id="c"></canvas>
+    <div id="ui"></div>
+    <button id="mute" title="음소거">🔊</button>
+    <button id="devb" title="개발자 패널">🛠️</button>
+    <div id="dev"></div>
+  </div>
+</div>
+<script>
+(function(){
+'use strict';
+const W = 390, H = 800, SLUG = 'subway-hollow', KEY = 'point.049.' + SLUG + '.v1';
+const cv = document.getElementById('c'), ui = document.getElementById('ui'), gameEl = document.getElementById('game');
+const muteBtn = document.getElementById('mute'), devBtn = document.getElementById('devb'), devPanel = document.getElementById('dev');
+const ctx = cv.getContext('2d');
+const darkCv = document.createElement('canvas'); darkCv.width = W; darkCv.height = H; const dctx = darkCv.getContext('2d');
+let S = 1, DPR = 1;
+const LINES = ['', '2호선 터널', '침수 승강장', '차량기지'];
+const GHOSTS = ['빨간 모자 여자','끝없는 안내방송','젖은 발자국','역무원의 등불','창백한 아이','열차 문 너머의 얼굴','환승 통로의 웃음','멈춘 전광판','검은 레일 위의 그림자','마지막 열차 기관사','우산 든 남자','종이 지도의 유령'];
+const P = { ch:1, stage:1, hp:100, maxHp:100, gold:0, up:{torch:0,batt:0,dash:0,hp:0}, ghosts:[], endless:false };
+const G = { t:0, state:'title', px:40, py:0, vx:0, dashT:0, dashCD:0, torch:false, batt:100, pDown:null,
+  mons:[], pickups:[], lamps:[], goal:0, cam:0, parts:[], msg:'', msgT:0, shake:0, flash:0, god:false, speed:1, keys:{}, hurtT:0, hidden:false, stepT:0 };
+const rnd = (a,b) => a + Math.random()*(b-a);
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const lvl = () => (P.ch-1)*3 + (P.stage-1);
+const lineName = () => P.ch > 3 ? '무한 순환선 ' + P.ch : LINES[P.ch];
+const TORCH_R = () => 120 + P.up.torch*14;
+const BATT_MAX = () => 100 + P.up.batt*25;
+const DASH_CD = () => Math.max(1.0, 2.2 - P.up.dash*0.2);
+const GROUND = 560;
+
+/* ---------- Sprites ---------- */
+const overrides = {};
+const GameSprites = {
+  tunnel(c, cam, t, pal){
+    if (overrides.tunnel) return overrides.tunnel(c, cam, t, pal);
+    const g = c.createLinearGradient(0,0,0,H); g.addColorStop(0, pal.c0); g.addColorStop(1, pal.c1);
+    c.fillStyle = g; c.fillRect(0,0,W,H);
+    // ceiling arch and wall tiles scroll with camera (parallax)
+    const off = -(cam*0.6) % 40;
+    c.strokeStyle = pal.tile; c.lineWidth = 1;
+    for (let x = off - 40; x < W + 40; x += 40){ c.beginPath(); c.moveTo(x, 0); c.lineTo(x + 20, 120); c.lineTo(x+20,GROUND); c.stroke(); }
+    c.fillStyle = pal.rail; c.fillRect(0, GROUND, W, 6);
+    c.fillStyle = pal.floor; c.fillRect(0, GROUND+6, W, H-GROUND);
+    for (let x = -((cam) % 36); x < W; x += 36){ c.fillStyle = 'rgba(0,0,0,0.25)'; c.fillRect(x, GROUND+6, 2, H-GROUND); }
+    // wet reflections
+    c.fillStyle = 'rgba(160,210,190,0.06)'; for (let i=0;i<8;i++){ c.fillRect((i*71 + t*10)%W, GROUND+20 + (i%3)*30, 40, 2); }
+    // noise scanlines
+    c.fillStyle = 'rgba(0,0,0,0.18)'; for (let y=0;y<H;y+=3) c.fillRect(0,y,W,1);
+  },
+  lamp(c, x, y, flick){
+    if (overrides.lamp) return overrides.lamp(c, x, y, flick);
+    c.fillStyle = flick ? '#fff6c8' : '#6a6a4a'; c.fillRect(x-14, y, 28, 4);
+    c.fillStyle = '#2a2a2a'; c.fillRect(x-16, y-4, 32, 4);
+  },
+  monster(c, x, y, state, t, scale){
+    if (overrides.monster) return overrides.monster(c, x, y, state, t, scale);
+    c.save(); c.translate(x, y); c.scale(scale||1, scale||1);
+    const sway = Math.sin(t*(state==='stun'?0:8))*(state==='chase'?3:1);
+    c.fillStyle = state === 'stun' ? '#4a5a52' : '#0b0f0e';
+    c.beginPath(); c.moveTo(-10,0); c.lineTo(-14+sway,-60); c.lineTo(-6,-92); c.lineTo(6,-92); c.lineTo(14+sway,-60); c.lineTo(10,0); c.closePath(); c.fill();
+    c.fillStyle = '#d9ffe8'; c.beginPath(); c.arc(-3,-78,2,0,Math.PI*2); c.arc(4,-78,2,0,Math.PI*2); c.fill();
+    c.strokeStyle = 'rgba(160,220,200,0.25)'; c.lineWidth = 1; c.beginPath(); c.moveTo(-8,-40); c.lineTo(-24, -20 + sway); c.moveTo(8,-40); c.lineTo(24, -20 - sway); c.stroke();
+    c.restore();
+  },
+  player(c, x, y, moving, hurt, hidden){
+    if (overrides.player) return overrides.player(c, x, y, moving, hurt, hidden);
+    c.save(); c.translate(x, y);
+    c.globalAlpha = hidden ? 0.6 : 1;
+    c.fillStyle = hurt ? '#d05050' : '#7aa8ff'; c.fillRect(-7,-38,14,22);
+    c.fillStyle = '#e7d3b0'; c.beginPath(); c.arc(0,-46,7,0,Math.PI*2); c.fill();
+    c.fillStyle = '#25324a'; c.fillRect(-7,-54,14,5);
+    c.fillStyle = '#20202a'; c.fillRect(-6,-16, 5, 16 + (moving ? Math.sin(G.t*16)*3 : 0)); c.fillRect(1,-16, 5, 16 - (moving ? Math.sin(G.t*16)*3 : 0));
+    c.restore();
+  },
+  pickup(c, x, y, kind){
+    if (overrides.pickup) return overrides.pickup(c, x, y, kind);
+    c.fillStyle = kind === 'batt' ? '#9fe8c0' : '#ffd98a';
+    c.fillRect(x-6, y-10, 12, 16); c.fillStyle = '#0b0f0e'; c.fillRect(x-3,y-13,6,3);
+  },
+  dark(dc, px, py, torchOn, torchR, lamps, t){
+    dc.globalCompositeOperation = 'source-over';
+    dc.fillStyle = 'rgba(0,0,0,0.9)'; dc.fillRect(0,0,W,H);
+    dc.globalCompositeOperation = 'destination-out';
+    for (const l of lamps){ const g = dc.createRadialGradient(l.x, 80, 4, l.x, 80, 120); g.addColorStop(0,'rgba(0,0,0,1)'); g.addColorStop(1,'rgba(0,0,0,0)'); dc.fillStyle = g; dc.beginPath(); dc.arc(l.x, 80, 120, 0, Math.PI*2); dc.fill(); }
+    const g2 = dc.createRadialGradient(px, py-30, 10, px, py-30, 40);
+    g2.addColorStop(0,'rgba(0,0,0,0.6)'); g2.addColorStop(1,'rgba(0,0,0,0)'); dc.fillStyle = g2; dc.beginPath(); dc.arc(px, py-30, 40, 0, Math.PI*2); dc.fill();
+    if (torchOn){ const g = dc.createRadialGradient(px+ (G.face||1)*30, py-30, 8, px+(G.face||1)*30, py-30, torchR); g.addColorStop(0,'rgba(0,0,0,1)'); g.addColorStop(0.7,'rgba(0,0,0,0.8)'); g.addColorStop(1,'rgba(0,0,0,0)'); dc.fillStyle = g; dc.beginPath(); dc.arc(px+(G.face||1)*30, py-30, torchR, 0, Math.PI*2); dc.fill(); }
+    dc.globalCompositeOperation = 'source-over';
+  },
+  burst(c, x, y, text){ c.save(); c.fillStyle = '#9fe8c0'; c.font = 'bold 18px system-ui'; c.textAlign = 'center'; c.shadowColor = '#000'; c.shadowBlur = 6; c.fillText(text, x, y); c.restore(); }
+};
+const GameFX = {
+  burst(x, y, n, col){ for (let i=0;i<n;i++) G.parts.push({x, y, vx: rnd(-80,80), vy: rnd(-120,20), life: rnd(0.3,0.7), max:0.7, col}); },
+  update(dt){ for (const p of G.parts){ p.life -= dt; p.x += p.vx*dt; p.y += p.vy*dt; p.vy += 200*dt; } G.parts = G.parts.filter(p => p.life > 0); },
+  draw(c){ for (const p of G.parts){ c.globalAlpha = Math.max(0, p.life/p.max); c.fillStyle = p.col; c.fillRect(p.x, p.y, 3, 3); } c.globalAlpha = 1; },
+  post(c){
+    const v = c.createRadialGradient(W/2,H/2,140,W/2,H/2,460); v.addColorStop(0,'rgba(0,0,0,0)'); v.addColorStop(1,'rgba(0,0,0,0.7)');
+    c.fillStyle = v; c.fillRect(0,0,W,H);
+    if (G.flash > 0){ c.fillStyle = 'rgba(180,20,30,' + Math.min(0.5, G.flash) + ')'; c.fillRect(0,0,W,H); }
+  }
+};
+
+/* ---------- Audio: ambient noise × chiptune 90 BPM ---------- */
+let AC = null, master = null, nextT = 0, step = 0, muted = false, noiseBuf = null, padGain = null;
+const mtof = m => 440 * Math.pow(2, (m-69)/12);
+const ARP = [57,60,64,69, 57,60,64,72, 55,59,62,67, 55,59,64,71];
+const BASS = [33,0,33,0, 36,0,36,0, 31,0,31,0, 33,0,33,0];
+function sq(f, t, dur, vol){ const o = AC.createOscillator(), g = AC.createGain(); o.type = 'square'; o.frequency.value = f;
+  g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.001,t+dur); o.connect(g).connect(master); o.start(t); o.stop(t+dur+0.02); }
+function tri(f, t, dur, vol){ const o = AC.createOscillator(), g = AC.createGain(); o.type = 'triangle'; o.frequency.value = f;
+  g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.001,t+dur); o.connect(g).connect(master); o.start(t); o.stop(t+dur+0.02); }
+function schedule(){
+  if (!AC) return;
+  const sixteenth = 60/90/4;
+  while (nextT < AC.currentTime + 0.15){
+    const s = step % 16;
+    sq(mtof(ARP[s]), nextT, sixteenth*0.8, 0.04);
+    if (BASS[s]) tri(mtof(BASS[s]), nextT, sixteenth*1.6, 0.18);
+    if (s === 0 || s === 8){ const o = AC.createOscillator(), g = AC.createGain(); o.frequency.setValueAtTime(90,nextT); o.frequency.exponentialRampToValueAtTime(40,nextT+0.12); g.gain.setValueAtTime(0.3,nextT); g.gain.exponentialRampToValueAtTime(0.001,nextT+0.15); o.connect(g).connect(master); o.start(nextT); o.stop(nextT+0.16); }
+    nextT += sixteenth; step++;
+  }
+}
+const GameSFX = {
+  init(){
+    if (AC) return;
+    try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){ return; }
+    master = AC.createGain(); master.gain.value = muted ? 0 : 0.45; master.connect(AC.destination);
+    // ambient pink-ish noise bed with slow LFO
+    const len = AC.sampleRate*2; noiseBuf = AC.createBuffer(1,len,AC.sampleRate); const d = noiseBuf.getChannelData(0);
+    let b0=0; for (let i=0;i<len;i++){ const w = Math.random()*2-1; b0 = 0.98*b0 + 0.02*w; d[i] = b0*6; }
+    const src = AC.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+    const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 600;
+    padGain = AC.createGain(); padGain.gain.value = 0.12;
+    const lfo = AC.createOscillator(), lfoG = AC.createGain(); lfo.frequency.value = 0.08; lfoG.gain.value = 0.06; lfo.connect(lfoG).connect(padGain.gain); lfo.start();
+    src.connect(lp).connect(padGain).connect(master); src.start();
+    nextT = AC.currentTime + 0.1; setInterval(schedule, 25);
+  },
+  tone(f, dur, vol, type){ if (!AC) return; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.type = type||'square'; o.frequency.setValueAtTime(f,t); o.frequency.exponentialRampToValueAtTime(f*0.6,t+dur); g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.001,t+dur); o.connect(g).connect(master); o.start(t); o.stop(t+dur+0.02); },
+  step(){ this.tone(60, 0.06, 0.05, 'triangle'); },
+  hurt(){ this.tone(180, 0.35, 0.3, 'sawtooth'); },
+  dash(){ this.tone(520, 0.15, 0.12, 'square'); },
+  pick(){ this.tone(880, 0.12, 0.12, 'square'); },
+  click(){ this.tone(660, 0.05, 0.1, 'square'); },
+  relic(){ this.tone(523, 0.12, 0.15, 'triangle'); setTimeout(() => this.tone(784, 0.2, 0.15, 'triangle'), 120); }
+};
+window.GameSprites = GameSprites; window.GameFX = GameFX; window.GameSFX = GameSFX;
+
+/* ---------- Save ---------- */
+function saveGame(){ try { localStorage.setItem(KEY, JSON.stringify({ v:1, P })); } catch(e){} }
+function loadGame(){ try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.P) Object.assign(P, d.P); return !!(d && d.P); } catch(e){ return false; } }
+function hasSave(){ try { return localStorage.getItem(KEY) !== null; } catch(e){ return false; } }
+
+/* ---------- Logic ---------- */
+function resetP(){ P.ch=1; P.stage=1; P.hp=P.maxHp=100; P.gold=0; P.up={torch:0,batt:0,dash:0,hp:0}; P.ghosts=[]; P.endless=false; }
+function showMsg(s){ G.msg = s; G.msgT = 2.2; }
+function startStage(){
+  const L = 1600 + 350*lvl() + (P.ch > 3 ? (P.ch-3)*600 : 0);
+  G.goal = L; G.px = 40; G.py = GROUND; G.vx = 0; G.dashT = 0; G.dashCD = 0; G.torch = false; G.batt = BATT_MAX();
+  G.mons = []; G.pickups = []; G.lamps = []; G.parts = []; G.cam = 0; G.hurtT = 0; G.state = 'play'; G.stepT = 0;
+  for (let x = 200; x < L; x += 180 + Math.random()*120) G.lamps.push({ x: x + rnd(-30,30) });
+  let x = 420; while (x < L - 120){ const r = Math.random(); if (r < 0.55) G.mons.push(mkMon(x)); else G.pickups.push({ x, kind: Math.random() < 0.5 ? 'batt' : 'heal', taken:false }); x += 200 + Math.random()*230; }
+  G.exit = L;
+  showMsg(lineName() + ' · ' + P.stage + '/3');
+  saveGame();
+}
+function mkMon(x){ return { x, state:'idle', stun:0, speed: 70 + lvl()*6, t: rnd(0,3) }; }
+function hurt(d){
+  if (G.god || P.god || G.hurtT > 0) return;
+  P.hp = Math.max(0, P.hp - d); G.hurtT = 0.8; G.flash = 0.3; G.shake = 0.2; GameSFX.hurt();
+  if (P.hp <= 0) gameOver();
+}
+function inLamp(x){ for (const l of G.lamps){ if (Math.abs(x - l.x) < 70) return true; } return false; }
+function updateMons(dt){
+  G.hidden = !G.torch && !inLamp(G.px) && Math.abs(G.vx) < 1 && !G.dashT;
+  for (const m of G.mons){
+    m.t += dt;
+    if (m.stun > 0){ m.stun -= dt; m.state = 'stun'; continue; }
+    const d = G.px - m.x;
+    const lit = G.torch && Math.abs(d) < TORCH_R() && (d * (G.face||1)) >= -10;
+    if (lit){ m.stun = 1.4; m.state = 'stun'; GameFX.burst(m.x, GROUND-50, 4, '#e0fbff'); continue; }
+    if (!G.hidden && Math.abs(d) < 240 && Math.abs(d) > 4){ m.state = 'chase'; m.x += Math.sign(d) * m.speed * dt; }
+    else { m.state = 'idle'; }
+    if (Math.abs(G.px - m.x) < 18 && !G.dashT){ hurt(18 + lvl()*3); m.stun = 1.0; GameFX.burst(G.px, GROUND-40, 10, '#c03030'); }
+  }
+}
+function gameOver(){
+  G.state = 'over'; P.hp = 0; saveGame();
+  panel('<h2>기절했다</h2><p>' + lineName() + ' 에서 쓰러졌다. 장비는 유지된다.</p>', [
+    { t:'다시 시작', fn: () => { P.hp = P.maxHp; saveGame(); closePanel(); startStage(); } },
+    { t:'정비', fn: () => shopScreen('') },
+    { t:'제목으로', fn: titleScreen }
+  ]);
+}
+function onExit(){
+  G.state = 'between';
+  P.gold += 100 + lvl()*25;
+  const card = foundGhost();
+  saveGame();
+  setTimeout(() => {
+    if (P.stage < 3){ P.stage++; saveGame(); shopScreen((card ? '<p>' + card + '</p>' : '') + '<p>다음 구역으로 간다</p>'); }
+    else { const c = P.ch; P.ch++; P.stage = 1; if (P.ch > 3) P.endless = true; saveGame(); shopScreen(c + '노선 탈출 성공!' + (card ? '<p>' + card + '</p>' : '')); }
+  }, 900);
+}
+function foundGhost(){
+  const c = []; for (let i=0;i<GHOSTS.length;i++) if (!P.ghosts.includes(i)) c.push(i);
+  if (!c.length){ P.gold += 200; return ''; }
+  const i = c[Math.random()*c.length|0]; P.ghosts.push(i); GameSFX.relic();
+  return '[괴담] ' + GHOSTS[i];
+}
+function dash(dir){
+  if (G.dashCD > 0 || G.state !== 'play') return;
+  G.dashT = 0.18; G.dashCD = DASH_CD(); G.vx = dir * 620; GameSFX.dash(); GameFX.burst(G.px, GROUND-30, 6, '#9fe8c0');
+}
+function update(dt){
+  G.t += dt;
+  if (G.msgT > 0) G.msgT -= dt;
+  if (G.shake > 0) G.shake -= dt;
+  if (G.flash > 0) G.flash -= dt;
+  if (G.hurtT > 0) G.hurtT -= dt;
+  GameFX.update(dt);
+  if (G.state !== 'play') return;
+  const sp = dt * G.speed;
+  // torch & battery
+  if (G.torch){ G.batt = Math.max(0, G.batt - 14*sp); if (G.batt <= 0) G.torch = false; }
+  else G.batt = Math.min(BATT_MAX(), G.batt + 3*sp);
+  // movement
+  G.dashCD = Math.max(0, G.dashCD - sp);
+  if (G.dashT > 0){ G.dashT -= sp; } else {
+    let mv = 0; if (G.keys.left) mv -= 1; if (G.keys.right) mv += 1;
+    if (G.pDrag !== undefined) mv = clamp(G.pDrag, -1, 1);
+    G.vx = mv * (G.torch ? 90 : 170) + (G.dashT > 0 ? 0 : 0);
+    if (mv) G.face = Math.sign(mv);
+  }
+  G.px = clamp(G.px + G.vx * sp * (G.dashT > 0 ? 1 : 1), 20, G.goal + 40);
+  if (G.dashT > 0 && Math.random() < 0.5) GameFX.burst(G.px, GROUND-30, 1, '#9fe8c0');
+  if (G.px >= G.exit){ G.px = G.exit; G.state = 'between'; onExit(); return; }
+  G.cam = clamp(G.px - W/2, 0, Math.max(0, G.goal - W + 80));
+  if (Math.abs(G.vx) > 20){ G.stepT += sp; if (G.stepT > 0.36){ G.stepT = 0; GameSFX.step(); } }
+  updateMons(sp);
+  for (const p of G.pickups){ if (!p.taken && Math.abs(G.px - p.x) < 22){ p.taken = true; GameSFX.pick();
+    if (p.kind === 'batt'){ G.batt = Math.min(BATT_MAX(), G.batt + 45); showMsg('배터리 충전'); }
+    else { P.hp = Math.min(P.maxHp, P.hp + 25); showMsg('응급 회복'); } saveGame(); } }
+}
+
+/* ---------- Screens ---------- */
+function panel(html, btns){
+  ui.innerHTML = '<div class="pn">' + html + '<div class="bt"></div></div>';
+  const bt = ui.querySelector('.bt');
+  for (const b of btns){ const el = document.createElement('button'); el.textContent = b.t; el.onclick = () => { ensureAudio(); GameSFX.click(); b.fn(); }; bt.appendChild(el); }
+  ui.style.display = 'flex';
+}
+function closePanel(){ ui.style.display = 'none'; ui.innerHTML = ''; }
+function titleScreen(){
+  G.state = 'title';
+  const cont = hasSave() && P.hp > 0;
+  panel('<h1>서브웨이 할로우</h1><p>ULTRA · 서바이벌 호러 액션 RPG</p>' +
+    '<p class="sm">화면을 누른 채로 손전등을 켜라. 괴물은 빛에 얼어붙는다. 어둠 속에서 가만히 있으면 놓친다.</p>' +
+    '<p class="sm">드래그로 이동, 짧게 탭하면 대시. 키보드: 방향키 이동, 스페이스 손전등, Shift 대시.</p>',
+    [].concat(cont ? [{ t:'이어하기', fn: () => { closePanel(); startStage(); } }] : [])
+      .concat([{ t:'새로 시작', fn: () => { resetP(); saveGame(); closePanel(); startStage(); } },
+               { t:'괴담 도감', fn: ghostScreen }]));
+}
+function shopScreen(prefix){
+  G.state = 'shop';
+  const row = (k, name) => '<div>' + name + ' Lv' + P.up[k] + ' <small>(' + (P.up[k]>=5 ? 'MAX' : (40*(P.up[k]+1)) + 'G') + ')</small></div>';
+  panel((prefix ? '<div>' + prefix + '</div>' : '') + '<h2>역무실 정비</h2><p class="sm">보유 골드 ' + P.gold + 'G</p>' +
+    '<div class="li">' + row('torch','손전등 범위') + row('batt','배터리 용량') + row('dash','대시 회복') + row('hp','체력 (+20)') + '</div>',
+    [{ t:'구입: 손전등 범위', fn: () => buy('torch') }, { t:'구입: 배터리 용량', fn: () => buy('batt') },
+     { t:'구입: 대시 회복', fn: () => buy('dash') }, { t:'구입: 체력', fn: () => buy('hp') },
+     { t:'다음 구간 출발', fn: () => { P.hp = P.maxHp; G.batt = BATT_MAX(); saveGame(); closePanel(); startStage(); } }]);
+}
+function buy(k){
+  if (P.up[k] >= 5){ showMsg('최대 레벨'); return; }
+  const c = 40*(P.up[k]+1);
+  if (P.gold < c){ showMsg('골드 부족'); return; }
+  P.gold -= c; P.up[k]++; if (k === 'hp'){ P.maxHp += 20; P.hp = P.maxHp; }
+  saveGame(); shopScreen('');
+}
+function ghostScreen(){
+  let html = '<h2>괴담 도감 ' + P.ghosts.length + '/' + GHOSTS.length + '</h2><div class="li">';
+  GHOSTS.forEach((r,i) => { html += (P.ghosts.includes(i) ? '✔ ' + r : '？ ???') + '<br>'; });
+  html += '</div>';
+  panel(html, [{ t:'돌아가기', fn: titleScreen }]);
+}
+
+/* ---------- Render ---------- */
+function drawWorld(c){
+  const pal = [
+    { c0:'#0d1412', c1:'#1f2a25', tile:'rgba(120,150,130,0.12)', rail:'#3a3a2a', floor:'#141a18' },
+    { c0:'#0a1318', c1:'#1a2a33', tile:'rgba(100,140,160,0.12)', rail:'#2a3a3a', floor:'#0e1a20' },
+    { c0:'#15110c', c1:'#2a2118', tile:'rgba(160,130,90,0.12)', rail:'#3a2e22', floor:'#1a140e' }
+  ][(P.ch-1) % 3];
+  const cam = G.cam;
+  GameSprites.tunnel(c, cam, G.t, pal);
+  c.save(); c.translate(-cam, 0);
+  // exit
+  c.fillStyle = '#2a5a44'; c.fillRect(G.exit, GROUND-120, 40, 120); c.fillStyle = '#9fe8c0'; c.fillRect(G.exit+4, GROUND-110, 32, 4);
+  for (const l of G.lamps) GameSprites.lamp(c, l.x, 40, Math.sin(G.t*9 + l.x) > -0.6);
+  for (const p of G.pickups) if (!p.taken) GameSprites.pickup(c, p.x, GROUND-4, p.kind);
+  for (const m of G.mons) GameSprites.monster(c, m.x, GROUND, m.state, G.t + m.t, 1.1);
+  GameSprites.player(c, G.px, GROUND, Math.abs(G.vx) > 20, G.hurtT > 0, G.hidden);
+  GameFX.draw(c);
+  c.restore();
+  // darkness pass (screen space)
+  const px = G.px - cam, lamps = G.lamps.map(l => ({ x: l.x - cam }));
+  GameSprites.dark(dctx, px, GROUND, G.torch && G.batt > 0, TORCH_R(), lamps, G.t);
+  c.drawImage(darkCv, 0, 0, W, H);
+}
+function render(){
+  const c = ctx;
+  c.setTransform(S*DPR,0,0,S*DPR,0,0);
+  c.save();
+  if (G.shake > 0) c.translate(rnd(-3,3)*G.shake*4, rnd(-2,2)*G.shake*4);
+  drawWorld(c);
+  c.restore();
+  GameFX.post(c);
+  drawHUD(c);
+}
+function drawHUD(c){
+  c.fillStyle = 'rgba(0,0,0,0.55)'; c.fillRect(0,0,W,56);
+  c.fillStyle = '#1a2a24'; c.fillRect(12,12,150,12);
+  c.fillStyle = P.hp/P.maxHp > 0.3 ? '#6fd3a0' : '#d05050'; c.fillRect(12,12,150*P.hp/P.maxHp,12);
+  c.strokeStyle = '#4a6a5a'; c.strokeRect(12,12,150,12);
+  c.fillStyle = '#c9d6c4'; c.font = 'bold 12px system-ui'; c.textAlign = 'left';
+  c.fillText('HP ' + Math.ceil(P.hp) + '/' + P.maxHp, 12, 40);
+  c.textAlign = 'right'; c.fillText(P.gold + 'G', W-50, 26);
+  c.fillText(lineName() + ' · ' + P.stage + '/3', W-50, 42);
+  if (G.state === 'play'){
+    c.fillStyle = 'rgba(0,0,0,0.5)'; c.fillRect(12, 70, 150, 8);
+    c.fillStyle = G.torch ? '#ffd98a' : '#9fe8c0'; c.fillRect(12, 70, 150*G.batt/BATT_MAX(), 8);
+    c.fillStyle = '#c9d6c4'; c.font = '11px system-ui'; c.textAlign = 'left'; c.fillText('배터리 ' + Math.round(G.batt) + (G.torch ? ' · 손전등 ON' : ''), 12, 92);
+    c.textAlign = 'right'; c.fillText(G.dashCD > 0 ? '대시 ' + G.dashCD.toFixed(1) : '대시 준비', W-12, 92);
+    // progress bar
+    c.fillStyle = 'rgba(0,0,0,0.5)'; c.fillRect(W/2-110, 780, 220, 6);
+    c.fillStyle = '#9fe8c0'; c.fillRect(W/2-110, 780, 220*clamp(G.px/G.exit,0,1), 6);
+  }
+  if (G.msgT > 0){ c.globalAlpha = Math.min(1,G.msgT); GameSprites.burst(c, W/2, 230, G.msg); c.globalAlpha = 1; }
+  if (G.god || P.god){ c.fillStyle = '#ffd98a'; c.font = 'bold 11px system-ui'; c.textAlign = 'left'; c.fillText('GOD', 12, 110); }
+}
+
+/* ---------- Input ---------- */
+function toLogical(e){ const r = cv.getBoundingClientRect(); return { x:(e.clientX-r.left)*W/r.width, y:(e.clientY-r.top)*H/r.height }; }
+cv.addEventListener('pointerdown', e => {
+  ensureAudio(); if (G.state !== 'play') return;
+  const p = toLogical(e); G.pDown = { x0: p.x, t0: performance.now(), moved: 0, id: e.pointerId };
+  G.torch = G.batt > 0; G.pDrag = 0;
+  try { cv.setPointerCapture(e.pointerId); } catch(_){}
+  e.preventDefault();
+});
+cv.addEventListener('pointermove', e => {
+  if (!G.pDown || G.state !== 'play') return;
+  const p = toLogical(e); const dx = p.x - G.pDown.x0;
+  G.pDown.moved = Math.max(G.pDown.moved, Math.abs(dx));
+  G.pDrag = clamp(dx / 60, -1, 1);
+});
+function endPointer(e){
+  if (!G.pDown) return;
+  const dt = performance.now() - G.pDown.t0;
+  if (G.pDown.moved < 10 && dt < 220 && G.state === 'play'){ const p = toLogical(e); dash(p.x < G.px - G.cam ? -1 : 1); }
+  G.torch = false; G.pDrag = undefined; G.pDown = null;
+}
+cv.addEventListener('pointerup', e => { e.preventDefault(); endPointer(e); });
+cv.addEventListener('pointercancel', () => { G.torch = false; G.pDrag = undefined; G.pDown = null; });
+const KEYMAP = { ArrowLeft:'left', ArrowRight:'right', KeyA:'left', KeyD:'right' };
+window.addEventListener('keydown', e => {
+  ensureAudio();
+  if (KEYMAP[e.code]){ G.keys[KEYMAP[e.code]] = true; e.preventDefault(); }
+  if (e.code === 'Space'){ e.preventDefault(); if (G.state === 'play' && G.batt > 0) G.torch = true; }
+  if ((e.code === 'ShiftLeft' || e.code === 'ShiftRight') && !e.repeat){ dash(G.keys.left ? -1 : (G.keys.right ? 1 : (G.face || 1))); }
+});
+window.addEventListener('keyup', e => {
+  if (KEYMAP[e.code]) G.keys[KEYMAP[e.code]] = false;
+  if (e.code === 'Space') G.torch = false;
+});
+window.addEventListener('pointerdown', ensureAudio);
+function ensureAudio(){ GameSFX.init(); if (AC === null){ } if (window.__ac) {} if (typeof AC === 'object' && AC && AC.state === 'suspended') AC.resume(); }
+muteBtn.onclick = () => { muted = !muted; if (master) master.gain.value = muted ? 0 : 0.45; muteBtn.textContent = muted ? '🔇' : '🔊'; ensureAudio(); };
+
+/* ---------- Dev panel ---------- */
+function devRender(){
+  devPanel.innerHTML = '<div class="t">개발자 패널</div>' +
+    '<button data-a="ch1">노선 1</button><button data-a="ch2">노선 2</button>' +
+    '<button data-a="ch3">노선 3</button><button data-a="boss">탈출 지점</button>' +
+    '<button data-a="god">GOD ' + (P.god?'ON':'OFF') + '</button><button data-a="gold">재화 +1000</button>' +
+    '<button data-a="s05">배속 0.5×</button><button data-a="s1">배속 1×</button>' +
+    '<button data-a="s2">배속 2×</button><button data-a="unlock">전체 해금</button>';
+}
+devPanel.addEventListener('click', e => {
+  const a = e.target.dataset && e.target.dataset.a; if (!a) return;
+  if (a==='ch1'||a==='ch2'||a==='ch3'){ P.ch = +a[2]; P.stage = 1; closePanel(); startStage(); }
+  if (a==='boss'){ closePanel(); startStage(); G.px = G.exit - 60; }
+  if (a==='god') P.god = !P.god;
+  if (a==='gold') P.gold += 1000;
+  if (a==='s05') G.speed = 0.5; if (a==='s1') G.speed = 1; if (a==='s2') G.speed = 2;
+  if (a==='unlock'){ P.ghosts = GHOSTS.map((_,i)=>i); P.up = {torch:5,batt:5,dash:5,hp:5}; P.maxHp = 200; P.hp = P.maxHp; P.endless = true; }
+  saveGame(); devRender();
+});
+devBtn.onclick = () => { devPanel.style.display = devPanel.style.display === 'block' ? 'none' : 'block'; devRender(); };
+
+/* ---------- Asset hooks ---------- */
+window.__assetHooks = {
+  apply(o){ Object.assign(overrides, o || {}); },
+  reset(){ for (const k of Object.keys(overrides)) delete overrides[k]; },
+  summary(){ return Object.keys(overrides); }
+};
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'POINT_ASSET_SWAP') window.__assetHooks.apply(e.data.overrides || {});
+});
+
+/* ---------- Layout & loop ---------- */
+function layout(){
+  const iw = window.innerWidth, ih = window.innerHeight;
+  let s = Math.min(iw / W, ih / H); if (iw > 700) s = Math.min(s, 1);
+  S = Math.max(0.5, s);
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  gameEl.style.width = (W*S) + 'px'; gameEl.style.height = (H*S) + 'px';
+  cv.style.width = (W*S) + 'px'; cv.style.height = (H*S) + 'px';
+  cv.width = Math.round(W*S*DPR); cv.height = Math.round(H*S*DPR);
+}
+window.addEventListener('resize', layout);
+layout();
+loadGame();
+if (/[?&]dev=1/.test(location.search)) devPanel.style.display = 'block';
+devRender();
+let last = performance.now();
+function frame(now){
+  const dt = Math.min(0.05, (now - last)/1000); last = now;
+  update(dt);
+  render();
+  requestAnimationFrame(frame);
+}
+titleScreen();
+requestAnimationFrame(frame);
+window.__game = { P, G, startStage, saveGame, get state(){ return G.state; } };
+})();
+</script>
+</body>
+</html>
