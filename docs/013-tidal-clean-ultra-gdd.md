@@ -200,7 +200,12 @@
 
 `390×800` 모바일 + `1280×800` 데스크톱: 콘솔/페이지 오류 0, 외부 요청 0, 가로 넘침 없음.
 타이틀 → 프롤로그 → 기지(해역/강화/보드/생물) → 출격 → 다이브 → 마루 점프 → 360° 백플립 → `SPLASH BOOST!` → 와이프아웃 → 다이브/SLAM 분쇄 → 괴물 피격 → 케이지 구출 → 체크포인트 +6초 → 보스전(인트로/패턴/2페이즈/충격파 피해/격파) → 결과/랭크/보상/저장 → 강화 구매·보드 해금 → DEV 20버튼 → 엔딩/무한 서핑/진 엔딩 → 패배 3종/일시정지 → `?dev=1` → 에셋 스왑 훅 → 데스크톱 키보드 → 데모 2종.
-상세 결과는 `game-prototypes/_tests/results_ultra_013.json`.
+결과: **전체 기능 194 / 194 PASS** (`results_ultra_013.json`) · **허브 로컬(HTTP) 19 / 19 PASS** (`results_ultra_013_hub_local.json`) · **라이브 19 / 19 PASS** (`results_ultra_013_live.json`). 배포 URL 11개 모두 HTTP 200.
+
+- 게임: https://redtreesun.github.io/point/games/013-tidal-clean-ultra.html
+- 스프라이트 데모: https://redtreesun.github.io/point/assets/demos/tidal-clean-sprites-demo.html
+- 사운드 데모: https://redtreesun.github.io/point/assets/demos/tidal-clean-sfx-demo.html
+- GDD: https://redtreesun.github.io/point/docs/013-tidal-clean-ultra-gdd.md
 
 ## 18. 다음 게임(#014) 차별화 노트
 
