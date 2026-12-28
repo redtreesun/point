@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>MoonlitFeastSprites 라이브 데모 — 달밤 주막: 도깨비 잔치 ULTRA 코드 아트</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#0a0c24;--bg2:#151a40;--card:rgba(26,31,74,.9);--card-solid:#1a1f4a;--card2:rgba(255,255,255,.045);
+  --line:rgba(255,208,140,.16);--line2:rgba(255,208,140,.42);--text:#fff3e0;--muted:#cfc8e8;--faint:#9a96bc;
+  --accent:#ffd166;--accent2:#7fd8ff;--gold:#ffd24a;--ok:#34d399;--danger:#ff6b7d;
+  --shadow:0 12px 32px rgba(0,0,0,.45);--r:16px;--r-sm:12px;
+  --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+html,body{margin:0;min-height:100%}
+body{font-family:var(--font);color:var(--text);background:radial-gradient(900px 520px at 105% -10%,rgba(255,150,70,.20),transparent 62%),radial-gradient(800px 520px at -10% 108%,rgba(90,70,255,.22),transparent 62%),var(--bg);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:980px;margin:0 auto;padding:14px 12px 44px;display:flex;flex-direction:column;gap:12px}
+.top{display:flex;align-items:center;gap:10px;padding:4px 2px}
+.logo{width:46px;height:46px;flex:none;display:grid;place-items:center;font-size:24px;border-radius:14px;background:linear-gradient(140deg,#ffd166,#d8482a);box-shadow:0 8px 22px rgba(216,72,42,.4)}
+.top .ttl{min-width:0;display:flex;flex-direction:column;line-height:1.22}
+.top .ttl small{font-size:10.5px;font-weight:800;letter-spacing:.12em;color:var(--faint)}
+.top .ttl b{font-size:17px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 12px 14px;box-shadow:var(--shadow)}
+.card h2{margin:0 0 2px;font-size:14.5px;color:#ffe9c8}
+.card .sub{font-size:11.5px;color:var(--muted);line-height:1.5;margin:0 0 9px}
+.card code{font-family:var(--mono);font-size:10.5px;background:rgba(255,255,255,.07);padding:1px 5px;border-radius:5px;color:#ffe0a0}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.chip{border:1px solid var(--line2);background:rgba(255,190,110,.08);color:#ffe9cf;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:800}
+.chip.on{background:linear-gradient(180deg,#ffd166,#e0531e);color:#fff8ec;border-color:#ffe2a0}
+canvas{display:block;width:100%;max-width:100%;border-radius:12px;background:#0e1230;border:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
+.cell{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:4px 4px 2px;text-align:center}
+.cell canvas{width:100%;height:132px;border:0;background:rgba(8,10,30,.55)}
+.cell.wide{grid-column:span 2}
+.cell.wide canvas{height:132px}
+.cell .nm{font-size:10.5px;color:#ffe2c4;font-weight:800;padding:3px 0 4px}
+.sl{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--muted);margin-top:6px;flex-wrap:wrap}
+.sl input[type=range]{flex:1;min-width:120px;accent-color:#ffd166}
+.sl b{min-width:42px;text-align:right;color:#ffe9c8;font-variant-numeric:tabular-nums}
+.note{font-size:11px;color:var(--faint);line-height:1.55;margin-top:6px}
+.two{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:760px){ .two{grid-template-columns:1fr 1fr} }
+.iconrow{display:flex;flex-wrap:wrap;gap:6px}
+.iconrow canvas{width:52px;height:52px;border-radius:10px;background:rgba(8,10,30,.6)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="logo">🏮</div>
+    <div class="ttl"><small>POINT STUDIO · CODE ART DEMO</small><b>MoonlitFeastSprites — 달밤 주막: 도깨비 잔치 ULTRA 코드 아트 모듈</b></div>
+  </div>
+
+  <div class="card">
+    <h2>1. 타이틀 배경 — <code>drawTitleBackdrop(ctx,W,H,t,{theme})</code></h2>
+    <p class="sub">보름달 · 한옥 주막 실루엣 · 홍등 줄 · 도깨비 눈동자 · 반딧불. 명절 테마 4종을 눌러 보세요.</p>
+    <div class="row" id="themeRowT"></div>
+    <canvas id="cvTitle" width="780" height="720" style="height:360px;width:auto;max-width:100%;margin:0 auto"></canvas>
+  </div>
+
+  <div class="card">
+    <h2>2. 광장 지면 4테마 — <code>drawPlazaGround(ctx,t,theme)</code></h2>
+    <p class="sub">월드 절대 좌표 780×1040: 팔괘 문양 · 화강석 바닥 · 남쪽 출입구 계단 + 명절별 눈/꽃잎/불씨. 카메라가 천천히 흐릅니다.</p>
+    <div class="row" id="themeRowG"></div>
+    <canvas id="cvGround" width="860" height="600" style="height:300px;max-width:100%"></canvas>
+  </div>
+
+  <div class="card">
+    <h2>3. 주인공 — 월하 무사 <code>drawWarrior(ctx,x,y,size,opt)</code></h2>
+    <p class="sub">상태(대기 · 달리기 · 1타 · 2타 · 3타 회오리 · 구르기 · 피격)를 눌러 확인하세요. 자세·검·망건·두루마리가 상태에 맞춰 움직입니다.</p>
+    <div class="row" id="wStateRow"></div>
+    <canvas id="cvWarrior" width="760" height="520" style="height:260px"></canvas>
+    <div class="sl"><span>크기</span><input type="range" id="wSize" min="40" max="220" value="150"><b id="wSizeV">150</b></div>
+  </div>
+
+  <div class="card">
+    <h2>4. 도깨비 4종 — <code>drawGoblin(ctx,kind,x,y,size,opt)</code></h2>
+    <p class="sub">감투(빠름) · 방망이(강타 예고) · 메밀(투척) · 불가마(자폭 점화) — 각자의 행동 패턴이 스프라이트 자세에 그대로 나옵니다.</p>
+    <div class="grid" id="gobGrid"></div>
+  </div>
+
+  <div class="card">
+    <h2>5. 도깨비 왕 — <code>drawGoblinKing(ctx,x,y,size,opt)</code></h2>
+    <p class="sub">명절 테마 색 · 3페이즈(오라/불꽃) · 공격 자세(강타 예고 · 강타 · 회전 · 소환 · 돌진 · 포효)를 모두 확인할 수 있습니다.</p>
+    <div class="row" id="kThemeRow"></div>
+    <div class="row" id="kPhaseRow"></div>
+    <div class="row" id="kStateRow"></div>
+    <canvas id="cvKing" width="760" height="560" style="height:280px"></canvas>
+  </div>
+
+  <div class="card">
+    <h2>6. 소품 — 주막 · 홍등 · 장구 · 잔칫상 · 등불 · 부적 · 나무 · 화로</h2>
+    <p class="sub">잔칫상은 <code>hp</code> 비율에 따라 음식이 줄고, 0이 되면 약탈당한 빈 상이 됩니다. 등불은 <code>life</code>에 따라 불빛이 꺼져 갑니다.</p>
+    <div class="grid" id="propGrid"></div>
+    <div class="two" style="margin-top:8px">
+      <div class="sl"><span>잔칫상 HP</span><input type="range" id="tHp" min="0" max="100" value="100"><b id="tHpV">100%</b></div>
+      <div class="sl"><span>등불 수명</span><input type="range" id="lLife" min="0" max="100" value="80"><b id="lLifeV">80%</b></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>7. 이펙트 — 베기 아크 · 링 · 도깨비불 · 엽전 · 메밀떡 · 달빛 검기</h2>
+    <p class="sub"><code>drawSlash</code> / <code>drawRing</code> / <code>drawOrb</code> / <code>drawCoin</code> / <code>drawDumpling</code> / <code>drawSwordWave</code> — 게임의 전투 연출에 그대로 쓰입니다.</p>
+    <canvas id="cvFx" width="900" height="420" style="height:210px"></canvas>
+  </div>
+
+  <div class="card">
+    <h2>8. HUD 아이콘 18종 — <code>icon(ctx,name,x,y,r,opt)</code></h2>
+    <p class="sub">검 · 구르기 · 부적 · 등불 · 엽전 · 일시정지 · 사운드 · 음소거 · 잠금 · 체크 · 재시도 · 홈 · 스크롤 · 왕관 · 하트 · 시계 · 별 · 불꽃 · 개발자</p>
+    <div class="iconrow" id="iconRow"></div>
+  </div>
+
+  <div class="card">
+    <h2>사용법 메모</h2>
+    <p class="sub">
+      <code>window.MoonlitFeastSprites</code> 를 불러오면 전부 사용할 수 있습니다. 모든 함수는 <code>(ctx, ...)</code>만 받는 순수 드로잉 함수라 게임 전역 상태에 의존하지 않습니다.<br>
+      <code>WORLD</code>(780×1040) · <code>LAYOUT</code>(주막·잔칫상 3·홍등 6·장구·나무·화로·도깨비 출현 5곳) · <code>CHAPTERS</code>(명절 4테마 팔레트) 메타데이터도 함께 내보냅니다.
+    </p>
+  </div>
+</div>
+
+<script src="../code/moonlit-feast-sprites.js"></script>
+<script>
+(function () {
+  'use strict';
+  var S = window.MoonlitFeastSprites;
+  if (!S) { document.body.innerHTML = '<p style="padding:20px">MoonlitFeastSprites 모듈을 불러오지 못했습니다.</p>'; return; }
+  var TAU = Math.PI * 2;
+
+  function ctxOf(id) {
+    var c = document.getElementById(id), g = c.getContext('2d');
+    var w = c.width, h = c.height;
+    return { c: c, g: g, w: w, h: h, reset: function () { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); } };
+  }
+  function chips(rowId, items, cur, onPick) {
+    var row = document.getElementById(rowId);
+    row.innerHTML = '';
+    items.forEach(function (it) {
+      var b = document.createElement('button');
+      b.className = 'chip' + (it.v === cur ? ' on' : '');
+      b.textContent = it.label;
+      b.onclick = function () { onPick(it.v); Array.prototype.forEach.call(row.children, function (x) { x.classList.remove('on'); }); b.classList.add('on'); };
+      row.appendChild(b);
+    });
+  }
+
+  // ---------------- 1. 타이틀 배경 ----------------
+  var state = { titleTheme: 'chuseok', groundTheme: 'chuseok', wState: 'idle', wSize: 150, kTheme: 'chuseok', kPhase: 2, kState: 'idle', tableHp: 1, lanternLife: 0.8 };
+  chips('themeRowT', S.CHAPTER_ORDER.map(function (k) { return { v: k, label: S.CHAPTERS[k].emoji + ' ' + S.CHAPTERS[k].name }; }), state.titleTheme, function (v) { state.titleTheme = v; });
+  chips('themeRowG', S.CHAPTER_ORDER.map(function (k) { return { v: k, label: S.CHAPTERS[k].emoji + ' ' + S.CHAPTERS[k].name }; }), state.groundTheme, function (v) { state.groundTheme = v; });
+  chips('wStateRow', [
+    { v: 'idle', label: '대기' }, { v: 'run', label: '달리기' }, { v: 'atk1', label: '1타' }, { v: 'atk2', label: '2타' },
+    { v: 'atk3', label: '3타 회오리' }, { v: 'dodge', label: '구르기' }, { v: 'hurt', label: '피격' }
+  ], state.wState, function (v) { state.wState = v; wStateT = 0; });
+  chips('kThemeRow', S.CHAPTER_ORDER.map(function (k) { return { v: k, label: S.CHAPTERS[k].name }; }), state.kTheme, function (v) { state.kTheme = v; });
+  chips('kPhaseRow', [{ v: 1, label: '1페이즈' }, { v: 2, label: '2페이즈' }, { v: 3, label: '3페이즈' }], state.kPhase, function (v) { state.kPhase = v; });
+  chips('kStateRow', [
+    { v: 'idle', label: '대기' }, { v: 'slamWind', label: '강타 예고' }, { v: 'slam', label: '강타' }, { v: 'spin', label: '회전' },
+    { v: 'summon', label: '소환' }, { v: 'charge', label: '돌진' }, { v: 'roar', label: '포효' }
+  ], state.kState, function (v) { state.kState = v; kStateT = 0; });
+
+  var wSize = document.getElementById('wSize'), wSizeV = document.getElementById('wSizeV');
+  wSize.oninput = function () { state.wSize = +wSize.value; wSizeV.textContent = wSize.value; };
+  var tHp = document.getElementById('tHp'), tHpV = document.getElementById('tHpV');
+  tHp.oninput = function () { state.tableHp = +tHp.value / 100; tHpV.textContent = tHp.value + '%'; };
+  var lLife = document.getElementById('lLife'), lLifeV = document.getElementById('lLifeV');
+  lLife.oninput = function () { state.lanternLife = +lLife.value / 100; lLifeV.textContent = lLife.value + '%'; };
+
+  var cvTitle = ctxOf('cvTitle'), cvGround = ctxOf('cvGround'), cvWarrior = ctxOf('cvWarrior');
+  var cvKing = ctxOf('cvKing'), cvFx = ctxOf('cvFx');
+
+  // ---------------- 4. 도깨비 grid ----------------
+  var gobDefs = [
+    { kind: 'hat', label: '감투 도깨비', states: ['run', 'run', 'run', 'stun'] },
+    { kind: 'club', label: '방망이 도깨비', states: ['run', 'windup', 'strike', 'run'] },
+    { kind: 'buckwheat', label: '메밀 도깨비', states: ['run', 'run', 'throw', 'run'] },
+    { kind: 'fire', label: '불가마 도깨비', states: ['run', 'fuse', 'fuse', 'stun'] }
+  ];
+  var gobCells = [];
+  var gobGrid = document.getElementById('gobGrid');
+  gobDefs.forEach(function (d, i) {
+    var cell = document.createElement('div'); cell.className = 'cell';
+    var cv = document.createElement('canvas'); cv.width = 300; cv.height = 264;
+    var nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = d.label;
+    cell.appendChild(cv); cell.appendChild(nm); gobGrid.appendChild(cell);
+    gobCells.push({ cv: cv, g: cv.getContext('2d'), def: d });
+  });
+
+  // ---------------- 6. 소품 grid ----------------
+  var propDefs = [
+    { id: 'tavern', label: '달밤 주막', w: 300, h: 264, draw: function (g, w, h, t) { S.drawTavern(g, w / 2, h - 16, Math.min(230, w * 0.72), { t: t, theme: state.titleTheme }); } },
+    { id: 'hong', label: '홍등', w: 240, h: 264, draw: function (g, w, h, t) { S.drawHongdeung(g, w / 2 - 16, h - 16, 170, { t: t, theme: state.titleTheme }); } },
+    { id: 'janggu', label: '장구', w: 240, h: 264, draw: function (g, w, h, t) { S.drawJanggu(g, w / 2, h - 34, 150, { t: t, hit: Math.max(0, Math.sin(t * 5)) * 0.8, theme: state.titleTheme }); } },
+    { id: 'food', label: '잔칫상 · 음식상', w: 300, h: 264, draw: function (g, w, h, t) { S.drawFeastTable(g, w / 2, h / 2 + 12, 190, { kind: 'food', hp: state.tableHp, t: t, theme: state.titleTheme, flash: 0 }); } },
+    { id: 'wine', label: '잔칫상 · 술상', w: 300, h: 264, draw: function (g, w, h, t) { S.drawFeastTable(g, w / 2, h / 2 + 12, 190, { kind: 'wine', hp: state.tableHp, t: t, theme: state.titleTheme, flash: 0 }); } },
+    { id: 'fruit', label: '잔칫상 · 과일상', w: 300, h: 264, draw: function (g, w, h, t) { S.drawFeastTable(g, w / 2, h / 2 + 12, 190, { kind: 'fruit', hp: state.tableHp, t: t, theme: state.titleTheme, flash: 0 }); } },
+    { id: 'lantern', label: '등불 설치기', w: 240, h: 264, draw: function (g, w, h, t) { S.drawLanternPost(g, w / 2 - 14, h - 20, 170, { t: t, theme: state.titleTheme, life: state.lanternLife }); } },
+    { id: 'talisman', label: '부적', w: 240, h: 264, draw: function (g, w, h, t) { S.drawTalisman(g, w / 2, h / 2, 40, { t: t, floating: true, pulse: 0.5 + 0.5 * Math.sin(t * 4) }); } },
+    { id: 'pine', label: '소나무', w: 240, h: 264, draw: function (g, w, h, t) { S.drawPine(g, w / 2, h - 12, 190, { t: t }); } },
+    { id: 'bamboo', label: '대나무', w: 240, h: 264, draw: function (g, w, h, t) { S.drawBamboo(g, w / 2, h - 12, 190, { t: t }); } },
+    { id: 'brazier', label: '화로', w: 240, h: 264, draw: function (g, w, h, t) { S.drawBrazier(g, w / 2, h - 24, 150, { t: t, theme: state.titleTheme }); } }
+  ];
+  var propCells = [];
+  var propGrid = document.getElementById('propGrid');
+  propDefs.forEach(function (d) {
+    var cell = document.createElement('div'); cell.className = 'cell';
+    var cv = document.createElement('canvas'); cv.width = d.w; cv.height = d.h;
+    var nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = d.label;
+    cell.appendChild(cv); cell.appendChild(nm); propGrid.appendChild(cell);
+    propCells.push({ g: cv.getContext('2d'), cv: cv, def: d });
+  });
+
+  // ---------------- 8. 아이콘 ----------------
+  var ICONS = ['sword', 'dodge', 'talisman', 'lantern', 'coin', 'pause', 'sound', 'mute', 'lock', 'check', 'retry', 'home', 'scroll', 'king', 'heart', 'clock', 'star', 'flame', 'dev'];
+  var iconRow = document.getElementById('iconRow');
+  ICONS.forEach(function (nm) {
+    var cv = document.createElement('canvas'); cv.width = 104; cv.height = 104;
+    var g = cv.getContext('2d'); g.scale(2, 2);
+    g.fillStyle = 'rgba(8,10,30,0.0)'; g.fillRect(0, 0, 52, 52);
+    S.icon(g, nm, 26, 26, 17, { color: nm === 'talisman' || nm === 'lantern' || nm === 'coin' ? '#ffd166' : '#fff3e0' });
+    cv.title = nm;
+    iconRow.appendChild(cv);
+  });
+
+  // ---------------- 애니메이션 루프 ----------------
+  var t0 = performance.now();
+  var wStateT = 0, lastT = 0;
+  function frame(now) {
+    var t = (now - t0) / 1000;
+    var dt = Math.min(0.05, t - lastT); lastT = t; wStateT += dt;
+
+    // 1. title backdrop
+    var g = cvTitle.g; cvTitle.reset();
+    S.drawTitleBackdrop(g, cvTitle.w, cvTitle.h, t, { theme: state.titleTheme });
+
+    // 2. ground 4 themes
+    g = cvGround.g; cvGround.reset();
+    g.save();
+    var gw = cvGround.w, gh = cvGround.h;
+    var sc = Math.min(gw / S.WORLD.w, gh / S.WORLD.h);
+    var theme = state.groundTheme;
+    g.fillStyle = '#0e1230'; g.fillRect(0, 0, gw, gh);
+    var ox = (gw - S.WORLD.w * sc) / 2;
+    g.save(); g.translate(ox, 0); g.scale(sc, sc);
+    S.drawPlazaGround(g, t, theme);
+    // mini preview: tables & lanterns for context
+    S.drawTavern(g, S.LAYOUT.tavern.x, S.LAYOUT.tavern.y, S.LAYOUT.tavern.w, { t: t, theme: theme });
+    S.LAYOUT.tables.forEach(function (tb) { S.drawFeastTable(g, tb.x, tb.y, 94, { kind: tb.kind, hp: 1, t: t, theme: theme }); });
+    S.LAYOUT.hongdeung.forEach(function (h) { S.drawHongdeung(g, h.x, h.y, h.h, { t: t, theme: theme }); });
+    S.drawBrazier(g, S.LAYOUT.braziers[0].x, S.LAYOUT.braziers[0].y, 72, { t: t, theme: theme });
+    S.drawBrazier(g, S.LAYOUT.braziers[1].x, S.LAYOUT.braziers[1].y, 72, { t: t, theme: theme });
+    g.restore();
+    g.restore();
+
+    // 3. warrior
+    g = cvWarrior.g; cvWarrior.reset();
+    g.fillStyle = '#10143a'; g.fillRect(0, 0, cvWarrior.w, cvWarrior.h);
+    // ground strip
+    g.fillStyle = '#1c2450'; g.fillRect(0, cvWarrior.h - 90, cvWarrior.w, 90);
+    g.strokeStyle = 'rgba(255,210,140,0.25)'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, cvWarrior.h - 90); g.lineTo(cvWarrior.w, cvWarrior.h - 90); g.stroke();
+    var st = state.wState;
+    var wx = cvWarrior.w / 2, wy = cvWarrior.h - 62;
+    var sz = state.wSize;
+    var opt = { state: st, t: t * 1.2, face: 1, flash: st === 'hurt' ? 0.7 : 0, roll: wStateT * 22 };
+    // swing arc for attacks
+    if (st === 'atk1' || st === 'atk2' || st === 'atk3') {
+      var phase = (wStateT * 3.2) % 1;
+      var arc = st === 'atk3' ? TAU : (st === 'atk1' ? 2.3 : 2.55);
+      var rng = sz * (st === 'atk3' ? 1.9 : 1.45);
+      var ang = st === 'atk1' ? -0.5 : (st === 'atk2' ? 0.6 : phase * TAU);
+      if (phase < 0.75) S.drawSlash(g, wx, wy - sz * 6, rng, st === 'atk3' ? 0 : ang, arc, { alpha: 1 - phase / 0.75, inner: 0.4 }, 0.3);
+    }
+    S.drawWarrior(g, wx, wy, sz, opt);
+    // mirror copy facing left for comparison
+    if (sz < 140) S.drawWarrior(g, wx + 230, wy, sz, { state: st, t: t * 1.2 + 0.2, face: -1, flash: opt.flash, roll: -wStateT * 22 });
+
+    // 4. goblins
+    var stateCycle = (t / 1.1) % 4;
+    gobCells.forEach(function (cell, i) {
+      var cg = cell.g, cw = cell.cv.width, ch = cell.cv.height;
+      cg.setTransform(1, 0, 0, 1, 0, 0); cg.clearRect(0, 0, cw, ch);
+      cg.fillStyle = 'rgba(16,20,58,0.9)'; cg.fillRect(0, 0, cw, ch);
+      cg.fillStyle = '#1c2450'; cg.fillRect(0, ch - 46, cw, 46);
+      var idx = Math.floor((t + i * 0.7) / 1.1) % cell.def.states.length;
+      var stt = cell.def.states[idx];
+      var sub = ((t + i * 0.7) % 1.1) / 1.1;
+      var fuse = stt === 'fuse' ? sub : 0;
+      var size = cell.def.kind === 'club' ? 92 : (cell.def.kind === 'fire' ? 82 : (cell.def.kind === 'buckwheat' ? 78 : 68));
+      // telegraph hint for club/fire
+      if (stt === 'windup') {
+        cg.fillStyle = 'rgba(255,86,66,' + (0.1 + 0.25 * sub) + ')';
+        cg.beginPath(); cg.arc(cw / 2 + 30, ch - 60, 40 * (0.5 + 0.5 * sub), 0, TAU); cg.fill();
+      }
+      if (stt === 'fuse') {
+        cg.fillStyle = 'rgba(255,120,50,' + (0.15 + 0.3 * sub) + ')';
+        cg.beginPath(); cg.arc(cw / 2, ch - 60, 46 * (0.5 + 0.5 * sub), 0, TAU); cg.fill();
+      }
+      S.drawGoblin(cg, cell.def.kind, cw / 2, ch - 36, size, { t: t * 1.4, state: stt, face: 1, flash: 0, fuse: fuse });
+    });
+
+    // 5. goblin king
+    g = cvKing.g; cvKing.reset();
+    var kg = g, kw = cvKing.w, kh = cvKing.h;
+    kg.fillStyle = '#10143a'; kg.fillRect(0, 0, kw, kh);
+    kg.fillStyle = '#1c2450'; kg.fillRect(0, kh - 96, kw, 96);
+    var kp = S.CHAPTERS[state.kTheme];
+    // aura backdrop
+    kg.fillStyle = 'rgba(0,0,0,0.35)'; kg.fillRect(0, 0, kw, kh);
+    var wind = state.kState === 'slamWind' ? (0.5 + 0.5 * Math.sin(t * 8)) : (state.kState === 'slam' ? 1 : 0.6);
+    if (state.kState === 'slamWind' || state.kState === 'slam') {
+      kg.fillStyle = 'rgba(255,80,60,' + (0.12 + 0.25 * wind) + ')';
+      kg.beginPath(); kg.arc(kw / 2, kh - 90, 150 * (0.5 + 0.5 * wind), 0, TAU); kg.fill();
+      kg.strokeStyle = 'rgba(255,120,90,0.8)'; kg.lineWidth = 5; kg.beginPath(); kg.arc(kw / 2, kh - 90, 150, 0, TAU); kg.stroke();
+    }
+    if (state.kState === 'spin') {
+      S.drawSlash(kg, kw / 2, kh - 150, 170, t * 6, 2.6, { alpha: 0.5, color: '#ffd0a0', color2: '#ff7a3a', inner: 0.55 }, 0.3);
+    }
+    S.drawGoblinKing(kg, kw / 2, kh - 56, 300, { t: t, state: state.kState, face: 1, phase: state.kPhase, wind: wind, spin: t * 8, theme: state.kTheme, flash: 0 });
+    if (state.kState === 'summon') {
+      for (var o = 0; o < 4; o++) {
+        var oa = t * 1.6 + o * TAU / 4;
+        S.drawOrb(kg, kw / 2 + Math.cos(oa) * 170, kh / 2 - 40 + Math.sin(oa) * 50, 15, t, { phase: o });
+      }
+    }
+
+    // 7. fx canvas
+    g = cvFx.g; cvFx.reset();
+    var fw = cvFx.w, fh = cvFx.h;
+    g.fillStyle = '#10143a'; g.fillRect(0, 0, fw, fh);
+    g.fillStyle = '#1c2450'; g.fillRect(0, fh * 0.62, fw, fh * 0.38);
+    var cyc = (t * 1.4) % 1;
+    // slash sequence 1→2→3
+    var step = Math.floor((t / 0.8) % 3) + 1;
+    var sp = ((t / 0.8) % 1);
+    var sx = fw * 0.2, sy = fh * 0.5;
+    if (step === 3) S.drawSlash(g, sx, sy, 120 * (0.9 + 0.1 * sp), sp * 2.4, TAU, { alpha: 1 - sp, inner: 0.34 }, 0.3);
+    else S.drawSlash(g, sx, sy, 100 * (0.9 + 0.1 * sp), step === 1 ? -0.4 : 0.5, step === 1 ? 2.3 : 2.55, { alpha: 1 - sp, inner: 0.4 }, 0.3);
+    S.drawRing(g, sx, sy, 30 + sp * 110, { color: '#bfe9ff', alpha: 1 - sp, lw: 4, glow: true });
+    // ring
+    var rp = (t * 1.1) % 1;
+    S.drawRing(g, fw * 0.42, sy, 20 + rp * 100, { color: '#ffd166', alpha: 1 - rp, lw: 5, glow: true });
+    // orb x2
+    S.drawOrb(g, fw * 0.52, sy - 20 + Math.sin(t * 2) * 12, 20, t, { phase: 0 });
+    S.drawOrb(g, fw * 0.58, sy + 16 + Math.cos(t * 2.4) * 10, 14, t + 1, { phase: 2 });
+    // coins
+    for (var c = 0; c < 4; c++) S.drawCoin(g, fw * 0.66 + c * 26, sy - 30 + Math.sin(t * 3 + c) * 10, 13, t + c * 0.6);
+    // dumplings x2
+    S.drawDumpling(g, fw * 0.68, sy + 40, 12, t);
+    S.drawDumpling(g, fw * 0.74, sy + 10, 12, t + 1);
+    // sword wave
+    S.drawSwordWave(g, fw * 0.86 + Math.sin(t * 2) * 10, sy, 42, 0, { alpha: 0.9 });
+    S.drawSwordWave(g, fw * 0.9, sy + 44, 30, 0, { alpha: 0.6 });
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
