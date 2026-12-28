@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#140a1e">
+<title>ArcaneBreadSprites 아르카나 브레드 코드 아트 · 실시간 데모</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{--bg:#100818;--panel:rgba(32,16,46,.94);--panel2:rgba(18,9,28,.92);--line:rgba(255,200,120,.2);--line2:rgba(255,200,120,.5);--text:#fff4e6;--muted:#d0b8dc;--gold:#ffd47a;--gold2:#ff9a2a;--cyan:#7ee7ff;--red:#ff6a6a;--font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+html,body{margin:0;min-height:100%}
+body{font-family:var(--font);color:var(--text);background:radial-gradient(90% 70% at 50% 0%,#34194c 0%,#160b22 52%,#0a0510 100%);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;color:inherit;cursor:pointer}
+code{font-family:var(--mono)}
+.wrap{max-width:980px;margin:0 auto;padding:16px 14px 40px;display:flex;flex-direction:column;gap:12px}
+.head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{width:46px;height:46px;flex:none;display:grid;place-items:center;font-size:24px;border-radius:14px;background:linear-gradient(140deg,#ffcf5a,#d8641a);box-shadow:0 8px 22px rgba(255,150,40,.3)}
+.head h1{margin:0;font-size:19px;font-weight:900;letter-spacing:-.01em}
+.head p{margin:2px 0 0;font-size:11.5px;color:var(--muted);line-height:1.45}
+.badge{margin-left:auto;font-size:10px;font-weight:900;letter-spacing:.14em;color:var(--gold);border:1px solid var(--line2);border-radius:999px;padding:5px 11px;background:rgba(255,180,60,.1);white-space:nowrap}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{font-size:12px;font-weight:900;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,220,170,.06);color:#f0dff6}
+.tab.on{background:linear-gradient(180deg,#ffe27a,#ff9a2a);color:#3a1604;border-color:#fff0b8;box-shadow:0 2px 0 #7a3208}
+.pane{display:none;flex-direction:column;gap:10px}
+.pane.on{display:flex}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:11px;display:flex;flex-direction:column;gap:8px}
+.card h2{margin:0;font-size:12px;font-weight:900;letter-spacing:.06em;color:var(--gold)}
+.card h2 code{font-size:10px;color:var(--muted);font-weight:600;letter-spacing:0}
+.stage-box{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line2);background:#140a1e;line-height:0}
+.stage-box canvas{display:block;width:100%;height:auto}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pill{font-size:11px;font-weight:800;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(255,220,170,.06);color:#f2e2f8}
+.pill.on{background:linear-gradient(180deg,#ffe27a,#ff9a2a);color:#3a1604;border-color:#fff0b8}
+.pill.sm{font-size:10px;padding:6px 8px;border-radius:9px}
+.grid{display:grid;gap:8px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:560px){.g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mini{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:7px;display:flex;flex-direction:column;gap:5px}
+.mini canvas{display:block;width:100%;height:auto;border-radius:9px;background:radial-gradient(circle at 50% 42%,rgba(255,190,110,.16),rgba(14,7,24,.86))}
+.mini .nm{font-size:11px;font-weight:900;color:#fff2dc;line-height:1.25}
+.mini .sub{font-size:9.5px;color:var(--muted);line-height:1.4}
+.mini .rar{font-size:9px;font-weight:900;border-radius:5px;padding:1px 5px;display:inline-block;margin-top:3px}
+.weapon-card{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:8px;display:flex;flex-direction:column;gap:4px}
+.weapon-card canvas{display:block;width:100%;height:auto;border-radius:10px;background:radial-gradient(circle at 50% 45%,rgba(255,220,140,.2),rgba(24,11,36,.8))}
+.weapon-card .nm{font-size:11.5px;font-weight:900;color:#fff2dc}
+.weapon-card .ds{font-size:9.5px;color:var(--muted);line-height:1.45}
+.foot{font-size:10.5px;color:var(--muted);line-height:1.6;margin:4px 2px 0}
+.foot code{color:var(--gold)}
+select{font-family:inherit;font-size:11px;font-weight:800;color:#fff2dc;background:#1c0e2c;border:1px solid var(--line2);border-radius:9px;padding:7px 8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div class="logo">🥖</div>
+    <div>
+      <h1>ArcaneBreadSprites <span style="color:var(--gold)">코드 아트 라이브 데모</span></h1>
+      <p>#004 아르카나 브레드 파이터 ULTRA — 주인공 크로아 관절 리그 · 몬스터 8종 · 보스 4종 · 빵 무기 12종 · 던전 배경 4종 · 초상화 8종</p>
+    </div>
+    <span class="badge">POINT STUDIO 공용 에셋</span>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-tab="hero">🥋 히어로 크로아</button>
+    <button class="tab" data-tab="enemy">👾 몬스터 8종</button>
+    <button class="tab" data-tab="boss">👑 보스 4종</button>
+    <button class="tab" data-tab="weapon">🥖 빵 무기 12종</button>
+    <button class="tab" data-tab="stage">🏰 던전 배경 4종</button>
+    <button class="tab" data-tab="portrait">🖼 초상화 8종</button>
+  </div>
+
+  <!-- HERO -->
+  <section class="pane on" id="pane-hero">
+    <div class="card">
+      <h2>drawHero(ctx, x, y, opts) <code>관절 리그 · 포즈 15종 · 빵 무기 교체</code></h2>
+      <div class="stage-box"><canvas id="heroCv" width="390" height="430"></canvas></div>
+      <div class="row" id="heroPoses"></div>
+      <div class="row">
+        <label class="pill" style="display:flex;gap:6px;align-items:center">무기
+          <select id="heroWeapon"></select>
+        </label>
+        <button class="pill sm" id="heroFlip">↔ 좌우 반전</button>
+        <button class="pill sm" id="heroAuto">▶ 자동 시연</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ENEMIES -->
+  <section class="pane" id="pane-enemy">
+    <div class="card">
+      <h2>drawEnemy(ctx, type, x, y, opts) <code>몬스터 8종 · 공격 예고(windup) 미리보기</code></h2>
+      <div class="row">
+        <button class="pill sm on" id="enemyWind">⚡ 공격 예고 ON/OFF</button>
+      </div>
+      <div class="grid g4" id="enemyGrid"></div>
+    </div>
+  </section>
+
+  <!-- BOSSES -->
+  <section class="pane" id="pane-boss">
+    <div class="card">
+      <h2>drawBoss(ctx, id, x, y, opts) <code>보스 4종 · 포즈(idle/windup/slam/cast) · 다크 사워도우 각성</code></h2>
+      <div class="row">
+        <button class="pill sm on" id="bossPoseBtn">🎭 포즈 순환 ON/OFF</button>
+        <button class="pill sm" id="bossPhaseBtn">🔥 사워도우 2페이즈 ON/OFF</button>
+      </div>
+      <div class="grid g2" id="bossGrid"></div>
+    </div>
+  </section>
+
+  <!-- WEAPONS -->
+  <section class="pane" id="pane-weapon">
+    <div class="card">
+      <h2>drawBreadWeapon(ctx, id, cx, cy, size, opts) <code>빵 무기 12종 도감 일러스트</code></h2>
+      <div class="grid g4" id="weaponGrid"></div>
+    </div>
+  </section>
+
+  <!-- STAGES -->
+  <section class="pane" id="pane-stage">
+    <div class="card">
+      <h2>drawStageBackground + drawGround + drawPlatform <code>던전 배경 4종 패럴랙스 스크롤</code></h2>
+      <div class="row" id="stageBtns"></div>
+      <div class="stage-box"><canvas id="stageCv" width="390" height="430"></canvas></div>
+      <div class="row"><span class="pill sm" id="stageLabel"></span></div>
+    </div>
+  </section>
+
+  <!-- PORTRAITS -->
+  <section class="pane" id="pane-portrait">
+    <div class="card">
+      <h2>drawPortrait(ctx, who, x, y, size, t) <code>스토리 대화 초상화 8종</code></h2>
+      <div class="grid g4" id="portraitGrid"></div>
+    </div>
+  </section>
+
+  <p class="foot">
+    실제 <code>assets/code/arcane-bread-sprites.js</code> 모듈을 그대로 불러와 <code>window.ArcaneBreadSprites</code>의 드로잉 함수를 직접 실행합니다.
+    모든 그림은 Canvas 2D 벡터 드로잉 · 외부 리소스 0건 · 게임(#004 아르카나 브레드 파이터 ULTRA)과 동일한 코드입니다.
+  </p>
+</div>
+
+<script src="../code/arcane-bread-sprites.js"></script>
+<script>
+(function () {
+  'use strict';
+  var SPR = window.ArcaneBreadSprites;
+  var TAU = Math.PI * 2;
+  var t0 = performance.now();
+
+  // ---------- 탭 ----------
+  var tabs = document.querySelectorAll('#tabs .tab');
+  Array.prototype.forEach.call(tabs, function (b) {
+    b.addEventListener('click', function () {
+      Array.prototype.forEach.call(tabs, function (x) { x.classList.toggle('on', x === b); });
+      Array.prototype.forEach.call(document.querySelectorAll('.pane'), function (p) { p.classList.toggle('on', p.id === 'pane-' + b.getAttribute('data-tab')); });
+    });
+  });
+
+  // ---------- HERO ----------
+  var POSES = ['idle', 'run', 'jump', 'fall', 'att1', 'att2', 'att3', 'upper', 'air', 'guard', 'parry', 'special1', 'special2', 'special3', 'hurt', 'victory'];
+  var POSE_NAMES = { idle: '대기', run: '달리기', jump: '점프', fall: '낙하', att1: '약공 1타', att2: '약공 2타', att3: '약공 3타 피니셔', upper: '어퍼컷', air: '공중 베기', guard: '가드', parry: 'JUST PARRY', special1: '바게트 참격', special2: '크루아상 회오리', special3: '용암 브리오슈', hurt: '피격', victory: '승리' };
+  var heroState = { pose: 'att1', facing: 1, weapon: 'w1', auto: false, apT: 0 };
+  var heroPoses = document.getElementById('heroPoses');
+  POSES.forEach(function (p) {
+    var b = document.createElement('button');
+    b.className = 'pill sm' + (p === heroState.pose ? ' on' : '');
+    b.textContent = POSE_NAMES[p];
+    b.setAttribute('data-pose', p);
+    b.addEventListener('click', function () {
+      heroState.pose = p; heroState.apT = 0;
+      Array.prototype.forEach.call(heroPoses.children, function (x) { x.classList.toggle('on', x === b); });
+    });
+    heroPoses.appendChild(b);
+  });
+  var sel = document.getElementById('heroWeapon');
+  SPR.WEAPONS.forEach(function (w) {
+    var o = document.createElement('option'); o.value = w.id; o.textContent = w.name + ' (' + w.rarity + ')'; sel.appendChild(o);
+  });
+  sel.addEventListener('change', function () { heroState.weapon = sel.value; });
+  document.getElementById('heroFlip').addEventListener('click', function () { heroState.facing = -heroState.facing; });
+  var heroAuto = document.getElementById('heroAuto');
+  heroAuto.addEventListener('click', function () { heroState.auto = !heroState.auto; heroAuto.classList.toggle('on', heroState.auto); });
+
+  var heroCv = document.getElementById('heroCv'), heroCtx = heroCv.getContext('2d');
+  function drawHeroPane(t, dt) {
+    var c = heroCtx, W = heroCv.width, H = heroCv.height;
+    c.clearRect(0, 0, W, H);
+    SPR.drawStageBackground(c, 0, 140 + Math.sin(t * 0.3) * 60, t, W, H - 120);
+    SPR.drawGround(c, 0, 140, t, W, 316);
+    // 빵 선반
+    SPR.drawPlatform(c, 0, 60, 248, 110, t);
+    SPR.drawPlatform(c, 0, 226, 196, 104, t);
+    heroState.apT += dt;
+    var pose = heroState.pose, ap = 0.5, tPose = t, rot = 0;
+    if (heroState.auto) {
+      var seq = ['idle', 'run', 'jump', 'att1', 'att2', 'att3', 'upper', 'air', 'guard', 'parry', 'special1', 'special2', 'special3', 'victory'];
+      var idx = Math.floor(t / 0.9) % seq.length;
+      pose = seq[idx];
+      var ph = (t / 0.9) % 1;
+      ap = pose === 'idle' || pose === 'guard' || pose === 'parry' || pose === 'victory' ? 0.5 : ph;
+      if (pose === 'jump') ap = 0.5;
+    } else {
+      var loopPoses = ['att1', 'att2', 'att3', 'upper', 'air', 'special1', 'special2', 'special3'];
+      if (loopPoses.indexOf(pose) >= 0) ap = (heroState.apT % 0.9) / 0.6 > 1 ? 1 : (heroState.apT % 0.9) / 0.6;
+      else if (pose === 'run') tPose = t * 1.2;
+    }
+    if (pose === 'special2') rot = heroState.auto ? t * 18 : heroState.apT * 14;
+    c.save(); c.globalAlpha = 0.4; c.fillStyle = '#000'; c.beginPath(); c.ellipse(195, 319, 44, 8, 0, 0, TAU); c.fill(); c.restore();
+    var glowCol = pose === 'special1' || pose === 'special2' ? '#ffe27a' : (pose === 'special3' ? '#ff8a3a' : (pose === 'parry' ? '#fff2a0' : null));
+    SPR.drawHero(c, 195, 316, { t: tPose, pose: pose, ap: ap, facing: heroState.facing, scale: 2.1, weapon: heroState.weapon, rot: rot, glow: glowCol });
+    if (pose === 'parry') { c.save(); c.globalAlpha = 0.5; c.strokeStyle = '#fff2a0'; c.lineWidth = 3; c.beginPath(); c.arc(195 + heroState.facing * 46, 316 - 110, 62 + Math.sin(t * 10) * 6, 0, TAU); c.stroke(); c.restore(); }
+    // 무기 이름
+    var w = SPR.WEAPON_MAP[heroState.weapon];
+    c.save(); c.font = '900 12px ' + '"Noto Sans CJK KR",sans-serif'; c.fillStyle = '#ffe6b0'; c.textAlign = 'left';
+    c.fillText('포즈: ' + POSE_NAMES[pose] + '  ·  ' + w.name + ' (' + w.rarity + ')', 12, 22); c.restore();
+  }
+
+  // ---------- ENEMIES ----------
+  var enemyWindOn = true;
+  document.getElementById('enemyWind').addEventListener('click', function () { enemyWindOn = !enemyWindOn; this.classList.toggle('on', enemyWindOn); });
+  var enemyGrid = document.getElementById('enemyGrid');
+  var enemyCards = [];
+  Object.keys(SPR.ENEMIES).forEach(function (type, i) {
+    var d = document.createElement('div'); d.className = 'mini';
+    var cvs = document.createElement('canvas'); cvs.width = 150; cvs.height = 150;
+    d.appendChild(cvs);
+    var nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = SPR.ENEMIES[type].name; d.appendChild(nm);
+    var sub = document.createElement('div'); sub.className = 'sub'; sub.textContent = 'drawEnemy(ctx, "' + type + '")'; d.appendChild(sub);
+    enemyGrid.appendChild(d);
+    enemyCards.push({ cv: cvs, ctx: cvs.getContext('2d'), type: type, seed: i * 1.7 });
+  });
+  function drawEnemyPane(t) {
+    enemyCards.forEach(function (e, i) {
+      var c = e.ctx, W = e.cv.width, H = e.cv.height;
+      c.clearRect(0, 0, W, H);
+      var g = c.createRadialGradient(W / 2, H * 0.42, 4, W / 2, H * 0.5, 100);
+      g.addColorStop(0, 'rgba(255,190,110,0.16)'); g.addColorStop(1, 'rgba(14,7,24,0.0)');
+      c.fillStyle = g; c.fillRect(0, 0, W, H);
+      c.fillStyle = 'rgba(0,0,0,0.35)'; c.beginPath(); c.ellipse(W / 2, H - 22, 34, 6, 0, 0, TAU); c.fill();
+      var cyc = (t * 0.8 + i * 0.37) % 2.4;
+      var wind = 0, act = false;
+      if (enemyWindOn) {
+        if (cyc < 1.0) wind = 0;
+        else if (cyc < 1.6) wind = (cyc - 1.0) / 0.6;
+        else if (cyc < 1.85) { wind = 0; act = true; }
+      }
+      SPR.drawEnemy(c, e.type, W / 2, H - 22, { t: t, seed: e.seed, facing: 1, windup: wind, active: act, scale: 1.55 });
+    });
+  }
+
+  // ---------- BOSSES ----------
+  var bossPoseCycle = true, bossPhase2 = false;
+  document.getElementById('bossPoseBtn').addEventListener('click', function () { bossPoseCycle = !bossPoseCycle; this.classList.toggle('on', bossPoseCycle); });
+  document.getElementById('bossPhaseBtn').addEventListener('click', function () { bossPhase2 = !bossPhase2; this.classList.toggle('on', bossPhase2); });
+  var bossGrid = document.getElementById('bossGrid');
+  var bossCards = [];
+  ['flourGolem', 'ovenIgnis', 'sugarWitch', 'darkSourdough'].forEach(function (id, i) {
+    var d = document.createElement('div'); d.className = 'mini';
+    var cvs = document.createElement('canvas'); cvs.width = 250; cvs.height = 250;
+    d.appendChild(cvs);
+    var nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = SPR.BOSSES[id].name + ' · ' + SPR.BOSSES[id].title; d.appendChild(nm);
+    var sub = document.createElement('div'); sub.className = 'sub'; sub.textContent = 'drawBoss(ctx, "' + id + '", x, y, opts)'; d.appendChild(sub);
+    bossGrid.appendChild(d);
+    bossCards.push({ cv: cvs, ctx: cvs.getContext('2d'), id: id, seed: i });
+  });
+  function drawBossPane(t) {
+    bossCards.forEach(function (b) {
+      var c = b.ctx, W = b.cv.width, H = b.cv.height;
+      c.clearRect(0, 0, W, H);
+      var g = c.createRadialGradient(W / 2, H * 0.42, 6, W / 2, H * 0.5, 170);
+      g.addColorStop(0, 'rgba(255,150,200,0.14)'); g.addColorStop(1, 'rgba(14,7,24,0)');
+      c.fillStyle = g; c.fillRect(0, 0, W, H);
+      var cyc = (t * 0.55 + b.seed * 0.5) % 4.0;
+      var pose = 'idle', wind = 0, phase = 1;
+      if (b.id === 'darkSourdough' && bossPhase2) phase = 2;
+      if (bossPoseCycle) {
+        if (cyc < 1.2) pose = 'idle';
+        else if (cyc < 2.0) { pose = 'windup'; wind = (cyc - 1.2) / 0.8; }
+        else if (cyc < 2.6) pose = 'slam';
+        else if (cyc < 3.4) { pose = 'cast'; wind = (cyc - 2.6) / 0.8; }
+        else pose = 'stun';
+      }
+      var h = SPR.BOSSES[b.id].h;
+      var sc = Math.min(1.05, (H - 52) / h);
+      c.fillStyle = 'rgba(0,0,0,0.4)'; c.beginPath(); c.ellipse(W / 2, H - 18, (SPR.BOSSES[b.id].w * 0.55) * sc, 8, 0, 0, TAU); c.fill();
+      SPR.drawBoss(c, b.id, W / 2, H - 18, { t: t, facing: 1, pose: pose, windup: wind, phase: phase, flash: pose === 'stun' ? 0.3 + 0.2 * Math.sin(t * 12) : 0, scale: sc });
+      c.save(); c.font = '900 11px "Noto Sans CJK KR",sans-serif'; c.fillStyle = '#ffe6b0'; c.textAlign = 'left';
+      c.fillText('pose: ' + pose + (phase >= 2 ? ' · phase 2' : ''), 10, 18); c.restore();
+    });
+  }
+
+  // ---------- WEAPONS ----------
+  var weaponGrid = document.getElementById('weaponGrid');
+  var weaponCards = [];
+  SPR.WEAPONS.forEach(function (w) {
+    var d = document.createElement('div'); d.className = 'weapon-card';
+    var cvs = document.createElement('canvas'); cvs.width = 180; cvs.height = 130;
+    d.appendChild(cvs);
+    var nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = w.name; d.appendChild(nm);
+    var rar = document.createElement('span'); rar.className = 'rar'; rar.textContent = w.rarity + ' · ' + w.tag;
+    rar.style.background = SPR.RARITY_COL[w.rarity] + '22'; rar.style.color = SPR.RARITY_COL[w.rarity]; rar.style.border = '1px solid ' + SPR.RARITY_COL[w.rarity] + '66';
+    d.appendChild(rar);
+    var ds = document.createElement('div'); ds.className = 'ds'; ds.textContent = w.desc; d.appendChild(ds);
+    weaponGrid.appendChild(d);
+    weaponCards.push({ cv: cvs, ctx: cvs.getContext('2d'), id: w.id });
+  });
+  function drawWeaponPane(t) {
+    weaponCards.forEach(function (w, i) {
+      var c = w.ctx, W = w.cv.width, H = w.cv.height;
+      c.clearRect(0, 0, W, H);
+      var g = c.createRadialGradient(W / 2, H / 2, 4, W / 2, H / 2, 90);
+      g.addColorStop(0, 'rgba(255,220,140,0.2)'); g.addColorStop(1, 'rgba(24,11,36,0)');
+      c.fillStyle = g; c.fillRect(0, 0, W, H);
+      SPR.drawBreadWeapon(c, w.id, W / 2, H / 2, 104, { t: t + i, rot: -0.62 + Math.sin(t * 1.3 + i) * 0.08 });
+      c.save(); c.globalAlpha = 0.9; c.fillStyle = '#ffe27a';
+      for (var k = 0; k < 2; k++) {
+        var sx = 24 + k * 120 + Math.sin(t * 2 + k + i) * 6, sy = 26 + k * 70 + Math.cos(t * 2.4 + k) * 5;
+        c.beginPath(); c.moveTo(sx, sy - 4); c.lineTo(sx + 1.2, sy - 1.2); c.lineTo(sx + 4, sy); c.lineTo(sx + 1.2, sy + 1.2); c.lineTo(sx, sy + 4); c.lineTo(sx - 1.2, sy + 1.2); c.lineTo(sx - 4, sy); c.lineTo(sx - 1.2, sy - 1.2); c.closePath(); c.fill();
+      }
+      c.restore();
+    });
+  }
+
+  // ---------- STAGES ----------
+  var stageIdx = 0;
+  var stageBtns = document.getElementById('stageBtns');
+  SPR.STAGES.forEach(function (st, i) {
+    var b = document.createElement('button'); b.className = 'pill sm' + (i === 0 ? ' on' : ''); b.textContent = (i + 1) + ' ' + st.name;
+    b.addEventListener('click', function () {
+      stageIdx = i;
+      Array.prototype.forEach.call(stageBtns.children, function (x) { x.classList.toggle('on', x === b); });
+    });
+    stageBtns.appendChild(b);
+  });
+  var stageCv = document.getElementById('stageCv'), stageCtx = stageCv.getContext('2d');
+  var stageLabel = document.getElementById('stageLabel');
+  function drawStagePane(t) {
+    var c = stageCtx, W = stageCv.width, H = stageCv.height;
+    var camX = (t * 46) % 600 + 60;
+    SPR.drawStageBackground(c, stageIdx, camX, t, W, 316);
+    SPR.drawGround(c, stageIdx, camX, t, W, 316);
+    SPR.drawPlatform(c, stageIdx, 70 - (camX * 0.3) % 120, 248, 110, t);
+    SPR.drawPlatform(c, stageIdx, 240 - (camX * 0.3) % 160, 196, 104, t);
+    SPR.drawPlatform(c, stageIdx, 40, 316 + 26, 120, t);
+    var st = SPR.STAGES[stageIdx];
+    c.save(); c.font = '900 13px "Noto Sans CJK KR",sans-serif'; c.fillStyle = '#fff6dc'; c.textAlign = 'left';
+    c.lineWidth = 4; c.strokeStyle = 'rgba(8,3,14,0.85)';
+    c.strokeText(st.name + ' — ' + st.sub, 12, 24); c.fillText(st.name + ' — ' + st.sub, 12, 24);
+    c.restore();
+    stageLabel.textContent = '보스: ' + SPR.BOSSES[st.boss].name + ' · camX ' + Math.round(camX) + 'px · drawStageBackground(' + stageIdx + ')';
+  }
+
+  // ---------- PORTRAITS ----------
+  var PORTRAITS = [['croa', '크로아 (주인공)'], ['tony', '제빵사 토니'], ['millet', '마담 밀레'], ['sourdough', '다크 사워도우'], ['sugaren', '설탕 마녀 슈가렌'], ['ignis', '오븐 간수장 이그니스'], ['golem', '밀가루 골렘'], ['narrator', '이야기꾼 (문장)']];
+  var portraitGrid = document.getElementById('portraitGrid');
+  var portraitCards = [];
+  PORTRAITS.forEach(function (p) {
+    var d = document.createElement('div'); d.className = 'mini';
+    var cvs = document.createElement('canvas'); cvs.width = 130; cvs.height = 130;
+    d.appendChild(cvs);
+    var nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = p[1]; d.appendChild(nm);
+    var sub = document.createElement('div'); sub.className = 'sub'; sub.textContent = 'drawPortrait(ctx, "' + p[0] + '")'; d.appendChild(sub);
+    portraitGrid.appendChild(d);
+    portraitCards.push({ cv: cvs, ctx: cvs.getContext('2d'), who: p[0] });
+  });
+  function drawPortraitPane(t) {
+    portraitCards.forEach(function (p) {
+      var c = p.ctx, W = p.cv.width, H = p.cv.height;
+      c.clearRect(0, 0, W, H);
+      SPR.drawPortrait(c, p.who, 0, 0, W, t);
+    });
+  }
+
+  // ---------- 루프 ----------
+  var last = performance.now();
+  function frame(now) {
+    requestAnimationFrame(frame);
+    var dt = Math.min(0.05, (now - last) / 1000); last = now;
+    var t = (now - t0) / 1000;
+    var active = document.querySelector('.pane.on');
+    if (!active) return;
+    var id = active.id;
+    if (id === 'pane-hero') drawHeroPane(t, dt);
+    else if (id === 'pane-enemy') drawEnemyPane(t);
+    else if (id === 'pane-boss') drawBossPane(t);
+    else if (id === 'pane-weapon') drawWeaponPane(t);
+    else if (id === 'pane-stage') drawStagePane(t);
+    else if (id === 'pane-portrait') drawPortraitPane(t);
+  }
+  requestAnimationFrame(frame);
+  window.__demo = { state: function () { return { tab: (document.querySelector('.pane.on') || {}).id, pose: heroState.pose, weapon: heroState.weapon, stage: stageIdx, enemies: enemyCards.length, bosses: bossCards.length, weapons: weaponCards.length, portraits: portraitCards.length }; } };
+})();
+</script>
+</body>
+</html>
