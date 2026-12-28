@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>NeoSeoulSFX 라이브 데모 — 네오 서울 리클레임 ULTRA 사운드 엔진</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{--bg:#070a1c;--card:rgba(22,28,68,.9);--line:rgba(120,200,255,.16);--line2:rgba(120,200,255,.42);--text:#eef4ff;--muted:#a8b8e0;--faint:#7c8ab4;--accent:#37d6ff;--font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
+html,body{margin:0;min-height:100%}
+body{font-family:var(--font);color:var(--text);background:radial-gradient(900px 520px at 105% -10%,rgba(55,180,255,.20),transparent 62%),radial-gradient(800px 520px at -10% 108%,rgba(255,79,216,.18),transparent 62%),var(--bg);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;color:inherit;cursor:pointer}
+.wrap{width:100%;max-width:860px;margin:0 auto;padding:14px 12px 40px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.top{display:flex;align-items:center;gap:10px;padding:4px 2px}
+.logo{width:46px;height:46px;flex:none;display:grid;place-items:center;font-size:24px;border-radius:14px;background:linear-gradient(140deg,#37d6ff,#2a4be0);box-shadow:0 8px 22px rgba(55,140,255,.4)}
+.top .ttl{display:flex;flex-direction:column;line-height:1.22}
+.top .ttl small{font-size:10.5px;font-weight:800;letter-spacing:.12em;color:var(--faint)}
+.top .ttl b{font-size:17px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 12px 14px;box-shadow:0 12px 32px rgba(0,0,0,.4);min-width:0;overflow-wrap:anywhere}
+.card h2{margin:0 0 2px;font-size:14.5px;color:#dff4ff}
+.card .sub{font-size:11px;color:var(--muted);line-height:1.5;margin:0 0 9px;overflow-wrap:anywhere;word-break:break-word}
+.card code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;background:rgba(255,255,255,.07);padding:1px 5px;border-radius:5px;color:#9fe8ff}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line2);background:rgba(90,170,255,.08);color:#d6eeff;border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:800}
+.chip:active{transform:scale(.96)}
+.chip.on{background:linear-gradient(180deg,#5fe4ff,#2f6bff);color:#f2fbff;border-color:#bfefff}
+.chip.boss{border-color:rgba(255,79,216,.6);color:#ffd0f4}
+.note{font-size:11px;color:var(--faint);margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="logo">🔊</div>
+    <div class="ttl"><small>POINT STUDIO · SFX DEMO · assets/code/neo-seoul-sfx.js</small><b>NeoSeoulSFX — 네오 서울 리클레임 ULTRA 프로시저럴 사운드 엔진</b></div>
+  </div>
+  <div class="card">
+    <h2>효과음 — <code>NeoSeoulSFX.resume()</code> 후 버튼을 누르세요</h2>
+    <p class="sub">Web Audio 전용(외부 파일 0) — 펄스 사격·샷건·테슬라·미사일·냉동·피격·격파·치명타·폭발·대시·레벨업·카드 선택·XP·자재·회복·주민 구출·건물 복구·보스 포효/격파·새벽·승리·실패</p>
+    <div class="row" id="sfxRow"></div>
+  </div>
+  <div class="card">
+    <h2>BGM — 구역별 4트랙 + 보스 모드</h2>
+    <p class="sub">을지로 128 BPM · 한강 116 · 구로 132 · 남산 140 (+보스 모드에서는 +14 BPM 강화). 한 번에 한 트랙만 재생됩니다.</p>
+    <div class="row" id="bgmRow"></div>
+    <div class="row" style="margin-top:8px">
+      <button class="chip boss" id="btnBoss">👑 보스 모드 토글 (OFF)</button>
+      <button class="chip" id="btnStop">⏹ BGM 정지</button>
+    </div>
+    <div class="note">※ 브라우저 정책상 첫 사용자 클릭 이후에 소리가 활성화됩니다.</div>
+  </div>
+  <div class="card">
+    <h2>API 요약</h2>
+    <p class="sub"><code>NeoSeoulSFX.resume() · setEnabled(bool) · isReady() · setMusic(on, themeIndex 0~3, boss) · musicTick()</code><br>효과음: click·uiOpen·denied·shoot·shotgun·tesla·missile·cryo·hit·crit·enemyDie·explode(big)·hurt·dash·levelUp·pickCard·xp·scrap·heal·rescue·build·bossRoar·bossDie·dawn·victory·fail</p>
+  </div>
+</div>
+<script src="../code/neo-seoul-sfx.js"></script>
+<script>
+(function () {
+  'use strict';
+  var S = window.NeoSeoulSFX;
+  var SFX = [
+    ['click', 'click'], ['uiOpen', 'uiOpen'], ['denied', 'denied'], ['shoot', 'shoot'], ['shotgun', 'shotgun'], ['tesla', 'tesla'], ['missile', 'missile'], ['cryo', 'cryo'],
+    ['hit', 'hit'], ['crit', 'crit'], ['enemyDie', 'enemyDie'], ['explode', 'explode(false)'], ['explodeBig', 'explode(true)'], ['hurt', 'hurt'], ['dash', 'dash'],
+    ['levelUp', 'levelUp'], ['pickCard', 'pickCard'], ['xp', 'xp'], ['scrap', 'scrap'], ['heal', 'heal'], ['rescue', 'rescue'], ['build', 'build'],
+    ['bossRoar', 'bossRoar'], ['bossDie', 'bossDie'], ['dawn', 'dawn'], ['victory', 'victory'], ['fail', 'fail']
+  ];
+  var row = document.getElementById('sfxRow');
+  SFX.forEach(function (p) {
+    var b = document.createElement('button'); b.className = 'chip'; b.textContent = p[1];
+    b.onclick = function () { S.resume(); if (p[0] === 'explode') S.explode(false); else if (p[0] === 'explodeBig') S.explode(true); else S[p[0]](); };
+    row.appendChild(b);
+  });
+  var DISTS = ['1 을지로 제로 (128)', '2 한강 라인 (116)', '3 구로 포지 (132)', '4 남산 스파이어 (140)'];
+  var bgmRow = document.getElementById('bgmRow'), cur = -1, boss = false;
+  function drawBgm() {
+    bgmRow.innerHTML = '';
+    DISTS.forEach(function (d, i) {
+      var b = document.createElement('button'); b.className = 'chip' + (cur === i ? ' on' : ''); b.textContent = '🎵 ' + d;
+      b.onclick = function () { S.resume(); cur = i; S.setMusic(true, i, boss); drawBgm(); };
+      bgmRow.appendChild(b);
+    });
+    document.getElementById('btnBoss').textContent = '👑 보스 모드 토글 (' + (boss ? 'ON' : 'OFF') + ')';
+    document.getElementById('btnBoss').classList.toggle('on', boss);
+  }
+  document.getElementById('btnBoss').onclick = function () { boss = !boss; if (cur >= 0) S.setMusic(true, cur, boss); drawBgm(); };
+  document.getElementById('btnStop').onclick = function () { cur = -1; S.setMusic(false, 0, false); drawBgm(); };
+  drawBgm();
+  setInterval(function () { S.musicTick(); }, 50);
+})();
+</script>
+</body>
+</html>

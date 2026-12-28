@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>NeoSeoulSprites 라이브 데모 — 네오 서울 리클레임 ULTRA 코드 아트</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#070a1c;--bg2:#101538;--card:rgba(22,28,68,.9);--card-solid:#161c44;--card2:rgba(255,255,255,.04);
+  --line:rgba(120,200,255,.16);--line2:rgba(120,200,255,.42);--text:#eef4ff;--muted:#a8b8e0;--faint:#7c8ab4;
+  --accent:#37d6ff;--accent2:#ff4fd8;--gold:#ffd24a;--ok:#34d399;--danger:#ff6b7d;
+  --shadow:0 12px 32px rgba(0,0,0,.4);--r:16px;--r-sm:12px;
+  --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+html,body{margin:0;min-height:100%}
+body{font-family:var(--font);color:var(--text);background:radial-gradient(900px 520px at 105% -10%,rgba(55,180,255,.20),transparent 62%),radial-gradient(800px 520px at -10% 108%,rgba(255,79,216,.18),transparent 62%),var(--bg);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:980px;margin:0 auto;padding:14px 12px 40px;display:flex;flex-direction:column;gap:12px}
+.top{display:flex;align-items:center;gap:10px;padding:4px 2px}
+.logo{width:46px;height:46px;flex:none;display:grid;place-items:center;font-size:24px;border-radius:14px;background:linear-gradient(140deg,#37d6ff,#2a4be0);box-shadow:0 8px 22px rgba(55,140,255,.4)}
+.top .ttl{min-width:0;display:flex;flex-direction:column;line-height:1.22}
+.top .ttl small{font-size:10.5px;font-weight:800;letter-spacing:.12em;color:var(--faint)}
+.top .ttl b{font-size:17px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 12px 14px;box-shadow:var(--shadow)}
+.card h2{margin:0 0 2px;font-size:14.5px;color:#dff4ff}
+.card .sub{font-size:11px;color:var(--muted);line-height:1.5;margin:0 0 9px}
+.card code{font-family:var(--mono);font-size:10.5px;background:rgba(255,255,255,.07);padding:1px 5px;border-radius:5px;color:#9fe8ff}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.chip{border:1px solid var(--line2);background:rgba(90,170,255,.08);color:#d6eeff;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:800}
+.chip.on{background:linear-gradient(180deg,#5fe4ff,#2f6bff);color:#f2fbff;border-color:#bfefff}
+canvas{display:block;width:100%;max-width:100%;border-radius:12px;background:#0b0a1e;border:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.grid.wide{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+.cell{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:4px 4px 2px;text-align:center}
+.cell canvas{width:100%;height:108px;border:0;background:transparent}
+.grid.wide .cell canvas{height:128px}
+.cell .nm{font-size:10.5px;color:#d6e6ff;font-weight:800;padding:2px 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:760px){.two{grid-template-columns:1fr}}
+.sl{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-top:8px}
+.sl input{flex:1}
+.sl b{color:#7fe6ff;min-width:28px;text-align:right}
+.foot{font-size:10.5px;color:var(--faint);text-align:center;padding-top:6px;line-height:1.6}
+.api{font-family:var(--mono);font-size:11px;line-height:1.7;color:#bfe0ff;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:12px;padding:10px 12px;white-space:pre-wrap;word-break:break-word}
+.back{display:inline-block;font-size:11px;color:#7fe6ff;text-decoration:none;font-weight:800}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="logo">🌆</div>
+    <div class="ttl"><small>POINT STUDIO · CODE ART DEMO · assets/code/neo-seoul-sprites.js</small><b>NeoSeoulSprites — 네오 서울 리클레임 ULTRA 코드 아트 모듈</b></div>
+  </div>
+
+  <div class="card">
+    <h2>1. 실시간 전투 데모 — <code>drawGround · drawProp · drawPlayer · drawEnemy · drawBoss · drawBullet · drawBeam · drawFlame · drawExplosion</code></h2>
+    <p class="sub">4개 구역 테마 · 밤/낮 전환 · 오토에임 대원 RV-05 · 드론 궤도 · 적 5종 · 보스 4종. 버튼을 눌러 바로 보세요!</p>
+    <div class="row" id="themeRow"></div>
+    <div class="row">
+      <button class="chip" id="btnDay">🌅 밤 → 낮 전환</button>
+      <button class="chip" id="btnSpawn">👾 적 소환</button>
+      <button class="chip" id="btnBoss">👑 보스 소환/교체</button>
+      <button class="chip" id="btnBoom">💥 폭발</button>
+    </div>
+    <canvas id="cvBattle" width="720" height="880"></canvas>
+  </div>
+
+  <div class="card">
+    <h2>2. 타이틀 씬 &amp; 거점 캠프 씬 — <code>drawTitleScene · drawCampScene</code></h2>
+    <p class="sub">네온 서울 스카이라인 + 탑다운 대원(타이틀) / 해 뜨는 망원 라스트 캠프 + 건물 4동·주민 5명(거점)</p>
+    <div class="two">
+      <canvas id="cvTitle" width="720" height="440"></canvas>
+      <canvas id="cvCamp" width="704" height="440" style="height:auto"></canvas>
+    </div>
+  </div>
+
+  <div class="two">
+    <div class="card">
+      <h2>3. 리클레임 대원 RV-05 「하람」 — <code>drawPlayer(ctx,x,y,size,opt)</code></h2>
+      <p class="sub">aim 방향 회전 · 걷기 사이클 · 대시 배기 불꽃 · 피격 플래시 · 조준 리티클</p>
+      <canvas id="cvHero" width="720" height="420"></canvas>
+    </div>
+    <div class="card">
+      <h2>4. 드론 6종 &amp; 주민 — <code>drawDrone(ctx,kind,…) · drawResident()</code></h2>
+      <p class="sub">실드 · 수리 · 건 · 전기장 · 자폭 · 루팅 드론 + 구출 비콘 주민</p>
+      <canvas id="cvDrones" width="720" height="420"></canvas>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>5. 오염 로봇 적 5종 — <code>drawEnemy(ctx,kind,x,y,size,opt)</code></h2>
+    <p class="sub">크롤러(근접 6족) · 스팅거(부유 사격) · 스피더(돌진 자폭) · 브루트(중장갑) · 센티널(방패 엘리트) — 피격·냉동·돌진 예고 opt 지원</p>
+    <div class="grid" id="enemyGrid"></div>
+  </div>
+
+  <div class="card">
+    <h2>6. 구역 보스 4종 — <code>drawBoss(ctx,kind,x,y,size,opt)</code></h2>
+    <p class="sub">스크랩 타이탄(을지로) · 딥레일 레비아탄(한강) · 포지 골렘(구로) · PSI-CORE 3페이즈(남산)</p>
+    <div class="grid wide" id="bossGrid"></div>
+  </div>
+
+  <div class="card">
+    <h2>7. 무기 이펙트 — <code>drawBullet · drawBeam · drawFlame · drawExplosion · drawShock · drawZone · drawPortal · drawPickup</code></h2>
+    <p class="sub">펄스·산탄·미사일·냉동·적탄·화염탄·보스 오브 · 테슬라 아크 · 냉동 빔 · 레이저 · 화염 원뿔 · 폭발 · 충격파 · 경고존 3종 · 포탈 · XP/하트 픽업</p>
+    <div class="grid" id="fxGrid"></div>
+  </div>
+
+  <div class="card">
+    <h2>8. 지면 타일 4테마 &amp; 소품 — <code>drawGround(ctx,camX,camY,W,H,theme,day,t) · drawProp(ctx,key,…)</code></h2>
+    <p class="sub">위 1번 데모의 밤/낮 토글과 함께 바뀝니다. 타일마다 크랙·물결·그레이트·글래스 패턴 + 테마별 소품</p>
+    <div class="grid wide" id="groundGrid"></div>
+  </div>
+
+  <div class="card">
+    <h2>9. 거점 건물 4종 — <code>drawBuilding(ctx,id,x,y,size,{lv,t})</code></h2>
+    <p class="sub">메디컬 포드 · 워크샵 · 발전기 · 레이더 타워 — Lv 0(폐허) ~ 3(완성) 애니메이션</p>
+    <div class="sl"><span>건물 레벨</span><input type="range" id="bLv" min="0" max="3" step="1" value="2"><b id="bLvV">2</b></div>
+    <div class="grid" id="bldGrid"></div>
+  </div>
+
+  <div class="card">
+    <h2>10. 아이템 12종 · 건물 · UI 아이콘 — <code>icon(ctx,name,cx,cy,r,opt)</code></h2>
+    <p class="sub">무기 6종 + 드론 6종 + 거점 건물 4종 + 자재·하트·별·자물쇠·DEV·일시정지·대시·사운드·해골</p>
+    <div class="grid" id="iconGrid"></div>
+  </div>
+
+  <div class="card">
+    <h2>11. 모듈 API 요약</h2>
+    <div class="api">window.NeoSeoulSprites = {
+  THEMES (market·subway·forge·spire × night/day), ENEMY_META, BOSS_META, BUILDING_META, ITEM_META,
+  drawGround(ctx,camX,camY,W,H,theme,day,t)   drawFog(ctx,camX,camY,W,H,theme,day,t)   drawArenaBorder(ctx,camX,camY,W,H,theme,day,world,t)
+  drawProp(ctx,key,x,y,s,day,t)                // stall·crate·car·sign·barrel·pillar·train·bench·tank·conveyor·furnace·server·pylon·glass
+  drawPlayer(ctx,x,y,size,{aim,t,moving,dash,hurt,inv})       drawReticle(ctx,x,y,r,t,color,locked)
+  drawEnemy(ctx,kind,x,y,size,{t,aim,hit,slow,spawn,charge,hpPct})       // crawler·stinger·speeder·brute·sentinel
+  drawBoss(ctx,kind,x,y,size,{t,aim,hit,phase,enraged,spawn})            // titan·leviathan·golem·core
+  drawDrone(ctx,kind,x,y,r,t,{ang})            // shield·repair·gun·teslaDrone·kamikaze·magnet
+  drawResident(ctx,x,y,size,{t,color,letter,beacon,rescued})
+  drawBullet(ctx,kind,x,y,ang,t)               // pulse·pellet·missile·cryo·ebullet·fireball·scrap·bossOrb·railOrb
+  drawBeam(ctx,x1,y1,x2,y2,kind,t,{color,w})   // tesla·cryo·laser
+  drawFlame(ctx,x,y,ang,range,half,t,{k})      drawExplosion(ctx,x,y,r,k,{color})      drawShock(ctx,x,y,r,k,{color,w})
+  drawZone(ctx,x,y,r,k,kind)                   drawPortal(ctx,x,y,r,t,color)           drawPickup(ctx,kind,x,y,r,t)
+  drawBuilding(ctx,id,x,y,size,{lv,t})         icon(ctx,name,cx,cy,r,{color,t})
+  drawTitleScene(ctx,W,H,t)                    drawCampScene(ctx,W,H,t,{buildings,residentCount})   drawVignette(ctx,W,H,strength)
+}</div>
+  </div>
+
+  <div class="foot">NeoSeoulSprites v1.0 · #005 네오 서울 리클레임 ULTRA 공용 코드 아트 · 외부 리소스 0 (Canvas 2D)<br><a class="back" href="../index.html">← POINT STUDIO 허브로</a></div>
+</div>
+
+<script src="../code/neo-seoul-sprites.js"></script>
+<script>
+(function () {
+  'use strict';
+  var SPR = window.NeoSeoulSprites;
+  var TAU = Math.PI * 2;
+  var state = { theme: 'market', day: 0, dayTarget: 0, lv: 2 };
+  var THEMES = ['market', 'subway', 'forge', 'spire'];
+  var THEME_LABEL = { market: '🏚️ 을지로 제로', subway: '🚇 한강 라인', forge: '🏭 구로 포지', spire: '🗼 남산 스파이어' };
+
+  // ---------- 공용 생성 헬퍼 ----------
+  function mkCanvas(parent, w, h, cls) {
+    var d = document.createElement('div'); d.className = 'cell';
+    var c = document.createElement('canvas'); c.width = w; c.height = h; d.appendChild(c);
+    parent.appendChild(d); return c;
+  }
+  function namedCell(parent, w, h, name) {
+    var d = document.createElement('div'); d.className = 'cell';
+    var c = document.createElement('canvas'); c.width = w; c.height = h; d.appendChild(c);
+    var n = document.createElement('div'); n.className = 'nm'; n.textContent = name; d.appendChild(n);
+    parent.appendChild(d); return c;
+  }
+  function logical(c, w, h) { var x = c.getContext('2d'); x.setTransform(c.width / w, 0, 0, c.height / h, 0, 0); return x; }
+
+  // ---------- 1. 실시간 전투 데모 ----------
+  var cvB = document.getElementById('cvBattle');
+  var bx = logical(cvB, 360, 440);
+  var BW = 360, BH = 440;
+  var battle = { enemies: [], bullets: [], fx: [], orbs: [], boss: null, bossIdx: -1, t: 0, player: { x: 180, y: 230, aim: -Math.PI / 2, walk: 0 } };
+  var BOSSES = ['titan', 'leviathan', 'golem', 'core'];
+  function spawnBattleEnemy(kind) {
+    var a = Math.random() * TAU, r = 140 + Math.random() * 50;
+    var x = Math.max(30, Math.min(BW - 30, battle.player.x + Math.cos(a) * r)), y = Math.max(70, Math.min(BH - 30, battle.player.y + Math.sin(a) * r));
+    battle.enemies.push({ kind: kind || (Math.random() < 0.62 ? 'crawler' : 'stinger'), x: x, y: y, t: Math.random() * 5, seed: Math.random() });
+  }
+  for (var i = 0; i < 7; i++) spawnBattleEnemy();
+
+  function themeRow() {
+    var row = document.getElementById('themeRow');
+    row.innerHTML = '';
+    THEMES.forEach(function (k) {
+      var b = document.createElement('button'); b.className = 'chip' + (state.theme === k ? ' on' : ''); b.textContent = THEME_LABEL[k];
+      b.onclick = function () { state.theme = k; themeRow(); };
+      row.appendChild(b);
+    });
+  }
+  themeRow();
+  document.getElementById('btnDay').onclick = function () { state.dayTarget = state.dayTarget > 0.5 ? 0 : 1; this.textContent = state.dayTarget > 0.5 ? '🌙 낮 → 밤 전환' : '🌅 밤 → 낮 전환'; };
+  document.getElementById('btnSpawn').onclick = function () { for (var i = 0; i < 4; i++) spawnBattleEnemy(); };
+  document.getElementById('btnBoss').onclick = function () {
+    battle.bossIdx = (battle.bossIdx + 1) % BOSSES.length;
+    battle.boss = { kind: BOSSES[battle.bossIdx], x: 180, y: 140, t: 0, spawn: 0 };
+  };
+  document.getElementById('btnBoom').onclick = function () {
+    battle.fx.push({ k: 'boom', x: 120 + Math.random() * 120, y: 120 + Math.random() * 180, r: 52, t: 0, dur: 0.5, color: '#ffb04a' });
+    battle.fx.push({ k: 'shock', x: 180, y: 220, r: 120, t: 0, dur: 0.5, color: '#4fe6ff' });
+  };
+
+  function drawBattle(dt) {
+    var t = battle.t += dt;
+    state.day += (state.dayTarget - state.day) * Math.min(1, dt * 2.2);
+    var th = state.theme;
+    bx.clearRect(0, 0, BW, BH);
+    SPR.drawGround(bx, 620, 620, BW, BH, th, state.day, t);
+    // 소품 몇 개
+    var sets = { market: ['stall', 'crate', 'car', 'sign', 'barrel'], subway: ['pillar', 'train', 'bench', 'pillar', 'crate'], forge: ['tank', 'conveyor', 'furnace', 'crate', 'tank'], spire: ['server', 'pylon', 'glass', 'server', 'sign'] };
+    var ks = sets[th];
+    var pos = [[56, 96], [300, 120], [70, 370], [300, 380], [180, 70]];
+    for (var p = 0; p < pos.length; p++) SPR.drawProp(bx, ks[p % ks.length], pos[p][0], pos[p][1], 54, state.day, t);
+
+    // 플레이어 원운동 + 오토에임
+    var pl = battle.player;
+    pl.x = 180 + Math.cos(t * 0.5) * 46; pl.y = 236 + Math.sin(t * 0.5) * 40;
+    var tgt = null, td = 1e9;
+    battle.enemies.forEach(function (e) { var d = Math.hypot(e.x - pl.x, e.y - pl.y); if (d < td) { td = d; tgt = e; } });
+    if (battle.boss) { var d2 = Math.hypot(battle.boss.x - pl.x, battle.boss.y - pl.y - 20); if (d2 < td) { td = d2; tgt = battle.boss; } }
+    if (tgt) pl.aim = Math.atan2(tgt.y - pl.y, tgt.x - pl.x);
+    // 탄환 발사
+    if (Math.floor(t * 5) !== Math.floor((t - dt) * 5) && tgt) {
+      battle.bullets.push({ x: pl.x, y: pl.y, vx: Math.cos(pl.aim) * 320, vy: Math.sin(pl.aim) * 320, t: 0, kind: Math.random() < 0.25 ? 'pellet' : 'pulse' });
+    }
+    // 적 이동
+    for (var i = battle.enemies.length - 1; i >= 0; i--) {
+      var e = battle.enemies[i];
+      e.t += dt;
+      var a = Math.atan2(pl.y - e.y, pl.x - e.x);
+      e.x += Math.cos(a) * (e.kind === 'crawler' ? 34 : 18) * dt; e.y += Math.sin(a) * (e.kind === 'crawler' ? 34 : 18) * dt; e.aim = a;
+      if (Math.hypot(e.x - pl.x, e.y - pl.y) < 22) { e.t = 0; e.x -= Math.cos(a) * 20; e.y -= Math.sin(a) * 20; }
+    }
+    // 탄환 이동 + 명중
+    for (var b = battle.bullets.length - 1; b >= 0; b--) {
+      var bl = battle.bullets[b]; bl.t += dt; bl.x += bl.vx * dt; bl.y += bl.vy * dt;
+      if (bl.t > 1.3) { battle.bullets.splice(b, 1); continue; }
+      var hit = false;
+      for (var j = battle.enemies.length - 1; j >= 0; j--) {
+        var en = battle.enemies[j];
+        if (Math.hypot(en.x - bl.x, en.y - bl.y) < 15) {
+          battle.fx.push({ k: 'boom', x: en.x, y: en.y, r: 24, t: 0, dur: 0.32, color: '#ff8a6a' });
+          battle.orbs.push({ x: en.x, y: en.y, t: 0 });
+          battle.enemies.splice(j, 1); battle.bullets.splice(b, 1); hit = true; break;
+        }
+      }
+      if (hit) continue;
+      if (battle.boss && Math.hypot(battle.boss.x - bl.x, battle.boss.y - 24 - bl.y) < 34) { battle.bullets.splice(b, 1); battle.fx.push({ k: 'shock', x: bl.x, y: bl.y, r: 22, t: 0, dur: 0.25, color: '#ffe6ff' }); }
+    }
+    if (battle.enemies.length < 4) spawnBattleEnemy();
+    // 보스
+    if (battle.boss) { var bo = battle.boss; bo.t += dt; bo.spawn = Math.min(1, bo.spawn + dt * 1.2); bo.aim = Math.atan2(pl.y - bo.y, pl.x - bo.x); if (bo.kind === 'leviathan' || bo.kind === 'core') { bo.x = 180 + Math.sin(bo.t * 0.9) * 70; bo.y = 132 + Math.cos(bo.t * 1.2) * 26; } else { bo.x = 180 + Math.sin(bo.t * 0.4) * 40; } }
+    // 오브 줍기
+    for (var o = battle.orbs.length - 1; o >= 0; o--) { var ob = battle.orbs[o]; ob.t += dt; ob.x += (pl.x - ob.x) * Math.min(1, dt * 3); ob.y += (pl.y - ob.y) * Math.min(1, dt * 3); if (Math.hypot(ob.x - pl.x, ob.y - pl.y) < 12) battle.orbs.splice(o, 1); }
+
+    // 그리기: 경고존(연출용 1개) → 픽업
+    var zk = (t * 0.5) % 1;
+    SPR.drawZone(bx, 290, 350, 34, zk < 0.8 ? zk / 0.8 : 1, 'danger');
+    battle.orbs.forEach(function (ob) { SPR.drawPickup(bx, 'xp', ob.x, ob.y, 4.5, t); });
+    SPR.drawPickup(bx, 'heart', 62, 250, 8, t);
+    SPR.drawPortal(bx, 318, 200, 18, t, '#ff5d7d');
+    // 적
+    battle.enemies.forEach(function (e) { SPR.drawEnemy(bx, e.kind, e.x, e.y, 28, { t: e.t, aim: e.aim, spawn: 1, hpPct: e.hp === 0 ? 0.6 : 1, hideHp: true }); });
+    // 보스
+    if (battle.boss) SPR.drawBoss(bx, battle.boss.kind, battle.boss.x, battle.boss.y, 84, { t: battle.boss.t, phase: battle.boss.kind === 'core' ? 1 : 0, spawn: battle.boss.spawn, aim: battle.boss.aim });
+    // 드론 궤도 + 화염 + 대원
+    SPR.drawFlame(bx, pl.x, pl.y, pl.aim, 76, 0.52, t, { k: 1 });
+    SPR.drawDrone(bx, 'shield', pl.x + Math.cos(t * 2.6) * 34, pl.y + Math.sin(t * 2.6) * 34, 8, t, {});
+    SPR.drawDrone(bx, 'gun', pl.x + Math.cos(t * 1.8 + 0.8) * 42, pl.y + Math.sin(t * 1.8 + 0.8) * 42, 8, t, { ang: pl.aim });
+    SPR.drawDrone(bx, 'magnet', pl.x + Math.cos(-t * 2.4) * 30, pl.y + Math.sin(-t * 2.4) * 30, 7.5, t, {});
+    if (Math.sin(t * 0.8) > 0.86) SPR.drawBeam(bx, pl.x, pl.y, pl.x + Math.cos(pl.aim) * 120, pl.y + Math.sin(pl.aim) * 120, 'tesla', t, {});
+    SPR.drawPlayer(bx, pl.x, pl.y, 32, { aim: pl.aim, t: t, moving: true, dash: Math.sin(t * 1.7) > 0.93 });
+    battle.bullets.forEach(function (bl) { SPR.drawBullet(bx, bl.kind, bl.x, bl.y, Math.atan2(bl.vy, bl.vx), t); });
+    var eba = t * 1.4;
+    SPR.drawBullet(bx, 'ebullet', 180 + Math.cos(eba) * 40, 180 + Math.sin(eba) * 40, eba, t);
+    SPR.drawBullet(bx, 'bossOrb', 180 + Math.cos(eba + 2) * 52, 180 + Math.sin(eba + 2) * 52, eba, t);
+    // FX
+    for (var f = battle.fx.length - 1; f >= 0; f--) {
+      var fx = battle.fx[f]; fx.t += dt; var k = Math.min(1, fx.t / fx.dur);
+      if (fx.k === 'boom') SPR.drawExplosion(bx, fx.x, fx.y, fx.r, k, { color: fx.color }); else SPR.drawShock(bx, fx.x, fx.y, fx.r, k, { color: fx.color });
+      if (fx.t >= fx.dur) battle.fx.splice(f, 1);
+    }
+    if (tgt) SPR.drawReticle(bx, tgt.x, tgt.y, tgt === battle.boss ? 40 : 18, t, '#9ff4ff', true);
+    SPR.drawFog(bx, 620, 620, BW, BH, th, state.day, t);
+    SPR.drawVignette(bx, BW, BH, 0.4);
+  }
+
+  // ---------- 그리드 셀들 ----------
+  // 적 5종
+  var ENEMIES = [['crawler', '크롤러'], ['stinger', '스팅거'], ['speeder', '스피더'], ['brute', '브루트'], ['sentinel', '센티널']];
+  var enemyCells = ENEMIES.map(function (e) { var c = namedCell(document.getElementById('enemyGrid'), 220, 216, e[1] + ' · ' + e[0]); return { c: c, kind: e[0], x: logical(c, 110, 108) }; });
+  // 보스 4종
+  var BOSS_CELLS = [['titan', '스크랩 타이탄'], ['leviathan', '딥레일 레비아탄'], ['golem', '포지 골렘'], ['core', 'PSI-CORE']];
+  var bossCells = BOSS_CELLS.map(function (e) { var c = namedCell(document.getElementById('bossGrid'), 320, 256, e[1] + ' · ' + e[0]); return { c: c, kind: e[0], x: logical(c, 160, 128) }; });
+  // 건물 4종
+  var BLD = [['medpod', '메디컬 포드'], ['workshop', '워크샵'], ['generator', '발전기'], ['radar', '레이더 타워']];
+  var bldCells = BLD.map(function (e) { var c = namedCell(document.getElementById('bldGrid'), 220, 200, e[1]); return { c: c, kind: e[0], x: logical(c, 110, 100) }; });
+  // 무기 이펙트
+  var FXS = [
+    ['pulse', '펄스 탄'], ['pellet', '샷건 산탄'], ['missile', '호밍 미사일'], ['cryo', '냉동탄'], ['ebullet', '적탄'], ['fireball', '화염탄'], ['scrap', '스크랩탄'], ['bossOrb', '보스 오브'], ['railOrb', '레일 오브'],
+    ['tesla', '테슬라 아크'], ['cryobeam', '크라이오 빔'], ['laser', '보스 레이저'], ['flame', '화염 원뿔'], ['boom', '폭발'], ['shock', '충격파'],
+    ['zone', '경고존'], ['lava', '용암지대'], ['portal', '포탈'], ['xp', 'XP 결정'], ['heart', '수리 키트']
+  ];
+  var fxCtx = [];
+  FXS.forEach(function (e) { var g = document.getElementById('fxGrid'); var c = namedCell(g, 180, 150, e[1]); fxCtx.push({ kind: e[0], x: logical(c, 90, 75) }); });
+  // 지면 4테마
+  var gdCells = THEMES.map(function (k) { var c = namedCell(document.getElementById('groundGrid'), 320, 190, THEME_LABEL[k]); return { c: c, theme: k, x: logical(c, 160, 95) }; });
+  // 아이콘
+  var ICONS = ['pulse', 'tesla', 'shotgun', 'missile', 'cryo', 'flame', 'shield', 'repair', 'gun', 'teslaDrone', 'kamikaze', 'magnet', 'medpod', 'workshop', 'generator', 'radar', 'scrap', 'heart', 'star', 'lock', 'dev', 'pause', 'dash', 'skull', 'soundOn', 'soundOff'];
+  var iconCells = ICONS.map(function (k) { var c = namedCell(document.getElementById('iconGrid'), 150, 150, (SPR.ITEM_META[k] && SPR.ITEM_META[k].name) || (SPR.BUILDING_META[k] && SPR.BUILDING_META[k].name) || k); return { c: c, kind: k, x: logical(c, 75, 65) }; });
+  // 타이틀·캠프·대원·드론
+  var cvTitle = document.getElementById('cvTitle'), txT = logical(cvTitle, 360, 220);
+  var cvCamp = document.getElementById('cvCamp'), cxC = logical(cvCamp, 352, 220);
+  var cvHero = document.getElementById('cvHero'), hxH = logical(cvHero, 360, 200);
+  var cvDrones = document.getElementById('cvDrones'), dxD = logical(cvDrones, 360, 200);
+  document.getElementById('bLv').addEventListener('input', function () { state.lv = parseInt(this.value, 10); document.getElementById('bLvV').textContent = this.value; });
+
+  var last = performance.now();
+  function frame(now) {
+    requestAnimationFrame(frame);
+    var dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now;
+    var t = now / 1000;
+    drawBattle(dt);
+    // 타이틀 & 캠프
+    SPR.drawTitleScene(txT, 360, 220, t);
+    SPR.drawCampScene(cxC, 352, 220, t, { buildings: { medpod: 2, workshop: 1, generator: 1, radar: 2 }, residentCount: 5 });
+    // 대원
+    hxH.clearRect(0, 0, 360, 200);
+    SPR.drawGround(hxH, 100, 100, 360, 200, 'market', 0, t);
+    for (var i = 0; i < 4; i++) {
+      var px = 52 + i * 86, aim = -Math.PI / 2 + Math.sin(t * 1.4 + i * 1.3) * 1.1;
+      SPR.drawPlayer(hxH, px, 108, 46, { aim: aim, t: t, moving: i !== 1, dash: i === 2, hurt: i === 3 && Math.sin(t * 8) > 0.4, inv: i === 1 && Math.sin(t * 10) > 0 });
+      SPR.drawReticle(hxH, px + Math.cos(aim) * 34, 108 + Math.sin(aim) * 34, 9, t, i === 2 ? '#ffd27a' : '#9ff4ff', i !== 2);
+    }
+    // 드론 6종 + 주민
+    dxD.clearRect(0, 0, 360, 200);
+    SPR.drawGround(dxD, 100, 100, 360, 200, 'spire', 0, t);
+    var DK = ['shield', 'repair', 'gun', 'teslaDrone', 'kamikaze', 'magnet'];
+    DK.forEach(function (k, i) {
+      var px = 36 + i * 58, bob = Math.sin(t * 5 + i) * 5;
+      SPR.drawDrone(dxD, k, px, 66 + bob, 16, t, { ang: t * 2 + i });
+      dxD.font = '800 9.5px sans-serif'; dxD.textAlign = 'center'; dxD.fillStyle = '#cfe6ff'; dxD.fillText(k, px, 104);
+    });
+    SPR.drawResident(dxD, 60, 158, 34, { t: t, color: '#ffb3c7', letter: '미', beacon: true });
+    SPR.drawResident(dxD, 130, 158, 34, { t: t, color: '#9fe6ff', letter: '도', rescued: true });
+    SPR.drawResident(dxD, 200, 158, 34, { t: t, color: '#7de8d4', letter: '하', beacon: true });
+    dxD.font = '800 9.5px sans-serif'; dxD.textAlign = 'center'; dxD.fillStyle = '#ffe08a'; dxD.fillText('주민: 비콘(미구출) · 구출', 130, 190);
+    // 적 셀
+    enemyCells.forEach(function (cell, i) {
+      var w = 110, h = 108; cell.x.clearRect(0, 0, w, h);
+      var sq = 1 + 0.04 * Math.sin(t * 2 + i);
+      // 작은 무대
+      SPR.drawEnemy(cell.x, cell.kind, w / 2, h / 2, 54 * sq, { t: t, aim: -Math.PI / 2 + Math.sin(t * 0.9 + i * 2) * 0.9, spawn: 1, hit: Math.sin(t * 3 + i * 2) > 0.92, slow: cell.kind === 'brute' ? (Math.sin(t * 0.7) > 0.3) : false, charge: cell.kind === 'speeder' ? (Math.sin(t * 2) > 0.2 ? 0.9 : 0) : 0, hpPct: 0.55, hideHp: false });
+    });
+    // 보스 셀
+    bossCells.forEach(function (cell, i) {
+      var w = 160, h = 128; cell.x.clearRect(0, 0, w, h);
+      SPR.drawBoss(cell.x, cell.kind, w / 2, h / 2 + 2, 92, { t: t, aim: Math.PI / 2 + Math.sin(t * 0.6 + i) * 0.5, spawn: 1, hit: Math.sin(t * 2.4 + i) > 0.94, phase: cell.kind === 'core' ? Math.floor(t / 3) % 3 : (Math.sin(t * 0.5) > 0 ? 1 : 0), enraged: cell.kind === 'core' && Math.floor(t / 3) % 3 === 2 });
+    });
+    // 건물 셀
+    bldCells.forEach(function (cell, i) {
+      var w = 110, h = 100; cell.x.clearRect(0, 0, w, h);
+      SPR.drawBuilding(cell.x, cell.kind, w / 2, h / 2 + 4, 76, { lv: state.lv, t: t + i });
+    });
+    // FX 셀
+    fxCtx.forEach(function (cell, i) {
+      var w = 90, h = 75; cell.x.clearRect(0, 0, w, h);
+      var cyc = (t * 0.8 + i * 0.17) % 1;
+      var k = cell.kind;
+      if (k === 'pulse' || k === 'pellet' || k === 'missile' || k === 'cryo' || k === 'ebullet' || k === 'fireball' || k === 'scrap' || k === 'bossOrb' || k === 'railOrb') {
+        var px = 14 + cyc * 62;
+        SPR.drawBullet(cell.x, k, px, h / 2, 0, t);
+        cell.x.globalAlpha = 0.35; SPR.drawBullet(cell.x, k, px - 26, h / 2, 0, t); cell.x.globalAlpha = 1;
+      } else if (k === 'tesla') {
+        SPR.drawBeam(cell.x, 12, 52, 78, 22, 'tesla', t, {});
+      } else if (k === 'cryobeam') {
+        SPR.drawBeam(cell.x, 8, h / 2, 82, h / 2, 'cryo', t, {});
+      } else if (k === 'laser') {
+        SPR.drawBeam(cell.x, 6, h / 2, 84, h / 2, 'laser', t, { color: '#ff4fd8', w: 14 });
+      } else if (k === 'flame') {
+        SPR.drawFlame(cell.x, 16, h / 2, 0, 66, 0.5 + 0.08 * Math.sin(t * 6), t, { k: 1 });
+      } else if (k === 'boom') {
+        SPR.drawExplosion(cell.x, w / 2, h / 2, 30, cyc, { color: '#ffb04a' });
+      } else if (k === 'shock') {
+        SPR.drawShock(cell.x, w / 2, h / 2, 10 + cyc * 32, cyc, { color: '#4fe6ff', w: 4 });
+      } else if (k === 'zone') {
+        SPR.drawZone(cell.x, w / 2, h / 2, 28, cyc, 'danger');
+      } else if (k === 'lava') {
+        SPR.drawZone(cell.x, w / 2, h / 2, 28, Math.min(1, cyc * 2), 'lava');
+        cell.x.save(); cell.x.globalAlpha = 0.3 + 0.12 * Math.sin(t * 12); cell.x.beginPath(); cell.x.arc(w / 2, h / 2, 26, 0, TAU); cell.x.fillStyle = '#ff7a2a'; cell.x.fill(); cell.x.restore();
+      } else if (k === 'portal') {
+        SPR.drawPortal(cell.x, w / 2, h / 2, 22, t, '#ff5d7d');
+      } else if (k === 'xp') {
+        SPR.drawPickup(cell.x, 'xp', w / 2, h / 2 - 4, 8, t);
+      } else if (k === 'heart') {
+        SPR.drawPickup(cell.x, 'heart', w / 2, h / 2 - 4, 12, t);
+      }
+    });
+    // 지면 셀
+    gdCells.forEach(function (cell, i) {
+      var w = 160, h = 95; cell.x.clearRect(0, 0, w, h);
+      SPR.drawGround(cell.x, 500, 500, w, h, cell.theme, state.day, t);
+      var sets = { market: ['stall', 'car', 'crate'], subway: ['pillar', 'bench', 'train'], forge: ['tank', 'furnace', 'conveyor'], spire: ['server', 'pylon', 'glass'] };
+      sets[cell.theme].forEach(function (pk, j) { SPR.drawProp(cell.x, pk, 40 + j * 42, 52, 38, state.day, t); });
+    });
+    // 아이콘 셀
+    iconCells.forEach(function (cell, i) {
+      var w = 75, h = 65; cell.x.clearRect(0, 0, w, h);
+      SPR.icon(cell.x, cell.kind, w / 2, h / 2, 20, { t: t });
+    });
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
