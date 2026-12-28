@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>ShutterDriftSprites 라이브 데모 — 셔터 드리프트 ULTRA 코드 아트</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#0d0620;--bg2:#1a0b36;--card:rgba(34,18,62,.9);--card-solid:#22123e;--card2:rgba(255,255,255,.045);
+  --line:rgba(255,200,140,.16);--line2:rgba(255,200,140,.4);--text:#fff3e4;--muted:#d0b2e0;--faint:#9a80b4;
+  --accent:#ffb347;--accent2:#5fd8ff;--gold:#ffd24a;--ok:#34d399;--danger:#ff6b7d;
+  --shadow:0 12px 32px rgba(0,0,0,.4);--r:16px;--r-sm:12px;
+  --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+html,body{margin:0;min-height:100%}
+body{font-family:var(--font);color:var(--text);background:radial-gradient(900px 520px at 105% -10%,rgba(255,120,60,.22),transparent 62%),radial-gradient(800px 520px at -10% 108%,rgba(120,60,255,.22),transparent 62%),var(--bg);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:980px;margin:0 auto;padding:14px 12px 40px;display:flex;flex-direction:column;gap:12px}
+.top{display:flex;align-items:center;gap:10px;padding:4px 2px}
+.logo{width:46px;height:46px;flex:none;display:grid;place-items:center;font-size:24px;border-radius:14px;background:linear-gradient(140deg,#ffb347,#e8452e);box-shadow:0 8px 22px rgba(232,69,46,.4)}
+.top .ttl{min-width:0;display:flex;flex-direction:column;line-height:1.22}
+.top .ttl small{font-size:10.5px;font-weight:800;letter-spacing:.12em;color:var(--faint)}
+.top .ttl b{font-size:17px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 12px 14px;box-shadow:var(--shadow)}
+.card h2{margin:0 0 2px;font-size:14.5px;color:#ffe9c8}
+.card .sub{font-size:11px;color:var(--muted);line-height:1.5;margin:0 0 9px}
+.card code{font-family:var(--mono);font-size:10.5px;background:rgba(255,255,255,.07);padding:1px 5px;border-radius:5px;color:#ffd9a0}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.chip{border:1px solid var(--line2);background:rgba(255,180,110,.08);color:#ffe9cf;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:800}
+.chip.on{background:linear-gradient(180deg,#ffb347,#e0531e);color:#fff8ec;border-color:#ffd9a0}
+canvas{display:block;width:100%;max-width:100%;border-radius:12px;background:#160c2e;border:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.cell{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:4px 4px 2px;text-align:center}
+.cell canvas{width:100%;height:110px;border:0;background:transparent}
+.cell .nm{font-size:10.5px;color:#ffe2c4;font-weight:800;padding:2px 0 4px}
+.sl{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--muted);margin-top:6px}
+.sl input[type=range]{flex:1;accent-color:#ffb347}
+.sl b{min-width:38px;text-align:right;color:#ffe9c8;font-variant-numeric:tabular-nums}
+.note{font-size:11px;color:var(--faint);line-height:1.55;margin-top:6px}
+@media(min-width:720px){ .two{display:grid;grid-template-columns:1fr 1fr;gap:12px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="logo">🏎️</div>
+    <div class="ttl"><small>POINT STUDIO · CODE ART DEMO</small><b>ShutterDriftSprites — 셔터 드리프트 ULTRA 벡터 아트 모듈</b></div>
+  </div>
+
+  <div class="card">
+    <h2>1. 지역 배경 4테마 — <code>drawBackdrop(ctx,W,H,hz,theme,t,par)</code></h2>
+    <p class="sub">노을 해안 · 네온 야경 · 단풍 고개 · 극야 오로라. 패럴랙스(par)가 실시간으로 흐릅니다.</p>
+    <div class="row" id="themeRow"></div>
+    <canvas id="cvBg" width="720" height="380"></canvas>
+  </div>
+
+  <div class="two">
+    <div class="card">
+      <h2>2. 플레이어 빈티지 쿠페 — <code>drawPlayerCoupe()</code></h2>
+      <p class="sub">드리프트 기울기 · 브레이크등 발광 · 루프 레인지파인더 카메라 · 니트로 배기 불꽃</p>
+      <canvas id="cvCar" width="720" height="420"></canvas>
+      <div class="row" style="margin-top:8px">
+        <button class="chip" id="cDrift">💨 드리프트 토글</button>
+        <button class="chip" id="cNitro">🔥 니트로 토글</button>
+        <button class="chip" id="cBrake">🛑 브레이크 토글</button>
+      </div>
+      <div class="sl"><span>조향</span><input type="range" id="sSteer" min="-1" max="1" step="0.05" value="0"><b id="vSteer">0</b></div>
+    </div>
+    <div class="card">
+      <h2>3. 라이벌 3종 — <code>drawRivalCar(type)</code></h2>
+      <p class="sub">민혁 블레이즈 GT(스포츠카) · 세아 미드나이트 캣(클래식 바이크) · 유진 그랑프리 랠리 #7</p>
+      <canvas id="cvRivals" width="720" height="420"></canvas>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>4. 도로 소품 12종 — <code>drawProp(ctx,key,cx,cy,size,opt)</code></h2>
+    <p class="sub">야자수·가로등·바위·소나무·단풍나무·빌딩·표지판·터널 아치·가드레일·눈사람·체커 깃발·게이트</p>
+    <div class="row" id="propThemeRow"></div>
+    <div class="grid" id="propGrid"></div>
+  </div>
+
+  <div class="card">
+    <h2>5. 촬영 피사체 8종 — <code>drawSubject(ctx,kind,cx,cy,size,opt)</code></h2>
+    <p class="sub">등대 · 갈매기 편대 · 열차(4테마) · 불꽃놀이 · 네온 아치 · 유성 · 단풍 아치 · 오로라</p>
+    <div class="row" id="subThemeRow"></div>
+    <div class="grid" id="subGrid"></div>
+  </div>
+
+  <div class="two">
+    <div class="card">
+      <h2>6. 황금 뷰파인더 — <code>drawViewfinder(ctx,box,t,state)</code></h2>
+      <p class="sub">idle · search(힌트 화살표) · outer · perfect(골든 펄스) · miss</p>
+      <div class="row" id="vfRow"></div>
+      <canvas id="cvVf" width="720" height="520"></canvas>
+    </div>
+    <div class="card">
+      <h2>7. 폴라로이드 — <code>drawPolaroid(ctx,x,y,w,h,data)</code></h2>
+      <p class="sub">사진첩 도감 / PERFECT SHOT 컷인 공용. 등급 S·A·B·미촬영</p>
+      <div class="row" id="polRow"></div>
+      <canvas id="cvPol" width="720" height="520"></canvas>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>8. 아이콘 15종 — <code>icon(ctx,name,cx,cy,r,opt)</code></h2>
+    <div class="grid" id="iconGrid"></div>
+  </div>
+
+  <p class="note">※ 이 데모는 실제 에셋 <code>assets/code/shutter-drift-sprites.js</code> 파일을 그대로 불러와 실행합니다(복제 아님). 게임 「셔터 드리프트: 노을의 랠리 ULTRA」와 동일한 함수·동일한 그림입니다.</p>
+</div>
+
+<script src="../code/shutter-drift-sprites.js"></script>
+<script>
+(function () {
+  'use strict';
+  var S = window.ShutterDriftSprites;
+  var FONT = S.FONT;
+  function $(id) { return document.getElementById(id); }
+  function fit(cv) {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = cv.clientWidth || 360, h = Math.round(w * (parseInt(cv.getAttribute('height'), 10) / parseInt(cv.getAttribute('width'), 10)));
+    cv.style.height = h + 'px';
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    var c = cv.getContext('2d');
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { c: c, w: w, h: h };
+  }
+
+  // ---- 상태
+  var bgTheme = 'sunset', propTheme = 'sunset', subTheme = 'sunset';
+  var vfMode = 'perfect', polGrade = 'S';
+  var state = { steer: 0, drift: false, nitro: false, brake: false, driftAmt: 0, nitroAmt: 0, brakeAmt: 0 };
+
+  function chips(container, items, getActive, onPick) {
+    container.innerHTML = '';
+    items.forEach(function (it) {
+      var b = document.createElement('button');
+      b.className = 'chip' + (getActive() === it.v ? ' on' : '');
+      b.textContent = it.t;
+      b.addEventListener('click', function () { onPick(it.v); });
+      container.appendChild(b);
+    });
+  }
+  var THEME_LIST = [{ v: 'sunset', t: '🌅 노을 해안' }, { v: 'neon', t: '🌃 네온 야경' }, { v: 'autumn', t: '🍁 단풍 고개' }, { v: 'snow', t: '❄️ 극야 설원' }];
+  function renderThemeChips() {
+    chips($('themeRow'), THEME_LIST, function () { return bgTheme; }, function (v) { bgTheme = v; renderThemeChips(); });
+    chips($('propThemeRow'), THEME_LIST, function () { return propTheme; }, function (v) { propTheme = v; renderThemeChips(); buildProps(); });
+    chips($('subThemeRow'), THEME_LIST, function () { return subTheme; }, function (v) { subTheme = v; renderThemeChips(); });
+  }
+
+  // ---- 1. 배경
+  var cvBg = $('cvBg');
+  // ---- 2. 쿠페
+  var cvCar = $('cvCar');
+  $('sSteer').addEventListener('input', function () { state.steer = parseFloat(this.value); $('vSteer').textContent = state.steer.toFixed(1); });
+  $('cDrift').addEventListener('click', function () { state.drift = !state.drift; this.classList.toggle('on', state.drift); });
+  $('cNitro').addEventListener('click', function () { state.nitro = !state.nitro; this.classList.toggle('on', state.nitro); });
+  $('cBrake').addEventListener('click', function () { state.brake = !state.brake; this.classList.toggle('on', state.brake); });
+  // ---- 3. 라이벌
+  var cvRivals = $('cvRivals');
+  // ---- 6. 뷰파인더
+  var cvVf = $('cvVf');
+  var VF_MODES = [{ v: 'idle', t: 'idle' }, { v: 'search', t: 'search' }, { v: 'outer', t: 'outer' }, { v: 'perfect', t: 'perfect' }, { v: 'miss', t: 'miss' }];
+  function renderVfChips() { chips($('vfRow'), VF_MODES, function () { return vfMode; }, function (v) { vfMode = v; renderVfChips(); }); }
+  // ---- 7. 폴라로이드
+  var cvPol = $('cvPol');
+  var POL_MODES = [{ v: 'S', t: 'S등급' }, { v: 'A', t: 'A등급' }, { v: 'B', t: 'B등급' }, { v: 'locked', t: '미촬영' }];
+  function renderPolChips() { chips($('polRow'), POL_MODES, function () { return polGrade; }, function (v) { polGrade = v; renderPolChips(); }); }
+
+  // ---- 4. 소품 그리드
+  var PROP_LABEL = { palm: '야자수', lamp: '가로등', rock: '바위', pine: '소나무', maple: '단풍나무', building: '빌딩', sign: '표지판', arch: '터널 아치', fence: '가드레일', snowman: '눈사람', flag: '체커 깃발', gate: '게이트' };
+  var propCells = [];
+  function buildProps() {
+    var grid = $('propGrid'); grid.innerHTML = ''; propCells = [];
+    Object.keys(PROP_LABEL).forEach(function (key) {
+      var cell = document.createElement('div'); cell.className = 'cell';
+      var cv = document.createElement('canvas'); cv.width = 240; cv.height = 220;
+      var nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = PROP_LABEL[key] + ' · ' + key;
+      cell.appendChild(cv); cell.appendChild(nm); grid.appendChild(cell);
+      propCells.push({ key: key, cv: cv });
+    });
+  }
+  // ---- 5. 피사체 그리드
+  var SUB_LABEL = { lighthouse: '등대', gulls: '갈매기 편대', train: '열차', fireworks: '불꽃놀이', neonArch: '네온 아치', meteor: '유성', mapleArch: '단풍 아치', aurora: '오로라' };
+  var subCells = [];
+  (function buildSubs() {
+    var grid = $('subGrid');
+    Object.keys(SUB_LABEL).forEach(function (kind) {
+      var cell = document.createElement('div'); cell.className = 'cell';
+      var cv = document.createElement('canvas'); cv.width = 240; cv.height = 220;
+      var nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = SUB_LABEL[kind] + ' · ' + kind;
+      cell.appendChild(cv); cell.appendChild(nm); grid.appendChild(cell);
+      subCells.push({ kind: kind, cv: cv });
+    });
+  })();
+  // ---- 8. 아이콘
+  var ICONS = ['steerL', 'steerR', 'drift', 'snap', 'pause', 'wrench', 'camera', 'film', 'lens', 'engine', 'tire', 'coin', 'flame', 'lock', 'check', 'retry', 'home', 'sound', 'mute'];
+  (function buildIcons() {
+    var grid = $('iconGrid');
+    ICONS.forEach(function (name) {
+      var cell = document.createElement('div'); cell.className = 'cell';
+      var cv = document.createElement('canvas'); cv.width = 120; cv.height = 100;
+      var nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = name;
+      cell.appendChild(cv); cell.appendChild(nm); grid.appendChild(cell);
+      var c = cv.getContext('2d'); c.scale(cv.width / 60, cv.height / 50);
+      S.icon(c, name, 30, 25, 15, { color: '#ffd24a', bg: '#160c2e' });
+    });
+  })();
+
+  renderThemeChips(); renderVfChips(); renderPolChips(); buildProps();
+
+  // ---- 애니메이션 루프
+  var t0 = performance.now();
+  function drawAll(now) {
+    var t = (now - t0) / 1000;
+    // 1) 배경
+    (function () {
+      var o = fit(cvBg), g = o.c, w = o.w, h = o.h;
+      g.clearRect(0, 0, w, h);
+      var hz = Math.round(h * 0.62);
+      S.drawBackdrop(g, w, h, hz, bgTheme, t, (t * 26) % 400);
+      // 지평선 아래 대지/도로 미리보기
+      var th = S.THEMES[bgTheme];
+      g.fillStyle = th.ground1; g.fillRect(0, hz, w, h - hz);
+      g.beginPath(); g.moveTo(w * 0.44, hz); g.lineTo(w * 0.56, hz); g.lineTo(w * 0.9, h); g.lineTo(w * 0.1, h); g.closePath();
+      g.fillStyle = th.road1; g.fill();
+      g.strokeStyle = th.lane; g.lineWidth = 2; g.setLineDash([8, 7]);
+      g.beginPath(); g.moveTo(w * 0.5, hz); g.lineTo(w * 0.5, h); g.stroke(); g.setLineDash([]);
+      g.fillStyle = 'rgba(10,4,24,.6)'; g.font = '800 11px ' + FONT; g.textAlign = 'left'; g.textBaseline = 'top';
+      g.fillText('theme="' + bgTheme + '"  ·  drawBackdrop(ctx, W, H, horizonY, theme, t, par)', 10, 9);
+    })();
+
+    // 2) 쿠페
+    (function () {
+      var o = fit(cvCar), g = o.c, w = o.w, h = o.h;
+      g.clearRect(0, 0, w, h);
+      var th = S.THEMES.sunset;
+      var grd = g.createLinearGradient(0, 0, 0, h); grd.addColorStop(0, th.sky[1]); grd.addColorStop(0.55, th.sky[3]); grd.addColorStop(0.56, th.road1); grd.addColorStop(1, th.road2);
+      g.fillStyle = grd; g.fillRect(0, 0, w, h);
+      // 도로 원근선
+      g.strokeStyle = th.lane; g.lineWidth = 2; g.setLineDash([10, 9]);
+      g.beginPath(); g.moveTo(w * 0.5, h * 0.56); g.lineTo(w * 0.5, h); g.stroke(); g.setLineDash([]);
+      // 드리프트 스모크 & 스파크
+      var targetDrift = state.drift ? 1 : 0, targetNitro = state.nitro ? 1 : 0, targetBrake = state.brake ? 1 : 0;
+      state.driftAmt += (targetDrift - state.driftAmt) * 0.12;
+      state.nitroAmt += (targetNitro - state.nitroAmt) * 0.12;
+      state.brakeAmt += (targetBrake - state.brakeAmt) * 0.12;
+      var cx = w / 2 + state.steer * 10 - (state.steer >= 0 ? 1 : -1) * state.driftAmt * 18;
+      var cy = h * 0.63 + Math.sin(t * 19) * 1.4;
+      var cw = Math.min(w * 0.42, h * 0.86);
+      if (state.driftAmt > 0.05) {
+        for (var i = 0; i < 6; i++) {
+          var ph = ((t * 1.8 + i * 0.17) % 1);
+          g.fillStyle = 'rgba(236,226,246,' + (0.3 * (1 - ph) * state.driftAmt).toFixed(3) + ')';
+          g.beginPath(); g.arc(cx - (state.steer >= 0 ? 1 : -1) * (30 + ph * 70), cy + cw * 0.28 - ph * 16, cw * 0.07 * (1 + ph), 0, Math.PI * 2); g.fill();
+        }
+        for (var j = 0; j < 10; j++) {
+          var pj = ((t * 3.1 + j * 0.13) % 1);
+          var heat = 0.4 + 0.6 * state.driftAmt;
+          g.strokeStyle = 'rgba(' + Math.round(110 + 145 * heat) + ',' + Math.round(215 - 10 * heat) + ',' + Math.round(255 - 185 * heat) + ',' + (1 - pj).toFixed(2) + ')';
+          g.lineWidth = 2.2; g.lineCap = 'round';
+          var sx = cx + (j % 2 ? -1 : 1) * cw * 0.32 + (Math.random() - 0.5) * 20, sy = cy + cw * 0.3;
+          g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx - (state.steer >= 0 ? 1 : -1) * (18 + pj * 46), sy - 22 - pj * 40); g.stroke();
+        }
+      }
+      S.drawPlayerCoupe(g, cx, cy, cw, {
+        t: t, steer: state.driftAmt > 0.3 ? (state.steer >= 0 ? 1 : -1) * (0.55 + 0.45 * Math.abs(state.steer)) : state.steer * 0.6,
+        drift: state.driftAmt, brake: state.brakeAmt, nitro: state.nitroAmt, flash: 0
+      });
+      g.fillStyle = 'rgba(10,4,24,.6)'; g.font = '800 11px ' + FONT; g.textAlign = 'left'; g.textBaseline = 'top';
+      g.fillText('steer=' + state.steer.toFixed(1) + '  drift=' + state.driftAmt.toFixed(2) + '  nitro=' + state.nitroAmt.toFixed(2), 10, 9);
+    })();
+
+    // 3) 라이벌
+    (function () {
+      var o = fit(cvRivals), g = o.c, w = o.w, h = o.h;
+      g.clearRect(0, 0, w, h);
+      var th = S.THEMES.neon;
+      var grd = g.createLinearGradient(0, 0, 0, h); grd.addColorStop(0, th.sky[2]); grd.addColorStop(0.5, th.sky[4]); grd.addColorStop(0.51, th.road1); grd.addColorStop(1, th.road2);
+      g.fillStyle = grd; g.fillRect(0, 0, w, h);
+      g.strokeStyle = 'rgba(34,230,255,.55)'; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(0, h * 0.51); g.lineTo(w, h * 0.51); g.stroke();
+      var types = ['sport', 'bike', 'rally'];
+      var names = ['민혁', '세아', '유진'];
+      for (var i = 0; i < 3; i++) {
+        var cx = w * (0.2 + i * 0.3), bob = Math.sin(t * 17 + i * 1.3) * 1.6;
+        var size = Math.min(w * 0.24, h * 0.42);
+        S.drawRivalCar(g, types[i], cx, h * 0.52 + bob, size, { t: t, brake: (Math.floor(t * 1.4 + i) % 2) === 0 });
+        g.fillStyle = '#ffe9c8'; g.font = '900 12px ' + FONT; g.textAlign = 'center'; g.textBaseline = 'top';
+        g.fillText(names[i], cx, h * 0.84);
+        g.fillStyle = '#c8a8dc'; g.font = '700 9.5px ' + FONT;
+        g.fillText('"' + types[i] + '"', cx, h * 0.84 + 15);
+      }
+    })();
+
+    // 4) 소품 셀
+    propCells.forEach(function (pc, idx) {
+      var c = pc.cv.getContext('2d');
+      c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, pc.cv.width, pc.cv.height);
+      c.setTransform(pc.cv.width / 120, 0, 0, pc.cv.height / 110, 0, 0);
+      var key = pc.key, size = key === 'arch' || key === 'gate' ? 96 : key === 'building' ? 60 : 54;
+      var cy = key === 'arch' || key === 'gate' ? 68 : key === 'fence' ? 76 : 68;
+      S.drawProp(c, key, 60, cy, size, { theme: propTheme, t: t, seed: idx + 3, neon: propTheme === 'neon', alt: idx % 2 === 0, finish: idx % 2 === 0 });
+    });
+
+    // 5) 피사체 셀
+    subCells.forEach(function (sc) {
+      var c = sc.cv.getContext('2d');
+      c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, sc.cv.width, sc.cv.height);
+      c.setTransform(sc.cv.width / 120, 0, 0, sc.cv.height / 110, 0, 0);
+      var th = S.THEMES[subTheme];
+      var g2 = c.createLinearGradient(0, 0, 0, 110);
+      g2.addColorStop(0, th.sky[1]); g2.addColorStop(1, th.sky[4]);
+      c.fillStyle = g2; c.fillRect(0, 0, 120, 110);
+      var meta = S.SUBJECT_META[sc.kind];
+      var sz = Math.min(96, 92 / meta.aspect);
+      S.drawSubject(c, sc.kind, 60, 56, Math.max(38, sz), { theme: subTheme, t: t });
+    });
+
+    // 6) 뷰파인더
+    (function () {
+      var o = fit(cvVf), g = o.c, w = o.w, h = o.h;
+      g.clearRect(0, 0, w, h);
+      var th = S.THEMES.sunset;
+      var grd = g.createLinearGradient(0, 0, 0, h); grd.addColorStop(0, th.sky[1]); grd.addColorStop(0.6, th.sky[4]); grd.addColorStop(0.61, th.road1); grd.addColorStop(1, th.road2);
+      g.fillStyle = grd; g.fillRect(0, 0, w, h);
+      // 가짜 피사체(등대)가 뷰파인더 중앙에 들어오는 미리보기
+      var box = { cx: w / 2, cy: h * 0.5, hw: Math.min(w * 0.25, 92), hh: Math.min(h * 0.3, 104) };
+      S.drawSubject(g, 'lighthouse', box.cx, box.cy, box.hw * 0.62, { theme: 'sunset', t: t });
+      S.drawViewfinder(g, box, t, {
+        mode: vfMode,
+        hint: vfMode === 'search' ? 'left' : null,
+        label: vfMode === 'idle' ? '피사체를 찾는 중…' : '등대의 불빛'
+      });
+    })();
+
+    // 7) 폴라로이드
+    (function () {
+      var o = fit(cvPol), g = o.c, w = o.w, h = o.h;
+      g.clearRect(0, 0, w, h);
+      g.fillStyle = '#1a0c34'; g.fillRect(0, 0, w, h);
+      var pw = Math.min(w * 0.52, 230), ph = pw * 178 / 150;
+      var rot = Math.sin(t * 0.9) * 0.02;
+      S.drawPolaroid(g, (w - pw) / 2, (h - ph) / 2, pw, ph, {
+        kind: 'lighthouse', theme: 'sunset', grade: polGrade === 'locked' ? '' : polGrade,
+        title: '등대의 불빛', sub: polGrade === 'locked' ? '해안 절벽 · 황혼' : '해안 절벽 · 황혼 · ' + polGrade + '등급',
+        no: 1, locked: polGrade === 'locked', rot: rot
+      }, { t: t });
+    })();
+
+    requestAnimationFrame(drawAll);
+  }
+  window.addEventListener('resize', function () { /* fit은 매 프레임 계산 */ });
+  requestAnimationFrame(drawAll);
+})();
+</script>
+</body>
+</html>
