@@ -69,6 +69,6 @@
 ## 7. 검증 결과
 
 - Playwright 핵심 스모크 **22 / 22 PASS** (390×800 모바일 + 1280×800 데스크톱 + 16:9 썸네일 + 스프라이트 데모 · 오류 0 · 외부 요청 0 · 가로 넘침 0) — `_tests/results_ultra_021_smoke.json`
-- 허브 로컬 검증(카드·썸네일/플레이어 iframe/POINT_ASSET_SWAP/히스토리/기획서/데모/에셋 탭): **18 / 18 PASS** — `_tests/results_ultra_021_hub_local.json`
+- 허브 로컬 검증(카드·썸네일/플레이어 iframe/POINT_ASSET_SWAP/히스토리/기획서/데모/에셋 탭): **16 / 16 PASS** — `_tests/results_ultra_021_hub_local.json`
 - 라이브(redtreesun.github.io/point) 검증: **8 / 8 PASS** — 게임 200 · 부팅/훅 · 추수→건초탄→보스 데미지 · 오류 0/4xx 0 · 허브 카드 · 데모 200 · 에셋 3종 200 — `_tests/results_ultra_021_live.json`
 - 라이브: https://redtreesun.github.io/point/games/021-harvest-blade-ultra.html
