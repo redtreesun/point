@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>071 별의 수호자 — 에셋 데모</title>
+<style>
+ body{margin:0;background:#101014;color:#eee;font-family:sans-serif;display:flex;gap:20px;justify-content:center;padding:16px;flex-wrap:wrap}
+ canvas{background:#000;border-radius:8px;width:390px;height:800px}
+ .p{max-width:380px} h1{font-size:18px} code{background:#222;padding:2px 5px;border-radius:4px}
+ button{margin:4px 4px 0 0;padding:8px 12px;border-radius:6px;border:0;background:#3b82f6;color:#fff;font-size:13px}
+</style></head><body>
+<canvas id="cv" width="390" height="800"></canvas>
+<div class="p">
+<h1>071 별의 수호자</h1>
+<p>오로라를 가르며 별을 지키는 탄막 슈터</p>
+<p>화풍 <b>오로라</b> · 팔레트 <code>#05061a #c77dff #e0aaff #5a189a #48cae4</code></p>
+<p>스프라이트 키: <code>bg, boss</code></p>
+<p><button onclick="POINT_SFX.bgmStart()">BGM 재생</button><button onclick="POINT_SFX.bgmStop()">정지</button></p>
+<p><button onclick="POINT_SFX.hit()">hit</button><button onclick="POINT_SFX.shoot()">shoot</button><button onclick="POINT_SFX.coin()">coin</button><button onclick="POINT_SFX.hurt()">hurt</button><button onclick="POINT_SFX.clear()">clear</button></p>
+<p style="opacity:.7;font-size:12px">이 페이지는 v3 게임에서 뽑아낸 스프라이트·사운드 코드만으로 그려집니다.</p>
+</div>
+<script src="../code/071-star-guardian-sprites.js"></script>
+<script src="../code/071-star-guardian-sfx.js"></script>
+<script>
+var cv=document.getElementById('cv'), c=cv.getContext('2d');
+var S=window.POINT_SPRITES||{}, keys=["bg", "boss"];
+var t0=performance.now();
+function draw(t){
+  c.clearRect(0,0,390,800);
+  if(S.bg){ try{ S.bg(c,t); }catch(e){ c.fillStyle='#222'; c.fillRect(0,0,390,800); } }
+  var n=0;
+  for(var i=0;i<keys.length;i++){
+    var k=keys[i]; if(k==='bg'||!S[k]) continue;
+    var x=80+(n%2)*230, y=220+Math.floor(n/2)*140; n++;
+    try{ S[k](c,x,y,34,t); }catch(e){}
+    try{ S[k](c,{x:x,y:y,r:34,kind:1,hp:10,weak:true},t); }catch(e){}
+  }
+  requestAnimationFrame(function(){ draw((performance.now()-t0)/1000); });
+}
+draw(0);
+</script></body></html>
