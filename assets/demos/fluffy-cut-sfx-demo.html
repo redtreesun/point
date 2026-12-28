@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>FluffySFX 라이브 데모 — 플러피 컷: 리듬 살롱 ULTRA 프로시저럴 사운드</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#170a2c;--card:rgba(42,18,74,.92);--card2:rgba(255,255,255,.05);
+  --line:rgba(255,150,200,.18);--line2:rgba(255,150,200,.42);--text:#fff2fa;--muted:#dcbcf0;--faint:#a98cc0;
+  --pink:#ff7ab8;--mint:#5fd8c8;--gold:#ffd166;
+  --shadow:0 12px 32px rgba(0,0,0,.42);--r:16px;
+  --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+html,body{margin:0;min-height:100%}
+body{font-family:var(--font);color:var(--text);background:radial-gradient(900px 520px at 105% -10%,rgba(255,110,170,.22),transparent 62%),radial-gradient(800px 520px at -10% 108%,rgba(120,80,255,.22),transparent 62%),var(--bg);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:980px;margin:0 auto;padding:14px 12px 40px;display:flex;flex-direction:column;gap:12px}
+.top{display:flex;align-items:center;gap:10px;padding:4px 2px}
+.logo{width:46px;height:46px;flex:none;display:grid;place-items:center;font-size:24px;border-radius:14px;background:linear-gradient(140deg,#ff8fc4,#c9307a);box-shadow:0 8px 22px rgba(201,48,122,.45)}
+.top .ttl{min-width:0;display:flex;flex-direction:column;line-height:1.22}
+.top .ttl small{font-size:10.5px;font-weight:800;letter-spacing:.12em;color:var(--faint)}
+.top .ttl b{font-size:17px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 12px 14px;box-shadow:var(--shadow)}
+.card h2{margin:0 0 2px;font-size:14.5px;color:#ffe6f2}
+.card .sub{font-size:11px;color:var(--muted);line-height:1.5;margin:0 0 9px}
+.card code{font-family:var(--mono);font-size:10.5px;background:rgba(255,255,255,.07);padding:1px 5px;border-radius:5px;color:#ffd9ec}
+.row{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:4px}
+.btn{border:1px solid var(--line2);background:rgba(255,150,200,.09);color:#ffe6f4;border-radius:12px;padding:9px 12px;font-size:12.5px;font-weight:800}
+.btn:active{transform:translateY(1px)}
+.btn.on{background:linear-gradient(180deg,#ff8fc4,#d4408a);color:#fff8fc;border-color:#ffd0e4}
+.btn.mint{border-color:rgba(95,216,200,.5);background:rgba(95,216,200,.1);color:#d8fff8}
+.btn.gold{border-color:rgba(255,210,100,.55);background:rgba(255,210,100,.12);color:#ffe6a6}
+.status{font-size:11.5px;color:#d8fff8;background:rgba(95,216,200,.08);border:1px solid rgba(95,216,200,.3);border-radius:11px;padding:8px 10px;line-height:1.55;margin-top:9px}
+.status b{color:#ffe27a}
+.note{font-size:11px;color:var(--faint);line-height:1.55;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="logo">🎵</div>
+    <div class="ttl"><small>POINT STUDIO · AUDIO DEMO</small><b>FluffySFX — 플러피 컷: 리듬 살롱 ULTRA 프로시저럴 사운드 엔진</b></div>
+  </div>
+
+  <div class="card">
+    <h2>1. 리듬 BGM 4종 — <code>setMusic(on, stage) · musicTick()</code></h2>
+    <p class="sub">대회별 BPM과 조성이 다른 리듬 트랙(킥·스네어·하이햇·베이스·리드·벨). 버튼을 누르면 그 자리에서 즉시 합성·재생합니다 — 오디오 파일 0개.</p>
+    <div class="row" id="rowMusic"></div>
+  </div>
+
+  <div class="card">
+    <h2>2. 판정 사운드 — <code>tapPerfect(combo) · tapGreat() · tapGood() · miss()</code></h2>
+    <p class="sub">PERFECT는 콤보가 오를수록 음이 높아지는 상승 아르페지오 — 콤보 0 / 20 / 40으로 비교해 보세요.</p>
+    <div class="row">
+      <button class="btn gold" data-sfx="tapPerfect" data-combo="0">PERFECT (콤보 0)</button>
+      <button class="btn gold" data-sfx="tapPerfect" data-combo="20">PERFECT (콤보 20)</button>
+      <button class="btn gold" data-sfx="tapPerfect" data-combo="40">PERFECT (콤보 40)</button>
+      <button class="btn mint" data-sfx="tapGreat">GREAT</button>
+      <button class="btn mint" data-sfx="tapGood">GOOD</button>
+      <button class="btn" data-sfx="miss">MISS</button>
+      <button class="btn mint" data-sfx="holdTick">HOLD 틱</button>
+      <button class="btn mint" data-sfx="holdDone">HOLD 완성</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>3. 피버 · 승패 · 컷인 — <code>feverStart() · ko() · fanfare() · lose() · rankStamp()</code></h2>
+    <div class="row">
+      <button class="btn gold" data-sfx="feverStart">🔥 FEVER 발동</button>
+      <button class="btn" data-sfx="feverEnd">FEVER 종료</button>
+      <button class="btn gold" data-sfx="ko">💥 K.O.!!</button>
+      <button class="btn gold" data-sfx="fanfare">🏆 우승 팡파레</button>
+      <button class="btn" data-sfx="lose">😢 패배</button>
+      <button class="btn" data-sfx="rankStamp">랭크 스탬프</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>4. 카운트다운 · UI — <code>countTick() · beep() · go() · click() · coin() · buy() · unlock() · swap()</code></h2>
+    <div class="row">
+      <button class="btn" data-sfx="countTick">카운트 틱</button>
+      <button class="btn" data-sfx="beep">비프 (낮음)</button>
+      <button class="btn gold" data-sfx="go">컷인! GO</button>
+      <button class="btn" data-sfx="click">클릭</button>
+      <button class="btn" data-sfx="coin">코인</button>
+      <button class="btn" data-sfx="buy">구매</button>
+      <button class="btn" data-sfx="unlock">해금</button>
+      <button class="btn" data-sfx="swap">스왑</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>5. 카운트다운 4비트 시퀀스</h2>
+    <p class="sub">대회 시작 전 4박: "3 · 2 · 1 · 컷인!" — 비프 3번(낮음) → 비프 1번(높음) → GO()</p>
+    <div class="row"><button class="btn gold" id="btnSeq">▶ 카운트다운 시퀀스 재생</button></div>
+  </div>
+
+  <div class="status" id="status">🔇 오디오 준비됨 — 버튼을 누르면 소리가 납니다. <b>마지막 재생:</b> —</div>
+  <p class="note">※ 이 데모는 실제 에셋 <code>assets/code/fluffy-cut-sfx.js</code> 파일을 그대로 불러와 실행합니다(복제 아님). 게임 「플러피 컷: 리듬 살롱 ULTRA」와 동일한 엔진·동일한 소리입니다.</p>
+</div>
+
+<script src="../code/fluffy-cut-sfx.js"></script>
+<script>
+(function () {
+  'use strict';
+  var SFX = window.FluffySFX;
+  var st = { musicStage: -1, musicOn: false, last: '—', plays: 0 };
+  var $ = function (id) { return document.getElementById(id); };
+  var STAGE_NAMES = ['봄비 왈츠 (동네 컵 · 104 BPM)', '한낮의 행진곡 (구청 컵 · 116 BPM)', '네온 스타 러시 (서울 그랑프리 · 128 BPM)', '챔피언의 왕관 (월드 독쇼 · 140 BPM)'];
+  var STAGE_BPM = [104, 116, 128, 140];
+
+  function status() {
+    $('status').innerHTML = (st.musicOn ? '🎶 재생 중: <b>' + STAGE_NAMES[st.musicStage] + '</b>' : '🔇 BGM 정지') +
+      ' · <b>마지막 재생:</b> ' + st.last + ' · 재생 횟수 ' + st.plays;
+  }
+  // BGM 버튼
+  var row = $('rowMusic');
+  STAGE_NAMES.forEach(function (nm, i) {
+    var b = document.createElement('button');
+    b.className = 'btn mint'; b.type = 'button'; b.setAttribute('data-music', i);
+    b.textContent = '▶ ' + nm;
+    b.addEventListener('click', function () {
+      SFX.resume();
+      var turningOn = !(st.musicOn && st.musicStage === i);
+      SFX.setMusic(turningOn, i);
+      st.musicOn = turningOn; st.musicStage = i; st.last = 'BGM ' + (i + 1); st.plays++;
+      refreshMusic();
+      status();
+    });
+    row.appendChild(b);
+  });
+  var stopBtn = document.createElement('button');
+  stopBtn.className = 'btn'; stopBtn.type = 'button'; stopBtn.id = 'btnStopMusic'; stopBtn.textContent = '⏹ BGM 정지';
+  stopBtn.addEventListener('click', function () { SFX.setMusic(false); st.musicOn = false; st.last = 'BGM 정지'; st.plays++; refreshMusic(); status(); });
+  row.appendChild(stopBtn);
+  function refreshMusic() {
+    [].forEach.call(row.querySelectorAll('[data-music]'), function (b) {
+      var i = +b.getAttribute('data-music');
+      b.classList.toggle('on', st.musicOn && st.musicStage === i);
+      b.textContent = (st.musicOn && st.musicStage === i ? '⏸ 재생 중 · ' : '▶ ') + STAGE_NAMES[i];
+    });
+    stopBtn.classList.toggle('on', !st.musicOn);
+  }
+
+  // SFX 버튼
+  var btns = document.querySelectorAll('[data-sfx]');
+  [].forEach.call(btns, function (b) {
+    b.addEventListener('click', function () {
+      SFX.resume();
+      var name = b.getAttribute('data-sfx');
+      var combo = +(b.getAttribute('data-combo') || 0);
+      if (name === 'tapPerfect') SFX.tapPerfect(combo);
+      else if (typeof SFX[name] === 'function') SFX[name]();
+      st.last = name + (name === 'tapPerfect' ? '(' + combo + ')' : ''); st.plays++;
+      b.classList.add('on');
+      setTimeout(function () { b.classList.remove('on'); }, 140);
+      status();
+    });
+  });
+
+  // 카운트다운 4비트 시퀀스
+  $('btnSeq').addEventListener('click', function () {
+    SFX.resume();
+    SFX.countTick(); st.last = 'countdown seq'; st.plays++; status();
+    setTimeout(function () { SFX.beep(false); }, 150);
+    setTimeout(function () { SFX.beep(false); }, 620);
+    setTimeout(function () { SFX.beep(false); }, 1090);
+    setTimeout(function () { SFX.beep(true); }, 1560);
+    setTimeout(function () { SFX.go(); }, 1900);
+  });
+
+  // 엔진 틱 (BGM 스케줄러)
+  var last = 0;
+  function frame(ts) {
+    if (!last) last = ts;
+    last = ts;
+    SFX.musicTick();
+    requestAnimationFrame(frame);
+  }
+  SFX.init();
+  status(); refreshMusic();
+  requestAnimationFrame(frame);
+
+  window.__fluffySfxDemo = {
+    state: function () { return { musicOn: st.musicOn, musicStage: st.musicStage, last: st.last, plays: st.plays, ready: SFX.isReady(), enabled: SFX.isEnabled() }; },
+    stop: function () { SFX.setMusic(false); st.musicOn = false; refreshMusic(); status(); }
+  };
+})();
+</script>
+</body>
+</html>
