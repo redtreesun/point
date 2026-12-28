@@ -947,6 +947,30 @@ html[data-theme="light"] .overlay-actions .link-btn.doc{ color: #5330c9; }
 .asset-preview-fallback .big{ font-size: 54px; line-height: 1; }
 .asset-preview-btns{ display: flex; flex-wrap: wrap; gap: 8px; }
 .asset-preview-btns .btn{ height: 36px; font-size: 12.5px; padding: 0 12px; }
+/* Asset live demo */
+.live-badge{
+  position: absolute; left: 10px; bottom: 10px; z-index: 3;
+  display: inline-flex; align-items: center; gap: 4px;
+  height: 24px; padding: 0 9px; border-radius: 999px;
+  font-size: 10.5px; font-weight: 800; color: #fff; letter-spacing: .01em;
+  background: rgba(10,12,22,.55); border: 1px solid rgba(255,255,255,.3);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  white-space: nowrap; pointer-events: none;
+}
+.card-actions .btn-demo{ border-color: color-mix(in srgb, var(--accent-2) 45%, transparent); }
+.overlay-demo .overlay-shell{ width: min(1120px, 100%); height: min(880px, calc(100dvh - 36px)); }
+.demo-toolbar{
+  display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+  padding: 8px 12px; flex: none;
+  background: var(--surface-2); border-bottom: 1px solid var(--border);
+}
+.demo-toolbar .btn{ height: 34px; padding: 0 11px; font-size: 12.5px; border-radius: 10px; flex: 0 0 auto; }
+.demo-path{
+  margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--faint);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+}
+.demo-body{ background: #0b0d17; overflow: hidden; }
+#demoFrame{ position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #0b0d17; }
 .asset-info{
   padding: 20px;
   overflow: auto;
@@ -1208,11 +1232,15 @@ html[data-theme="light"] .link-chip.dev{ color: #a16207; }
   .chips::-webkit-scrollbar{ display: none; }
   .grid{ grid-template-columns: 1fr; gap: 14px; }
   .overlay{ padding: 0; }
-  .overlay-shell, .overlay-reader .overlay-shell, .overlay-asset .overlay-shell, .overlay-changelog .overlay-shell, .overlay-swap .overlay-shell{
+  .overlay-shell, .overlay-reader .overlay-shell, .overlay-asset .overlay-shell, .overlay-changelog .overlay-shell, .overlay-swap .overlay-shell, .overlay-demo .overlay-shell{
     width: 100%; height: 100dvh; max-height: none;
     border-radius: 0; border: 0;
   }
   .swap-body{ padding: 14px 12px 22px; }
+  .overlay-demo .overlay-shell{ height: 100dvh; }
+  .demo-toolbar{ padding: 7px 10px; gap: 6px; }
+  .demo-toolbar .btn{ flex: 1 1 auto; padding: 0 9px; font-size: 12px; }
+  .demo-path{ display: none; }
   .overlay-changelog .overlay-shell{ max-height: none; }
   .overlay-titles small{ display: none; }
   .overlay-actions .btn-label{ display: none; }
@@ -1643,6 +1671,37 @@ html[data-theme="light"] .link-chip.dev{ color: #a16207; }
   </div>
 </div>
 
+<!-- ============ 에셋 실시간 데모 모달 ============ -->
+<div class="overlay overlay-demo" id="demoModal" role="dialog" aria-modal="true" aria-labelledby="demoTitle" hidden>
+  <div class="overlay-backdrop" data-close="demo"></div>
+  <div class="overlay-shell">
+    <div class="overlay-bar">
+      <div class="overlay-id">
+        <span class="overlay-emoji" id="demoEmoji" aria-hidden="true">▶</span>
+        <div class="overlay-titles">
+          <strong id="demoTitle">실시간 테스트</strong>
+          <small id="demoMeta"></small>
+        </div>
+      </div>
+      <div class="overlay-actions">
+        <button class="btn btn-danger" id="btnCloseDemo" type="button" title="닫기">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+          <span class="btn-label">닫기</span>
+        </button>
+      </div>
+    </div>
+    <div class="demo-toolbar">
+      <a class="btn btn-primary btn-demo" id="btnDemoOpenNew" href="#" target="_blank" rel="noopener" title="새 탭에서 데모 열기">↗ 새 탭으로 열기</a>
+      <button class="btn btn-ghost" id="btnDemoCopyCode" type="button" title="에셋 코드 전체 복사">📋 코드 복사</button>
+      <button class="btn btn-ghost" id="btnDemoCopyAbs" type="button" title="에셋 절대 URL 복사">🌐 절대 URL 복사</button>
+      <code class="demo-path" id="demoPath"></code>
+    </div>
+    <div class="overlay-body demo-body">
+      <iframe id="demoFrame" title="에셋 실시간 데모" allow="autoplay; fullscreen; clipboard-write" allowfullscreen></iframe>
+    </div>
+  </div>
+</div>
+
 <!-- ============ 기획서 리더 모달 ============ -->
 <div class="overlay overlay-reader" id="docModal" role="dialog" aria-modal="true" aria-labelledby="docTitle" hidden>
   <div class="overlay-backdrop" data-close="doc"></div>
@@ -1844,7 +1903,7 @@ html[data-theme="light"] .link-chip.dev{ color: #a16207; }
     docs:   { query: '', tag: null, type: null, status: null, favOnly: false, sort: 'new', idFilter: null }
   };
 
-  var active = { gameId: null, assetId: null, docId: null, changelogId: null, lastFocus: null };
+  var active = { gameId: null, assetId: null, demoId: null, docId: null, changelogId: null, lastFocus: null };
   var cardAudio = null; // { id, audio, btn }
 
   /* =========================================================
@@ -1981,6 +2040,7 @@ html[data-theme="light"] .link-chip.dev{ color: #a16207; }
         type: str(g.type).toLowerCase() || 'code',
         description: str(g.description),
         path: apath,
+        demoUrl: str(g.demoUrl),
         snippet: snippet,
         tags: arr(g.tags),
         usedIn: usedIn,
@@ -2159,17 +2219,18 @@ html[data-theme="light"] .link-chip.dev{ color: #a16207; }
   }
 
   function resetOverlayState() {
-    ['playerModal', 'assetModal', 'docModal', 'changelogModal', 'swapModal'].forEach(function (id) {
+    ['playerModal', 'assetModal', 'demoModal', 'docModal', 'changelogModal', 'swapModal'].forEach(function (id) {
       var node = byId(id);
       if (node) { node.classList.remove('open'); node.hidden = true; }
     });
     SWAP.open = false;
     document.body.classList.remove('no-scroll');
     try { if (active.gameId !== null) byId('playerFrame').src = 'about:blank'; } catch (e) {}
+    try { if (active.demoId !== null) byId('demoFrame').src = 'about:blank'; } catch (e) {}
     try { if (active.docId !== null) { byId('docFrame').src = 'about:blank'; byId('docFrame').hidden = true; } } catch (e) {}
     stopCardAudio();
-    var hadOpen = active.gameId !== null || active.assetId !== null || active.docId !== null || active.changelogId !== null;
-    active.gameId = null; active.assetId = null; active.docId = null; active.changelogId = null;
+    var hadOpen = active.gameId !== null || active.assetId !== null || active.demoId !== null || active.docId !== null || active.changelogId !== null;
+    active.gameId = null; active.assetId = null; active.demoId = null; active.docId = null; active.changelogId = null;
     return hadOpen;
   }
 
@@ -2190,6 +2251,13 @@ html[data-theme="light"] .link-chip.dev{ color: #a16207; }
       switchTab('games');
       var chg = findById(DATA.games, dec.slice(11));
       if (chg) openChangelog(chg, { fromHash: true });
+      return;
+    }
+    if (dec.indexOf('#demo=') === 0) {
+      resetOverlayState();
+      switchTab('assets');
+      var da = findById(DATA.assets, dec.slice(6));
+      if (da && da.demoUrl) openAssetDemo(da, { fromHash: true });
       return;
     }
     if (dec.indexOf('#asset=') === 0) {
@@ -2717,6 +2785,7 @@ html[data-theme="light"] .link-chip.dev{ color: #a16207; }
       banner.appendChild(el('span', 'card-emoji', t.icon));
     }
     banner.appendChild(makeFavButton('assets', a));
+    if (a.demoUrl) banner.appendChild(el('span', 'live-badge', '▶ 실시간 데모'));
     card.appendChild(banner);
 
     var body = el('div', 'card-body');
@@ -2781,7 +2850,15 @@ html[data-theme="light"] .link-chip.dev{ color: #a16207; }
       openBtnA.addEventListener('click', function () { openAsset(a); });
       actions.appendChild(openBtnA);
     } else {
-      var copyBtn = el('button', 'btn btn-primary', '📋 코드 복사');
+      if (a.demoUrl) {
+        var demoBtn = el('button', 'btn btn-primary btn-demo', '▶ 실시간 테스트');
+        demoBtn.type = 'button';
+        demoBtn.title = '브라우저에서 바로 실행해 보기';
+        demoBtn.setAttribute('aria-label', a.title + ' 실시간 테스트');
+        demoBtn.addEventListener('click', function () { openAssetDemo(a); });
+        actions.appendChild(demoBtn);
+      }
+      var copyBtn = el('button', 'btn ' + (a.demoUrl ? 'btn-ghost' : 'btn-primary'), '📋 코드 복사');
       copyBtn.type = 'button';
       copyBtn.setAttribute('aria-label', a.title + ' 코드 복사');
       copyBtn.addEventListener('click', function () { copyText(a.snippet || a.path, copyBtn); });
@@ -3134,6 +3211,15 @@ html[data-theme="light"] .link-chip.dev{ color: #a16207; }
 
     var codeText = a.snippet || '';
 
+    /* --- 실시간 데모 --- */
+    if (a.demoUrl) {
+      var demoBtnV = el('button', 'btn btn-primary btn-demo', '▶ 실시간 테스트');
+      demoBtnV.type = 'button';
+      demoBtnV.title = '브라우저에서 바로 실행해 보기';
+      demoBtnV.addEventListener('click', function () { openAssetDemo(a); });
+      btnRow.appendChild(demoBtnV);
+    }
+
     /* --- 미리보기 --- */
     if (a.type === 'image') {
       if (a.path) {
@@ -3309,6 +3395,64 @@ html[data-theme="light"] .link-chip.dev{ color: #a16207; }
       byId('assetInfo').textContent = '';
     });
     if (/^#asset=/.test(location.hash)) setHash(tabHash(UI.active));
+    if (UI.active === 'assets' && DATA.assets.length > 0) renderGrid('assets');
+    restoreFocus();
+  }
+
+  /* =========================================================
+     에셋 실시간 데모 모달 (iframe)
+     ========================================================= */
+  var assetCodeCache = {};
+  function fetchAssetCode(a, cb) {
+    if (!a) { cb(''); return; }
+    if (a.snippet) { cb(a.snippet); return; }
+    if (assetCodeCache[a.id]) { cb(assetCodeCache[a.id]); return; }
+    if (!a.path) { cb(''); return; }
+    fetch(a.path, { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+      .then(function (txt) { assetCodeCache[a.id] = txt; cb(txt); })
+      .catch(function () { cb(a.path || ''); });
+  }
+
+  function openAssetDemo(a, opts) {
+    if (!a || !a.demoUrl) return;
+    opts = opts || {};
+    stopCardAudio();
+    // 에셋 뷰어가 열려 있으면 먼저 닫고 데모 모달로 전환
+    if (active.assetId !== null) {
+      active.assetId = null;
+      var an = byId('assetModal');
+      an.classList.remove('open'); an.hidden = true;
+      byId('assetPreview').textContent = '';
+      byId('assetPreviewBtns').textContent = '';
+      byId('assetInfo').textContent = '';
+      document.body.classList.remove('no-scroll');
+    }
+    active.demoId = a.id;
+    if (!opts.fromHash) active.lastFocus = document.activeElement;
+
+    var t = assetType(a.type);
+    byId('demoEmoji').textContent = '▶';
+    byId('demoTitle').textContent = a.title;
+    byId('demoMeta').textContent = ['실시간 테스트', t.label, a.path].filter(Boolean).join(' · ');
+    byId('btnDemoOpenNew').href = a.demoUrl;
+    byId('btnDemoOpenNew').title = absAssetUrl(a.demoUrl) + ' 새 탭에서 열기';
+    byId('demoPath').textContent = a.demoUrl;
+    byId('demoFrame').src = a.demoUrl;
+    showOverlay('demoModal');
+    recordRecent('assets', a.id);
+    if (!opts.fromHash) {
+      setHash('#demo=' + encodeURIComponent(a.id));
+      try { byId('btnCloseDemo').focus({ preventScroll: true }); } catch (e) {}
+    }
+    if (UI.active === 'assets' && DATA.assets.length > 0) renderGrid('assets');
+  }
+
+  function closeDemo() {
+    if (active.demoId === null) return;
+    active.demoId = null;
+    hideOverlay('demoModal', function () { try { byId('demoFrame').src = 'about:blank'; } catch (e) {} });
+    if (/^#demo=/.test(location.hash)) setHash(tabHash(UI.active));
     if (UI.active === 'assets' && DATA.assets.length > 0) renderGrid('assets');
     restoreFocus();
   }
@@ -4164,6 +4308,19 @@ html[data-theme="light"] .link-chip.dev{ color: #a16207; }
      ========================================================= */
   byId('btnClosePlayer').addEventListener('click', closePlayer);
   byId('btnCloseAsset').addEventListener('click', closeAsset);
+  byId('btnCloseDemo').addEventListener('click', closeDemo);
+  byId('btnDemoCopyAbs').addEventListener('click', function () {
+    var a = active.demoId !== null ? findById(DATA.assets, active.demoId) : null;
+    if (a && a.path) copyText(absAssetUrl(a.path), this);
+  });
+  byId('btnDemoCopyCode').addEventListener('click', function () {
+    var btn = this;
+    var a = active.demoId !== null ? findById(DATA.assets, active.demoId) : null;
+    if (!a) return;
+    if (a.snippet) { copyText(a.snippet, btn); return; }
+    if (assetCodeCache[a.id]) { copyText(assetCodeCache[a.id], btn); return; }
+    fetchAssetCode(a, function (txt) { if (active.demoId === a.id) copyText(txt, btn); });
+  });
   byId('btnCloseDoc').addEventListener('click', closeDoc);
   byId('btnCloseChangelog').addEventListener('click', closeChangelog);
   document.addEventListener('click', function (e) {
@@ -4173,6 +4330,7 @@ html[data-theme="light"] .link-chip.dev{ color: #a16207; }
     if (which === 'swap') closeSwap();
     else if (which === 'player') closePlayer();
     else if (which === 'asset') closeAsset();
+    else if (which === 'demo') closeDemo();
     else if (which === 'doc') closeDoc();
     else if (which === 'changelog') closeChangelog();
   });
@@ -4180,6 +4338,7 @@ html[data-theme="light"] .link-chip.dev{ color: #a16207; }
     if (e.key !== 'Escape') return;
     if (document.fullscreenElement) return;
     if (SWAP.open) closeSwap();
+    else if (active.demoId !== null) closeDemo();
     else if (active.changelogId !== null) closeChangelog();
     else if (active.gameId !== null) closePlayer();
     else if (active.assetId !== null) closeAsset();

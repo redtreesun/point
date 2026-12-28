@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>UnderwaterFX 심해 God Rays · 기포 · 플랑크톤 · 실시간 데모</title>
+<style>
+*,*::before,*::after{ box-sizing: border-box; }
+:root{
+  color-scheme: dark;
+  --bg:#04121d; --panel:rgba(8,32,48,.92); --panel-solid:#0a2436; --card-2:rgba(140,230,255,.06);
+  --line:rgba(130,225,255,.14); --line2:rgba(130,225,255,.34);
+  --text:#e9f8ff; --muted:#8fb3c9; --faint:#5f87a0;
+  --cyan:#38e1ff; --gold:#ffd24a; --red:#ff5a6a; --ok:#34d399;
+  --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+html[data-theme="light"]{
+  color-scheme: light;
+  --bg:#eaf5fb; --panel:rgba(255,255,255,.95); --panel-solid:#ffffff; --card-2:rgba(8,60,90,.05);
+  --line:rgba(8,60,90,.12); --line2:rgba(8,60,90,.28);
+  --text:#08202e; --muted:#3d6079; --faint:#6e8fa5;
+}
+html,body{ margin:0; height:100%; }
+body{ font-family:var(--font); color:var(--text); background:var(--bg); overflow:hidden; -webkit-font-smoothing:antialiased; -webkit-tap-highlight-color:transparent; }
+button{ font-family:inherit; color:inherit; cursor:pointer; }
+code{ font-family:var(--mono); }
+
+.app{ display:grid; grid-template-columns:minmax(0,1fr) 352px; height:100dvh; }
+.stage-wrap{ padding:14px; min-width:0; min-height:0; display:flex; }
+.stage{
+  position:relative; flex:1; min-width:0; min-height:0; border-radius:20px; overflow:hidden;
+  border:1px solid rgba(130,225,255,.18); background:#020d19;
+  box-shadow:0 18px 48px rgba(0,0,0,.5);
+  touch-action:manipulation;
+}
+#cv{ position:absolute; inset:0; width:100%; height:100%; display:block; cursor:crosshair; }
+.hud{ position:absolute; top:12px; left:12px; right:12px; display:flex; gap:6px; flex-wrap:wrap; pointer-events:none; }
+.hud .pill{
+  display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 10px; border-radius:999px;
+  font-size:11.5px; font-weight:800; color:#e9f8ff; background:rgba(2,13,25,.55);
+  border:1px solid rgba(130,225,255,.28); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+}
+.hud .pill b{ font-family:var(--mono); color:var(--cyan); }
+.hint-bar{
+  position:absolute; left:12px; right:12px; bottom:12px; pointer-events:none; text-align:center;
+  font-size:11.5px; font-weight:700; color:rgba(225,245,255,.78); text-shadow:0 1px 6px rgba(0,0,0,.7);
+}
+
+.panel{ background:var(--panel); border-left:1px solid var(--line); display:flex; flex-direction:column; min-height:0; min-width:0; }
+.panel-head{ display:flex; align-items:center; gap:10px; padding:13px 14px 10px; border-bottom:1px solid var(--line); flex:none; }
+.logo{ width:40px; height:40px; flex:none; display:grid; place-items:center; font-size:20px; border-radius:12px; background:linear-gradient(140deg,#0b6f96,#38e1ff); box-shadow:0 8px 20px rgba(56,225,255,.25); }
+.panel-head .ttl{ min-width:0; display:flex; flex-direction:column; line-height:1.2; }
+.panel-head small{ font-size:10px; font-weight:800; letter-spacing:.12em; color:var(--faint); }
+.panel-head h1{ margin:0; font-size:15px; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.icon-btn{ margin-left:auto; width:38px; height:38px; flex:none; border-radius:11px; font-size:16px; border:1px solid var(--line); background:var(--card-2); color:var(--text); }
+.icon-btn:active{ transform:scale(.95); }
+
+.panel-body{ padding:12px 14px 18px; overflow:auto; display:flex; flex-direction:column; min-width:0; gap:11px; }
+.sec-title{ margin:0; font-size:11px; font-weight:800; letter-spacing:.08em; color:var(--faint); display:flex; gap:6px; align-items:baseline; flex-wrap:wrap; }
+.sec-title code{ font-size:10px; font-weight:600; letter-spacing:0; color:var(--faint); }
+
+.toggle{
+  display:flex; align-items:center; gap:9px; width:100%; height:48px; padding:0 13px; border-radius:13px;
+  border:1px solid var(--line); background:var(--card-2); font-size:13px; font-weight:800; color:var(--text);
+  transition:border-color .15s ease, background-color .15s ease;
+}
+.toggle .dot{ width:10px; height:10px; border-radius:50%; background:var(--faint); flex:none; transition:background-color .15s ease, box-shadow .15s ease; }
+.toggle .sub{ display:flex; flex-direction:column; align-items:flex-start; line-height:1.2; }
+.toggle .sub small{ font-size:10.5px; font-weight:600; color:var(--muted); }
+.toggle code{ margin-left:auto; font-size:10px; font-weight:600; color:var(--faint); }
+.toggle.red[aria-pressed="true"]{ border-color:rgba(255,90,106,.7); background:rgba(255,90,106,.16); }
+.toggle.red[aria-pressed="true"] .dot{ background:var(--red); box-shadow:0 0 10px var(--red); }
+.toggle.gold[aria-pressed="true"]{ border-color:rgba(255,210,74,.7); background:rgba(255,210,74,.15); }
+.toggle.gold[aria-pressed="true"] .dot{ background:var(--gold); box-shadow:0 0 10px var(--gold); }
+
+.slider-row{ display:flex; align-items:center; gap:9px; padding:10px 12px; border-radius:13px; border:1px solid var(--line); background:var(--card-2); }
+.slider-row span{ font-size:12px; font-weight:800; color:var(--muted); white-space:nowrap; }
+.slider-row input[type="range"]{ flex:1; min-width:60px; accent-color:var(--cyan); height:24px; }
+.slider-row output{ font-family:var(--mono); font-size:11.5px; width:42px; text-align:right; }
+
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:6px; height:42px; padding:0 13px;
+  border-radius:12px; border:1px solid var(--line); background:var(--card-2); color:var(--text);
+  font-size:12.5px; font-weight:800;
+}
+.btn:active{ transform:scale(.97); }
+.btn.accent{ border-color:rgba(56,225,255,.5); background:linear-gradient(135deg, rgba(56,225,255,.22), rgba(11,111,150,.22)); }
+
+.state-box{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
+.state-cell{ padding:8px 6px; border-radius:11px; border:1px solid var(--line); background:var(--card-2); display:flex; flex-direction:column; gap:2px; min-width:0; text-align:center; }
+.state-cell span{ font-size:9.5px; font-weight:700; color:var(--faint); letter-spacing:.02em; }
+.state-cell b{ font-family:var(--mono); font-size:12.5px; font-weight:800; }
+.last-line{ font-family:var(--mono); font-size:11px; color:var(--muted); min-width:0; max-width:100%; padding:6px 9px; border-radius:9px; border:1px solid var(--line); background:var(--card-2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.foot{ margin:0; font-size:10.5px; color:var(--faint); line-height:1.55; }
+.foot code{ color:var(--muted); }
+
+@media (max-width:760px){
+  .app{ grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; }
+  .stage-wrap{ padding:8px 8px 4px; }
+  .stage{ border-radius:16px; }
+  .panel{ border-left:0; border-top:1px solid var(--line); max-height:46dvh; border-radius:18px 18px 0 0; }
+  .panel-head{ padding:9px 12px 8px; }
+  .logo{ width:34px; height:34px; font-size:17px; }
+  .panel-head h1{ font-size:13.5px; }
+  .panel-body{ padding:10px 12px 16px; gap:9px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="stage-wrap">
+    <div class="stage" id="stage">
+      <canvas id="cv" aria-label="심해 God Rays · 기포 · 플랑크톤 캔버스 — 탭하면 기포가 터집니다"></canvas>
+      <div class="hud">
+        <span class="pill">☀️ 빛줄기 <b id="hRays">10</b></span>
+        <span class="pill">🫧 기포 <b id="hBubbles">20</b></span>
+        <span class="pill">🐟 물고기 떼 <b id="hFish">3</b></span>
+      </div>
+      <div class="hint-bar">캔버스 아무 곳이나 탭 → 기포 터뜨리기 UnderwaterFX.burst()</div>
+    </div>
+  </div>
+
+  <aside class="panel">
+    <div class="panel-head">
+      <span class="logo" aria-hidden="true">🌊</span>
+      <div class="ttl">
+        <small>POINT STUDIO · ASSET DEMO</small>
+        <h1>심해 God Rays · 기포 FX</h1>
+      </div>
+      <button class="icon-btn" id="themeBtn" type="button" title="다크/라이트 전환" aria-label="다크 라이트 테마 전환">☀️</button>
+    </div>
+    <div class="panel-body">
+      <h2 class="sec-title">수중 색보정 토글 <code>drawGrade(ctx, W, H, { enrage, restore, pulse })</code></h2>
+      <button class="toggle red" id="enrageBtn" type="button" aria-pressed="false">
+        <span class="dot"></span>
+        <span class="sub">🔥 격노 — 붉은 심해 조명<small>보스 격노 페이즈의 붉은 라이트</small></span>
+        <code>enrage:1</code>
+      </button>
+      <button class="toggle gold" id="restoreBtn" type="button" aria-pressed="false">
+        <span class="dot"></span>
+        <span class="sub">✨ 복원 — 금빛 발광<small>생태계 복원 연출의 금빛·청록 글로우</small></span>
+        <code>restore:1</code>
+      </button>
+
+      <h2 class="sec-title">God Rays 강도 <code>drawRays(ctx, fx, t, { intensity })</code></h2>
+      <label class="slider-row"><span>빛줄기</span><input type="range" id="rayRange" min="0" max="150" value="100" aria-label="빛줄기 강도"><output id="rayOut">100%</output></label>
+
+      <button class="btn accent" id="burstBtn" type="button">🫧 기포 터뜨리기 <code>burst(fx,x,y,14)</code></button>
+
+      <div class="state-box">
+        <div class="state-cell"><span>빛줄기</span><b id="stRays">10</b></div>
+        <div class="state-cell"><span>플랑크톤</span><b id="stPlankton">54</b></div>
+        <div class="state-cell"><span>기포</span><b id="stBubbles">20</b></div>
+        <div class="state-cell"><span>해조</span><b id="stKelp">12</b></div>
+      </div>
+
+      <div class="last-line" id="last">마지막 실행: —</div>
+      <p class="foot">
+        실제 <code>assets/effects/underwater-rays-fx.js</code>(UnderwaterFX)의 <code>create · renderBackdrop · update · drawRays · drawPlankton · drawFish · drawBubbles · drawSeaweed · drawGrade · burst</code>를 그대로 실행합니다. 외부 리소스 0건.
+      </p>
+    </div>
+  </aside>
+</div>
+
+<script src="../effects/underwater-rays-fx.js"></script>
+<script>
+(function () {
+  'use strict';
+  var cv = document.getElementById('cv');
+  var ctx = cv.getContext('2d');
+  var stage = document.getElementById('stage');
+  var lastEl = document.getElementById('last');
+  var themeBtn = document.getElementById('themeBtn');
+  var enrageBtn = document.getElementById('enrageBtn');
+  var restoreBtn = document.getElementById('restoreBtn');
+  var rayRange = document.getElementById('rayRange');
+  var rayOut = document.getElementById('rayOut');
+  var burstBtn = document.getElementById('burstBtn');
+  var hRays = document.getElementById('hRays'), hBubbles = document.getElementById('hBubbles'), hFish = document.getElementById('hFish');
+  var stRays = document.getElementById('stRays'), stPlankton = document.getElementById('stPlankton'), stBubbles = document.getElementById('stBubbles'), stKelp = document.getElementById('stKelp');
+
+  var fx = null, bg = null, W = 0, H = 0, dpr = 1;
+  var t = 0, lastT = 0;
+  var enrage = false, restore = false, rayIntensity = 1;
+
+  themeBtn.addEventListener('click', function () {
+    var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    themeBtn.textContent = next === 'dark' ? '☀️' : '🌙';
+  });
+  function say(msg) { lastEl.textContent = '마지막 실행: ' + msg; }
+
+  function resize() {
+    var r = stage.getBoundingClientRect();
+    var w = Math.max(180, Math.round(r.width)), h = Math.max(180, Math.round(r.height));
+    if (w === W && h === H && fx) return;
+    W = w; H = h;
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    fx = UnderwaterFX.create(W, H);
+    bg = UnderwaterFX.renderBackdrop(W, H, dpr);
+    hRays.textContent = String(fx.rays.length);
+    hBubbles.textContent = String(fx.bubbles.length);
+    hFish.textContent = String(fx.fish.length);
+    stRays.textContent = String(fx.rays.length);
+    stPlankton.textContent = String(fx.plankton.length);
+    stBubbles.textContent = String(fx.bubbles.length);
+    stKelp.textContent = String(fx.kelp.length);
+  }
+
+  enrageBtn.addEventListener('click', function () {
+    enrage = !enrage;
+    enrageBtn.setAttribute('aria-pressed', enrage ? 'true' : 'false');
+    say('drawGrade { enrage: ' + (enrage ? 1 : 0) + ' }' + (enrage ? ' · pulse 진동' : ''));
+  });
+  restoreBtn.addEventListener('click', function () {
+    restore = !restore;
+    restoreBtn.setAttribute('aria-pressed', restore ? 'true' : 'false');
+    say('drawGrade { restore: ' + (restore ? 1 : 0) + ' }');
+  });
+  rayRange.addEventListener('input', function () {
+    rayIntensity = (+rayRange.value) / 100;
+    rayOut.textContent = Math.round(rayIntensity * 100) + '%';
+    say('drawRays intensity: ' + rayIntensity.toFixed(2));
+  });
+  burstBtn.addEventListener('click', function () {
+    if (!fx) resize();
+    UnderwaterFX.burst(fx, W * (0.3 + Math.random() * 0.4), H * (0.35 + Math.random() * 0.3), 16, { speed: 90, r: 5 });
+    say('UnderwaterFX.burst(fx, x, y, 16, { speed: 90, r: 5 })');
+  });
+
+  cv.addEventListener('pointerdown', function (e) {
+    if (!fx) resize();
+    var r = cv.getBoundingClientRect();
+    var x = (e.clientX - r.left) * (W / r.width);
+    var y = (e.clientY - r.top) * (H / r.height);
+    UnderwaterFX.burst(fx, x, y, 14, { speed: 96, r: 5 });
+    say('tap → UnderwaterFX.burst(fx, ' + Math.round(x) + ', ' + Math.round(y) + ', 14)');
+  });
+
+  var resizeQueued = false;
+  function queueResize() {
+    if (resizeQueued) return;
+    resizeQueued = true;
+    requestAnimationFrame(function () { resizeQueued = false; resize(); });
+  }
+  window.addEventListener('resize', queueResize);
+  if (window.ResizeObserver) new ResizeObserver(queueResize).observe(stage);
+
+  function frame(ts) {
+    var dt = lastT ? Math.min(0.05, (ts - lastT) / 1000) : 0;
+    lastT = ts;
+    t += dt;
+    if (!fx) resize();
+    UnderwaterFX.update(fx, dt, t);
+    ctx.clearRect(0, 0, W, H);
+    ctx.drawImage(bg, 0, 0, W, H);
+    UnderwaterFX.drawRays(ctx, fx, t, { intensity: rayIntensity });
+    UnderwaterFX.drawPlankton(ctx, fx, t);
+    UnderwaterFX.drawFish(ctx, fx, t);
+    UnderwaterFX.drawBubbles(ctx, fx, t);
+    UnderwaterFX.drawSeaweed(ctx, fx, t);
+    var pulse = enrage ? (0.5 + 0.5 * Math.sin(t * 5.2)) : 0;
+    UnderwaterFX.drawGrade(ctx, W, H, { enrage: enrage ? 1 : 0, restore: restore ? 1 : 0, pulse: pulse });
+    requestAnimationFrame(frame);
+  }
+
+  resize();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
