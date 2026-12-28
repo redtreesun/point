@@ -206,6 +206,7 @@ html[data-theme="light"] .icon-btn .ico-sun{ display: none; }
 .tab-emoji{ font-size: 16px; line-height: 1; }
 .tab-count{ font-size: 12px; font-weight: 700; opacity: .8; font-variant-numeric: tabular-nums; }
 .tab[aria-selected="true"] .tab-count{ opacity: .95; }
+.tab-short{ display: none; }
 
 /* ---------- Hero ---------- */
 .hero{ padding: 28px 0 20px; }
@@ -1196,11 +1197,95 @@ html[data-theme="light"] .link-chip.dev{ color: #a16207; }
 .swap-field .swap-select{ flex: none; width: 100%; }
 .swap-hint{ margin: 0; font-size: 11.5px; color: var(--faint); line-height: 1.5; }
 
+/* ---------- 에셋 교체 UX 보강: 고정 하단 도크 · 교체 중 바 · 원복 강조 ---------- */
+.btn:disabled{ opacity: .42; cursor: not-allowed; }
+.btn:disabled:hover{ filter: none; }
+.swap-active-bar{
+  position: sticky; top: 0; z-index: 3;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px;
+  margin: -16px -16px 0; padding: 9px 16px;
+  background: color-mix(in srgb, var(--accent-2) 13%, var(--surface));
+  border-bottom: 1px solid color-mix(in srgb, var(--accent-2) 38%, transparent);
+}
+.swap-active-title{ font-size: 12px; font-weight: 800; color: var(--text); white-space: nowrap; }
+.swap-active-title b{ color: var(--accent-2); }
+.swap-active-list{ display: flex; flex-wrap: wrap; gap: 5px; min-width: 0; }
+.swap-active-chip{
+  display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 9px;
+  border-radius: 999px; border: 1px solid color-mix(in srgb, var(--accent-3) 50%, transparent);
+  background: color-mix(in srgb, var(--accent-3) 16%, var(--surface)); color: var(--text);
+  font-size: 11.5px; font-weight: 800; white-space: nowrap; max-width: 100%;
+}
+.swap-active-chip code{ font-family: var(--mono); font-size: 10.5px; overflow: hidden; text-overflow: ellipsis; }
+.swap-active-chip:hover{ filter: brightness(1.14); border-color: var(--accent-3); }
+.swap-active-chip:active{ transform: scale(.96); }
+.swap-slot.swapped .btn-slot-reset{
+  color: var(--danger-text); font-weight: 800;
+  border-color: color-mix(in srgb, var(--accent-3) 55%, transparent);
+  background: color-mix(in srgb, var(--accent-3) 16%, var(--surface));
+}
+.swap-slot.swapped .btn-slot-reset:hover{ background: color-mix(in srgb, var(--accent-3) 25%, var(--surface)); }
+.swap-tools{ padding-top: 10px; border-top: 1px dashed var(--border-strong); }
+.swap-tools .btn{ height: 34px; font-size: 12px; }
+.swap-dock{
+  flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 7px;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  background: var(--surface-2);
+  border-top: 1px solid var(--border-strong);
+  box-shadow: 0 -10px 24px rgba(0,0,0,.28);
+}
+html[data-theme="light"] .swap-dock{ box-shadow: 0 -8px 20px rgba(30,40,90,.08); }
+.swap-dock .btn{ height: 42px; font-size: 13px; padding: 0 12px; min-width: 0; }
+.swap-dock .btn-primary{ flex: 1 1 auto; }
+.swap-dock .btn-revert-all{
+  flex: 1 1 auto; font-weight: 800;
+  color: var(--danger-text);
+  border-color: color-mix(in srgb, var(--accent-3) 55%, transparent);
+  background: color-mix(in srgb, var(--accent-3) 16%, var(--surface));
+}
+.swap-dock .btn-revert-all:not(:disabled){ box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-3) 20%, transparent); }
+.swap-dock .btn-revert-all:hover:not(:disabled){ filter: brightness(1.12); border-color: var(--accent-3); }
+.swap-dock .btn-close-dock{ flex: none; }
+.swap-toast-slot{ flex: none; padding: 8px 12px; background: var(--surface-2); border-top: 1px solid var(--border); }
+.hub-toast{
+  position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom));
+  transform: translate(-50%, 14px); z-index: 90;
+  max-width: min(460px, calc(100vw - 24px));
+  padding: 11px 15px; border-radius: 12px;
+  background: color-mix(in srgb, var(--surface-2) 94%, #000);
+  border: 1px solid color-mix(in srgb, var(--accent-2) 45%, transparent);
+  color: var(--text); font-size: 12.5px; font-weight: 700; line-height: 1.45;
+  box-shadow: var(--shadow); opacity: 0; pointer-events: none; text-align: center;
+  overflow-wrap: anywhere; transition: opacity .2s ease, transform .2s var(--ease);
+}
+.hub-toast.show{ opacity: 1; transform: translate(-50%, 0); }
+.hub-toast.err{ border-color: color-mix(in srgb, var(--danger-text) 55%, transparent); color: var(--danger-text); }
+.link-chip.swap-count{
+  color: #fff; font-weight: 800; border-color: transparent;
+  background: linear-gradient(135deg, #f59e0b, #ef4444);
+  box-shadow: 0 6px 16px rgba(245,158,11,.28);
+}
+.link-chip.revert-chip{
+  color: var(--danger-text); font-weight: 800;
+  border-color: color-mix(in srgb, var(--accent-3) 50%, transparent);
+  background: color-mix(in srgb, var(--accent-3) 15%, transparent);
+}
+.link-chip.revert-chip:hover{ filter: brightness(1.12); border-color: var(--accent-3); background: color-mix(in srgb, var(--accent-3) 24%, transparent); color: var(--danger-text); }
+.badge-pill.swap{ background: linear-gradient(135deg, #f59e0b, #ef4444); border-color: rgba(255,255,255,.42); color: #fff; }
+.swap-btn-count{
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+  background: #f59e0b; color: #1c1304; font-size: 10.5px; font-weight: 900; line-height: 1;
+}
+
 /* ---------- Responsive ---------- */
 @media (max-width: 560px){
   .count-badge{ display: none; }
   .dev-toggle .dev-txt{ display: none; }
   .dev-toggle{ padding: 0 8px; gap: 5px; }
+  .tab-long{ display: none; }
+  .tab-short{ display: inline; }
+  .tab{ gap: 3px; padding: 0 4px; font-size: 12px; }
 }
 @media (max-width: 860px){
   .slots{ grid-template-columns: 1fr; gap: 12px; }
@@ -1236,7 +1321,11 @@ html[data-theme="light"] .link-chip.dev{ color: #a16207; }
     width: 100%; height: 100dvh; max-height: none;
     border-radius: 0; border: 0;
   }
-  .swap-body{ padding: 14px 12px 22px; }
+  .swap-body{ padding: 14px 12px 18px; }
+  .swap-active-bar{ margin: -14px -12px 0; padding: 8px 12px; }
+  .swap-dock{ gap: 6px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); }
+  .swap-dock .btn{ height: 44px; font-size: 12.5px; padding: 0 9px; gap: 4px; }
+  .overlay-swap .overlay-actions .btn-label{ display: inline; }
   .overlay-demo .overlay-shell{ height: 100dvh; }
   .demo-toolbar{ padding: 7px 10px; gap: 6px; }
   .demo-toolbar .btn{ flex: 1 1 auto; padding: 0 9px; font-size: 12px; }
@@ -1294,7 +1383,7 @@ html[data-theme="light"] .link-chip.dev{ color: #a16207; }
         <span class="tab-emoji" aria-hidden="true">🎮</span> <span class="tab-label">게임</span> <span class="tab-count" data-count="games">(0)</span>
       </button>
       <button class="tab" id="tab-assets" type="button" role="tab" aria-selected="false" aria-controls="panel-assets" data-tab="assets">
-        <span class="tab-emoji" aria-hidden="true">🧩</span> <span class="tab-label">에셋 라이브러리</span> <span class="tab-count" data-count="assets">(0)</span>
+        <span class="tab-emoji" aria-hidden="true">🧩</span> <span class="tab-label"><span class="tab-long">에셋 라이브러리</span><span class="tab-short">에셋</span></span> <span class="tab-count" data-count="assets">(0)</span>
       </button>
       <button class="tab" id="tab-docs" type="button" role="tab" aria-selected="false" aria-controls="panel-docs" data-tab="docs">
         <span class="tab-emoji" aria-hidden="true">📋</span> <span class="tab-label">기획서</span> <span class="tab-count" data-count="docs">(0)</span>
@@ -1603,7 +1692,7 @@ html[data-theme="light"] .link-chip.dev{ color: #a16207; }
           📋 <span class="btn-label">기획서</span>
         </button>
         <button class="btn btn-ghost link-btn accent" id="btnPlayerSwap" type="button" title="에셋 교체 (Asset Swap)" hidden>
-          🔁 <span class="btn-label">에셋 교체</span>
+          🔁 <span class="btn-label">에셋 교체</span><span class="swap-btn-count" id="btnPlayerSwapCount" hidden></span>
         </button>
         <a class="btn btn-ghost" id="btnPlayerRepo" href="#" target="_blank" rel="noopener" title="GitHub 저장소" hidden>
           &lt;&gt; <span class="btn-label">저장소</span>
@@ -1782,6 +1871,8 @@ html[data-theme="light"] .link-chip.dev{ color: #a16207; }
       </div>
     </div>
     <div class="overlay-body swap-body" id="swapBody"></div>
+    <div class="swap-toast-slot" id="swapToastSlot" role="status" aria-live="polite" hidden></div>
+    <div class="swap-dock" id="swapDock" hidden></div>
   </div>
 </div>
 
@@ -2632,10 +2723,11 @@ html[data-theme="light"] .link-chip.dev{ color: #a16207; }
       });
     }
 
-    // 좌상단 배지: 버전 + 트레일러
+    // 좌상단 배지: 버전 + 트레일러 + 에셋 교체
     var badges = el('div', 'snap-badges');
     if (g.version) badges.appendChild(el('span', 'badge-pill version', g.version));
     if (g.trailer) badges.appendChild(el('span', 'badge-pill trailer', '🎬 트레일러'));
+    if (overrideCount(g.id) > 0) badges.appendChild(el('span', 'badge-pill swap', '🔁 에셋 교체 ' + overrideCount(g.id)));
     if (badges.childNodes.length) snap.appendChild(badges);
 
     snap.appendChild(makeFavButton('games', g));
@@ -2702,11 +2794,19 @@ html[data-theme="light"] .link-chip.dev{ color: #a16207; }
       links.appendChild(repoA);
     }
     if (overrideCount(g.id) > 0) {
-      var ovChip = el('button', 'link-chip dev', '🔁 교체 ' + overrideCount(g.id));
+      var ovN = overrideCount(g.id);
+      var ovChip = el('button', 'link-chip swap-count', '🔁 교체 ' + ovN);
       ovChip.type = 'button';
-      ovChip.title = '이 게임에 적용 중인 에셋 바꿔치기 보기';
+      ovChip.title = '이 게임에 적용 중인 에셋 바꿔치기 보기 (' + ovN + '개)';
+      ovChip.setAttribute('aria-label', g.title + ' 에셋 교체 ' + ovN + '개 보기 · 원복');
       ovChip.addEventListener('click', function () { openSwapModal({ mode: 'game', gameId: g.id }); });
       links.appendChild(ovChip);
+      var ovRevert = el('button', 'link-chip revert-chip', '↩ 교체 원복');
+      ovRevert.type = 'button';
+      ovRevert.title = '이 게임의 에셋 교체 ' + ovN + '개를 모두 원본으로 되돌리기';
+      ovRevert.setAttribute('aria-label', g.title + ' 에셋 교체 원본으로 되돌리기');
+      ovRevert.addEventListener('click', function () { revertGameFromCard(g); });
+      links.appendChild(ovRevert);
     }
     if (links.childNodes.length) foot.appendChild(links);
 
@@ -3082,6 +3182,7 @@ html[data-theme="light"] .link-chip.dev{ color: #a16207; }
     byId('btnOpenNew').href = gameUrlWithDev(game.url);
     byId('playerFrame').src = gameUrlWithDev(game.url);
     byId('btnPlayerSwap').hidden = !DEV;
+    updatePlayerSwapBadge();
 
     // 게임 → 에셋/기획서/저장소 연결 버튼
     var assetsBtn = byId('btnPlayerAssets');
@@ -3781,6 +3882,7 @@ html[data-theme="light"] .link-chip.dev{ color: #a16207; }
     var saved = saveOverrides();
     sendAssetSwap(gameId);
     if (UI.active === 'games' && DATA.games.length > 0) renderGrid('games');
+    updatePlayerSwapBadge();
     return saved;
   }
   function clearGameOverrides(gameId) {
@@ -3788,7 +3890,46 @@ html[data-theme="light"] .link-chip.dev{ color: #a16207; }
     var saved = saveOverrides();
     sendAssetSwap(gameId);
     if (UI.active === 'games' && DATA.games.length > 0) renderGrid('games');
+    updatePlayerSwapBadge();
     return saved;
+  }
+
+  /* 허브 상단/하단 토스트 (카드에서 바로 원복할 때 피드백) */
+  var hubToastTimer = null;
+  function hubToast(msg, err) {
+    var t = byId('hubToast');
+    if (!t) {
+      t = el('div', 'hub-toast');
+      t.id = 'hubToast';
+      t.setAttribute('role', 'status');
+      t.setAttribute('aria-live', 'polite');
+      document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    t.classList.toggle('err', !!err);
+    t.classList.add('show');
+    clearTimeout(hubToastTimer);
+    hubToastTimer = setTimeout(function () { t.classList.remove('show'); }, 3200);
+  }
+  /* 게임 카드의 ↩ 교체 원본 버튼 — 이 게임의 바꾸치기 전부를 한 번에 원복 */
+  function revertGameFromCard(g) {
+    if (!g) return;
+    var n = overrideCount(g.id);
+    if (!n) return;
+    var saved = clearGameOverrides(g.id);
+    hubToast(saved
+      ? '↩ ' + g.title + ' — 에셋 교체 ' + n + '개를 원본으로 되돌렸습니다'
+      : '⚠️ 저장 용량 문제로 되돌리기를 저장하지 못했습니다', !saved);
+  }
+  /* 플레이어 바의 🔁 에셋 교체 버튼에 교체 개수 배지 표시 */
+  function updatePlayerSwapBadge() {
+    var c = byId('btnPlayerSwapCount');
+    var b = byId('btnPlayerSwap');
+    if (!c || !b) return;
+    var n = active.gameId !== null ? overrideCount(active.gameId) : 0;
+    c.hidden = n === 0;
+    c.textContent = n > 0 ? String(n) : '';
+    b.title = n > 0 ? '에셋 교체 (' + n + '개 적용 중) — 원본 복구 가능' : '에셋 교체 (Asset Swap)';
   }
   function libraryOverride(a) {
     return { kind: 'library', assetId: a.id, title: a.title, type: a.type, path: a.path, url: absAssetUrl(a.path), updatedAt: Date.now() };
@@ -3856,13 +3997,19 @@ html[data-theme="light"] .link-chip.dev{ color: #a16207; }
     setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 1500);
   }
 
+  var swapToastTimer = null;
   function swapToast(msg, err) {
     if (!msg) return;
-    var body = byId('swapBody');
-    if (!body) return;
-    var old = body.querySelector('.swap-toast');
-    if (old) old.remove();
-    body.appendChild(el('div', 'swap-toast' + (err ? ' err' : ''), msg));
+    var slot = byId('swapToastSlot');
+    if (!slot) return;
+    slot.textContent = '';
+    var t = el('div', 'swap-toast' + (err ? ' err' : ''), msg);
+    slot.appendChild(t);
+    slot.hidden = false;
+    clearTimeout(swapToastTimer);
+    swapToastTimer = setTimeout(function () {
+      if (slot.firstChild === t) { slot.textContent = ''; slot.hidden = true; }
+    }, 5000);
   }
 
   function appendAssetOptions(sel, list, currentAssetId) {
@@ -3917,7 +4064,13 @@ html[data-theme="light"] .link-chip.dev{ color: #a16207; }
   function closeSwap() {
     if (!SWAP.open) return;
     SWAP.open = false;
-    hideOverlay('swapModal', function () { byId('swapBody').textContent = ''; });
+    hideOverlay('swapModal', function () {
+      byId('swapBody').textContent = '';
+      var ts = byId('swapToastSlot');
+      if (ts) { ts.textContent = ''; ts.hidden = true; }
+      var dk = byId('swapDock');
+      if (dk) { dk.textContent = ''; dk.hidden = true; }
+    });
     if (active.gameId !== null || active.assetId !== null || active.docId !== null || active.changelogId !== null) {
       document.body.classList.add('no-scroll');
     }
@@ -3932,7 +4085,49 @@ html[data-theme="light"] .link-chip.dev{ color: #a16207; }
     body.textContent = '';
     if (SWAP.mode === 'import') renderSwapImport(body);
     else renderSwapGame(body);
+    renderSwapDock();
     if (toastMsg) swapToast(toastMsg, toastErr);
+  }
+
+  /* 모달 하단 고정 도크 — 스크롤 없이도 원본 복구 · 플레이 · 취소가 보인다 */
+  function renderSwapDock() {
+    var dock = byId('swapDock');
+    if (!dock) return;
+    dock.textContent = '';
+    var closeBtn = el('button', 'btn btn-ghost btn-close-dock', '✕ 취소');
+    closeBtn.type = 'button';
+    closeBtn.setAttribute('data-act', 'close-swap');
+    closeBtn.title = '에셋 교체 창 닫기 (Esc)';
+
+    if (SWAP.mode === 'import') {
+      var asset = findById(DATA.assets, SWAP.assetId);
+      var ig = findById(DATA.games, SWAP.importGameId);
+      if (asset && ig) {
+        var bApply = el('button', 'btn btn-primary', '↔ 게임에 적용');
+        bApply.type = 'button'; bApply.setAttribute('data-act', 'import-apply');
+        dock.appendChild(bApply);
+        var bBack = el('button', 'btn btn-ghost', '↩ 게임 교체 화면으로');
+        bBack.type = 'button'; bBack.setAttribute('data-act', 'import-to-game');
+        dock.appendChild(bBack);
+      }
+      dock.appendChild(closeBtn);
+      dock.hidden = false;
+      return;
+    }
+
+    var g = findById(DATA.games, SWAP.gameId);
+    if (!g) { dock.appendChild(closeBtn); dock.hidden = false; return; }
+    var n = overrideCount(g.id);
+    var bPlay = el('button', 'btn btn-primary', '▶ 플레이하며 적용');
+    bPlay.type = 'button'; bPlay.setAttribute('data-act', 'open-play');
+    dock.appendChild(bPlay);
+    var bReset = el('button', 'btn btn-danger btn-revert-all', '↩ 원본 복구' + (n ? ' (' + n + ')' : ''));
+    bReset.type = 'button'; bReset.setAttribute('data-act', 'reset-all');
+    bReset.disabled = n === 0;
+    bReset.title = n ? '이 게임의 에셋 바꾸기 ' + n + '개를 모두 원본으로 되돌리기' : '교체된 에셋이 없습니다 (이미 원본)';
+    dock.appendChild(bReset);
+    dock.appendChild(closeBtn);
+    dock.hidden = false;
   }
 
   function renderSwapGame(body) {
@@ -3960,6 +4155,30 @@ html[data-theme="light"] .link-chip.dev{ color: #a16207; }
     sum.appendChild(el('code', '', 'localStorage[' + LS.overrides + ']'));
     sum.appendChild(document.createTextNode(' 에 저장됩니다.'));
     body.appendChild(sum);
+
+    /* 교체 중 슬롯 — 상단 고정 바로 즉시 원복 */
+    if (swapped > 0) {
+      var bar = el('div', 'swap-active-bar');
+      var barTitle = el('span', 'swap-active-title');
+      barTitle.appendChild(document.createTextNode('🔁 교체 중 '));
+      barTitle.appendChild(el('b', '', swapped + '개'));
+      barTitle.appendChild(document.createTextNode(' — 눌러서 원본 복구'));
+      bar.appendChild(barTitle);
+      var barList = el('div', 'swap-active-list');
+      Object.keys(ovMap).forEach(function (sid) {
+        var chip = el('button', 'swap-active-chip');
+        chip.type = 'button';
+        chip.setAttribute('data-act', 'slot-reset');
+        chip.setAttribute('data-slot', sid);
+        chip.title = sid + ' 슬롯을 원본으로 되돌리기';
+        chip.setAttribute('aria-label', sid + ' 슬롯 원본으로 되돌리기');
+        chip.appendChild(document.createTextNode('↺ '));
+        chip.appendChild(el('code', '', sid));
+        barList.appendChild(chip);
+      });
+      bar.appendChild(barList);
+      body.appendChild(bar);
+    }
 
     var listBox = el('div', 'swap-slots');
     if (!slots.length) {
@@ -4026,7 +4245,7 @@ html[data-theme="light"] .link-chip.dev{ color: #a16207; }
       upLabel.appendChild(fileInput);
       ctrl.appendChild(upLabel);
 
-      var rst = el('button', 'btn btn-ghost', '↺ 원본');
+      var rst = el('button', 'btn btn-ghost btn-slot-reset', '↺ 원본');
       rst.type = 'button';
       rst.setAttribute('data-act', 'slot-reset');
       rst.setAttribute('data-slot', slotId);
@@ -4075,26 +4294,6 @@ html[data-theme="light"] .link-chip.dev{ color: #a16207; }
     addRow.appendChild(addBtn);
     body.appendChild(addRow);
 
-    /* 푸터 버튼 */
-    var foot = el('div', 'swap-foot');
-    var bSend = el('button', 'btn btn-ghost', '📡 플레이어에 지금 적용');
-    bSend.type = 'button'; bSend.setAttribute('data-act', 'send-player');
-    foot.appendChild(bSend);
-    var bPlay = el('button', 'btn btn-primary', '▶ 플레이하며 적용');
-    bPlay.type = 'button'; bPlay.setAttribute('data-act', 'open-play');
-    foot.appendChild(bPlay);
-    var bCopy = el('button', 'btn btn-ghost', '📋 설정 JSON 복사');
-    bCopy.type = 'button'; bCopy.setAttribute('data-act', 'copy-json');
-    foot.appendChild(bCopy);
-    var bDl = el('button', 'btn btn-ghost', '⬇ JSON 다운로드');
-    bDl.type = 'button'; bDl.setAttribute('data-act', 'download-json');
-    foot.appendChild(bDl);
-    var bReset = el('button', 'btn btn-danger', '↩ 원본 복구');
-    bReset.type = 'button'; bReset.setAttribute('data-act', 'reset-all');
-    bReset.disabled = swapped === 0;
-    foot.appendChild(bReset);
-    body.appendChild(foot);
-
     var det = document.createElement('details');
     det.className = 'swap-json-wrap';
     var sumEl = document.createElement('summary');
@@ -4102,6 +4301,19 @@ html[data-theme="light"] .link-chip.dev{ color: #a16207; }
     det.appendChild(sumEl);
     det.appendChild(el('pre', 'swap-json', JSON.stringify({ gameId: game.id, overrides: overridesForDisplay(game.id) }, null, 2)));
     body.appendChild(det);
+
+    /* 보조 도구 — 핵심 버튼(▶ 플레이하며 적용 · ↩ 원본 복구 · ✕ 취소)은 하단 고정 도크에 있다 */
+    var foot = el('div', 'swap-foot swap-tools');
+    var bSend = el('button', 'btn btn-ghost', '📡 플레이어에 지금 적용');
+    bSend.type = 'button'; bSend.setAttribute('data-act', 'send-player');
+    foot.appendChild(bSend);
+    var bCopy = el('button', 'btn btn-ghost', '📋 설정 JSON 복사');
+    bCopy.type = 'button'; bCopy.setAttribute('data-act', 'copy-json');
+    foot.appendChild(bCopy);
+    var bDl = el('button', 'btn btn-ghost', '⬇ JSON 다운로드');
+    bDl.type = 'button'; bDl.setAttribute('data-act', 'download-json');
+    foot.appendChild(bDl);
+    body.appendChild(foot);
   }
 
   function renderSwapImport(body) {
@@ -4168,21 +4380,7 @@ html[data-theme="light"] .link-chip.dev{ color: #a16207; }
     body.appendChild(f2);
 
     body.appendChild(el('p', 'swap-hint', '적용하면 ' + LS.overrides + ' 에 저장되고, 이 게임이 플레이어에서 열릴 때 POINT_ASSET_SWAP 메시지로 즉시 전달됩니다.'));
-
-    var foot = el('div', 'swap-foot');
-    var bApply = el('button', 'btn btn-primary', '↔ 게임에 적용');
-    bApply.type = 'button';
-    bApply.setAttribute('data-act', 'import-apply');
-    foot.appendChild(bApply);
-    var bBack = el('button', 'btn btn-ghost', '— 게임으로 돌아가 교체 구경');
-    bBack.type = 'button';
-    bBack.setAttribute('data-act', 'import-to-game');
-    foot.appendChild(bBack);
-    var bClose = el('button', 'btn btn-ghost', '닫기');
-    bClose.type = 'button';
-    bClose.setAttribute('data-act', 'close-swap');
-    foot.appendChild(bClose);
-    body.appendChild(foot);
+    body.appendChild(el('p', 'swap-hint', '👇 하단 고정 버튼의 “↔ 게임에 적용” 또는 “✕ 취소”로 진행하세요.'));
   }
 
   function readSwapFile(gameId, slotId, file) {
@@ -4241,7 +4439,7 @@ html[data-theme="light"] .link-chip.dev{ color: #a16207; }
     }
   });
 
-  byId('swapBody').addEventListener('click', function (e) {
+  function onSwapClick(e) {
     var btn = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
     if (!btn) return;
     var act = btn.getAttribute('data-act');
@@ -4291,7 +4489,9 @@ html[data-theme="light"] .link-chip.dev{ color: #a16207; }
     } else if (act === 'close-swap') {
       closeSwap();
     }
-  });
+  }
+  byId('swapBody').addEventListener('click', onSwapClick);
+  byId('swapDock').addEventListener('click', onSwapClick);
 
   byId('devToggle').addEventListener('click', function () { setDev(!DEV); });
   byId('btnCloseSwap').addEventListener('click', closeSwap);
