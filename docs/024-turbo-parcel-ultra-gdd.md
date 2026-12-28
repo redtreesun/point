@@ -69,7 +69,7 @@
 
 ## 7. 기술 · 에셋 · DEV
 
-- **단독 HTML** `games/024-turbo-parcel-ultra.html` (~209KB) · localStorage 세이브 `turboParcelUltra_v1`
+- **단독 HTML** `games/024-turbo-parcel-ultra.html` (~214KB) · localStorage 세이브 `turboParcelUltra_v1`
 - **공용 코드 에셋** `assets/code/turbo-parcel-sprites.js` (`window.TurboParcelSprites` / `window.GameSprites`: PALETTE·DISTRICTS·BOSSES·UPGRADES·CODEX·PARCEL_KINDS·CHARS + drawSky/drawBuilding/drawCourier/drawPip/drawDrone/drawBoss/drawTarget/drawWindowSlot/drawObstacle/drawParcel/drawTitleScene/drawMiniScene/drawPortrait) + 라이브 데모 `assets/demos/turbo-parcel-sprites-demo.html` (13장면, `window.__demo`)
 - **인게임 사운드** `window.TurboParcelSFX` (`window.GameSFX`: BGM 126 BPM·SFX 32종, `getState`) · `window.GameFX`
 - **16:9 썸네일** `assets/images/ultra-024.png` (1280×720)
