@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>마왕 군대 ULTRA — 에셋 데모</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#14101c;color:#fff;font-family:system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif;text-align:center}
+h1{font-size:20px;margin:14px 8px 4px}p{margin:4px 12px 10px;opacity:.85;font-size:14px;line-height:1.5}
+canvas{display:block;margin:0 auto;background:#222;border:2px solid rgba(255,255,255,.25);border-radius:12px;max-width:96vw;touch-action:none}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px}
+button{font:inherit;font-weight:800;border:2px solid rgba(255,255,255,.4);background:#ffd166;color:#14101c;border-radius:12px;padding:10px 16px;cursor:pointer}
+button:active{transform:translateY(2px)}
+#log{font-size:13px;opacity:.8;min-height:20px;margin-bottom:18px}
+</style></head><body>
+<h1>마왕 군대 ULTRA — 에셋 데모</h1>
+<p>스프라이트/배경/FX 미리보기 · 캔버스를 클릭하면 FX와 효과음, 키보드 아무 키나 누르면 효과음이 재생됩니다.</p>
+<canvas id="cv" width="390" height="600"></canvas>
+<div class="row">
+<button id="btnBgm">🎵 BGM 켜기/끄기</button>
+<button id="btnSfx">🔊 효과음 테스트</button>
+<button id="btnFx">✨ FX 터뜨리기</button>
+</div>
+<div id="log"></div>
+<script>
+var cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+window.__pointCtx=ctx;window.__pointW=390;window.__pointH=600;
+window.G={time:0,state:'play',mode:'play',chapter:0,zone:0,combo:0,score:0};
+window.save={muted:false};
+</script>
+<script src="../code/088-demon-army-sprites.js"></script>
+<script src="../code/088-demon-army-sfx.js"></script>
+<script>
+(function(){
+'use strict';
+var W=390,H=600,t=0,last=performance.now(),bgmOn=false;
+var logEl=document.getElementById('log');
+function log(m){logEl.textContent=m;}
+var S=window.GameSprites||{},FX=window.GameFX||{},SFX=window.GameSFX||{};
+var cfg=S.__cfg||SFX.__cfg||{};
+var pal=cfg.palette||cfg.pal||(cfg.meta&&cfg.meta.palette)||{};
+function tryCall(fn,args){try{return fn.apply(null,args);}catch(e){return undefined;}}
+function bgFn(){var names=['background','bg','drawBG','drawBg','scene','stage','sky','backdrop'];
+  for(var i=0;i<names.length;i++)if(typeof S[names[i]]==='function')return S[names[i]];return null;}
+var BG=bgFn();
+var spriteNames=Object.keys(S).filter(function(k){return typeof S[k]==='function'&&S[k]!==BG&&!/^(pal|getTint|setTint|shadow|hpBar)$/.test(k);});
+function drawBg(){
+  var g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,pal.bg1||pal.a||'#3a4a7a');g.addColorStop(1,pal.bg2||pal.b||'#14101c');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  if(BG){ctx.save();
+    var zone=(cfg.zones&&cfg.zones[0])||(cfg.chapters&&cfg.chapters[0])||{};
+    var bgVariants=BG.length>=6?[[ctx,W,H,zone,t,0],[ctx,W,H,t]]
+      :BG.length===5?[[ctx,cfg.theme||'forest',0,0,0],[ctx,W,H,zone,t]]
+      :BG.length===3?[[0,t,0],[ctx,W,H]]
+      :[[ctx,W,H,t],[ctx,W,H,zone,t,0],[0,t,0]];
+    for(var bv=0;bv<bgVariants.length;bv++){try{BG.apply(S,bgVariants[bv]);break;}catch(e){}}
+    ctx.restore();}
+  ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,H-70,W,70);
+}
+function drawSprites(){
+  var cols=3,cellW=W/cols,cellH=118,top=54;
+  ctx.textAlign='center';
+  spriteNames.slice(0,12).forEach(function(name,i){
+    var cx=cellW*(i%cols)+cellW/2,cy=top+cellH*Math.floor(i/cols)+52;
+    ctx.save();ctx.translate(cx,cy);
+    var heroLook=(cfg.hero&&typeof cfg.hero==='object')?cfg.hero:{};
+    var opts=Object.assign({},heroLook,{r:26,face:1,t:t,time:t,walk:Math.sin(t*6),atk:0,skin:'#f2c79b',shirt:pal.accent||'#e63946',pants:'#1d3557',hair:'#33241a',top:pal.accent||'#ff5964',bot:'#33224d',hp:80,maxhp:100,col:pal.accent||'#ffd166',cloth:pal.hero||pal.accent||'#4aa8d8',hat:'cap',weapon:cfg.weapon||'wand',flash:0,scale:1});
+    var palObj={skin:'#f2c79b',cloth:pal.hero||'#4aa8d8',clothHex:'#4aa8d8',pants:'#1d3557',pantsHex:'#1d3557',trim:pal.accent||'#ffd166',trimHex:'#ffd166',hair:'#33241a'};
+    var drawn=false;
+    var variants=[[ctx,0,0,opts],[0,0,1,opts],[ctx,0,0,1,palObj,opts],[ctx,0,0,1,opts],[ctx,'player',1,0,0],[ctx,0,0,26,t],[ctx,0,0],[ctx,opts]];
+    for(var v=0;v<variants.length&&!drawn;v++){
+      ctx.save();
+      try{S[name].apply(S,variants[v]);drawn=true;}catch(e){}
+      ctx.restore();
+    }
+    ctx.restore();
+    ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(cx-52,cy+34,104,18);
+    ctx.fillStyle='#fff';ctx.font='700 12px system-ui,sans-serif';
+    ctx.fillText(name,cx,cy+47);
+  });
+  ctx.fillStyle='#fff';ctx.font='900 17px system-ui,sans-serif';
+  ctx.fillText('마왕 군대 ULTRA',W/2,30);
+}
+function frame(now){
+  var dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;window.G.time=t;
+  ctx.clearRect(0,0,W,H);
+  drawBg();drawSprites();
+  if(FX.update)tryCall(FX.update,[dt]);
+  if(FX.draw)tryCall(FX.draw,[ctx]);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+var SOUNDS=['hit','pickup','coin','jump','shoot','boom','power','levelup','clear','ui','click','slash','dash','summon','crit'];
+var sfxIdx=0;
+function ensureAudio(){
+  try{
+    if(SFX.unlock)SFX.unlock();
+    if(SFX.ensure)SFX.ensure();
+    if(SFX.init&&!SFX.ac){var m=(cfg.meta&&cfg.meta.bgm)||cfg.bgm||cfg;SFX.init(m);}
+    if(SFX.resume)SFX.resume();
+    if(SFX.ac&&SFX.ac.state==='suspended')SFX.ac.resume();
+  }catch(e){}
+}
+function playSfx(){
+  ensureAudio();
+  var name=SOUNDS[sfxIdx++%SOUNDS.length];
+  try{
+    if(SFX.play)SFX.play(name);
+    else if(SFX.sfx)SFX.sfx(name);
+    log('효과음: '+name);
+  }catch(e){log('효과음 재생 실패: '+name);}
+}
+function burstFx(x,y){
+  var col=pal.accent||'#ffd166';
+  try{if(FX.burst){if(typeof FX.text==='function')FX.burst(x,y,26,col,260,.7,5);else FX.burst(x,y,col,26,260,.7,5);}}catch(e){}
+  try{if(FX.ring)FX.ring(x,y,pal.accent2||'#fff',70,.45);}catch(e){}
+  try{if(FX.floater)FX.floater(x,y-20,'FX!',col,20);}catch(e){}
+  try{if(FX.float)FX.float(x,y-20,'FX!',col);}catch(e){}
+  try{if(FX.text)FX.text(x,y-20,'FX!',col,20);}catch(e){}
+  try{if(FX.confetti)FX.confetti(x,y,24);}catch(e){}
+}
+cv.addEventListener('pointerdown',function(e){
+  var r=cv.getBoundingClientRect();
+  var x=(e.clientX-r.left)*(W/r.width),y=(e.clientY-r.top)*(H/r.height);
+  burstFx(x,y);playSfx();
+});
+window.addEventListener('keydown',function(){burstFx(W/2,H/2);playSfx();});
+document.getElementById('btnSfx').addEventListener('click',playSfx);
+document.getElementById('btnFx').addEventListener('click',function(){burstFx(W/2,H/2);});
+document.getElementById('btnBgm').addEventListener('click',function(){
+  ensureAudio();
+  try{
+    if(!bgmOn){
+      if(SFX.startBGM)SFX.startBGM();
+      else if(SFX.bgm)SFX.bgm(true);
+      else if(SFX.playBGM)SFX.playBGM();
+      bgmOn=true;log('BGM 재생 중');
+    }else{
+      if(SFX.stopBGM)SFX.stopBGM();
+      else if(SFX.bgm)SFX.bgm(false);
+      bgmOn=false;log('BGM 정지');
+    }
+  }catch(e){log('BGM 재생 실패');}
+});
+log('스프라이트 함수 '+spriteNames.length+'종 로드됨');
+})();
+</script>
+</body></html>
