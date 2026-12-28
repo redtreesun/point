@@ -1092,7 +1092,92 @@ html[data-theme="light"] .cl-version{ color: #5330c9; }
 .cl-open:hover{ filter: brightness(1.12); border-color: var(--accent-2); }
 html[data-theme="light"] .cl-open{ color: #0e7490; }
 
+/* ---------- DEV toggle · Asset Swap ---------- */
+.dev-toggle{
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 38px; padding: 0 10px 0 9px;
+  border-radius: 12px; border: 1px solid var(--border);
+  background: var(--chip-bg); color: var(--muted);
+  font-size: 12px; font-weight: 800; letter-spacing: .06em; white-space: nowrap;
+  transition: border-color .15s ease, color .15s ease, background-color .15s ease, box-shadow .15s ease;
+}
+.dev-toggle:hover{ border-color: var(--border-strong); color: var(--text); }
+.dev-toggle .dev-ico{ font-size: 15px; line-height: 1; }
+.dev-toggle .dev-track{
+  position: relative; width: 30px; height: 18px; flex: none; border-radius: 999px;
+  background: var(--surface-3); border: 1px solid var(--border-strong);
+  transition: background-color .18s ease, border-color .18s ease;
+}
+.dev-toggle .dev-knob{
+  position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%;
+  background: var(--muted); transition: transform .18s var(--ease), background-color .18s ease;
+}
+.dev-toggle[aria-checked="true"]{
+  color: #fff; border-color: transparent;
+  background: linear-gradient(135deg, #f59e0b, #ef4444);
+  box-shadow: 0 8px 20px rgba(245,158,11,.35);
+}
+.dev-toggle[aria-checked="true"] .dev-track{ background: rgba(0,0,0,.28); border-color: rgba(255,255,255,.45); }
+.dev-toggle[aria-checked="true"] .dev-knob{ transform: translateX(12px); background: #fff; }
+.btn-swap{ color: #fbbf24; border-color: rgba(251,191,36,.42); background: rgba(251,191,36,.10); }
+.btn-swap:hover{ border-color: #fbbf24; color: #fde68a; background: rgba(251,191,36,.16); }
+.link-chip.dev{ color: #fbbf24; border-color: rgba(251,191,36,.42); background: rgba(251,191,36,.10); }
+html[data-theme="light"] .btn-swap,
+html[data-theme="light"] .link-chip.dev{ color: #a16207; }
+.overlay-swap .overlay-shell{ width: min(720px, 100%); height: auto; max-height: min(840px, calc(100dvh - 36px)); }
+.swap-body{ padding: 16px 16px 20px; overflow: auto; display: flex; flex-direction: column; gap: 14px; }
+.swap-summary{ margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.55; }
+.swap-summary b{ color: var(--text); }
+.swap-slots{ display: flex; flex-direction: column; gap: 10px; }
+.swap-slot{ padding: 12px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface-2); display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.swap-slot.swapped{ border-color: color-mix(in srgb, var(--accent-2) 55%, transparent); box-shadow: 0 0 0 2px var(--accent-soft-2); }
+.swap-slot-top{ display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.swap-type{ display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--accent-soft); color: var(--text); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); white-space: nowrap; }
+.swap-slot-id{ font-family: var(--mono); font-size: 11px; color: var(--faint); background: var(--code-bg); border: 1px solid var(--border); border-radius: 6px; padding: 2px 6px; }
+.swap-state{ margin-left: auto; font-size: 10.5px; font-weight: 800; letter-spacing: .04em; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); white-space: nowrap; }
+.swap-slot.swapped .swap-state{ color: #fff; background: linear-gradient(135deg, var(--accent), var(--accent-2)); border-color: transparent; }
+.swap-slot-title{ font-size: 14px; font-weight: 800; line-height: 1.35; overflow-wrap: anywhere; }
+.swap-slot-now{ font-size: 11.5px; color: var(--muted); line-height: 1.45; overflow-wrap: anywhere; }
+.swap-slot-now code{ font-family: var(--mono); font-size: 11px; color: var(--code-text); background: var(--code-bg); padding: 1px 5px; border-radius: 5px; word-break: break-all; }
+.swap-ctrl{ display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+.swap-select{
+  flex: 1 1 220px; min-width: 0; height: 36px; padding: 0 8px;
+  border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text);
+  font-size: 12.5px; font-weight: 600; outline: none;
+}
+.swap-select:focus{ border-color: var(--accent-2); box-shadow: 0 0 0 3px var(--accent-soft-2); }
+.swap-ctrl .btn{ height: 36px; font-size: 12px; padding: 0 11px; }
+.swap-upload{ position: relative; overflow: hidden; cursor: pointer; }
+.swap-preview{ display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.swap-thumb{ width: 84px; height: 48px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border-strong); background: #000; }
+.swap-audio{ height: 32px; max-width: 230px; }
+.swap-note{ font-size: 11px; color: var(--faint); }
+.swap-add{ display: flex; flex-wrap: wrap; gap: 7px; align-items: center; padding-top: 10px; border-top: 1px dashed var(--border-strong); }
+.swap-add-label{ flex: 1 1 100%; font-size: 11.5px; font-weight: 700; color: var(--faint); }
+.swap-add .btn{ height: 36px; font-size: 12px; padding: 0 11px; }
+.swap-foot{ display: flex; flex-wrap: wrap; gap: 7px; }
+.swap-foot .btn{ height: 36px; font-size: 12.5px; padding: 0 12px; }
+.swap-foot .btn-primary{ flex: 0 0 auto; }
+.swap-json-wrap{ border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); padding: 8px 10px; }
+.swap-json-wrap summary{ cursor: pointer; font-size: 12px; font-weight: 700; color: var(--muted); }
+.swap-json{ margin: 8px 0 0; max-height: 170px; overflow: auto; font-family: var(--mono); font-size: 11px; line-height: 1.5; white-space: pre-wrap; word-break: break-all; color: var(--code-text); background: var(--code-bg); border-radius: 8px; padding: 10px; }
+.swap-toast{ padding: 9px 12px; border-radius: 10px; background: color-mix(in srgb, var(--accent-2) 16%, var(--surface)); border: 1px solid color-mix(in srgb, var(--accent-2) 45%, transparent); color: var(--text); font-size: 12.5px; font-weight: 700; overflow-wrap: anywhere; }
+.swap-toast.err{ background: var(--danger-bg); border-color: color-mix(in srgb, var(--danger-text) 45%, transparent); color: var(--danger-text); }
+.swap-import-asset{ display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface-2); }
+.swap-import-asset .ico{ width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; font-size: 20px; background: linear-gradient(140deg, var(--accent), var(--accent-2)); flex: none; }
+.swap-import-asset .ttl{ font-size: 14px; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; }
+.swap-import-asset .sub{ font-size: 11.5px; color: var(--muted); overflow-wrap: anywhere; }
+.swap-field{ display: flex; flex-direction: column; gap: 5px; }
+.swap-field-label{ font-size: 11px; font-weight: 700; letter-spacing: .05em; color: var(--faint); }
+.swap-field .swap-select{ flex: none; width: 100%; }
+.swap-hint{ margin: 0; font-size: 11.5px; color: var(--faint); line-height: 1.5; }
+
 /* ---------- Responsive ---------- */
+@media (max-width: 560px){
+  .count-badge{ display: none; }
+  .dev-toggle .dev-txt{ display: none; }
+  .dev-toggle{ padding: 0 8px; gap: 5px; }
+}
 @media (max-width: 860px){
   .slots{ grid-template-columns: 1fr; gap: 12px; }
   .slot{ padding: 12px; }
@@ -1123,10 +1208,11 @@ html[data-theme="light"] .cl-open{ color: #0e7490; }
   .chips::-webkit-scrollbar{ display: none; }
   .grid{ grid-template-columns: 1fr; gap: 14px; }
   .overlay{ padding: 0; }
-  .overlay-shell, .overlay-reader .overlay-shell, .overlay-asset .overlay-shell, .overlay-changelog .overlay-shell{
-    width: 100%; height: 100dvh;
+  .overlay-shell, .overlay-reader .overlay-shell, .overlay-asset .overlay-shell, .overlay-changelog .overlay-shell, .overlay-swap .overlay-shell{
+    width: 100%; height: 100dvh; max-height: none;
     border-radius: 0; border: 0;
   }
+  .swap-body{ padding: 14px 12px 22px; }
   .overlay-changelog .overlay-shell{ max-height: none; }
   .overlay-titles small{ display: none; }
   .overlay-actions .btn-label{ display: none; }
@@ -1159,6 +1245,9 @@ html[data-theme="light"] .cl-open{ color: #0e7490; }
       <span class="brand-text"><strong>POINT</strong><small>GAME STUDIO HUB</small></span>
     </a>
     <div class="topbar-right">
+      <button class="dev-toggle" id="devToggle" type="button" role="switch" aria-checked="false" title="개발자 모드 — 플레이 시 ?dev=1 전달 + 에셋 교체 버튼 표시">
+        <span class="dev-ico" aria-hidden="true">🛠️</span><span class="dev-txt">DEV</span><span class="dev-track" aria-hidden="true"><span class="dev-knob"></span></span>
+      </button>
       <span class="count-badge" id="countBadge" aria-live="polite">총 0개의 게임</span>
       <button class="icon-btn" id="themeToggle" type="button" aria-label="라이트 모드로 전환" title="라이트 모드로 전환">
         <svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
@@ -1485,6 +1574,9 @@ html[data-theme="light"] .cl-open{ color: #0e7490; }
         <button class="btn btn-ghost link-btn doc" id="btnPlayerDoc" type="button" title="연결된 기획서 읽기" hidden>
           📋 <span class="btn-label">기획서</span>
         </button>
+        <button class="btn btn-ghost link-btn accent" id="btnPlayerSwap" type="button" title="에셋 교체 (Asset Swap)" hidden>
+          🔁 <span class="btn-label">에셋 교체</span>
+        </button>
         <a class="btn btn-ghost" id="btnPlayerRepo" href="#" target="_blank" rel="noopener" title="GitHub 저장소" hidden>
           &lt;&gt; <span class="btn-label">저장소</span>
         </a>
@@ -1611,6 +1703,29 @@ html[data-theme="light"] .cl-open{ color: #0e7490; }
   </div>
 </div>
 
+<!-- ============ 에셋 교체 · 가져오기 (Asset Swap) 모달 ============ -->
+<div class="overlay overlay-swap" id="swapModal" role="dialog" aria-modal="true" aria-labelledby="swapTitle" hidden>
+  <div class="overlay-backdrop" data-close="swap"></div>
+  <div class="overlay-shell">
+    <div class="overlay-bar">
+      <div class="overlay-id">
+        <span class="overlay-emoji" aria-hidden="true">🔁</span>
+        <div class="overlay-titles">
+          <strong id="swapTitle">에셋 교체 — Asset Swap</strong>
+          <small id="swapMeta"></small>
+        </div>
+      </div>
+      <div class="overlay-actions">
+        <button class="btn btn-danger" id="btnCloseSwap" type="button" title="닫기">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+          <span class="btn-label">닫기</span>
+        </button>
+      </div>
+    </div>
+    <div class="overlay-body swap-body" id="swapBody"></div>
+  </div>
+</div>
+
 <script>
 (function () {
   'use strict';
@@ -1621,7 +1736,9 @@ html[data-theme="light"] .cl-open{ color: #0e7490; }
   var LS = {
     theme: 'point_hub_theme_v1',
     fav: 'point_hub_favorites_v1',
-    recent: 'point_hub_recent_v1'
+    recent: 'point_hub_recent_v1',
+    dev: 'point.dev.v1',
+    overrides: 'point.assetOverrides.v1'
   };
 
   // 공용 에셋 절대 URL 기준 (GitHub Pages)
@@ -2042,10 +2159,11 @@ html[data-theme="light"] .cl-open{ color: #0e7490; }
   }
 
   function resetOverlayState() {
-    ['playerModal', 'assetModal', 'docModal', 'changelogModal'].forEach(function (id) {
+    ['playerModal', 'assetModal', 'docModal', 'changelogModal', 'swapModal'].forEach(function (id) {
       var node = byId(id);
       if (node) { node.classList.remove('open'); node.hidden = true; }
     });
+    SWAP.open = false;
     document.body.classList.remove('no-scroll');
     try { if (active.gameId !== null) byId('playerFrame').src = 'about:blank'; } catch (e) {}
     try { if (active.docId !== null) { byId('docFrame').src = 'about:blank'; byId('docFrame').hidden = true; } } catch (e) {}
@@ -2515,6 +2633,13 @@ html[data-theme="light"] .cl-open{ color: #0e7490; }
       repoA.rel = 'noopener';
       links.appendChild(repoA);
     }
+    if (overrideCount(g.id) > 0) {
+      var ovChip = el('button', 'link-chip dev', '🔁 교체 ' + overrideCount(g.id));
+      ovChip.type = 'button';
+      ovChip.title = '이 게임에 적용 중인 에셋 바꿔치기 보기';
+      ovChip.addEventListener('click', function () { openSwapModal({ mode: 'game', gameId: g.id }); });
+      links.appendChild(ovChip);
+    }
     if (links.childNodes.length) foot.appendChild(links);
 
     var actions = el('div', 'card-actions');
@@ -2524,8 +2649,17 @@ html[data-theme="light"] .cl-open{ color: #0e7490; }
     playBtn.addEventListener('click', function () { openPlayer(g); });
     actions.appendChild(playBtn);
 
+    if (DEV) {
+      var swapBtn = el('button', 'btn btn-ghost btn-swap', '🔁 에셋 교체');
+      swapBtn.type = 'button';
+      swapBtn.title = '에셋 바꿔치기 (Asset Swap) — 라이브러리 에셋 또는 내 파일로 교체';
+      swapBtn.setAttribute('aria-label', g.title + ' 에셋 교체');
+      swapBtn.addEventListener('click', function () { openSwapModal({ mode: 'game', gameId: g.id }); });
+      actions.appendChild(swapBtn);
+    }
+
     var openNew = el('a', 'btn btn-ghost', '새 탭 ↗');
-    openNew.href = g.url;
+    openNew.href = gameUrlWithDev(g.url);
     openNew.target = '_blank';
     openNew.rel = 'noopener';
     openNew.setAttribute('aria-label', g.title + ' 새 탭으로 열기');
@@ -2664,6 +2798,13 @@ html[data-theme="light"] .cl-open{ color: #0e7490; }
       detailBtn.addEventListener('click', function () { openAsset(a); });
       actions.appendChild(detailBtn);
     }
+
+    var applyBtn = el('button', 'btn btn-ghost swap-apply-btn', '↔ 게임에 적용');
+    applyBtn.type = 'button';
+    applyBtn.title = '이 에셋을 게임 슬롯에 가져와 바꿔치기 (Asset Swap) — 에셋 가져오기';
+    applyBtn.setAttribute('aria-label', a.title + ' 게임에 적용 (가져오기)');
+    applyBtn.addEventListener('click', function () { openSwapModal({ mode: 'import', asset: a }); });
+    actions.appendChild(applyBtn);
 
     foot.appendChild(actions);
     card.appendChild(foot);
@@ -2861,8 +3002,9 @@ html[data-theme="light"] .cl-open{ color: #0e7490; }
     if (game.version) metaParts.push(game.version);
     if (game.tags.length) metaParts.push(game.tags.map(function (t) { return '#' + t; }).join(' '));
     byId('playerMeta').textContent = metaParts.length ? metaParts.join(' · ') : (game.description || '바로 플레이');
-    byId('btnOpenNew').href = game.url;
-    byId('playerFrame').src = game.url;
+    byId('btnOpenNew').href = gameUrlWithDev(game.url);
+    byId('playerFrame').src = gameUrlWithDev(game.url);
+    byId('btnPlayerSwap').hidden = !DEV;
 
     // 게임 → 에셋/기획서/저장소 연결 버튼
     var assetsBtn = byId('btnPlayerAssets');
@@ -3059,6 +3201,11 @@ html[data-theme="light"] .cl-open{ color: #0e7490; }
       copyRel.addEventListener('click', function () { copyText(a.path, copyRel); });
       btnRow.appendChild(copyRel);
     }
+    var applyGameBtn = el('button', 'btn btn-primary swap-apply-btn', '↔ 게임에 적용(가져오기)');
+    applyGameBtn.type = 'button';
+    applyGameBtn.title = '이 에셋을 게임 슬롯에 가져와 바꿔치기';
+    applyGameBtn.addEventListener('click', function () { openSwapModal({ mode: 'import', asset: a }); });
+    btnRow.appendChild(applyGameBtn);
 
     /* --- 정보 --- */
     info.appendChild(el('h3', '', a.title));
@@ -3428,6 +3575,591 @@ html[data-theme="light"] .cl-open{ color: #0e7490; }
   }
 
   /* =========================================================
+     DEV 모드 · 에셋 바꿔치기 (Asset Swap)
+     ========================================================= */
+  var DEV = false;
+  var OVERRIDES = {};
+  var SWAP = { open: false, mode: 'game', gameId: null, assetId: null, importGameId: null, importSlot: null, lastFocus: null, memoryOnly: false };
+  var SWAP_MAX_UPLOAD = 4 * 1024 * 1024;
+
+  function loadDevState() {
+    DEV = lsGet(LS.dev, false) === true;
+    var ov = lsGet(LS.overrides, null);
+    if (ov && typeof ov === 'object' && !Array.isArray(ov)) OVERRIDES = ov;
+    else OVERRIDES = {};
+  }
+  function saveOverrides() {
+    try {
+      localStorage.setItem(LS.overrides, JSON.stringify(OVERRIDES));
+      SWAP.memoryOnly = false;
+      return true;
+    } catch (e) {
+      SWAP.memoryOnly = true;
+      return false;
+    }
+  }
+  function applyDevUI() {
+    var btn = byId('devToggle');
+    if (btn) btn.setAttribute('aria-checked', DEV ? 'true' : 'false');
+    document.body.classList.toggle('dev-on', DEV);
+  }
+  function setDev(on) {
+    DEV = !!on;
+    lsSet(LS.dev, DEV);
+    applyDevUI();
+    if (DATA.games.length > 0) renderGrid('games');
+    if (DATA.assets.length > 0 && UI.active === 'assets') renderGrid('assets');
+  }
+
+  function gameOverrides(gameId) {
+    var o = OVERRIDES[gameId];
+    return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
+  }
+  function overrideCount(gameId) { return Object.keys(gameOverrides(gameId)).length; }
+  function gameUrlWithDev(url) {
+    if (!DEV) return url;
+    if (/[?&]dev=/.test(url)) return url;
+    return url + (url.indexOf('?') >= 0 ? '&' : '?') + 'dev=1';
+  }
+  function sendAssetSwap(gameId) {
+    var frame = byId('playerFrame');
+    if (active.gameId === null || active.gameId !== gameId || !frame || !frame.contentWindow) return false;
+    try {
+      frame.contentWindow.postMessage({ type: 'POINT_ASSET_SWAP', gameId: gameId, overrides: gameOverrides(gameId) }, '*');
+      return true;
+    } catch (e) { return false; }
+  }
+  function setSlotOverride(gameId, slotId, ov) {
+    if (!OVERRIDES[gameId] || typeof OVERRIDES[gameId] !== 'object') OVERRIDES[gameId] = {};
+    if (ov) OVERRIDES[gameId][slotId] = ov;
+    else delete OVERRIDES[gameId][slotId];
+    if (Object.keys(OVERRIDES[gameId]).length === 0) delete OVERRIDES[gameId];
+    var saved = saveOverrides();
+    sendAssetSwap(gameId);
+    if (UI.active === 'games' && DATA.games.length > 0) renderGrid('games');
+    return saved;
+  }
+  function clearGameOverrides(gameId) {
+    delete OVERRIDES[gameId];
+    var saved = saveOverrides();
+    sendAssetSwap(gameId);
+    if (UI.active === 'games' && DATA.games.length > 0) renderGrid('games');
+    return saved;
+  }
+  function libraryOverride(a) {
+    return { kind: 'library', assetId: a.id, title: a.title, type: a.type, path: a.path, url: absAssetUrl(a.path), updatedAt: Date.now() };
+  }
+  function fmtBytes(n) {
+    n = +n || 0;
+    if (n >= 1024 * 1024) return (n / 1024 / 1024).toFixed(2) + ' MB';
+    if (n >= 1024) return (n / 1024).toFixed(1) + ' KB';
+    return n + ' B';
+  }
+  function inferOverrideType(mime, name) {
+    var m = String(mime || '').toLowerCase(), n = String(name || '').toLowerCase();
+    if (m.indexOf('image/') === 0 || /\.(png|jpe?g|gif|webp|svg|bmp)$/.test(n)) return 'image';
+    if (m.indexOf('audio/') === 0 || /\.(mp3|wav|ogg|m4a|aac|flac)$/.test(n)) return 'audio';
+    if (m.indexOf('javascript') >= 0 || /\.(js|mjs)$/.test(n)) return 'code';
+    return 'code';
+  }
+  function overrideTypeLabel(type) {
+    var t = type === 'effect' ? 'fx' : type;
+    if (t === 'fx') return { icon: '✨', label: '효과(FX)' };
+    if (t === 'image') return { icon: '🖼️', label: '이미지·배경' };
+    if (t === 'audio') return { icon: '🔊', label: '사운드(SFX)' };
+    if (t === 'code') return { icon: '💻', label: '코드(JS)' };
+    return assetType(type);
+  }
+  function slotIdsForGame(game) {
+    var ids = game.assetsUsed.slice();
+    var ov = gameOverrides(game.id);
+    Object.keys(ov).forEach(function (k) { if (ids.indexOf(k) < 0) ids.push(k); });
+    return ids;
+  }
+  function overridesExportObject(gameId) {
+    return {
+      app: 'POINT STUDIO',
+      kind: 'asset-overrides',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      gameId: gameId || null,
+      overrides: gameId ? gameOverrides(gameId) : OVERRIDES
+    };
+  }
+  function overridesForDisplay(gameId) {
+    var o = gameOverrides(gameId), out = {};
+    Object.keys(o).forEach(function (k) {
+      var v = o[k] || {}, c = {};
+      Object.keys(v).forEach(function (kk) {
+        if (kk === 'dataUrl' && typeof v.dataUrl === 'string' && v.dataUrl.length > 80) {
+          c.dataUrl = v.dataUrl.slice(0, 60) + '… (dataURL ' + fmtBytes(v.dataUrl.length) + ' — 복사/다운로드 JSON에는 전체 포함)';
+        } else c[kk] = v[kk];
+      });
+      out[k] = c;
+    });
+    return out;
+  }
+  function downloadOverridesJson(gameId) {
+    var text = JSON.stringify(overridesExportObject(gameId), null, 2);
+    var blob = new Blob([text], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'point-asset-overrides-' + (gameId || 'all') + '.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 1500);
+  }
+
+  function swapToast(msg, err) {
+    if (!msg) return;
+    var body = byId('swapBody');
+    if (!body) return;
+    var old = body.querySelector('.swap-toast');
+    if (old) old.remove();
+    body.appendChild(el('div', 'swap-toast' + (err ? ' err' : ''), msg));
+  }
+
+  function appendAssetOptions(sel, list, currentAssetId) {
+    var groups = {};
+    ASSET_TYPE_ORDER.forEach(function (t) { groups[t] = []; });
+    list.forEach(function (a) {
+      if (!groups[a.type]) groups[a.type] = [];
+      groups[a.type].push(a);
+    });
+    Object.keys(groups).forEach(function (t) {
+      if (!groups[t].length) return;
+      var meta = assetType(t);
+      var og = document.createElement('optgroup');
+      og.label = meta.icon + ' ' + meta.label + ' (' + groups[t].length + ')';
+      groups[t].forEach(function (a) {
+        var o = el('option', '', a.title + ' · ' + a.id + (a.path ? '' : ' (파일 없음)'));
+        o.value = a.id;
+        if (!a.path) o.disabled = true;
+        if (currentAssetId && a.id === currentAssetId) o.selected = true;
+        og.appendChild(o);
+      });
+      sel.appendChild(og);
+    });
+  }
+
+  function openSwapModal(opts) {
+    opts = opts || {};
+    SWAP.lastFocus = document.activeElement;
+    SWAP.mode = opts.mode === 'import' ? 'import' : 'game';
+    if (opts.game) SWAP.gameId = opts.game.id;
+    else if (opts.gameId) SWAP.gameId = opts.gameId;
+    if (opts.asset) {
+      SWAP.assetId = opts.asset.id;
+      var firstUse = null;
+      for (var i = 0; i < opts.asset.usedIn.length; i++) {
+        var uid = opts.asset.usedIn[i].id;
+        if (uid && findById(DATA.games, uid)) { firstUse = uid; break; }
+      }
+      if (!SWAP.importGameId || !findById(DATA.games, SWAP.importGameId)) {
+        SWAP.importGameId = firstUse || (DATA.games[0] ? DATA.games[0].id : null);
+      }
+      SWAP.importSlot = null;
+    }
+    if (SWAP.mode === 'game' && !findById(DATA.games, SWAP.gameId)) SWAP.gameId = DATA.games[0] ? DATA.games[0].id : null;
+    SWAP.open = true;
+    byId('swapTitle').textContent = SWAP.mode === 'import' ? '에셋 가져오기 — 게임에 적용' : '에셋 교체 — Asset Swap';
+    renderSwapBody();
+    showOverlay('swapModal');
+    try { byId('btnCloseSwap').focus({ preventScroll: true }); } catch (e) {}
+  }
+
+  function closeSwap() {
+    if (!SWAP.open) return;
+    SWAP.open = false;
+    hideOverlay('swapModal', function () { byId('swapBody').textContent = ''; });
+    if (active.gameId !== null || active.assetId !== null || active.docId !== null || active.changelogId !== null) {
+      document.body.classList.add('no-scroll');
+    }
+    if (SWAP.lastFocus && document.contains(SWAP.lastFocus)) {
+      try { SWAP.lastFocus.focus({ preventScroll: true }); } catch (e) {}
+    }
+    SWAP.lastFocus = null;
+  }
+
+  function renderSwapBody(toastMsg, toastErr) {
+    var body = byId('swapBody');
+    body.textContent = '';
+    if (SWAP.mode === 'import') renderSwapImport(body);
+    else renderSwapGame(body);
+    if (toastMsg) swapToast(toastMsg, toastErr);
+  }
+
+  function renderSwapGame(body) {
+    var game = findById(DATA.games, SWAP.gameId);
+    var meta = byId('swapMeta');
+    if (!game) {
+      meta.textContent = '';
+      body.appendChild(el('p', 'swap-summary', '게임을 찾을 수 없어요.'));
+      return;
+    }
+    var slots = slotIdsForGame(game);
+    var ovMap = gameOverrides(game.id);
+    var swapped = Object.keys(ovMap).length;
+    meta.textContent = game.emoji + ' ' + game.title + ' · 슬롯 ' + slots.length + '개 · 교체 ' + swapped + '개';
+
+    var sum = el('p', 'swap-summary');
+    sum.appendChild(el('b', '', '슬롯 ' + slots.length + '개'));
+    sum.appendChild(document.createTextNode(' · '));
+    sum.appendChild(el('b', '', '교체 ' + swapped + '개'));
+    sum.appendChild(document.createTextNode(' — 드롭다운으로 '));
+    sum.appendChild(el('b', '', 'assets.json 라이브러리 에셋'));
+    sum.appendChild(document.createTextNode('을 고르거나, 내 기기 파일(이미지/오디오/JS)을 업로드해 즉시 바꿔치기하세요. 변경 즉시 '));
+    sum.appendChild(el('code', '', 'POINT_ASSET_SWAP'));
+    sum.appendChild(document.createTextNode(' 메시지로 플레이어에 전달되고 '));
+    sum.appendChild(el('code', '', 'localStorage[' + LS.overrides + ']'));
+    sum.appendChild(document.createTextNode(' 에 저장됩니다.'));
+    body.appendChild(sum);
+
+    var listBox = el('div', 'swap-slots');
+    if (!slots.length) {
+      listBox.appendChild(el('p', 'swap-hint', '이 게임에는 아직 연결된 에셋 슬롯이 없어요. 아래 “라이브러리에서 새 슬롯 추가”로 에셋을 가져와 연결하세요.'));
+    }
+    slots.forEach(function (slotId) {
+      var orig = findById(DATA.assets, slotId);
+      var ov = ovMap[slotId] || null;
+      var type = (ov && ov.type) ? ov.type : (orig ? orig.type : 'code');
+      var tm = overrideTypeLabel(type);
+      var box = el('div', 'swap-slot' + (ov ? ' swapped' : ''));
+      box.setAttribute('data-slot-box', slotId);
+
+      var top = el('div', 'swap-slot-top');
+      top.appendChild(el('span', 'swap-type', tm.icon + ' ' + tm.label));
+      top.appendChild(el('code', 'swap-slot-id', slotId));
+      top.appendChild(el('span', 'swap-state', ov ? '🔁 교체됨' : '원본'));
+      box.appendChild(top);
+
+      var titleTxt = orig ? orig.title : (ov && ov.title) ? ov.title : slotId;
+      box.appendChild(el('div', 'swap-slot-title', titleTxt));
+
+      var now = el('div', 'swap-slot-now');
+      if (ov && ov.kind === 'upload') {
+        now.appendChild(document.createTextNode('현재: 업로드 파일 '));
+        now.appendChild(el('code', '', ov.name || 'upload'));
+        now.appendChild(document.createTextNode(' (' + fmtBytes(ov.size) + ' · ' + tm.label + ')'));
+      } else if (ov && ov.kind === 'library') {
+        var oa = findById(DATA.assets, ov.assetId);
+        now.appendChild(document.createTextNode('현재: 라이브러리 '));
+        now.appendChild(el('code', '', oa ? oa.id : (ov.assetId || '')));
+        now.appendChild(document.createTextNode(' ' + (ov.title || (oa ? oa.title : '')) + (ov.path ? ' · ' + ov.path : '')));
+      } else {
+        now.appendChild(document.createTextNode('원본 사용 중'));
+        if (orig && orig.path) { now.appendChild(document.createTextNode(' · ')); now.appendChild(el('code', '', orig.path)); }
+      }
+      box.appendChild(now);
+
+      var ctrl = el('div', 'swap-ctrl');
+      var sel = el('select', 'swap-select');
+      sel.setAttribute('data-slot', slotId);
+      sel.setAttribute('aria-label', slotId + ' 슬롯에 바꿔 넣을 에셋 선택');
+      var keep = el('option', '', '— 원본 유지' + (orig ? ' · ' + orig.title : '') + ' —');
+      keep.value = '';
+      if (!ov) keep.selected = true;
+      sel.appendChild(keep);
+      if (ov && ov.kind === 'upload') {
+        var ku = el('option', '', '📁 업로드 파일: ' + (ov.name || 'upload') + ' (' + fmtBytes(ov.size) + ')');
+        ku.value = '__keep_upload__';
+        ku.selected = true;
+        sel.appendChild(ku);
+      }
+      appendAssetOptions(sel, DATA.assets, (ov && ov.kind === 'library') ? ov.assetId : null);
+      ctrl.appendChild(sel);
+
+      var upLabel = el('label', 'btn btn-ghost swap-upload', '📁 업로드');
+      upLabel.title = '내 기기에서 이미지 / 오디오 / JS 파일 업로드로 즉시 교체 (최대 4MB)';
+      var fileInput = document.createElement('input');
+      fileInput.type = 'file';
+      fileInput.accept = 'image/*,audio/*,.js,.mjs,text/javascript,application/javascript';
+      fileInput.setAttribute('data-slot', slotId);
+      fileInput.className = 'swap-file-input';
+      fileInput.hidden = true;
+      upLabel.appendChild(fileInput);
+      ctrl.appendChild(upLabel);
+
+      var rst = el('button', 'btn btn-ghost', '↺ 원본');
+      rst.type = 'button';
+      rst.setAttribute('data-act', 'slot-reset');
+      rst.setAttribute('data-slot', slotId);
+      rst.disabled = !ov;
+      ctrl.appendChild(rst);
+      box.appendChild(ctrl);
+
+      if (ov) {
+        var prev = el('div', 'swap-preview');
+        var purl = ov.kind === 'upload' ? ov.dataUrl : (ov.path || '');
+        if (type === 'image' && purl) {
+          var im = el('img', 'swap-thumb');
+          im.src = purl; im.alt = (ov.kind === 'upload' ? ov.name : ov.title) + ' 미리보기';
+          prev.appendChild(im);
+        } else if (type === 'audio' && purl) {
+          var au = document.createElement('audio');
+          au.controls = true; au.preload = 'metadata'; au.src = purl; au.className = 'swap-audio';
+          prev.appendChild(au);
+        }
+        prev.appendChild(el('span', 'swap-note', ov.kind === 'upload' ? '내 기기 업로드 파일 — 플레이어 iframe으로 즉시 전달' : '라이브러리 에셋으로 바꿔치기 — 플레이어 iframe으로 즉시 전달'));
+        box.appendChild(prev);
+      }
+      listBox.appendChild(box);
+    });
+    body.appendChild(listBox);
+
+    /* 라이브러리에서 새 슬롯 추가 */
+    var addRow = el('div', 'swap-add');
+    addRow.appendChild(el('span', 'swap-add-label', '➕ 라이브러리에서 새 슬롯 추가 (assets.json 에셋을 이 게임에 가져와 연결)'));
+    var addSel = el('select', 'swap-select');
+    addSel.id = 'swapAddSlot';
+    addSel.setAttribute('aria-label', '게임에 새로 연결할 라이브러리 에셋 선택');
+    var ph = el('option', '', '— 가져올 에셋 고르기 —');
+    ph.value = '';
+    addSel.appendChild(ph);
+    var addable = DATA.assets.filter(function (a) { return slots.indexOf(a.id) < 0 && a.path; });
+    if (!addable.length) {
+      var none = el('option', '', '추가할 수 있는 다른 에셋 없음');
+      none.value = ''; none.disabled = true;
+      addSel.appendChild(none);
+    } else appendAssetOptions(addSel, addable, null);
+    addRow.appendChild(addSel);
+    var addBtn = el('button', 'btn btn-ghost', '➕ 슬롯 추가');
+    addBtn.type = 'button';
+    addBtn.setAttribute('data-act', 'add-slot');
+    addRow.appendChild(addBtn);
+    body.appendChild(addRow);
+
+    /* 푸터 버튼 */
+    var foot = el('div', 'swap-foot');
+    var bSend = el('button', 'btn btn-ghost', '📡 플레이어에 지금 적용');
+    bSend.type = 'button'; bSend.setAttribute('data-act', 'send-player');
+    foot.appendChild(bSend);
+    var bPlay = el('button', 'btn btn-primary', '▶ 플레이하며 적용');
+    bPlay.type = 'button'; bPlay.setAttribute('data-act', 'open-play');
+    foot.appendChild(bPlay);
+    var bCopy = el('button', 'btn btn-ghost', '📋 설정 JSON 복사');
+    bCopy.type = 'button'; bCopy.setAttribute('data-act', 'copy-json');
+    foot.appendChild(bCopy);
+    var bDl = el('button', 'btn btn-ghost', '⬇ JSON 다운로드');
+    bDl.type = 'button'; bDl.setAttribute('data-act', 'download-json');
+    foot.appendChild(bDl);
+    var bReset = el('button', 'btn btn-danger', '↩ 원본 복구');
+    bReset.type = 'button'; bReset.setAttribute('data-act', 'reset-all');
+    bReset.disabled = swapped === 0;
+    foot.appendChild(bReset);
+    body.appendChild(foot);
+
+    var det = document.createElement('details');
+    det.className = 'swap-json-wrap';
+    var sumEl = document.createElement('summary');
+    sumEl.textContent = '바꿔치기 설정 JSON 미리보기 (overrides.' + game.id + ') — ' + swapped + '개 슬롯';
+    det.appendChild(sumEl);
+    det.appendChild(el('pre', 'swap-json', JSON.stringify({ gameId: game.id, overrides: overridesForDisplay(game.id) }, null, 2)));
+    body.appendChild(det);
+  }
+
+  function renderSwapImport(body) {
+    var asset = findById(DATA.assets, SWAP.assetId);
+    var meta = byId('swapMeta');
+    if (!asset) {
+      meta.textContent = '';
+      body.appendChild(el('p', 'swap-summary', '에셋을 찾을 수 없어요.'));
+      return;
+    }
+    var tm = overrideTypeLabel(asset.type);
+    meta.textContent = tm.icon + ' ' + tm.label + ' · ' + asset.id;
+    var head = el('div', 'swap-import-asset');
+    head.appendChild(el('span', 'ico', tm.icon));
+    var hinfo = el('div', '');
+    hinfo.appendChild(el('div', 'ttl', asset.title));
+    hinfo.appendChild(el('div', 'sub', asset.id + (asset.path ? ' · ' + asset.path : '')));
+    head.appendChild(hinfo);
+    body.appendChild(head);
+
+    if (!SWAP.importGameId) {
+      body.appendChild(el('p', 'swap-hint', '등록된 게임이 없어요.'));
+      return;
+    }
+    var ig = findById(DATA.games, SWAP.importGameId);
+
+    var f1 = el('label', 'swap-field');
+    f1.appendChild(el('span', 'swap-field-label', '1. 어느 게임에 가져올까요?'));
+    var gameSel = el('select', 'swap-select');
+    gameSel.id = 'importGame';
+    DATA.games.forEach(function (g) {
+      var o = el('option', '', g.emoji + ' ' + g.title + ' · ' + g.id);
+      o.value = g.id;
+      if (g.id === SWAP.importGameId) o.selected = true;
+      gameSel.appendChild(o);
+    });
+    f1.appendChild(gameSel);
+    body.appendChild(f1);
+
+    var slots = ig ? slotIdsForGame(ig) : [];
+    var f2 = el('label', 'swap-field');
+    f2.appendChild(el('span', 'swap-field-label', '2. 어느 슬롯에 바꿔 넣을까요?'));
+    var slotSel = el('select', 'swap-select');
+    slotSel.id = 'importSlot';
+    slots.forEach(function (sid) {
+      var oa = findById(DATA.assets, sid);
+      var o = el('option', '', '기존 슬롯 · ' + sid + ' — ' + (oa ? oa.title : '연결됨'));
+      o.value = 'slot:' + sid;
+      if (SWAP.importSlot === 'slot:' + sid) o.selected = true;
+      slotSel.appendChild(o);
+    });
+    var newOpt = el('option', '', '＋ 새 슬롯으로 추가 (slot id: ' + asset.id + ')');
+    newOpt.value = 'new';
+    if (!SWAP.importSlot || (SWAP.importSlot !== 'new' && slots.indexOf(SWAP.importSlot.replace(/^slot:/, '')) < 0)) {
+      if (SWAP.importSlot === 'new') newOpt.selected = true;
+      else if (!SWAP.importSlot) { /* first existing slot stays default if any */ }
+    }
+    if (!SWAP.importSlot) {
+      if (slots.length) { slotSel.options[0].selected = true; SWAP.importSlot = 'slot:' + slots[0]; }
+      else { newOpt.selected = true; SWAP.importSlot = 'new'; }
+    }
+    slotSel.appendChild(newOpt);
+    f2.appendChild(slotSel);
+    body.appendChild(f2);
+
+    body.appendChild(el('p', 'swap-hint', '적용하면 ' + LS.overrides + ' 에 저장되고, 이 게임이 플레이어에서 열릴 때 POINT_ASSET_SWAP 메시지로 즉시 전달됩니다.'));
+
+    var foot = el('div', 'swap-foot');
+    var bApply = el('button', 'btn btn-primary', '↔ 게임에 적용');
+    bApply.type = 'button';
+    bApply.setAttribute('data-act', 'import-apply');
+    foot.appendChild(bApply);
+    var bBack = el('button', 'btn btn-ghost', '— 게임으로 돌아가 교체 구경');
+    bBack.type = 'button';
+    bBack.setAttribute('data-act', 'import-to-game');
+    foot.appendChild(bBack);
+    var bClose = el('button', 'btn btn-ghost', '닫기');
+    bClose.type = 'button';
+    bClose.setAttribute('data-act', 'close-swap');
+    foot.appendChild(bClose);
+    body.appendChild(foot);
+  }
+
+  function readSwapFile(gameId, slotId, file) {
+    if (!file) return;
+    if (file.size > SWAP_MAX_UPLOAD) {
+      swapToast('⚠️ 파일이 너무 큽니다 (' + fmtBytes(file.size) + ' / 최대 4MB)', true);
+      return;
+    }
+    var r = new FileReader();
+    r.onload = function () {
+      var dataUrl = String(r.result || '');
+      if (!/^data:/i.test(dataUrl)) { swapToast('⚠️ 파일을 읽지 못했습니다', true); return; }
+      var ov = {
+        kind: 'upload', name: file.name || 'upload', mime: file.type || '', size: file.size || dataUrl.length,
+        type: inferOverrideType(file.type, file.name), dataUrl: dataUrl, updatedAt: Date.now()
+      };
+      var ok = setSlotOverride(gameId, slotId, ov);
+      renderSwapBody(ok
+        ? '📁 ' + ov.name + ' (' + fmtBytes(ov.size) + ') → ' + slotId + ' 즉시 교체! ' + ov.type + ' 타입으로 저장·전달됐습니다'
+        : '⚠️ localStorage 저장 용량 초과 — 이번 세션에만 적용됩니다 (파일 ' + fmtBytes(ov.size) + ')', !ok);
+    };
+    r.onerror = function () { swapToast('⚠️ 파일을 읽지 못했습니다', true); };
+    r.readAsDataURL(file);
+  }
+
+  byId('swapBody').addEventListener('change', function (e) {
+    var t = e.target;
+    if (!t) return;
+    if (t.id === 'importGame') {
+      SWAP.importGameId = t.value; SWAP.importSlot = null; renderSwapBody(); return;
+    }
+    if (t.id === 'importSlot') {
+      SWAP.importSlot = t.value; return;
+    }
+    if (t.classList && t.classList.contains('swap-file-input')) {
+      var fslot = t.getAttribute('data-slot');
+      var f = t.files && t.files[0];
+      if (f && SWAP.mode === 'game' && SWAP.gameId) readSwapFile(SWAP.gameId, fslot, f);
+      return;
+    }
+    if (t.classList && t.classList.contains('swap-select') && t.getAttribute('data-slot')) {
+      if (SWAP.mode !== 'game' || !SWAP.gameId) return;
+      var slotId = t.getAttribute('data-slot');
+      var val = t.value;
+      if (val === '__keep_upload__') return;
+      if (!val) {
+        var ok0 = setSlotOverride(SWAP.gameId, slotId, null);
+        renderSwapBody(ok0 ? '↺ ' + slotId + ' 슬롯을 원본으로 되돌렸습니다' : '⚠️ 저장 실패', !ok0);
+        return;
+      }
+      var a = findById(DATA.assets, val);
+      if (a) {
+        var ok = setSlotOverride(SWAP.gameId, slotId, libraryOverride(a));
+        renderSwapBody((ok ? '✓ ' : '⚠️ ') + a.title + ' [' + a.id + '] → ' + slotId + ' 로 바꿔치기' + (ok ? '! 다운로드/업로드 없이 라이브러리 에셋으로 즉시 교체' : ' (localStorage 용량 초과 — 세션에만 유지)'), !ok);
+      }
+    }
+  });
+
+  byId('swapBody').addEventListener('click', function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!btn) return;
+    var act = btn.getAttribute('data-act');
+    var slotId = btn.getAttribute('data-slot');
+    if (act === 'slot-reset') {
+      var ok = setSlotOverride(SWAP.gameId, slotId, null);
+      renderSwapBody(ok ? '↺ ' + slotId + ' 슬롯 원본 복구' : '⚠️ 저장 실패', !ok);
+    } else if (act === 'add-slot') {
+      var sel = byId('swapAddSlot');
+      var aid = sel ? sel.value : '';
+      if (!aid) { swapToast('추가할 에셋을 먼저 고르세요', true); return; }
+      var a = findById(DATA.assets, aid);
+      if (!a) return;
+      var ok2 = setSlotOverride(SWAP.gameId, aid, libraryOverride(a));
+      renderSwapBody((ok2 ? '➕ ' : '⚠️ ') + a.title + ' 을(를) 새 슬롯 ' + aid + ' 로 가져와 연결했습니다', !ok2);
+    } else if (act === 'send-player') {
+      var sent = sendAssetSwap(SWAP.gameId);
+      swapToast(sent ? '📡 플레이어 iframe으로 POINT_ASSET_SWAP 메시지를 보냈습니다' : '플레이 중이 아닙니다 — 게임을 열면 자동으로 전달·적용됩니다', !sent);
+    } else if (act === 'open-play') {
+      var g = findById(DATA.games, SWAP.gameId);
+      closeSwap();
+      if (g) openPlayer(g);
+    } else if (act === 'copy-json') {
+      copyText(JSON.stringify(overridesExportObject(SWAP.gameId), null, 2), null);
+      swapToast('📋 바꿔치기 설정 JSON 을 클립보드에 복사했습니다');
+    } else if (act === 'download-json') {
+      downloadOverridesJson(SWAP.gameId);
+      swapToast('⬇ point-asset-overrides-' + SWAP.gameId + '.json 다운로드');
+    } else if (act === 'reset-all') {
+      var ok3 = clearGameOverrides(SWAP.gameId);
+      renderSwapBody(ok3 ? '↩ ' + (findById(DATA.games, SWAP.gameId) || {}).title + ' 의 모든 바꿔치기를 원본으로 복구했습니다' : '⚠️ 저장 실패', !ok3);
+    } else if (act === 'import-apply') {
+      var asset = findById(DATA.assets, SWAP.assetId);
+      var gid = SWAP.importGameId;
+      var g2 = findById(DATA.games, gid);
+      if (!asset || !g2) return;
+      var curSlot = SWAP.importSlot || 'new';
+      var slot = curSlot === 'new' ? asset.id : curSlot.replace(/^slot:/, '');
+      var ok4 = setSlotOverride(gid, slot, libraryOverride(asset));
+      SWAP.mode = 'game'; SWAP.gameId = gid;
+      byId('swapTitle').textContent = '에셋 교체 — Asset Swap';
+      renderSwapBody((ok4 ? '✓ ' : '⚠️ ') + g2.title + ' · ' + slot + ' ← ' + asset.title + ' 가져와 적용됨' + (ok4 ? '' : ' (세션에만 유지)'), !ok4);
+    } else if (act === 'import-to-game') {
+      SWAP.mode = 'game'; SWAP.gameId = SWAP.importGameId;
+      byId('swapTitle').textContent = '에셋 교체 — Asset Swap';
+      renderSwapBody();
+    } else if (act === 'close-swap') {
+      closeSwap();
+    }
+  });
+
+  byId('devToggle').addEventListener('click', function () { setDev(!DEV); });
+  byId('btnCloseSwap').addEventListener('click', closeSwap);
+  byId('btnPlayerSwap').addEventListener('click', function () {
+    if (active.gameId === null) return;
+    openSwapModal({ mode: 'game', gameId: active.gameId });
+  });
+  byId('playerFrame').addEventListener('load', function () {
+    if (active.gameId !== null) sendAssetSwap(active.gameId);
+  });
+
+  /* =========================================================
      이벤트 배선
      ========================================================= */
   byId('btnClosePlayer').addEventListener('click', closePlayer);
@@ -3438,7 +4170,8 @@ html[data-theme="light"] .cl-open{ color: #0e7490; }
     var t = e.target;
     if (!t || !t.getAttribute) return;
     var which = t.getAttribute('data-close');
-    if (which === 'player') closePlayer();
+    if (which === 'swap') closeSwap();
+    else if (which === 'player') closePlayer();
     else if (which === 'asset') closeAsset();
     else if (which === 'doc') closeDoc();
     else if (which === 'changelog') closeChangelog();
@@ -3446,7 +4179,8 @@ html[data-theme="light"] .cl-open{ color: #0e7490; }
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
     if (document.fullscreenElement) return;
-    if (active.changelogId !== null) closeChangelog();
+    if (SWAP.open) closeSwap();
+    else if (active.changelogId !== null) closeChangelog();
     else if (active.gameId !== null) closePlayer();
     else if (active.assetId !== null) closeAsset();
     else if (active.docId !== null) closeDoc();
@@ -3532,6 +4266,8 @@ html[data-theme="light"] .cl-open{ color: #0e7490; }
      ========================================================= */
   initTheme();
   loadUserData();
+  loadDevState();
+  applyDevUI();
 
   // 첫 화면 탭을 해시에 맞춰 미리 결정 (깜빡임 방지)
   var h0 = location.hash || '';
