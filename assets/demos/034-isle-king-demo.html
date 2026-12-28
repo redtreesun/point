@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>034-isle-king 에셋 데모</title>
+<style>html,body{margin:0;background:#222;font-family:sans-serif;overflow-x:hidden;} #wrap{width:390px;max-width:100%;margin:0 auto;} canvas{display:block;width:390px;max-width:100%;height:auto;background:#eee;} .btns{padding:6px;} .btns button{margin:2px;padding:6px 8px;font-size:12px;} .lab{color:#fff;font-size:11px;padding:2px 6px;}</style>
+</head><body>
+<div id="wrap">
+<canvas id="c" width="390" height="800"></canvas>
+<div class="btns"><b style="color:#fff">BGM</b>
+<button onclick="GameSFX.unlock()">BGM 시작</button>
+<button onclick="clearInterval(GameSFX.timer);GameSFX.timer=null">BGM 정지</button><br>
+<b style="color:#fff">효과음</b><br><button onclick="GameSFX.unlock();GameSFX.sfx('hit')">hit</button> <button onclick="GameSFX.unlock();GameSFX.sfx('charge')">charge</button> <button onclick="GameSFX.unlock();GameSFX.sfx('kill')">kill</button> <button onclick="GameSFX.unlock();GameSFX.sfx('coin')">coin</button> <button onclick="GameSFX.unlock();GameSFX.sfx('order')">order</button> <button onclick="GameSFX.unlock();GameSFX.sfx('hurt')">hurt</button> <button onclick="GameSFX.unlock();GameSFX.sfx('win')">win</button> <button onclick="GameSFX.unlock();GameSFX.sfx('lose')">lose</button> <button onclick="GameSFX.unlock();GameSFX.sfx('boss')">boss</button>
+</div></div>
+<script src="../code/034-isle-king-sprites.js"></script>
+<script src="../code/034-isle-king-sfx.js"></script>
+<script>
+const DRAWS = [
+  ['palm', (c, t) => { GameSprites.palm(c, 60, 300, 1.2); }],
+  ['totem', (c, t) => { GameSprites.totem(c, 200, 180, t, 0.7); }],
+  ['king', (c, t) => { GameSprites.king(c, 120, 440, t, false); }],
+  ['soldier', (c, t) => { GameSprites.soldier(c, 180, 440, t, 'p', 1); }],
+  ['soldier enemy', (c, t) => { GameSprites.soldier(c, 230, 440, t, 'e', 0.5); }],
+  ['enemy spear', (c, t) => { GameSprites.enemy(c, 'spear', 80, 600, t, false); }],
+  ['enemy shield', (c, t) => { GameSprites.enemy(c, 'shield', 150, 600, t, false); }],
+  ['enemy chief(boss)', (c, t) => { GameSprites.enemy(c, 'chief', 250, 640, t, false); }]
+];
+const cv = document.getElementById('c'), c = cv.getContext('2d');
+function frame(now) {
+  const t = now / 1000;
+  c.fillStyle = '#eaf6fb'; c.fillRect(0, 0, 390, 800);
+  for (const [, fn] of DRAWS) { try { fn(c, t); } catch (e) { console.error('draw error', e); } }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body></html>

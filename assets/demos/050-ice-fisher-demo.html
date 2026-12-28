@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>050 아이스 피셔 에셋 데모</title>
+<style>html,body{margin:0;background:#111;color:#eee;font-family:system-ui,sans-serif;overflow-x:hidden}#wrap{width:390px;max-width:100%;margin:0 auto}canvas{display:block;width:390px;height:800px}.bar{display:flex;flex-wrap:wrap;gap:6px;padding:8px;box-sizing:border-box;width:390px}button{font-size:13px;padding:8px;border-radius:6px;border:1px solid #666;background:#222;color:#eee}</style></head>
+<body><div id="wrap"><canvas id="cv" width="390" height="800"></canvas><div class="bar" id="sfxbar"></div></div>
+<script src="../code/050-ice-fisher-sprites.js"></script>
+<script src="../code/050-ice-fisher-sfx.js"></script>
+<script>
+const pal={ice0:"#dbe9f2",ice1:"#a9c7d6"};
+const cv=document.getElementById("cv"),c=cv.getContext("2d");let t=0;
+function frame(){t+=1/60;G.t=t;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,390,800);c.save();
+GameSprites.paper(c,t);GameSprites.ice(c,t,pal);GameSprites.snow(c,t);GameSprites.hole(c,195,470,30);GameSprites.rod(c,40,380,130,230);GameSprites.line(c,130,230,195,460,50);GameSprites.bobber(c,195,462,0);GameSprites.fish(c,250,520,3,0.85,t);GameSprites.ripples(c,195,470,40);GameSprites.meter(c,40,700,310,18,50,36,64);
+c.restore();requestAnimationFrame(frame);}
+frame();
+const bar=document.getElementById("sfxbar");
+function addBtn(label,fn){const b=document.createElement("button");b.textContent=label;b.onclick=()=>{try{fn();}catch(e){console.error(e);}};bar.appendChild(b);}
+addBtn("BGM 시작",()=>{GameSFX.init();if(typeof AC!=="undefined"&&AC&&AC.state==="suspended")AC.resume();if(typeof master!=="undefined"&&master)master.gain.value=0.5;});
+addBtn("BGM 정지",()=>{if(typeof master!=="undefined"&&master)master.gain.value=0;});
+Object.keys(GameSFX).filter(k=>k!=="init"&&typeof GameSFX[k]==="function"&&GameSFX[k].length===0).forEach(k=>addBtn("효과: "+k,()=>{GameSFX.init();GameSFX[k]();}));
+
+</script></body></html>

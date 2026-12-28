@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>031-tower-tag 에셋 데모</title>
+<style>html,body{margin:0;background:#222;font-family:sans-serif;overflow-x:hidden;} #wrap{width:390px;max-width:100%;margin:0 auto;} canvas{display:block;width:390px;max-width:100%;height:auto;background:#eee;} .btns{padding:6px;} .btns button{margin:2px;padding:6px 8px;font-size:12px;} .lab{color:#fff;font-size:11px;padding:2px 6px;}</style>
+</head><body>
+<div id="wrap">
+<canvas id="c" width="390" height="800"></canvas>
+<div class="btns"><b style="color:#fff">BGM</b>
+<button onclick="GameSFX.unlock()">BGM 시작</button>
+<button onclick="clearInterval(GameSFX.timer);GameSFX.timer=null">BGM 정지</button><br>
+<b style="color:#fff">효과음</b><br><button onclick="GameSFX.unlock();GameSFX.sfx('hit')">hit</button> <button onclick="GameSFX.unlock();GameSFX.sfx('shoot')">shoot</button> <button onclick="GameSFX.unlock();GameSFX.sfx('slash')">slash</button> <button onclick="GameSFX.unlock();GameSFX.sfx('place')">place</button> <button onclick="GameSFX.unlock();GameSFX.sfx('kill')">kill</button> <button onclick="GameSFX.unlock();GameSFX.sfx('card')">card</button> <button onclick="GameSFX.unlock();GameSFX.sfx('hurt')">hurt</button> <button onclick="GameSFX.unlock();GameSFX.sfx('boss')">boss</button> <button onclick="GameSFX.unlock();GameSFX.sfx('win')">win</button> <button onclick="GameSFX.unlock();GameSFX.sfx('lose')">lose</button>
+</div></div>
+<script src="../code/031-tower-tag-sprites.js"></script>
+<script src="../code/031-tower-tag-sfx.js"></script>
+<script>
+const DRAWS = [
+  ['tree', (c, t) => { GameSprites.tree(c, 40, 120, 30, '#9fd5a0'); }],
+  ['castle', (c, t) => { GameSprites.castle(c, 195, 300, t, 0.8); }],
+  ['tower', (c, t) => { GameSprites.tower(c, 90, 420, t, 1); }],
+  ['knight', (c, t) => { GameSprites.knight(c, 150, 480, t, false); }],
+  ['archer', (c, t) => { GameSprites.archer(c, 220, 480, t, false); }],
+  ['enemy goblin', (c, t) => { GameSprites.enemy(c, 'goblin', 60, 560, t, 0); }],
+  ['enemy wolf', (c, t) => { GameSprites.enemy(c, 'wolf', 120, 560, t, 0); }],
+  ['enemy armor', (c, t) => { GameSprites.enemy(c, 'armor', 180, 560, t, 0); }],
+  ['enemy bear(boss)', (c, t) => { GameSprites.enemy(c, 'bear', 90, 680, t, 0); }],
+  ['enemy dragon(boss)', (c, t) => { GameSprites.enemy(c, 'dragon', 260, 680, t, 0); }]
+];
+const cv = document.getElementById('c'), c = cv.getContext('2d');
+function frame(now) {
+  const t = now / 1000;
+  c.fillStyle = '#eaf6fb'; c.fillRect(0, 0, 390, 800);
+  for (const [, fn] of DRAWS) { try { fn(c, t); } catch (e) { console.error('draw error', e); } }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body></html>

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=390">
+<title>028-flora-stick 에셋 데모</title>
+<style>html,body{margin:0;background:#111;color:#eee;font:12px sans-serif;width:390px;overflow-x:hidden}canvas{display:block;width:390px;height:800px}button{margin:2px;padding:4px 6px;font-size:12px}</style></head>
+<body>
+<canvas id="c" width="390" height="800"></canvas>
+<div>
+<button id="btnMute">🔊 음소거</button>
+<button id="bgmStart">BGM 시작</button>
+<button id="bgmStop">BGM 정지</button>
+<button data-sfx="shot">shot</button>
+<button data-sfx="hit">hit</button>
+<button data-sfx="dash">dash</button>
+<button data-sfx="summon">summon</button>
+<button data-sfx="hurt">hurt</button>
+<button data-sfx="relic">relic</button>
+</div>
+<script src="../code/028-flora-stick-sprites.js"></script>
+<script src="../code/028-flora-stick-sfx.js"></script>
+<script>
+(function(){
+var c=document.getElementById('c'),g=c.getContext('2d');
+Object.keys(GameSprites).forEach(function(k){ window[k]=GameSprites[k]; });
+function frame(ts){ var t=ts/1000; g.setTransform(1,0,0,1,0,0);
+ bg(g,t,0);GameSprites.stick(g,{x:150,y:500,face:1,moving:true,dash:0},t);GameSprites.plant(g,{x:250,y:600,t:'bud',hit:0},t);GameSprites.plant(g,{x:320,y:600,t:'vine',hit:0},t);GameSprites.boss(g,{x:200,y:250,state:'idle',hit:0},t,0);GameSprites.seed(g,{x:120,y:420,col:'#7fc05a',ang:0});GameSprites.spirit(g,300,400,t);
+ requestAnimationFrame(frame); }
+requestAnimationFrame(frame);
+document.querySelectorAll('[data-sfx]').forEach(function(b){ b.onclick=function(){ GameSFX.sfx(b.dataset.sfx); }; });
+document.getElementById('btnMute').onclick=function(){ GameSFX.toggleMute(); };
+document.getElementById('bgmStart').onclick=function(){ GameSFX.bgmStart(); };
+document.getElementById('bgmStop').onclick=function(){ if(GameSFX.bgmStop) GameSFX.bgmStop(); else GameSFX.toggleMute(); };
+})();
+</script></body></html>

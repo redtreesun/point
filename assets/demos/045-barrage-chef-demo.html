@@ -1,0 +1,19 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=390,initial-scale=1"><title>045-barrage-chef demo</title><style>html,body{margin:0;background:#111;color:#eee;font-family:system-ui,sans-serif}body{width:390px;max-width:100vw;overflow-x:hidden}canvas{display:block;width:390px;height:800px}.bar{display:flex;flex-wrap:wrap;gap:6px;padding:8px}button{padding:8px 10px;font-weight:700}</style></head><body>
+<canvas id="cv" width="390" height="800"></canvas>
+<div class="bar"><button onclick="sfxCall('throwSfx')">throwSfx</button><button onclick="sfxCall('pop')">pop</button><button onclick="sfxCall('hurt')">hurt</button><button onclick="sfxCall('ui')">ui</button><button onclick="bgmStart()">BGM 시작</button><button onclick="bgmStop()">BGM 정지</button><button onclick="toggleMute()">음소거</button></div>
+<script src="../code/045-barrage-chef-sprites.js"></script>
+<script src="../code/045-barrage-chef-sfx.js"></script>
+<script>
+(function(){
+var c=document.getElementById('cv').getContext('2d');
+function draw(t){ c.clearRect(0,0,390,800); GameSprites.kitchen(c,t,0); GameSprites.enemy(c,t,'fly',100,200,false); GameSprites.enemy(c,t,'grill',260,220,false); GameSprites.enemy(c,t,'boss',195,140,false); GameSprites.ingredient(c,t,120,500,'#7bd96a','leaf'); GameSprites.ingredient(c,t,200,470,'#ffe14f','bolt'); GameSprites.enemyShot(c,250,380,'#ff4fa0'); GameSprites.pop(c,300,520,'#ffe14f',(t%1)); GameSprites.chef(c,t,195,700,0.8,1); }
+var t0=performance.now();
+function loop(now){ try{ draw((now-t0)/1000); }catch(e){ console.error(e); } requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+var muted=false;
+window.sfxCall=function(n){ try{ GameSFX.ensure(); var a=({})[n]||[]; GameSFX[n].apply(GameSFX,a); }catch(e){ console.error(e); } };
+window.bgmStart=function(){ try{ GameSFX.ensure(); GameSFX.bgmStart(); }catch(e){ console.error(e); } };
+window.bgmStop=function(){ try{ GameSFX.bgmStop(); }catch(e){ console.error(e); } };
+window.toggleMute=function(){ muted=!muted; try{ GameSFX.setMute(muted); }catch(e){ console.error(e); } };
+})();
+</script></body></html>

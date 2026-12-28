@@ -1,0 +1,19 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=390,initial-scale=1"><title>042-storm-chaser demo</title><style>html,body{margin:0;background:#111;color:#eee;font-family:system-ui,sans-serif}body{width:390px;max-width:100vw;overflow-x:hidden}canvas{display:block;width:390px;height:800px}.bar{display:flex;flex-wrap:wrap;gap:6px;padding:8px}button{padding:8px 10px;font-weight:700}</style></head><body>
+<canvas id="cv" width="390" height="800"></canvas>
+<div class="bar"><button onclick="sfxCall('hit')">hit</button><button onclick="sfxCall('coin')">coin</button><button onclick="sfxCall('thunder')">thunder</button><button onclick="sfxCall('ui')">ui</button><button onclick="bgmStart()">BGM 시작</button><button onclick="bgmStop()">BGM 정지</button><button onclick="toggleMute()">음소거</button></div>
+<script src="../code/042-storm-chaser-sprites.js"></script>
+<script src="../code/042-storm-chaser-sfx.js"></script>
+<script>
+(function(){
+var c=document.getElementById('cv').getContext('2d');
+function draw(t){ c.clearRect(0,0,390,800); GameSprites.sky(c,t,0,0.4); GameSprites.road(c,t,0,(t*120)%240); GameSprites.obstacle(c,{kind:'debris',x:110,y:300,w:36,h:24}); GameSprites.obstacle(c,{kind:'tornado',x:290,y:330,w:40,h:24}); GameSprites.obstacle(c,{kind:'hail',x:200,y:250,w:36,h:24}); GameSprites.bolt(c,250,0.5,0); GameSprites.bolt(c,120,0,0.3); GameSprites.coin(c,150,420,t); GameSprites.car(c,t,195,1,0.8); }
+var t0=performance.now();
+function loop(now){ try{ draw((now-t0)/1000); }catch(e){ console.error(e); } requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+var muted=false;
+window.sfxCall=function(n){ try{ GameSFX.ensure(); var a=({})[n]||[]; GameSFX[n].apply(GameSFX,a); }catch(e){ console.error(e); } };
+window.bgmStart=function(){ try{ GameSFX.ensure(); GameSFX.bgmStart(); }catch(e){ console.error(e); } };
+window.bgmStop=function(){ try{ GameSFX.bgmStop(); }catch(e){ console.error(e); } };
+window.toggleMute=function(){ muted=!muted; try{ GameSFX.setMute(muted); }catch(e){ console.error(e); } };
+})();
+</script></body></html>
