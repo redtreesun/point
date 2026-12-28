@@ -53,6 +53,7 @@
 ## 6. 검증 · 산출물
 
 - Playwright `390×800` & `1280×800` **핵심 스모크 21/21 PASS** (콘솔·페이지 오류 0, 외부 요청 0, 가로 넘침 0) — 타이틀→프롤로그→허브→유물 구매→성역 출격→버튼 결계→도형 내 적·탄막 소멸→이동·대시→보스 2페이즈→격파→결과→스토리→DEV(즉시 클리어·보스 직행·?dev=1)→진엔딩→데스크톱 마우스 드래그 결계·WASD/Space·에셋 훅·일시정지.
+- **허브 로컬 17/17 PASS** (카드·썸네일 1280×720·iframe 플레이·POINT_ASSET_SWAP 라이브러리 코드 스왑/리셋·데모 4/4/5/16/12·GDD·히스토리·에셋 탭) · **라이브 13/13 PASS** (redtreesun.github.io/point 200 · games/assets/docs JSON · iframe · 데모).
 - 스크린샷: `browser/ultra/014-title.png`, `014-play.png`, `014-thumb-16x9.png` (1280×720 → `assets/images/ultra-014.png`).
 - 소스: `game-prototypes/ultra/_src014/` → `build014.py` → `014-astro-chain-ultra.html` (207KB).
 
