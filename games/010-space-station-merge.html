@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#041a20">
+<title>[010] 궤도 정거장 — 우주 정거장 합성 머지</title>
+<style>
+/* ===== shared merge engine styles ===== */
+*,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--font,'Noto Sans CJK KR',system-ui,sans-serif);
+  background:var(--bg);
+  background-attachment:fixed;
+  color:var(--ink);
+  min-height:100vh;
+  overflow-x:hidden;
+  overscroll-behavior:none;
+  user-select:none;-webkit-user-select:none;
+  touch-action:manipulation;
+  line-height:1.25;
+}
+button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+h1,h2,h3,p{margin:0}
+#app{
+  position:relative;max-width:430px;margin:0 auto;
+  padding:8px 8px 10px;
+  display:flex;flex-direction:column;gap:6px;
+  min-height:100vh;
+  background:var(--app-bg,transparent);
+}
+#app::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;background:var(--deco,none)}
+#app>:not(#fxLayer):not(#toast):not(#modal):not(.planet){position:relative;z-index:1}
+
+/* header */
+#topbar{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:42px}
+.brand{display:flex;align-items:center;gap:7px;min-width:0}
+.brand-ico{width:34px;height:34px;flex:none;display:grid;place-items:center}
+.brand-ico svg{width:100%;height:100%;display:block}
+.brand h1{font-size:17px;line-height:1.12;letter-spacing:-.4px;white-space:nowrap}
+.brand .sub{margin-top:2px;font-size:10.5px;opacity:.72;line-height:1.1;white-space:nowrap;letter-spacing:.1px}
+.top-right{display:flex;align-items:center;gap:5px;flex:none}
+.res-chip{
+  font-size:11.5px;font-weight:700;padding:5px 9px;border-radius:999px;
+  background:var(--card);border:1.5px solid var(--line);white-space:nowrap;
+  display:flex;gap:4px;align-items:center;line-height:1;
+  box-shadow:var(--chip-shadow,none);
+}
+.res-chip b{font-weight:800}
+.icon-btn{
+  width:32px;height:32px;border-radius:50%;display:grid;place-items:center;flex:none;
+  background:var(--card);border:1.5px solid var(--line);font-size:15px;line-height:1;
+  box-shadow:var(--chip-shadow,none);
+  transition:transform .1s;
+}
+.icon-btn:active{transform:scale(.9)}
+.icon-btn.off{opacity:.55}
+.icon-btn svg{width:18px;height:18px;display:block}
+
+/* panels */
+#panel{
+  background:var(--card);border:1.5px solid var(--line);border-radius:18px;
+  padding:8px;box-shadow:var(--shadow,none);position:relative;overflow:hidden;
+}
+#panel::before{content:'';position:absolute;inset:0;pointer-events:none;background:var(--panel-deco,none);opacity:1}
+
+/* generator bar */
+#genBar{
+  display:flex;align-items:center;gap:8px;
+  background:var(--card);border:1.5px solid var(--line);border-radius:16px;
+  padding:5px 7px;box-shadow:var(--shadow,none);
+}
+.gen-art{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:12px;background:var(--gen-art-bg,rgba(0,0,0,.05))}
+.gen-art svg{width:32px;height:32px;display:block}
+.gen-info{flex:1;min-width:0}
+.gen-title{font-size:12.5px;font-weight:800;display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden}
+#genNextName{font-weight:600;font-size:10.5px;opacity:.75;overflow:hidden;text-overflow:ellipsis}
+.charge-row{display:flex;align-items:center;gap:6px;margin-top:4px}
+.charge-bar{flex:1;height:7px;border-radius:99px;background:var(--bar-bg,rgba(0,0,0,.08));overflow:hidden}
+.charge-bar i{display:block;height:100%;width:100%;background:var(--accent);border-radius:99px}
+#genCharge{font-size:10.5px;font-weight:700;min-width:32px;text-align:right;font-variant-numeric:tabular-nums}
+.gen-btn{
+  display:flex;align-items:center;gap:5px;height:40px;padding:0 11px 0 7px;border-radius:14px;flex:none;
+  background:var(--accent);color:var(--on-accent,#fff);font-weight:800;font-size:13px;
+  box-shadow:0 3px 0 var(--accent-dark);transition:transform .08s, box-shadow .08s;
+}
+.gen-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--accent-dark)}
+.gen-btn .gen-next{width:25px;height:25px;display:grid;place-items:center;background:rgba(255,255,255,.28);border-radius:8px}
+.gen-btn .gen-next svg{width:21px;height:21px;display:block}
+.gen-btn.shake,.shake{animation:shk .32s}
+
+/* board */
+#boardArea{display:flex;justify-content:center}
+.board{
+  display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:5px;width:100%;max-width:374px;
+  background:var(--board-bg);border-radius:18px;border:1.5px solid var(--line);
+  touch-action:none;position:relative;box-shadow:var(--shadow,none);
+}
+.cell{
+  aspect-ratio:1/1;border-radius:12px;background:var(--cell-bg);position:relative;
+  display:grid;place-items:center;transition:background .1s, box-shadow .1s;
+}
+.cell.over{background:var(--cell-over)}
+.cell.over.ok{box-shadow:inset 0 0 0 2.5px var(--ok,#3ac27a)}
+.cell.over.bad{box-shadow:inset 0 0 0 2.5px var(--bad,#e85d5d)}
+.cell.selcell{box-shadow:inset 0 0 0 2px var(--sel)}
+.cell.shake{animation:shk .3s}
+.cell.special{background:var(--cell-lock-bg);overflow:hidden}
+.cell.special svg{width:86%;height:86%;display:block;pointer-events:none}
+.item{
+  position:absolute;inset:3px;border-radius:11px;display:grid;place-items:center;
+  cursor:grab;touch-action:none;background:var(--tile-bg);border:1.5px solid var(--tile-line);
+  transition:transform .08s ease, box-shadow .12s;will-change:transform;
+}
+.item svg{width:78%;height:78%;display:block;pointer-events:none;overflow:visible}
+.item .lvbadge{
+  position:absolute;right:2px;bottom:2px;font-size:8.5px;font-weight:800;line-height:1;
+  padding:2px 3.5px;border-radius:6px;background:var(--badge-bg);color:var(--badge-ink);pointer-events:none;
+  letter-spacing:-.2px;
+}
+.item.sel{transform:scale(1.09) translateY(-2px);box-shadow:0 0 0 3px var(--sel),0 6px 10px rgba(0,0,0,.18);z-index:2}
+.item.sel::after{
+  content:'';position:absolute;left:50%;top:-8px;width:0;height:0;margin-left:-5px;
+  border:5px solid transparent;border-bottom-color:var(--sel);
+}
+.item.dragsrc{opacity:.22}
+.item.pop{animation:pop .3s cubic-bezier(.3,1.7,.5,1)}
+.item.spawn{animation:spawnIn .22s ease-out}
+#dragGhost{
+  position:fixed;left:0;top:0;width:62px;height:62px;pointer-events:none;z-index:999;
+  border-radius:14px;background:var(--tile-bg);border:2px solid var(--sel);
+  display:grid;place-items:center;box-shadow:0 10px 18px rgba(0,0,0,.28);opacity:.96;
+  will-change:transform;
+}
+#dragGhost svg{width:78%;height:78%;display:block}
+
+/* hint */
+.hint{font-size:10.5px;opacity:.68;text-align:center;line-height:1.3;padding:0 4px}
+
+/* fx layer */
+#fxLayer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:900}
+.pt{
+  position:absolute;left:0;top:0;width:var(--sz,10px);height:var(--sz,10px);
+  background:var(--c,#fff);border-radius:50%;
+  animation:ptfly var(--d,.7s) cubic-bezier(.2,.7,.4,1) forwards;
+  transform:translate(var(--x),var(--y));
+}
+.pt-spark{border-radius:50%;box-shadow:0 0 8px var(--c,#fff)}
+.pt-fur{border-radius:50%;box-shadow:inset -2px -2px 0 rgba(0,0,0,.07)}
+.pt-confetti{border-radius:2px;height:calc(var(--sz) * .55)}
+.pt-petal{border-radius:70% 0 70% 0}
+.pt-paper{border-radius:1.5px;height:calc(var(--sz) * .8)}
+.pt-leaf{border-radius:80% 0 80% 0;height:calc(var(--sz) * .55)}
+.pt-fly{position:absolute;left:0;top:0;animation:ptfly var(--d,.7s) cubic-bezier(.2,.7,.4,1) forwards;transform:translate(var(--x),var(--y))}
+.float-txt{
+  position:fixed;left:0;top:0;font-size:12px;font-weight:800;color:var(--float-ink,#fff);
+  text-shadow:0 1px 3px rgba(0,0,0,.45);pointer-events:none;z-index:920;
+  animation:floatUp .95s ease-out forwards;white-space:nowrap;
+}
+
+/* toast */
+.toast{
+  position:fixed;left:50%;bottom:20px;transform:translate(-50%,14px);
+  background:rgba(18,18,24,.9);color:#fff;font-size:12.5px;font-weight:700;
+  padding:8px 14px;border-radius:999px;opacity:0;transition:opacity .2s, transform .2s;
+  z-index:960;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;
+  box-shadow:0 6px 16px rgba(0,0,0,.3);
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* modal */
+.modal{
+  position:fixed;inset:0;background:rgba(8,8,14,.55);backdrop-filter:blur(3px);
+  display:flex;align-items:center;justify-content:center;z-index:970;padding:16px;
+  animation:fadeIn .18s;
+}
+.modal[hidden]{display:none}
+.modal-card{
+  background:var(--card);border-radius:22px;border:1.5px solid var(--line);
+  padding:14px;width:100%;max-width:342px;max-height:88vh;overflow:auto;
+  box-shadow:0 18px 44px rgba(0,0,0,.38);
+  animation:popIn .24s cubic-bezier(.3,1.4,.5,1);
+  color:var(--ink);
+}
+.m-title{font-size:16px;font-weight:800;text-align:center}
+.m-desc{font-size:12.5px;opacity:.8;text-align:center;margin-top:6px;line-height:1.45}
+.modal-btn{
+  display:block;width:100%;padding:11px;border-radius:14px;margin-top:9px;
+  background:var(--accent);color:var(--on-accent,#fff);font-weight:800;font-size:14px;
+  box-shadow:0 3px 0 var(--accent-dark);transition:transform .08s;
+}
+.modal-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--accent-dark)}
+.modal-btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);box-shadow:none}
+.modal-btn.danger{background:var(--bad,#d9534f);box-shadow:0 3px 0 #9c3431;color:#fff}
+.choice-btn{
+  display:flex;align-items:center;gap:9px;width:100%;text-align:left;
+  padding:11px 12px;border-radius:14px;margin-top:8px;font-weight:700;font-size:13px;
+  background:var(--card2,rgba(0,0,0,.04));border:1.5px solid var(--line);line-height:1.3;
+  transition:transform .08s;
+}
+.choice-btn:active{transform:scale(.98)}
+.choice-btn .c-ico{font-size:17px;flex:none}
+
+/* animations */
+@keyframes pop{0%{transform:scale(.72)}55%{transform:scale(1.16)}100%{transform:scale(1)}}
+@keyframes spawnIn{0%{transform:scale(.5);opacity:.3}100%{transform:scale(1);opacity:1}}
+@keyframes shk{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes popIn{from{transform:scale(.86);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes ptfly{
+  0%{transform:translate(var(--x),var(--y)) rotate(0deg) scale(1);opacity:1}
+  100%{transform:translate(calc(var(--x) + var(--dx)),calc(var(--y) + var(--dy))) rotate(var(--r,180deg)) scale(var(--s,.55));opacity:0}
+}
+@keyframes floatUp{
+  0%{transform:translate(-50%,-50%) scale(.8);opacity:0}
+  20%{transform:translate(-50%,-70%) scale(1.05);opacity:1}
+  100%{transform:translate(-50%,-160%) scale(1);opacity:0}
+}
+
+/* ===== 010 우주 정거장 합성 — 궤도 정거장 ===== */
+:root{
+  --font:'Noto Sans CJK KR','Noto Sans Mono CJK KR',sans-serif;
+  --bg:radial-gradient(ellipse 130% 70% at 50% 0%,#0c3d45 0%,#072830 46%,#03161b 100%);
+  --deco:
+    radial-gradient(1.6px 1.6px at 12% 12%,rgba(190,255,250,.85) 50%,transparent 51%),
+    radial-gradient(1.6px 1.6px at 80% 6%,rgba(190,255,250,.7) 50%,transparent 51%),
+    radial-gradient(1.1px 1.1px at 44% 18%,rgba(190,255,250,.6) 50%,transparent 51%),
+    radial-gradient(1.6px 1.6px at 90% 30%,rgba(190,255,250,.55) 50%,transparent 51%),
+    radial-gradient(1.1px 1.1px at 20% 40%,rgba(190,255,250,.5) 50%,transparent 51%),
+    radial-gradient(1.4px 1.4px at 64% 54%,rgba(190,255,250,.45) 50%,transparent 51%),
+    radial-gradient(1.1px 1.1px at 6% 72%,rgba(190,255,250,.5) 50%,transparent 51%),
+    radial-gradient(1.6px 1.6px at 94% 84%,rgba(190,255,250,.45) 50%,transparent 51%),
+    repeating-linear-gradient(0deg,rgba(120,240,230,.03) 0 1px,transparent 1px 3px);
+  --app-bg:transparent;
+  --ink:#d6fbf7;
+  --card:#0b343c;
+  --card2:rgba(70,220,215,.1);
+  --line:#1f8f95;
+  --accent:#2bd3c8;
+  --accent-dark:#0f686b;
+  --on-accent:#04262a;
+  --sel:#6ff7e5;
+  --board-bg:rgba(7,38,44,.92);
+  --cell-bg:#0b353d;
+  --cell-over:#114a55;
+  --cell-lock-bg:#0a2c33;
+  --tile-bg:linear-gradient(160deg,#12454e,#0c343c);
+  --tile-line:#2c9ea3;
+  --badge-bg:#176f73;
+  --badge-ink:#eafffb;
+  --bar-bg:rgba(120,230,225,.15);
+  --ok:#6effa8;
+  --bad:#ff6a5a;
+  --shadow:0 0 0 1px rgba(80,230,225,.12),0 4px 0 rgba(0,0,0,.42);
+  --float-ink:#8ffcf0;
+  --gen-art-bg:#0c343c;
+}
+.brand-ico{background:#0c343c;border:1.5px solid #1f8f95;border-radius:12px;padding:3px;box-shadow:0 0 10px rgba(60,220,210,.3)}
+.brand-ico svg{width:100%;height:100%}
+.brand h1{color:#c9fbf4;letter-spacing:.5px}
+.brand .sub{color:#63b5b1;letter-spacing:.3px}
+.res-chip{background:#0b343c;border-color:#1f8f95;color:#8ff1e8;box-shadow:0 0 8px rgba(60,220,210,.2);font-family:'Noto Sans Mono CJK KR',monospace}
+.icon-btn{background:#0b343c;border-color:#1f8f95;color:#8ff1e8;box-shadow:0 0 8px rgba(60,220,210,.18)}
+
+/* HUD panel */
+#panel{background:linear-gradient(160deg,rgba(13,62,70,.94),rgba(6,34,40,.95));border:1.5px solid #1f8f95;border-radius:14px;padding:8px 9px;color:#c9f7f2;box-shadow:inset 0 0 0 1px rgba(80,230,225,.12),0 4px 0 rgba(0,0,0,.42);overflow:hidden}
+#panel::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(140,250,240,.045) 0 1px,transparent 1px 3px);pointer-events:none;border-radius:14px}
+.hud{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:relative;z-index:1}
+.g-head{display:flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;color:#8fd8d4;letter-spacing:.6px}
+.g-head b{margin-left:auto;font-family:'Noto Sans Mono CJK KR',monospace;font-size:16px;color:#7ef7e6;font-weight:800}
+.g-ico{display:grid;place-items:center;font-family:'Noto Sans Mono CJK KR',monospace;font-size:10px;font-weight:800;color:#ffd166;line-height:1}
+.g-ico svg{width:11px;height:11px;display:block}
+.g-bar{height:11px;border-radius:3px;background:rgba(120,230,225,.13);margin-top:4px;overflow:hidden;border:1px solid rgba(80,230,225,.28)}
+.g-bar i{display:block;height:100%;width:70%;background:linear-gradient(90deg,#1f8f95,#35e0d4,#9ffcf2);transition:width .25s linear;box-shadow:0 0 8px rgba(80,240,225,.6)}
+.g-bar.o2 i{background:linear-gradient(90deg,#2a7fd6,#5fc8ff,#c1eeff)}
+.gauge-block.low .g-bar i{background:linear-gradient(90deg,#a02c2c,#ff5a4d,#ffb199);box-shadow:0 0 10px rgba(255,90,80,.85)}
+.gauge-block.low .g-head b{color:#ff8577;animation:blink .8s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.hud-row{display:flex;align-items:center;gap:6px;margin-top:8px;position:relative;z-index:1}
+.alarm-box{display:flex;align-items:center;gap:4px;flex:1;min-width:0}
+.lamp{width:10px;height:10px;border-radius:50%;background:#124a50;border:1.5px solid #1f8f95;flex:none;transition:background .2s}
+.lamp.on{background:#ff4a3d;border-color:#ff9a8f;box-shadow:0 0 10px #ff4a3d;animation:lampBlink .55s infinite}
+@keyframes lampBlink{0%,100%{opacity:1}50%{opacity:.22}}
+.status-txt{font-size:10px;font-weight:700;color:#8fd8d4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.alarm .status-txt{color:#ff9286}
+.surv-box{font-size:10px;font-weight:700;color:#8fd8d4;white-space:nowrap;flex:none}
+.surv-box b{font-family:'Noto Sans Mono CJK KR',monospace;color:#eafffb;font-size:12px;margin-left:2px}
+.explore-btn{
+  display:flex;align-items:center;gap:4px;height:32px;padding:0 10px 0 8px;border-radius:10px;flex:none;
+  background:linear-gradient(#37d8cc,#1c9fa1);color:#04262a;font-weight:800;font-size:11.5px;
+  box-shadow:0 3px 0 #0f686b;animation:exGlow 1.8s infinite;
+}
+.explore-btn svg{width:14px;height:14px;display:block}
+@keyframes exGlow{0%,100%{box-shadow:0 3px 0 #0f686b,0 0 0 0 rgba(70,240,220,.5)}50%{box-shadow:0 3px 0 #0f686b,0 0 0 6px rgba(70,240,220,0)}}
+.explore-btn.cool{animation:none;background:#155e62;color:#7fb8b8;box-shadow:0 3px 0 #0b3f42}
+.explore-btn:active{transform:translateY(2px)}
+
+/* alarm vignette over the whole screen */
+body.alarm::after{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:800;
+  box-shadow:inset 0 0 70px 14px rgba(255,60,50,.55);animation:alarmPulse 1.1s ease-in-out infinite;
+}
+@keyframes alarmPulse{0%,100%{opacity:.4}50%{opacity:1}}
+
+/* gen bar */
+#genBar{background:linear-gradient(160deg,rgba(13,62,70,.94),rgba(6,34,40,.95));border:1.5px solid #1f8f95;color:#c9f7f2}
+.gen-title #genTitle{color:#8ff1e8}
+#genNextName{color:#63b5b1}
+#genCharge{color:#8ff1e8;font-family:'Noto Sans Mono CJK KR',monospace}
+.gen-btn{background:linear-gradient(#4ae6d8,#20aba8);color:#04262a;box-shadow:0 3px 0 #0f686b}
+.gen-btn .gen-next{background:rgba(4,38,42,.18)}
+#hint{color:#5fa6a3}
+
+/* board items float (svg only, keeps click box stable) */
+.board .item svg{animation:floaty 3.4s ease-in-out infinite}
+.cell:nth-child(2n) .item svg{animation-delay:-.9s}
+.cell:nth-child(3n) .item svg{animation-delay:-1.7s}
+.cell:nth-child(5n) .item svg{animation-delay:-2.4s}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.6px)}}
+.board .item{box-shadow:inset 0 0 10px rgba(80,230,225,.14)}
+.board .item.sel{box-shadow:0 0 0 3px var(--sel),0 0 14px rgba(80,240,225,.55)}
+
+/* modal (event popup) */
+.modal-card{background:linear-gradient(165deg,#0e3d46,#072830);border:1.5px solid #2aa6a6;color:#d6fbf7;box-shadow:0 0 0 1px rgba(80,230,225,.15),0 18px 44px rgba(0,0,0,.55)}
+.modal-btn{color:#04262a;background:linear-gradient(#4ae6d8,#20aba8);box-shadow:0 3px 0 #0f686b}
+.modal-btn.ghost{color:#c9f7f2;border-color:#1f8f95;background:transparent}
+.modal-btn.danger{background:#c0392b;box-shadow:0 3px 0 #7d2219;color:#fff}
+.choice-btn{background:rgba(70,220,215,.09);border-color:#1f8f95;color:#d6fbf7}
+.choice-btn:active{background:rgba(70,220,215,.2)}
+.ev-head{text-align:center;padding:2px 2px 4px}
+.ev-ico{font-size:30px;line-height:1.2}
+.ev-title{font-size:16px;font-weight:800;color:#8ff1e8;margin-top:2px;letter-spacing:.5px}
+.ev-desc{font-size:12px;line-height:1.55;color:#a8dedb;margin-top:5px}
+.ev-result{text-align:center;padding:4px 2px 4px}
+.ev-result .ev-desc{font-size:13px;color:#d6fbf7;font-weight:700}
+.ev-cost{display:inline-block;margin-top:8px;font-family:'Noto Sans Mono CJK KR',monospace;font-size:11px;color:#8ff1e8;background:rgba(70,220,215,.1);border:1px solid #1f8f95;border-radius:8px;padding:3px 8px}
+
+/* event badges (font-safe, no emoji) */
+.ev-badge{
+  width:56px;height:56px;margin:0 auto;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle,rgba(70,220,215,.3),rgba(70,220,215,.05));
+  border:2px solid #2aa6a6;color:#8ff1e8;font-size:13px;font-weight:800;
+  font-family:'Noto Sans Mono CJK KR',monospace;letter-spacing:-.3px;
+  box-shadow:0 0 18px rgba(70,230,220,.35);
+}
+.c-badge{
+  width:36px;height:36px;flex:none;border-radius:9px;display:grid;place-items:center;
+  background:rgba(70,220,215,.14);border:1.5px solid #2aa6a6;color:#8ff1e8;
+  font-size:9.5px;font-weight:800;font-family:'Noto Sans Mono CJK KR',monospace;letter-spacing:-.3px;
+}
+
+/* decorative planet at the bottom (purely visual, behind content) */
+#app>.planet{position:fixed;z-index:0;left:-70px;bottom:-120px;width:260px;height:260px;border-radius:50%;pointer-events:none;z-index:0;
+  background:radial-gradient(circle at 36% 30%,#25919b 0%,#0f4e58 42%,#062a32 78%,#031a1f 100%);
+  box-shadow:0 0 70px rgba(60,220,210,.16),inset -24px -24px 50px rgba(0,0,0,.55);opacity:.62}
+.planet::after{content:'';position:absolute;left:-40px;right:-40px;top:44%;height:26px;border-radius:50%;
+  border:5px solid rgba(80,230,225,.16);transform:rotate(-18deg)}
+
+</style>
+</head>
+<body data-game="010">
+<div id="app">
+  <header id="topbar">
+    <div class="brand">
+      <span class="brand-ico" aria-hidden="true">
+        <svg viewBox="0 0 40 40"><rect x="14" y="14" width="12" height="12" rx="3" fill="#35e0d4" stroke="#04262a" stroke-width="1.6"/><rect x="2" y="17" width="10" height="6" rx="1.5" fill="#1f8f92"/><rect x="28" y="17" width="10" height="6" rx="1.5" fill="#1f8f92"/><path d="M12 20 h2 M26 20 h2" stroke="#7ef7e6" stroke-width="2"/><path d="M20 14 v-5" stroke="#7ef7e6" stroke-width="2"/><circle cx="20" cy="7" r="2.4" fill="#ffd166"/></svg>
+      </span>
+      <div><h1>궤도 정거장</h1><p class="sub">우주 정거장 합성 · 생존 머지</p></div>
+    </div>
+    <div class="top-right">
+      <div id="resChip" class="res-chip">탐사 <b id="resEvents">0</b></div>
+      <button id="soundBtn" class="icon-btn" aria-label="소리 켜기/끄기">🔊</button>
+      <button id="resetBtn" class="icon-btn" aria-label="리셋">↺</button>
+    </div>
+  </header>
+
+  <section id="panel" class="panel-010">
+    <div class="hud">
+      <div class="gauge-block" id="pwrBlock">
+        <div class="g-head"><span class="g-ico"><svg viewBox="0 0 16 16"><path d="M9 1 L3 9 h4 l-1 6 L13 7 H9 Z" fill="#ffd166"/></svg></span>전력 <b id="pwrVal">70</b></div>
+        <div class="g-bar pwr"><i id="pwrFill"></i></div>
+      </div>
+      <div class="gauge-block" id="o2Block">
+        <div class="g-head"><span class="g-ico">O₂</span>산소 <b id="o2Val">75</b></div>
+        <div class="g-bar o2"><i id="o2Fill"></i></div>
+      </div>
+    </div>
+    <div class="hud-row">
+      <div class="alarm-box">
+        <span class="lamp" id="lampPwr" title="전력 경보등"></span>
+        <span class="lamp" id="lampO2" title="산소 경보등"></span>
+        <span class="status-txt" id="hudStatus">시스템 안정</span>
+      </div>
+      <div class="surv-box">생존 <b id="survTime">00:00</b></div>
+      <button id="exploreBtn" class="explore-btn" aria-label="외부 탐사">
+        <svg viewBox="0 0 20 20"><rect x="8" y="7" width="4.6" height="4.6" rx="1.2" fill="#08343a"/><rect x="2" y="8" width="4.4" height="2.8" rx=".7" fill="#08343a"/><rect x="13.6" y="8" width="4.4" height="2.8" rx=".7" fill="#08343a"/><path d="M10.3 7 v-2.6" stroke="#08343a" stroke-width="1.4"/><circle cx="10.3" cy="3.6" r="1.3" fill="#08343a"/></svg>
+        <span id="exploreLabel">외부 탐사</span>
+      </button>
+    </div>
+  </section>
+
+  <section id="genBar">
+    <div class="gen-art" id="genArt" aria-hidden="true">
+      <svg viewBox="0 0 40 40"><rect x="5" y="13" width="30" height="21" rx="4" fill="#12404a" stroke="#35e0d4" stroke-width="2"/><path d="M5 20 h30 M20 13 v21" stroke="#35e0d4" stroke-width="2"/><path d="M14 13 l3 -6 h6 l3 6" fill="none" stroke="#35e0d4" stroke-width="2" stroke-linejoin="round"/><circle cx="31" cy="10" r="2.2" fill="#ffd166"/><path d="M31 12 v3" stroke="#ffd166" stroke-width="2"/></svg>
+    </div>
+    <div class="gen-info">
+      <div class="gen-title"><span id="genTitle">보급 상자</span><span id="genNextName"></span></div>
+      <div class="charge-row"><div class="charge-bar"><i id="genChargeFill"></i></div><span id="genCharge">12/12</span></div>
+    </div>
+    <button id="genBtn" class="gen-btn" aria-label="보급품 꺼내기"><span class="gen-next" id="genNextIcon"></span><span>꺼내기</span></button>
+  </section>
+
+  <main id="boardArea"><div id="board" class="board" aria-label="정거장 머지 보드"></div></main>
+
+  <div id="hint" class="hint">꺼내기 ⚡-2 · 합성 ⚡-2 · Lv3 달성 시 자원 보급! 전력·산소를 지켜내세요</div>
+
+  <div class="planet" aria-hidden="true"></div>
+  <div id="fxLayer"></div>
+  <div id="toast" class="toast" role="status"></div>
+  <div id="modal" class="modal" hidden><div class="modal-card" id="modalCard"></div></div>
+</div>
+
+<script>
+/* ===== shared merge engine ===== */
+(function(){
+'use strict';
+const M = window.MergeEngine = {};
+let cfg = null;
+let COLS = 5, ROWS = 5, N = 25;
+let KEY = '';
+const $ = (s, r) => (r || document).querySelector(s);
+
+let state = null;
+let sel = -1;
+let drag = null;
+let locked = false;
+let modalOpen = false;
+let lastTick = 0;
+let saveT = null;
+let toastT = null;
+let booted = false;
+const DOM = {};
+
+/* ---------- audio ---------- */
+let actx = null;
+function ac(){
+  if(!state || !state.sound) return null;
+  if(!actx){
+    try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){ actx = null; }
+  }
+  if(actx && actx.state === 'suspended'){ try { actx.resume().catch(function(){}); } catch(e){} }
+  return actx;
+}
+const S = {
+  tone: function(freq, dur, opt){
+    const ctx = ac(); if(!ctx || !freq) return;
+    opt = opt || {};
+    const t0 = ctx.currentTime + (opt.delay || 0);
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = opt.type || 'sine';
+    o.frequency.setValueAtTime(freq, t0);
+    if(opt.to) o.frequency.exponentialRampToValueAtTime(Math.max(20, opt.to), t0 + dur);
+    const v = opt.vol == null ? 0.1 : opt.vol;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(v, t0 + (opt.att || 0.008));
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t0); o.stop(t0 + dur + 0.03);
+  },
+  noise: function(dur, opt){
+    const ctx = ac(); if(!ctx) return;
+    opt = opt || {};
+    const t0 = ctx.currentTime + (opt.delay || 0);
+    const len = Math.max(1, Math.ceil(ctx.sampleRate * dur));
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for(let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const src = ctx.createBufferSource(); src.buffer = buf;
+    const f = ctx.createBiquadFilter();
+    f.type = opt.filter || 'bandpass';
+    f.frequency.setValueAtTime(opt.freq || 1200, t0);
+    if(opt.toFreq) f.frequency.exponentialRampToValueAtTime(opt.toFreq, t0 + dur);
+    f.Q.value = opt.q == null ? 0.8 : opt.q;
+    const g = ctx.createGain();
+    const v = opt.vol == null ? 0.08 : opt.vol;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(v, t0 + (opt.att || 0.012));
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    src.connect(f); f.connect(g); g.connect(ctx.destination);
+    src.start(t0); src.stop(t0 + dur + 0.03);
+  },
+  snd: function(name, a, b){
+    if(!cfg || !cfg.sound || typeof cfg.sound[name] !== 'function') return;
+    if(!state || !state.sound) return;
+    try { cfg.sound[name](a, b); } catch(e){}
+  }
+};
+
+/* ---------- state ---------- */
+function defaultState(){
+  const extra = cfg.hooks && cfg.hooks.initExtra ? cfg.hooks.initExtra() : {};
+  const initBoard = cfg.hooks && cfg.hooks.initBoard ? cfg.hooks.initBoard() : null;
+  const board = initBoard && initBoard.length === N ? initBoard : new Array(N).fill(null);
+  return {
+    v: 1,
+    board: board,
+    genCharges: cfg.gen.max,
+    genTimer: 0,
+    genNext: 0,
+    sound: true,
+    extra: extra
+  };
+}
+function load(){
+  try {
+    const raw = localStorage.getItem(KEY);
+    if(raw){
+      const s = JSON.parse(raw);
+      if(s && Array.isArray(s.board) && s.board.length === N && s.extra && s.genCharges != null){
+        if(s.genNext == null) s.genNext = 0;
+        if(s.genTimer == null) s.genTimer = 0;
+        if(s.sound == null) s.sound = true;
+        state = s;
+        return;
+      }
+    }
+  } catch(e){}
+  state = defaultState();
+}
+function save(){
+  if(saveT) clearTimeout(saveT);
+  saveT = setTimeout(function(){
+    saveT = null;
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){}
+  }, 50);
+}
+function saveNow(){
+  if(saveT){ clearTimeout(saveT); saveT = null; }
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){}
+}
+
+/* ---------- helpers ---------- */
+function toast(msg, ms){
+  if(!DOM.toast) return;
+  DOM.toast.textContent = msg;
+  DOM.toast.classList.add('show');
+  if(toastT) clearTimeout(toastT);
+  toastT = setTimeout(function(){ DOM.toast.classList.remove('show'); }, ms || 1700);
+}
+function shakeEl(el){
+  if(!el) return;
+  el.classList.remove('shake');
+  void el.offsetWidth;
+  el.classList.add('shake');
+  setTimeout(function(){ el.classList.remove('shake'); }, 340);
+}
+function cellCenter(idx){
+  if(!DOM.board) return {x: innerWidth / 2, y: innerHeight / 2};
+  const c = DOM.board.querySelector('.cell[data-idx="' + idx + '"]');
+  if(!c) return {x: innerWidth / 2, y: innerHeight / 2};
+  const r = c.getBoundingClientRect();
+  return {x: r.left + r.width / 2, y: r.top + r.height / 2};
+}
+function burst(x, y, kind, count){
+  if(!DOM.fx) return;
+  kind = kind || 'spark';
+  const cols = (cfg.fx && cfg.fx.colors && cfg.fx.colors[kind]) || ['#fff'];
+  count = count || 9;
+  for(let i = 0; i < count; i++){
+    const p = document.createElement('i');
+    p.className = 'pt pt-' + kind;
+    const a = Math.random() * Math.PI * 2, dist = 20 + Math.random() * 46;
+    p.style.setProperty('--x', (x - 4) + 'px');
+    p.style.setProperty('--y', (y - 4) + 'px');
+    p.style.setProperty('--dx', (Math.cos(a) * dist).toFixed(1) + 'px');
+    p.style.setProperty('--dy', (Math.sin(a) * dist - 16).toFixed(1) + 'px');
+    p.style.setProperty('--r', (Math.random() * 360 - 180).toFixed(0) + 'deg');
+    p.style.setProperty('--c', cols[i % cols.length]);
+    p.style.setProperty('--sz', (5 + Math.random() * 7).toFixed(1) + 'px');
+    p.style.setProperty('--d', (0.55 + Math.random() * 0.45).toFixed(2) + 's');
+    DOM.fx.appendChild(p);
+    setTimeout(function(){ p.remove(); }, 1150);
+  }
+}
+function floatText(x, y, text){
+  if(!DOM.fx) return;
+  const el = document.createElement('div');
+  el.className = 'float-txt';
+  el.textContent = text;
+  el.style.left = x + 'px';
+  el.style.top = y + 'px';
+  DOM.fx.appendChild(el);
+  setTimeout(function(){ el.remove(); }, 1000);
+}
+
+/* ---------- render ---------- */
+function cellInner(cell, idx){
+  if(!cell) return '';
+  if(cell.w){
+    return cfg.hooks && cfg.hooks.specialHTML ? cfg.hooks.specialHTML(cell, idx) : '';
+  }
+  const ch = cfg.chains[cell.c];
+  if(!ch || !ch.levels[cell.l - 1]) return '';
+  const lv = ch.levels[cell.l - 1];
+  return '<div class="item' + (sel === idx ? ' sel' : '') + '" data-idx="' + idx + '" data-chain="' + cell.c + '" data-lv="' + cell.l + '">'
+    + lv.svg + '<span class="lvbadge">Lv' + cell.l + '</span></div>';
+}
+function renderBoard(anim){
+  if(!DOM.board) return;
+  let html = '';
+  for(let i = 0; i < N; i++){
+    const cell = state.board[i];
+    let cls = 'cell';
+    if(cell && cell.w) cls += ' special';
+    html += '<div class="' + cls + '" data-idx="' + i + '">' + cellInner(cell, i) + '</div>';
+  }
+  DOM.board.innerHTML = html;
+  if(anim && anim.dst != null){
+    const el = DOM.board.querySelector('.cell[data-idx="' + anim.dst + '"] .item');
+    if(el) el.classList.add(anim.type || 'pop');
+  }
+  if(cfg.hooks && cfg.hooks.onRender) cfg.hooks.onRender();
+}
+function updateGenUI(){
+  if(!DOM.genBtn) return;
+  const cyc = cfg.gen.cycle;
+  const c = cyc[state.genNext % cyc.length];
+  const lv1 = cfg.chains[c].levels[0];
+  if(DOM.genNextName) DOM.genNextName.textContent = cfg.gen.nextLabel ? cfg.gen.nextLabel + lv1.name : ('다음: ' + lv1.name);
+  if(DOM.genNextIcon) DOM.genNextIcon.innerHTML = lv1.svg;
+  let frac = state.genCharges;
+  if(state.genCharges < cfg.gen.max) frac += Math.min(1, state.genTimer / cfg.gen.regen);
+  if(DOM.genCharge) DOM.genCharge.textContent = Math.floor(state.genCharges) + '/' + cfg.gen.max;
+  if(DOM.genChargeFill) DOM.genChargeFill.style.width = Math.max(0, Math.min(100, (frac / cfg.gen.max) * 100)) + '%';
+}
+function updateSoundBtn(){
+  if(!DOM.soundBtn) return;
+  DOM.soundBtn.textContent = state.sound ? '🔊' : '🔇';
+  DOM.soundBtn.classList.toggle('off', !state.sound);
+  DOM.soundBtn.setAttribute('aria-pressed', state.sound ? 'true' : 'false');
+}
+
+/* ---------- selection & merge ---------- */
+function setSel(i){
+  sel = i;
+  renderBoard();
+}
+function countItem(c, l){
+  let n = 0;
+  for(let i = 0; i < N; i++){
+    const it = state.board[i];
+    if(it && !it.w && it.c === c && it.l === l) n++;
+  }
+  return n;
+}
+function consumeItem(c, l, n){
+  if(n == null) n = 1;
+  let left = n;
+  for(let i = 0; i < N && left > 0; i++){
+    const it = state.board[i];
+    if(it && !it.w && it.c === c && it.l === l){ state.board[i] = null; left--; }
+  }
+  return n - left;
+}
+function moveItem(src, dst){
+  if(!state.board[src] || state.board[dst]) return false;
+  state.board[dst] = state.board[src];
+  state.board[src] = null;
+  sel = -1;
+  S.snd('move');
+  renderBoard({dst: dst, type: 'spawn'});
+  save();
+  return true;
+}
+function tryMerge(src, dst){
+  const a = state.board[src], b = state.board[dst];
+  if(!a || !b || a.w || b.w || a.c !== b.c || a.l !== b.l) return false;
+  if(a.l >= cfg.maxLv){
+    toast('최고 등급이에요!');
+    S.snd('error');
+    shakeEl(DOM.board.querySelector('.cell[data-idx="' + dst + '"]'));
+    return false;
+  }
+  const pc = cellCenter(dst);
+  state.board[src] = null;
+  state.board[dst] = {c: b.c, l: b.l + 1};
+  sel = -1;
+  renderBoard({dst: dst, type: 'pop'});
+  burst(pc.x, pc.y, (cfg.fx && cfg.fx.merge) || 'spark', 10);
+  const nm = cfg.chains[b.c].levels[b.l].name;
+  floatText(pc.x, pc.y - 22, nm + ' Lv' + (b.l + 1));
+  S.snd('merge', b.l + 1, b.c);
+  save();
+  if(cfg.hooks && cfg.hooks.onMerge) cfg.hooks.onMerge({c: b.c, l: b.l + 1}, dst, b.l);
+  return true;
+}
+function handleItemTap(idx){
+  const cell = state.board[idx];
+  if(!cell || cell.w) return;
+  if(sel === -1){
+    sel = idx;
+    S.snd('select');
+    renderBoard();
+    if(cfg.hooks && cfg.hooks.onSelect) cfg.hooks.onSelect(idx);
+    return;
+  }
+  if(sel === idx){
+    sel = -1;
+    S.snd('select');
+    renderBoard();
+    return;
+  }
+  const a = state.board[sel];
+  if(!a || a.w){ sel = idx; renderBoard(); return; }
+  if(a.c === cell.c && a.l === cell.l){
+    if(a.l >= cfg.maxLv){
+      toast('최고 등급이에요!');
+      S.snd('error');
+      shakeEl(DOM.board.querySelector('.cell[data-idx="' + idx + '"]'));
+      return;
+    }
+    tryMerge(sel, idx);
+    return;
+  }
+  sel = idx;
+  S.snd('select');
+  renderBoard();
+  if(cfg.hooks && cfg.hooks.onSelect) cfg.hooks.onSelect(idx);
+}
+function handleEmptyTap(idx){
+  if(sel === -1) return;
+  moveItem(sel, idx);
+}
+function handleSpecialTap(idx){
+  if(cfg.hooks && cfg.hooks.specialTap) cfg.hooks.specialTap(idx);
+}
+function targetAt(x, y){
+  const el = document.elementFromPoint(x, y);
+  if(!el) return null;
+  const slot = el.closest('[data-slot]');
+  if(slot) return {type: 'slot', idx: +slot.dataset.slot};
+  const c = el.closest('#board .cell');
+  if(c) return {type: 'cell', idx: +c.dataset.idx};
+  return null;
+}
+function clearOver(){
+  if(!DOM.board) return;
+  const els = DOM.board.querySelectorAll('.cell.over, .slot.over');
+  for(let i = 0; i < els.length; i++) els[i].classList.remove('over', 'ok', 'bad');
+  document.querySelectorAll('.slot.over').forEach(function(e){ e.classList.remove('over', 'ok', 'bad'); });
+}
+function markOver(t){
+  clearOver();
+  if(!t) return;
+  if(t.type === 'cell'){
+    const el = DOM.board && DOM.board.querySelector('.cell[data-idx="' + t.idx + '"]');
+    if(!el) return;
+    el.classList.add('over');
+    const src = drag ? state.board[drag.idx] : null;
+    const dst = state.board[t.idx];
+    const ok = !dst || (!dst.w && src && !src.w && dst.c === src.c && dst.l === src.l && dst.l < cfg.maxLv);
+    el.classList.add(ok ? 'ok' : 'bad');
+  } else if(t.type === 'slot'){
+    const el = document.querySelector('[data-slot="' + t.idx + '"]');
+    if(el){ el.classList.add('over', 'ok'); }
+  }
+}
+function handleDrop(src, target){
+  if(!target){ renderBoard(); return; }
+  if(target.type === 'slot'){
+    if(cfg.hooks && cfg.hooks.onDropSlot) cfg.hooks.onDropSlot(target.idx, src);
+    return;
+  }
+  const dst = target.idx;
+  if(dst === src){ handleItemTap(src); return; }
+  const dcell = state.board[dst];
+  if(!dcell){ moveItem(src, dst); return; }
+  if(dcell.w){
+    if(cfg.hooks && cfg.hooks.onDropSpecial) cfg.hooks.onDropSpecial(dst, src);
+    return;
+  }
+  const scell = state.board[src];
+  if(scell && dcell.c === scell.c && dcell.l === scell.l){
+    tryMerge(src, dst);
+  } else {
+    shakeEl(DOM.board.querySelector('.cell[data-idx="' + dst + '"]'));
+    S.snd('error');
+    renderBoard();
+  }
+}
+
+/* ---------- generator ---------- */
+function doSpawn(){
+  if(locked || modalOpen) return;
+  if(cfg.hooks && cfg.hooks.canSpawn){
+    const msg = cfg.hooks.canSpawn();
+    if(msg){
+      toast(msg);
+      shakeEl(DOM.genBtn);
+      S.snd('error');
+      return;
+    }
+  }
+  if(state.genCharges < 1){
+    toast('조금만 기다리면 충전돼요!');
+    shakeEl(DOM.genBtn);
+    S.snd('error');
+    return;
+  }
+  const idx = state.board.findIndex(function(x){ return x === null; });
+  if(idx < 0){
+    toast('보드가 가득 찼어요! 합성해서 자리를 비워요');
+    shakeEl(DOM.genBtn);
+    S.snd('error');
+    return;
+  }
+  const cyc = cfg.gen.cycle;
+  const c = cyc[state.genNext % cyc.length];
+  state.board[idx] = {c: c, l: 1};
+  state.genCharges -= 1;
+  state.genNext = (state.genNext + 1) % cyc.length;
+  updateGenUI();
+  renderBoard({dst: idx, type: 'spawn'});
+  const pc = cellCenter(idx);
+  burst(pc.x, pc.y, (cfg.fx && cfg.fx.spawn) || (cfg.fx && cfg.fx.merge) || 'spark', 5);
+  S.snd('spawn');
+  save();
+  if(cfg.hooks && cfg.hooks.onSpawn) cfg.hooks.onSpawn({c: c, l: 1}, idx);
+}
+
+/* ---------- modal ---------- */
+function openModal(html, opt){
+  opt = opt || {};
+  DOM.modal.hidden = false;
+  DOM.modalCard.innerHTML = html;
+  DOM.modal.dataset.noclose = opt.noClose ? '1' : '';
+  modalOpen = true;
+}
+function closeModal(force){
+  if(!DOM.modal || DOM.modal.hidden) return;
+  if(DOM.modal.dataset.noclose === '1' && !force) return;
+  DOM.modal.hidden = true;
+  DOM.modalCard.innerHTML = '';
+  DOM.modal.dataset.noclose = '';
+  modalOpen = false;
+  if(cfg.hooks && cfg.hooks.onModalClose) cfg.hooks.onModalClose();
+}
+
+/* ---------- reset ---------- */
+function hardReset(){
+  const snd = state.sound;
+  state = defaultState();
+  state.sound = snd;
+  sel = -1; drag = null; locked = false;
+  try { localStorage.removeItem(KEY); } catch(e){}
+  updateSoundBtn();
+  updateGenUI();
+  renderBoard();
+  if(cfg.hooks && cfg.hooks.onReset) cfg.hooks.onReset();
+  saveNow();
+  toast('새로 시작했어요!');
+}
+
+/* ---------- loop ---------- */
+function tick(now){
+  if(!lastTick) lastTick = now;
+  const dt = Math.min(0.25, Math.max(0, (now - lastTick) / 1000));
+  lastTick = now;
+  if(state.genCharges < cfg.gen.max){
+    state.genTimer += dt;
+    let inc = false;
+    while(state.genTimer >= cfg.gen.regen && state.genCharges < cfg.gen.max){
+      state.genTimer -= cfg.gen.regen;
+      state.genCharges += 1;
+      inc = true;
+    }
+    updateGenUI();
+    if(inc) save();
+  } else if(state.genTimer > 0){
+    state.genTimer = 0;
+  }
+  if(cfg.hooks && cfg.hooks.tick) cfg.hooks.tick(dt, now);
+  requestAnimationFrame(tick);
+}
+
+/* ---------- pointer input on board ---------- */
+function onDown(e){
+  if(locked || modalOpen) return;
+  if(e.pointerType === 'mouse' && e.button !== 0) return;
+  const cellEl = e.target.closest('#board .cell');
+  if(!cellEl) return;
+  const idx = +cellEl.dataset.idx;
+  const cell = state.board[idx];
+  drag = {idx: idx, sx: e.clientX, sy: e.clientY, moved: false, ptrId: e.pointerId, empty: !cell, special: !!(cell && cell.w), ghost: null};
+  if(cell && !cell.w){
+    S.snd('pick');
+    e.preventDefault();
+  }
+}
+function onMove(e){
+  if(!drag || e.pointerId !== drag.ptrId) return;
+  const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+  if(!drag.moved && Math.hypot(dx, dy) > 7 && !drag.empty && !drag.special){
+    const cell = state.board[drag.idx];
+    if(!cell) { drag = null; return; }
+    drag.moved = true;
+    if(sel !== -1){ sel = -1; renderBoard(); }
+    drag.srcEl = DOM.board.querySelector('.cell[data-idx="' + drag.idx + '"] .item');
+    if(drag.srcEl) drag.srcEl.classList.add('dragsrc');
+    const g = document.createElement('div');
+    g.id = 'dragGhost';
+    g.innerHTML = cfg.chains[cell.c].levels[cell.l - 1].svg;
+    document.body.appendChild(g);
+    drag.ghost = g;
+  }
+  if(drag.moved && drag.ghost){
+    drag.ghost.style.transform = 'translate(' + (e.clientX - 31) + 'px,' + (e.clientY - 36) + 'px) rotate(-4deg)';
+    markOver(targetAt(e.clientX, e.clientY));
+    e.preventDefault();
+  }
+}
+function onUp(e){
+  if(!drag || e.pointerId !== drag.ptrId) return;
+  const d = drag;
+  drag = null;
+  clearOver();
+  if(d.ghost) d.ghost.remove();
+  if(d.moved){
+    handleDrop(d.idx, targetAt(e.clientX, e.clientY));
+    return;
+  }
+  if(d.special){ handleSpecialTap(d.idx); return; }
+  if(d.empty){ handleEmptyTap(d.idx); return; }
+  handleItemTap(d.idx);
+}
+function onCancel(e){
+  if(!drag) return;
+  if(drag.ghost) drag.ghost.remove();
+  drag = null;
+  clearOver();
+  renderBoard();
+}
+
+/* ---------- boot ---------- */
+M.boot = function(){
+  if(booted) return;
+  booted = true;
+  cfg = window.GAME;
+  COLS = cfg.cols || 5; ROWS = cfg.rows || 5; N = COLS * ROWS;
+  KEY = 'mergeproto_' + cfg.key + '_v1';
+  DOM.board = $('#board');
+  DOM.genBtn = $('#genBtn');
+  DOM.genNextIcon = $('#genNextIcon');
+  DOM.genNextName = $('#genNextName');
+  DOM.genCharge = $('#genCharge');
+  DOM.genChargeFill = $('#genChargeFill');
+  DOM.soundBtn = $('#soundBtn');
+  DOM.resetBtn = $('#resetBtn');
+  DOM.toast = $('#toast');
+  DOM.fx = $('#fxLayer');
+  DOM.modal = $('#modal');
+  DOM.modalCard = $('#modalCard');
+
+  load();
+  updateSoundBtn();
+  updateGenUI();
+  renderBoard();
+
+  DOM.genBtn.addEventListener('click', doSpawn);
+  DOM.soundBtn.addEventListener('click', function(){
+    state.sound = !state.sound;
+    updateSoundBtn();
+    save();
+    S.snd('click');
+  });
+  DOM.resetBtn.addEventListener('click', function(){
+    if(locked) return;
+    openModal(
+      '<h3 class="m-title">처음부터 다시 시작할까요?</h3>'
+      + '<p class="m-desc">지금 보드와 기록이 모두 사라져요.</p>'
+      + '<button class="modal-btn danger" id="confirmReset">네, 리셋할게요</button>'
+      + '<button class="modal-btn ghost" id="cancelReset">취소</button>',
+      {noClose: true}
+    );
+    $('#confirmReset').onclick = function(){ hardReset(); closeModal(true); };
+    $('#cancelReset').onclick = function(){ closeModal(true); };
+  });
+  DOM.modal.addEventListener('pointerdown', function(e){
+    if(e.target === DOM.modal && DOM.modal.dataset.noclose !== '1') closeModal();
+  });
+  DOM.board.addEventListener('pointerdown', onDown);
+  window.addEventListener('pointermove', onMove, {passive: false});
+  window.addEventListener('pointerup', onUp);
+  window.addEventListener('pointercancel', onCancel);
+  document.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+
+  if(cfg.hooks && cfg.hooks.init) cfg.hooks.init();
+  updateGenUI();
+  renderBoard();
+  requestAnimationFrame(tick);
+  document.body.classList.add('ready');
+};
+
+/* ---------- public api ---------- */
+Object.assign(M, {
+  state: function(){ return state; },
+  save: save,
+  saveNow: saveNow,
+  toast: toast,
+  sfx: S,
+  snd: S.snd,
+  icon: function(c, l){ return cfg.chains[c].levels[l - 1].svg; },
+  name: function(c, l){ return cfg.chains[c].levels[l - 1].name; },
+  chainName: function(c){ return cfg.chains[c].nm; },
+  render: function(anim){ renderBoard(anim); updateGenUI(); },
+  renderBoard: renderBoard,
+  updateGenUI: updateGenUI,
+  openModal: openModal,
+  closeModal: closeModal,
+  isModalOpen: function(){ return modalOpen; },
+  cellCenter: cellCenter,
+  burst: burst,
+  floatText: floatText,
+  shakeEl: shakeEl,
+  setSel: setSel,
+  getSel: function(){ return sel; },
+  count: countItem,
+  consume: consumeItem,
+  removeAt: function(i){ state.board[i] = null; save(); renderBoard(); },
+  setCell: function(i, cell){ state.board[i] = cell; save(); renderBoard(); },
+  moveItem: moveItem,
+  setLock: function(v){ locked = !!v; },
+  isLocked: function(){ return locked; },
+  updateSoundBtn: updateSoundBtn,
+  hardReset: hardReset,
+  rectOf: function(el){
+    if(!el) return {x: innerWidth / 2, y: innerHeight / 2};
+    const r = el.getBoundingClientRect();
+    return {x: r.left + r.width / 2, y: r.top + r.height / 2};
+  }
+});
+})();
+
+</script>
+<script>
+const M = window.MergeEngine;
+const $id = function(id){ return document.getElementById(id); };
+const pwrVal = $id('pwrVal'), o2Val = $id('o2Val'), pwrFill = $id('pwrFill'), o2Fill = $id('o2Fill'),
+      pwrBlock = $id('pwrBlock'), o2Block = $id('o2Block'), lampPwr = $id('lampPwr'), lampO2 = $id('lampO2'),
+      hudStatus = $id('hudStatus'), survTime = $id('survTime'), resEvents = $id('resEvents'),
+      exploreBtn = $id('exploreBtn'), exploreLabel = $id('exploreLabel');
+
+/* ---------- chains ---------- */
+const CHAINS = [
+  {nm:'부품', levels:[
+    {name:'볼트', svg:'<svg viewBox="0 0 64 64"><path d="M32 8 L44 18 L40 22 L40 44 L44 48 L32 56 L20 48 L24 44 L24 22 L20 18 Z" fill="#9fd6dc" stroke="#4c9aa6" stroke-width="2.4" stroke-linejoin="round"/><circle cx="32" cy="32" r="6" fill="#0e3f48" stroke="#4c9aa6" stroke-width="2.2"/><path d="M26 20 h12 M26 46 h12" stroke="#4c9aa6" stroke-width="2" opacity=".7"/></svg>'},
+    {name:'회로판', svg:'<svg viewBox="0 0 64 64"><rect x="12" y="14" width="40" height="36" rx="4" fill="#0f5a4a" stroke="#59e0b8" stroke-width="2.4"/><rect x="24" y="24" width="16" height="16" rx="2.5" fill="#0b3a33" stroke="#8ffcd9" stroke-width="2"/><path d="M28 24 v-6 M36 24 v-6 M28 40 v6 M36 40 v6 M24 28 h-6 M24 36 h-6 M40 28 h6 M40 36 h6" stroke="#59e0b8" stroke-width="2.2" stroke-linecap="round"/><circle cx="18" cy="20" r="1.8" fill="#8ffcd9"/><circle cx="46" cy="44" r="1.8" fill="#8ffcd9"/></svg>'},
+    {name:'배터리', svg:'<svg viewBox="0 0 64 64"><rect x="26" y="6" width="12" height="7" rx="2" fill="#9fd6dc" stroke="#4c9aa6" stroke-width="2"/><rect x="16" y="12" width="32" height="44" rx="6" fill="#0e3a44" stroke="#35e0d4" stroke-width="2.6"/><rect x="20" y="22" width="24" height="8" rx="2" fill="#35e0d4"/><rect x="20" y="33" width="24" height="8" rx="2" fill="#35e0d4"/><rect x="20" y="44" width="24" height="8" rx="2" fill="#1e7f85"/><path d="M33 17 l-6 10 h5 l-2 8 l8 -11 h-5 z" fill="#eafffb"/></svg>'},
+    {name:'동력코어', svg:'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="#35e0d4" opacity=".25"/><circle cx="32" cy="32" r="19" fill="#0e3a44" stroke="#35e0d4" stroke-width="2.6"/><circle cx="32" cy="32" r="11" fill="#7ef7e6"/><circle cx="32" cy="32" r="6" fill="#eafffb"/><path d="M32 4 v7 M32 53 v7 M4 32 h7 M53 32 h7 M12 12 l5 5 M47 47 l5 5 M52 12 l-5 5 M17 47 l-5 5" stroke="#35e0d4" stroke-width="2.4" stroke-linecap="round"/></svg>'}
+  ]},
+  {nm:'산소', levels:[
+    {name:'산소캡슐', svg:'<svg viewBox="0 0 64 64"><rect x="22" y="12" width="20" height="44" rx="10" fill="#bfe9f5" stroke="#3f9fc0" stroke-width="2.4"/><path d="M22 30 h20" stroke="#3f9fc0" stroke-width="2.2"/><rect x="26" y="5" width="12" height="8" rx="2.5" fill="#7fd6ee" stroke="#3f9fc0" stroke-width="2"/><circle cx="32" cy="41" r="7" fill="#ffffff" opacity=".9"/><path d="M29 37 a4 4 0 1 1 0 8 a5 5 0 1 0 0 -8z" fill="#2b7a99"/></svg>'},
+    {name:'산소탱크', svg:'<svg viewBox="0 0 64 64"><rect x="16" y="14" width="32" height="42" rx="9" fill="#b8e6f2" stroke="#3f9fc0" stroke-width="2.4"/><rect x="26" y="6" width="12" height="9" rx="2.5" fill="#7fd6ee" stroke="#3f9fc0" stroke-width="2"/><rect x="21" y="22" width="22" height="10" rx="3" fill="#2b7a99"/><path d="M27 27 h10 M32 23 v8" stroke="#eafffb" stroke-width="2" stroke-linecap="round"/><rect x="22" y="38" width="20" height="5" rx="2.5" fill="#7fd6ee"/><rect x="22" y="45" width="13" height="5" rx="2.5" fill="#7fd6ee"/></svg>'},
+    {name:'산소발생기', svg:'<svg viewBox="0 0 64 64"><rect x="8" y="16" width="48" height="36" rx="6" fill="#0e3a44" stroke="#35e0d4" stroke-width="2.6"/><circle cx="26" cy="34" r="10" fill="#123f4a" stroke="#7ef7e6" stroke-width="2.2"/><path d="M26 26 v16 M18 34 h16 M20.5 28.5 l11 11 M31.5 28.5 l-11 11" stroke="#7ef7e6" stroke-width="2" stroke-linecap="round"/><rect x="40" y="24" width="10" height="21" rx="2.5" fill="#1e7f85"/><circle cx="45" cy="29" r="2.2" fill="#6effa8"/><circle cx="45" cy="35" r="2.2" fill="#ffd166"/><circle cx="45" cy="41" r="2.2" fill="#35e0d4"/><path d="M20 52 v7 M44 52 v7" stroke="#35e0d4" stroke-width="2.6" stroke-linecap="round"/></svg>'},
+    {name:'산소정원', svg:'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="#6effa8" opacity=".18"/><path d="M8 40 a24 24 0 0 1 48 0z" fill="#c9f3ff" opacity=".7" stroke="#35e0d4" stroke-width="2.6"/><path d="M22 40 q-2 -10 4 -14 q6 4 4 14" fill="#6effa8" stroke="#2f9f5e" stroke-width="2"/><path d="M36 40 q-2 -8 4 -11 q6 3 4 11" fill="#9dff6a" stroke="#2f9f5e" stroke-width="2"/><circle cx="32" cy="20" r="3.4" fill="#ffd166"/><path d="M32 26 v14" stroke="#2f9f5e" stroke-width="2.4"/><rect x="6" y="40" width="52" height="10" rx="4" fill="#0e3a44" stroke="#35e0d4" stroke-width="2.4"/><circle cx="14" cy="45" r="2.2" fill="#6effa8"/><circle cx="50" cy="45" r="2.2" fill="#ffd166"/></svg>'}
+  ]},
+  {nm:'식량', levels:[
+    {name:'영양바', svg:'<svg viewBox="0 0 64 64"><rect x="10" y="20" width="44" height="24" rx="6" fill="#cfe3ec" stroke="#6e98ad" stroke-width="2.4"/><rect x="10" y="28" width="44" height="8" fill="#6effa8" opacity=".9"/><path d="M18 32 h28" stroke="#0b3a33" stroke-width="2.2" stroke-linecap="round" opacity=".35"/><circle cx="47" cy="37" r="2.2" fill="#3f8f5e"/><path d="M16 20 v5 M24 20 v5 M40 20 v5 M48 20 v5" stroke="#6e98ad" stroke-width="1.6" opacity=".6"/></svg>'},
+    {name:'통조림', svg:'<svg viewBox="0 0 64 64"><rect x="18" y="14" width="28" height="40" rx="5" fill="#c9d8e2" stroke="#5f7f92" stroke-width="2.4"/><ellipse cx="32" cy="14" rx="14" ry="5" fill="#e6f1f6" stroke="#5f7f92" stroke-width="2.2"/><rect x="18" y="25" width="28" height="16" fill="#ff9d6b" stroke="#c96a3a" stroke-width="1.8"/><circle cx="32" cy="33" r="4.4" fill="#ffe08a"/><path d="M22 48 h20" stroke="#5f7f92" stroke-width="2" opacity=".6"/></svg>'},
+    {name:'수경채소', svg:'<svg viewBox="0 0 64 64"><g fill="#8ff08a" stroke="#3f9f4e" stroke-width="2"><ellipse cx="22" cy="33" rx="9" ry="11"/><ellipse cx="42" cy="33" rx="9" ry="11"/></g><ellipse cx="32" cy="26" rx="11" ry="13" fill="#a8ff9a" stroke="#3f9f4e" stroke-width="2.2"/><path d="M32 20 v18 M26 28 q6 4 12 0" fill="none" stroke="#3f9f4e" stroke-width="2" stroke-linecap="round"/><rect x="8" y="41" width="48" height="12" rx="4" fill="#0e3a44" stroke="#35e0d4" stroke-width="2.4"/><rect x="16" y="46" width="32" height="4" rx="2" fill="#35e0d4" opacity=".6"/></svg>'},
+    {name:'우주만찬', svg:'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="#ffd166" opacity=".18"/><rect x="8" y="26" width="48" height="27" rx="7" fill="#12404a" stroke="#ffd166" stroke-width="2.6"/><rect x="13" y="31" width="16" height="8" rx="3" fill="#ff9d6b"/><rect x="33" y="31" width="18" height="8" rx="3" fill="#8ff08a"/><rect x="13" y="42" width="16" height="7" rx="3" fill="#ffe08a"/><rect x="33" y="42" width="18" height="7" rx="3" fill="#bfe9f5"/><path d="M18 26 q2 -6 0 -10 M32 24 q2 -6 0 -10 M46 26 q2 -6 0 -10" stroke="#eafffb" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".85"/><path d="M50 11 l1.6 -3.2 l1.6 3.2 l3.2 1.6 l-3.2 1.6 l-1.6 3.2 l-1.6 -3.2 l-3.2 -1.6z" fill="#ffd166"/></svg>'}
+  ]}
+];
+
+/* ---------- state ---------- */
+function getEx(){
+  const ex = M.state().extra;
+  if(ex.power == null) ex.power = 70;
+  if(ex.o2 == null) ex.o2 = 75;
+  if(ex.elapsed == null) ex.elapsed = 0;
+  if(ex.exploreCd == null) ex.exploreCd = 0;
+  if(ex.events == null) ex.events = 0;
+  if(ex.autoIn == null) ex.autoIn = 45;
+  if(ex.beepT == null) ex.beepT = 0;
+  if(ex.saveT == null) ex.saveT = 0;
+  if(ex.hudT == null) ex.hudT = 0;
+  return ex;
+}
+function clamp(v){ return Math.max(0, Math.min(100, v)); }
+
+function updateHUD(){
+  const ex = getEx();
+  const p = Math.round(ex.power), o = Math.round(ex.o2);
+  pwrVal.textContent = p;
+  o2Val.textContent = o;
+  pwrFill.style.width = p + '%';
+  o2Fill.style.width = o + '%';
+  const pLow = p < 30, oLow = o < 30;
+  pwrBlock.classList.toggle('low', pLow);
+  o2Block.classList.toggle('low', oLow);
+  lampPwr.classList.toggle('on', pLow);
+  lampO2.classList.toggle('on', oLow);
+  document.body.classList.toggle('alarm', pLow || oLow);
+  let msg = '시스템 안정';
+  if(pLow && oLow) msg = '비상! 전력·산소 위험';
+  else if(pLow) msg = '경보: 전력 부족';
+  else if(oLow) msg = '경보: 산소 부족';
+  hudStatus.textContent = msg;
+  const t = Math.floor(ex.elapsed);
+  survTime.textContent = String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
+  resEvents.textContent = ex.events;
+  if(ex.exploreCd > 0){
+    exploreBtn.classList.add('cool');
+    exploreLabel.textContent = '스캔 ' + Math.ceil(ex.exploreCd) + 's';
+  } else {
+    exploreBtn.classList.remove('cool');
+    exploreLabel.textContent = '외부 탐사';
+  }
+}
+
+/* ---------- exploration events ---------- */
+function add(type, d){
+  const ex = getEx();
+  if(type === 'power') ex.power = clamp(ex.power + d);
+  else ex.o2 = clamp(ex.o2 + d);
+}
+const EVENTS = [
+  {badge:'SOS', title:'선외 신호 감지', desc:'정거장 밖에서 약한 구조 신호가 잡혔습니다.<br>어느 쪽을 살펴볼까요?', choices:[
+    {ico:'O₂', label:'산소 탱크가 반짝인다 — 회수한다', result:'산소 탱크 회수 성공!  O₂ +20 · 전력 -5', fx:function(){ add('o2', 20); add('power', -5); }},
+    {ico:'⚡', label:'부품 창고를 수색한다', result:'동력 부품 확보!  전력 +20 · O₂ -8', fx:function(){ add('power', 20); add('o2', -8); }},
+    {ico:'복귀', label:'위험해 보인다 — 기지로 복귀', result:'무사히 기지로 돌아왔습니다.  O₂ +2', fx:function(){ add('o2', 2); }}
+  ]},
+  {badge:'⚠', title:'부유물 충돌 경보', desc:'작은 운석 파편이 빠르게 접근 중입니다!<br>어떻게 대응할까요?', choices:[
+    {ico:'실드', label:'실드를 가동해 막는다', result:'실드 가동 성공!  전력 -12 · O₂ +6', fx:function(){ add('power', -12); add('o2', 6); }},
+    {ico:'회피', label:'회피 기동으로 피한다', result:'간신히 피했습니다!  전력 -6 · O₂ -6', fx:function(){ add('power', -6); add('o2', -6); }},
+    {ico:'드론', label:'드론으로 파편을 수집한다', result:'파편에서 부품을 건졌습니다!  전력 +10 · O₂ -4', fx:function(){ add('power', 10); add('o2', -4); }}
+  ]},
+  {badge:'⇄', title:'보급선 도킹 요청', desc:'궤도 보급선이 도킹을 요청합니다.<br>무엇을 받을까요?', choices:[
+    {ico:'식량', label:'식량과 산소를 받는다', result:'보급 완료!  전력 +8 · O₂ +8', fx:function(){ add('power', 8); add('o2', 8); }},
+    {ico:'배터', label:'배터리를 받는다', result:'배터리 충전 완료!  전력 +22 · O₂ -4', fx:function(){ add('power', 22); add('o2', -4); }},
+    {ico:'귀환', label:'옅게 인사만 하고 보낸다', result:'보급선을 조용히 보냈습니다.  O₂ +2', fx:function(){ add('o2', 2); }}
+  ]}
+];
+function openExplore(){
+  if(M.isLocked() || M.isModalOpen()) return;
+  const ex = getEx();
+  if(ex.exploreCd > 0){
+    M.toast('스캔 재충전 중… (' + Math.ceil(ex.exploreCd) + '초)');
+    M.snd('error');
+    return;
+  }
+  const ev = EVENTS[ex.events % EVENTS.length];
+  let html = '<div class="ev-head"><div class="ev-badge">' + ev.badge + '</div>'
+    + '<div class="ev-title">' + ev.title + '</div>'
+    + '<div class="ev-desc">' + ev.desc + '</div></div>';
+  ev.choices.forEach(function(ch, i){
+    html += '<button class="choice-btn" data-choice="' + i + '"><span class="c-badge">' + ch.ico + '</span><span>' + ch.label + '</span></button>';
+  });
+  M.openModal(html, {noClose: true});
+  M.snd('open');
+  document.querySelectorAll('#modalCard .choice-btn').forEach(function(btn){
+    btn.onclick = function(){ chooseEvent(ev, +btn.dataset.choice); };
+  });
+}
+function chooseEvent(ev, i){
+  const ch = ev.choices[i];
+  const ex = getEx();
+  ch.fx();
+  ex.events += 1;
+  ex.exploreCd = 8;
+  M.save();
+  updateHUD();
+  M.openModal(
+    '<div class="ev-result">'
+    + '<div class="ev-badge">' + ch.ico + '</div>'
+    + '<div class="ev-title">탐사 결과</div>'
+    + '<div class="ev-desc">' + ch.result + '</div>'
+    + '</div>'
+    + '<button class="modal-btn" id="evClose">기지로 복귀</button>',
+    {noClose: true}
+  );
+  M.snd('result');
+  $id('evClose').onclick = function(){
+    M.closeModal(true);
+    updateHUD();
+  };
+}
+
+/* ---------- hooks ---------- */
+function tick(dt){
+  const ex = getEx();
+  ex.elapsed += dt;
+  ex.power = clamp(ex.power + dt * 0.9);
+  ex.o2 = Math.max(0, ex.o2 - dt * 0.55);
+  if(ex.exploreCd > 0) ex.exploreCd = Math.max(0, ex.exploreCd - dt);
+  if(!M.isModalOpen()) ex.autoIn -= dt;
+  const low = ex.power < 30 || ex.o2 < 30;
+  ex.beepT -= dt;
+  if(low && ex.beepT <= 0){
+    ex.beepT = 2.2;
+    M.snd('alarm');
+  }
+  if(!low) ex.beepT = 0;
+  if(ex.autoIn <= 0){
+    ex.autoIn = 45;
+    if(!M.isModalOpen() && !M.isLocked() && ex.exploreCd <= 0) openExplore();
+  }
+  ex.hudT += dt;
+  if(ex.hudT >= 0.1){
+    ex.hudT = 0;
+    updateHUD();
+  }
+  ex.saveT += dt;
+  if(ex.saveT >= 5){
+    ex.saveT = 0;
+    M.save();
+  }
+}
+function onMerge(item, idx, prevLv){
+  const ex = getEx();
+  ex.power = clamp(ex.power - 2);
+  let msg = '';
+  if(item.l === 3 || item.l === 4){
+    const k = item.l === 3 ? 1 : 1.55;
+    if(item.c === 0){
+      const d = Math.round(22 * k);
+      ex.power = clamp(ex.power + d);
+      msg = '동력 보급 +' + d + ' 전력';
+    } else if(item.c === 1){
+      const d = Math.round(24 * k);
+      ex.o2 = clamp(ex.o2 + d);
+      msg = '산소 보급 +' + d + ' O₂';
+    } else {
+      const d = Math.round(11 * k);
+      ex.power = clamp(ex.power + d);
+      ex.o2 = clamp(ex.o2 + d);
+      msg = '식량 보급 전력+' + d + ' O₂+' + d;
+    }
+  }
+  if(msg){
+    M.toast(msg);
+    const pc = M.cellCenter(idx);
+    M.floatText(pc.x, pc.y - 44, msg);
+    M.snd('bonus');
+  }
+  updateHUD();
+}
+
+/* ---------- sounds ---------- */
+const S = M.sfx;
+const SOUND = {
+  click: function(){ S.tone(880, .04, {type:'square', vol:.04}); },
+  select: function(){ S.tone(1046, .05, {type:'square', vol:.045}); },
+  pick: function(){ S.tone(660, .03, {type:'square', vol:.03}); },
+  move: function(){ S.tone(784, .05, {type:'square', vol:.04}); },
+  spawn: function(){ S.tone(420, .1, {type:'sawtooth', vol:.045, to:880}); S.tone(1200, .05, {type:'square', vol:.03, delay:.06}); },
+  merge: function(lv){
+    const base = [660, 784, 880, 1046][Math.min(3, Math.max(0, lv - 2))];
+    S.tone(base, .08, {type:'square', vol:.05});
+    S.tone(base * 1.25, .12, {type:'square', vol:.045, delay:.07});
+    S.tone(1568, .06, {type:'sine', vol:.035, delay:.13});
+  },
+  error: function(){ S.tone(150, .14, {type:'sawtooth', vol:.06, to:110}); },
+  open: function(){ S.tone(520, .08, {type:'square', vol:.045, to:780}); S.tone(1040, .1, {type:'square', vol:.04, delay:.08}); },
+  result: function(){ S.tone(880, .09, {type:'square', vol:.045}); S.tone(1174, .14, {type:'square', vol:.04, delay:.08}); },
+  bonus: function(){ [880, 1174, 1568].forEach(function(f, i){ S.tone(f, .1, {type:'sawtooth', vol:.04, delay:i * .07}); }); },
+  alarm: function(){ S.tone(880, .11, {type:'square', vol:.045}); S.tone(660, .11, {type:'square', vol:.045, delay:.14}); },
+  special: function(){ S.tone(880, .09, {type:'square', vol:.045}); S.tone(1174, .14, {type:'square', vol:.04, delay:.08}); }
+};
+
+/* ---------- config ---------- */
+window.GAME = {
+  key: '010', cols: 5, rows: 5, maxLv: 4,
+  chains: CHAINS,
+  gen: {max: 12, regen: 1.6, cycle: [0, 1, 2], nextLabel: '다음: '},
+  fx: {
+    merge: 'spark', spawn: 'spark',
+    colors: {
+      spark: ['#7ef7e6', '#8ffcf0', '#ffffff', '#ffd166', '#35e0d4']
+    }
+  },
+  sound: SOUND,
+  hooks: {
+    initExtra: function(){ return {power: 70, o2: 75, elapsed: 0, exploreCd: 0, events: 0, autoIn: 45, beepT: 0, saveT: 0, hudT: 0}; },
+    init: function(){
+      exploreBtn.addEventListener('click', openExplore);
+      updateHUD();
+    },
+    onRender: function(){ updateHUD(); },
+    onReset: function(){ updateHUD(); },
+    canSpawn: function(){
+      if(getEx().power < 2) return '전력이 부족해요! 부품을 합성해 충전하세요';
+      return null;
+    },
+    onSpawn: function(item, idx){
+      const ex = getEx();
+      ex.power = clamp(ex.power - 2);
+      updateHUD();
+      const pc = M.cellCenter(idx);
+      M.floatText(pc.x, pc.y - 20, '전력 -2');
+    },
+    onMerge: onMerge,
+    tick: tick
+  }
+};
+
+</script>
+<script>window.MergeEngine.boot();</script>
+</body>
+</html>

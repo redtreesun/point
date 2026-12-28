@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>빈티지 카메라 가게 — 머지 프로토타입</title>
+<style>
+:root{
+  --bg1:#2b1b10; --bg2:#1a100a; --paper:#f6ead3; --paper2:#ecd9b8; --ink:#3c2816; --ink2:#70522f;
+  --line:#9a6c3a; --brass:#c59a52; --brass2:#e7c47c; --wine:#7e2f2b; --cream:#fdf6e7; --dark:#22150c;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#120b06;font-family:Georgia,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',serif;color:var(--cream);user-select:none;-webkit-user-select:none}
+body{display:flex;justify-content:center;background:radial-gradient(120% 70% at 50% 0%,#4a2d17 0%,#2a180d 50%,#120b06 100%)}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 140px 40px rgba(0,0,0,.55);z-index:5}
+#app{position:relative;width:390px;max-width:100vw;height:100dvh;max-height:800px;display:flex;flex-direction:column;padding:7px 10px 8px;gap:6px;overflow:hidden;z-index:6}
+/* header */
+header{display:flex;align-items:center;justify-content:space-between;height:42px;flex:0 0 42px;gap:4px}
+.brand{display:flex;align-items:center;gap:5px;min-width:0}
+.brand .logo{width:28px;height:28px;flex:0 0 28px;border-radius:8px;background:linear-gradient(160deg,#e7c47c,#9a6c3a);display:grid;place-items:center;box-shadow:0 2px 0 #5c3c1c, inset 0 1px 0 rgba(255,255,255,.5)}
+.brand .logo svg{width:21px;height:21px}
+.brand h1{margin:0;font-size:13px;font-weight:900;letter-spacing:-.4px;white-space:nowrap;color:#f8ecd6;text-shadow:0 1px 0 #000}
+.stats{display:flex;align-items:center;gap:4px}
+.pill{display:flex;align-items:center;gap:3px;height:28px;padding:0 7px;border-radius:14px;background:rgba(246,234,211,.1);border:1px solid rgba(231,196,124,.35);font-size:12px;font-weight:800;color:var(--cream)}
+.pill.gold{background:linear-gradient(#f0d089,#c08c3d);color:#3d270c;border-color:#7a521f;box-shadow:0 2px 0 #6b4518}
+.pill.gold svg{width:14px;height:14px}
+.pill.lv{position:relative;padding-bottom:3px;min-width:48px;justify-content:center}
+.pill.lv .lvbar{position:absolute;left:7px;right:7px;bottom:4px;height:3px;border-radius:2px;background:rgba(255,255,255,.15);overflow:hidden}
+.pill.lv .lvbar b{display:block;height:100%;width:0%;background:linear-gradient(90deg,#e7c47c,#c59a52);border-radius:2px;transition:width .3s}
+.iconbtn{width:28px;height:28px;border-radius:50%;border:1px solid rgba(231,196,124,.35);background:rgba(246,234,211,.08);color:var(--cream);font-size:14px;display:grid;place-items:center;cursor:pointer;padding:0;line-height:1}
+.iconbtn:active{transform:scale(.92)}
+.iconbtn.off{opacity:.45}
+/* workbench */
+.bench{position:relative;flex:0 0 130px;height:130px;border-radius:16px;border:2px solid #9a6c3a;background:linear-gradient(160deg,#5c3a21 0%,#3d2515 60%,#2c1a0e 100%);box-shadow:inset 0 0 0 1px rgba(255,225,170,.15), inset 0 2px 14px rgba(0,0,0,.55), 0 4px 14px rgba(0,0,0,.4);display:flex;align-items:center;gap:6px;padding:6px 8px;overflow:hidden}
+.bench::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,220,160,.035) 0 2px,transparent 2px 9px);pointer-events:none}
+.lensbox{position:relative;flex:0 0 86px;width:86px;height:86px;cursor:pointer;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
+.lensbox svg{width:100%;height:100%;display:block}
+.lens-rotor{transform-origin:50px 50px;animation:spin 16s linear infinite}
+.lens-iris{transform-origin:50px 50px;animation:spinRev 7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes spinRev{to{transform:rotate(-360deg)}}
+.lensbox.spin .lens-rotor{animation:spin .7s cubic-bezier(.2,.9,.3,1) 2}
+.lensbox.spin .lens-iris{animation:spinRev .5s linear 3}
+.lensbox.spin{filter:drop-shadow(0 0 16px rgba(255,220,140,.9))}
+.lens-cap{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);font-size:8.5px;font-weight:800;font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:#f2dcb2;background:rgba(20,12,6,.7);padding:1px 6px;border-radius:8px;white-space:nowrap;border:1px solid rgba(231,196,124,.3)}
+.cam-stage{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.cam-svg{width:136px;height:82px;display:flex;align-items:center;justify-content:center}
+.cam-svg svg{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 4px rgba(0,0,0,.4))}
+.cam-svg .part{opacity:.12;transition:opacity .5s ease, filter .5s;filter:grayscale(1)}
+.cam-svg .part.on{opacity:1;filter:none}
+.cam-meta{display:flex;align-items:center;gap:5px;width:100%;max-width:150px;font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+.cam-meta span{font-size:9px;font-weight:800;color:#e9d3ab;white-space:nowrap}
+.cam-meta b{font-size:9px;font-weight:900;color:#ffd98a;white-space:nowrap}
+.cam-bar{flex:1;height:4px;border-radius:2px;background:rgba(255,235,200,.14);overflow:hidden}
+.cam-bar i{display:block;height:100%;width:14%;background:linear-gradient(90deg,#e7c47c,#c59a52);border-radius:2px;transition:width .4s}
+.alb-btn{flex:0 0 88px;width:88px;height:100%;border-radius:12px;border:1.5px solid #9a6c3a;background:rgba(20,12,6,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;padding:4px 3px;color:#f6ead3;font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+.alb-btn:active{transform:scale(.96)}
+.alb-thumb{width:46px;height:42px;border-radius:2px;background:#fbf4e4;padding:3px 3px 8px;box-shadow:0 2px 4px rgba(0,0,0,.5);transform:rotate(-3deg);display:flex}
+.alb-thumb .mini{width:100%;height:100%;overflow:hidden;background:#2c1e12;display:flex;align-items:center;justify-content:center;font-size:16px;color:#c9a25e;font-weight:900}
+.alb-thumb .mini svg{width:100%;height:100%;display:block}
+.alb-btn b{font-size:10px;font-weight:900;color:#f2dcb2}
+.alb-btn span{font-size:9px;font-weight:800;color:#e7c47c}
+/* orders */
+.orders{display:flex;gap:5px;flex:0 0 60px;height:60px}
+.order{flex:1;min-width:0;position:relative;border-radius:11px;background:linear-gradient(#fbf2df,#eddbbb);color:var(--ink);border:1.5px solid #9a6c3a;box-shadow:0 2px 0 #5c3a1c;display:flex;align-items:center;gap:5px;padding:4px 5px;cursor:pointer;transition:transform .1s;font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+.order:active{transform:scale(.97)}
+.order .o-thumb{width:40px;height:42px;flex:0 0 40px;border-radius:3px;background:#fffaf0;padding:2px 2px 6px;box-shadow:0 1px 3px rgba(0,0,0,.35);transform:rotate(-2deg)}
+.order .o-thumb .ph{width:100%;height:100%;background:#3a2a1c;border-radius:1px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.order .o-thumb .ph svg{width:100%;height:100%;display:block}
+.order .o-mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.order .o-title{font-size:10px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.3px}
+.order .o-need{display:flex;align-items:center;gap:2px;font-size:9.5px;font-weight:800;color:#6a4a28}
+.order .o-need svg{width:15px;height:15px;flex:0 0 15px}
+.order .o-need span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.order .o-reward{font-size:9.5px;font-weight:900;color:#9a5f18}
+.order .o-tag{position:absolute;right:4px;top:4px;font-size:8.5px;font-weight:900;padding:2px 5px;border-radius:8px;background:#d9cdb8;color:#4a3a26}
+.order.ready{border-color:#5a8f52;box-shadow:0 2px 0 #3f6c39, 0 0 12px rgba(130,200,110,.35)}
+.order.ready .o-tag{background:linear-gradient(#6aa85e,#3f7a3a);color:#fff;animation:tagPulse 1s ease-in-out infinite}
+@keyframes tagPulse{50%{transform:scale(1.1)}}
+.order.shake{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+/* board */
+.board-wrap{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
+.board{position:relative;width:100%;aspect-ratio:1/1;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,1fr);gap:5px;padding:6px;border-radius:16px;background:linear-gradient(160deg,#3a2414,#24150b);border:2px solid #9a6c3a;box-shadow:inset 0 2px 12px rgba(0,0,0,.65), 0 4px 14px rgba(0,0,0,.4);touch-action:none}
+.cell{position:relative;border-radius:10px;background:rgba(246,234,211,.06);box-shadow:inset 0 1px 4px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.cell.drop{box-shadow:inset 0 0 0 2.5px #e7c47c, 0 0 12px rgba(231,196,124,.6);background:rgba(231,196,124,.14)}
+.cell.sel{box-shadow:inset 0 0 0 2.5px #ffd98a, 0 0 14px rgba(255,217,138,.7);background:rgba(255,217,138,.14)}
+.cell.sel .tile{transform:scale(1.05)}
+.cell .tile{width:90%;height:90%;border-radius:8px;position:relative;display:flex;align-items:center;justify-content:center;transition:transform .12s;pointer-events:none;background:linear-gradient(160deg,#fdf7ea 0%,#f3e3c6 70%,#e6cfa6 100%);border:1.5px solid #8a5c2e;box-shadow:0 3px 0 #5c3a1c, inset 0 1px 0 #fff}
+.cell .tile svg{width:86%;height:86%;display:block}
+.cell .lvbadge{position:absolute;right:2px;bottom:2px;min-width:15px;height:15px;padding:0 3px;border-radius:8px;background:#7e2f2b;color:#ffe9c4;font-size:9px;font-weight:900;display:flex;align-items:center;justify-content:center;border:1px solid #e7c47c;line-height:1;font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+.cell.pop .tile{animation:pop .34s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:scale(.5) rotate(-7deg)}55%{transform:scale(1.2) rotate(4deg)}100%{transform:scale(1)}}
+.cell.spawn .tile{animation:spawnIn .26s ease-out}
+@keyframes spawnIn{0%{transform:scale(.2) translateY(8px);opacity:0}100%{transform:scale(1);opacity:1}}
+/* generator */
+.gen{flex:0 0 52px;height:52px;width:100%;border-radius:14px;border:1.5px solid #9a6c3a;background:linear-gradient(#5c3a21,#3b2414);color:var(--cream);display:flex;align-items:center;gap:8px;padding:0 10px;cursor:pointer;box-shadow:0 3px 0 #1c1109, inset 0 1px 0 rgba(255,225,170,.22);position:relative;overflow:hidden;text-align:left;font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+.gen:active{transform:translateY(2px);box-shadow:0 1px 0 #1c1109}
+.gen .ringwrap{position:relative;width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center}
+.gen .ringwrap svg.ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.gen .ringbg{fill:none;stroke:rgba(231,196,124,.16);stroke-width:5}
+.gen .ringfill{fill:none;stroke:#e7c47c;stroke-width:5;stroke-linecap:round;stroke-dasharray:88;stroke-dashoffset:0}
+.gen.cool .ringfill{animation:cool .9s linear forwards}
+@keyframes cool{from{stroke-dashoffset:0}to{stroke-dashoffset:88}}
+.gen .gen-ico{width:26px;height:26px;display:grid;place-items:center}
+.gen .gen-ico svg{width:26px;height:26px}
+.gen .gen-txt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.15}
+.gen .gen-txt b{font-size:12.5px;font-weight:900}
+.gen .gen-txt span{font-size:10px;opacity:.75;font-weight:700}
+.gen .energy{padding:3px 8px;border-radius:10px;background:rgba(231,196,124,.14);border:1px solid rgba(231,196,124,.45);color:#f0d595;font-size:11px;font-weight:900;white-space:nowrap}
+.gen .pulse{position:absolute;inset:0;background:radial-gradient(circle at 30px 26px,rgba(231,196,124,.35),transparent 60%);opacity:0;pointer-events:none}
+.gen.cool .pulse{animation:pulseFade .5s ease-out}
+@keyframes pulseFade{0%{opacity:1}100%{opacity:0}}
+.hint{flex:0 0 12px;font-size:9.5px;text-align:center;color:rgba(246,230,200,.62);font-weight:700;white-space:nowrap;overflow:hidden;font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+/* fx */
+#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:70}
+.pt{position:fixed;left:0;top:0;pointer-events:none;border-radius:50%;animation:ptFly var(--d,650ms) ease-out forwards;will-change:transform,opacity}
+@keyframes ptFly{0%{transform:translate(var(--x),var(--y)) scale(.5);opacity:1}100%{transform:translate(calc(var(--x) + var(--dx)),calc(var(--y) + var(--dy))) scale(var(--sc,.25)) rotate(var(--rt,0deg));opacity:0}}
+.pt.star{border-radius:0;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+.pt.dust{background:radial-gradient(circle,rgba(255,228,170,.9),rgba(255,228,170,0) 70%);filter:blur(.5px)}
+.float-txt{position:fixed;left:0;top:0;font-weight:900;font-size:16px;color:#ffe1a0;text-shadow:0 2px 0 #6a3d14,0 0 10px rgba(255,200,110,.7);pointer-events:none;animation:ftUp .85s ease-out forwards;z-index:75;white-space:nowrap;font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+@keyframes ftUp{0%{transform:translate(var(--x),var(--y)) scale(.6);opacity:0}20%{transform:translate(var(--x),calc(var(--y) - 8px)) scale(1.12);opacity:1}100%{transform:translate(var(--x),calc(var(--y) - 46px)) scale(1);opacity:0}}
+#ghost{position:fixed;left:0;top:0;width:64px;height:64px;z-index:90;pointer-events:none;display:none;filter:drop-shadow(0 8px 8px rgba(0,0,0,.5));transform-origin:center}
+#ghost.on{display:flex;align-items:center;justify-content:center}
+#ghost .tile{width:100%;height:100%;border-radius:9px;background:linear-gradient(160deg,#fdf7ea,#e9d4ad);border:2px solid #8a5c2e;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 #5c3a1c}
+#ghost svg{width:86%;height:86%}
+#flash{position:fixed;inset:0;background:radial-gradient(circle at 50% 40%,#fffdf4,#ffe9bd);opacity:0;pointer-events:none;z-index:85}
+#flash.go{animation:flashAnim .5s ease-out}
+@keyframes flashAnim{0%{opacity:.95}100%{opacity:0}}
+#toast{position:fixed;left:50%;bottom:86px;transform:translate(-50%,14px);background:rgba(28,17,9,.95);border:1px solid rgba(231,196,124,.5);color:#fbefd9;font-size:12px;font-weight:800;padding:8px 14px;border-radius:18px;opacity:0;pointer-events:none;transition:.2s;z-index:95;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+/* masks */
+.mask{position:fixed;inset:0;background:rgba(12,7,3,.78);display:none;align-items:center;justify-content:center;z-index:100;padding:18px}
+.mask.on{display:flex}
+.dialog{width:100%;max-width:300px;border-radius:16px;background:linear-gradient(#fbf2df,#eddbbb);color:var(--ink);border:2px solid #9a6c3a;padding:16px 16px 14px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.6);font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+.dialog h3{margin:0 0 6px;font-size:16px;font-weight:900}
+.dialog p{margin:0 0 12px;font-size:12.5px;line-height:1.5;color:#70522f;font-weight:700}
+.dialog .row{display:flex;gap:8px}
+.dialog button{flex:1;height:40px;border-radius:11px;border:0;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit}
+.dialog .cancel{background:#e2d0b2;color:#5a3c1e}
+.dialog .ok{background:linear-gradient(#c9853d,#8f4a22);color:#fff;box-shadow:0 3px 0 #5c2d12}
+/* develop overlay */
+.dev-card{display:flex;flex-direction:column;align-items:center;gap:10px}
+.polaroid{background:#fbf4e4;padding:6px 6px 22px;border-radius:2px;box-shadow:0 8px 22px rgba(0,0,0,.6);position:relative}
+.polaroid.big{width:214px;transform:rotate(-1.5deg)}
+.polaroid .ph{width:100%;aspect-ratio:4/3;background:#2c1e12;overflow:hidden;position:relative}
+.polaroid .ph svg{width:100%;height:100%;display:block}
+.polaroid.big .ph svg{transition:filter 1.5s ease, opacity 1.5s ease}
+.polaroid.big.dev .ph svg{filter:sepia(1) brightness(2.4) contrast(.4);opacity:.25}
+.polaroid .cap{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-size:11px;font-weight:700;color:#4a3320;font-family:Georgia,'Apple SD Gothic Neo',serif;font-style:italic;letter-spacing:-.2px}
+.dev-sub{font-size:12px;font-weight:800;color:#f0d9ae;font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+.dev-ok{height:42px;padding:0 26px;border-radius:21px;border:1.5px solid #e7c47c;background:linear-gradient(#c9853d,#8f4a22);color:#fff;font-size:13.5px;font-weight:900;cursor:pointer;box-shadow:0 3px 0 #5c2d12;font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+.dev-ok:active{transform:translateY(2px)}
+/* album modal */
+.album-sheet{width:100%;max-width:344px;max-height:92vh;border-radius:16px;background:linear-gradient(#3b2514,#2a180c);border:2px solid #9a6c3a;box-shadow:0 12px 34px rgba(0,0,0,.7);padding:10px 10px 12px;display:flex;flex-direction:column;gap:8px;font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+.alb-head{display:flex;align-items:center;gap:8px;padding:0 4px}
+.alb-head b{font-size:15px;font-weight:900;color:#f8ecd6}
+.alb-head span{font-size:11px;font-weight:800;color:#e7c47c}
+.alb-head button{margin-left:auto;width:30px;height:30px;border-radius:50%;border:1px solid rgba(231,196,124,.4);background:rgba(246,234,211,.1);color:#f6ead3;font-size:14px;cursor:pointer;line-height:1;padding:0}
+.alb-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;overflow-y:auto;padding:4px 4px 2px}
+.alb-grid .polaroid{width:100%;transform:none;padding:5px 5px 18px}
+.alb-grid .polaroid .cap{font-size:9.5px;bottom:3px}
+.alb-grid .polaroid.locked .ph{display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(45deg,#2a1b10 0 8px,#33210f 8px 16px);color:#8a6a44;font-size:22px;font-weight:900}
+.alb-grid .polaroid.locked .ph svg{display:none}
+.alb-empty{grid-column:1/-1;text-align:center;font-size:11.5px;color:#c9ad84;font-weight:700;padding:8px 0 2px}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">
+      <span class="logo" id="logoBox"></span>
+      <h1>빈티지 카메라 가게</h1>
+    </div>
+    <div class="stats">
+      <div class="pill gold" id="goldPill"><span id="goldIco"></span><b id="gold">0</b></div>
+      <div class="pill lv"><span>Lv.<b id="lvl">1</b></span><i class="lvbar"><b id="xpFill"></b></i></div>
+      <button class="iconbtn" id="soundBtn" aria-label="소리">🔊</button>
+      <button class="iconbtn" id="resetBtn" aria-label="처음부터">↺</button>
+    </div>
+  </header>
+
+  <section class="bench">
+    <div class="lensbox" id="lensBox" role="button" aria-label="렌즈 회전">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <defs>
+          <radialGradient id="lensGlass" cx=".4" cy=".35" r=".7">
+            <stop offset="0" stop-color="#7fb6c9"/><stop offset=".45" stop-color="#233f52"/><stop offset="1" stop-color="#0d1a24"/>
+          </radialGradient>
+        </defs>
+        <circle cx="50" cy="50" r="47" fill="#1d1209" stroke="#7a5326" stroke-width="2.5"/>
+        <g class="lens-rotor" id="lensRotor">
+          <circle cx="50" cy="50" r="40" fill="none" stroke="#c79a54" stroke-width="9"/>
+          <circle cx="50" cy="50" r="44.5" fill="none" stroke="#5a3a1c" stroke-width="1.6"/>
+          <circle cx="50" cy="50" r="35.5" fill="none" stroke="#5a3a1c" stroke-width="1.6"/>
+          <g stroke="#5a3a1c" stroke-width="2" stroke-linecap="round" id="lensTicks"></g>
+        </g>
+        <g class="lens-iris" id="lensIris">
+          <circle cx="50" cy="50" r="30" fill="url(#lensGlass)" stroke="#5a3a1c" stroke-width="2"/>
+          <g id="lensBlades" fill="#1a2c38" opacity=".72"></g>
+        </g>
+        <circle cx="50" cy="50" r="9" fill="#08131b"/>
+        <path d="M32 36 Q42 22 60 27" fill="none" stroke="rgba(255,255,255,.65)" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="66" cy="66" r="3" fill="rgba(255,255,255,.4)"/>
+      </svg>
+      <span class="lens-cap">탭! 렌즈 돌리기</span>
+    </div>
+    <div class="cam-stage">
+      <div class="cam-svg" id="camSvg"></div>
+      <div class="cam-meta"><span>카메라 복원</span><div class="cam-bar"><i id="camFill"></i></div><b id="camLv">1/7</b></div>
+    </div>
+    <button class="alb-btn" id="albumBtn" aria-label="사진첩 열기">
+      <div class="alb-thumb"><div class="mini" id="albThumb">?</div></div>
+      <b>사진첩</b><span id="albCount">0/8</span>
+    </button>
+  </section>
+
+  <section class="orders" id="orders"></section>
+
+  <section class="board-wrap">
+    <div class="board" id="board"></div>
+    <button class="gen" id="genBtn">
+      <span class="pulse"></span>
+      <span class="ringwrap">
+        <svg class="ring" viewBox="0 0 38 38"><circle class="ringbg" cx="19" cy="19" r="14"/><circle class="ringfill" cx="19" cy="19" r="14"/></svg>
+        <span class="gen-ico" id="genIco"></span>
+      </span>
+      <span class="gen-txt"><b>골동품 부품 상자</b><span>탭해서 작은 나사 꺼내기</span></span>
+      <span class="energy">⚙ ∞ 무제한</span>
+    </button>
+    <div class="hint">부품을 합쳐 카메라를 복원하고, 사진 의뢰를 인화해 사진첩을 채워요!</div>
+  </section>
+</div>
+
+<div id="fx"></div>
+<div id="ghost"></div>
+<div id="flash"></div>
+<div id="toast"></div>
+
+<!-- develop overlay -->
+<div class="mask" id="devMask">
+  <div class="dev-card">
+    <div class="polaroid big dev" id="devPolaroid">
+      <div class="ph" id="devPhoto"></div>
+      <div class="cap" id="devCap"></div>
+    </div>
+    <div class="dev-sub" id="devSub">암실에서 현상 중…</div>
+    <button class="dev-ok" id="devOk">사진첩에 담기</button>
+  </div>
+</div>
+
+<!-- album modal -->
+<div class="mask" id="albumMask">
+  <div class="album-sheet">
+    <div class="alb-head"><b>📷 사진첩</b><span id="albHeadCount">0/8</span><button id="albumClose" aria-label="닫기">✕</button></div>
+    <div class="alb-grid" id="albGrid"></div>
+  </div>
+</div>
+
+<!-- reset modal -->
+<div class="mask" id="resetMask">
+  <div class="dialog">
+    <h3>가게를 정리하고 다시 시작할까요?</h3>
+    <p>복원한 카메라와 사진첩이 모두 사라져요.</p>
+    <div class="row"><button class="cancel" id="resetCancel">취소</button><button class="ok" id="resetOk">초기화</button></div>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+/* =========================================================
+   빈티지 카메라 가게 — 머지 프로토타입 #003
+   ========================================================= */
+const KEY = 'game.batch01.003.v1';
+const COLS = 5, ROWS = 5, N = COLS * ROWS, MAXLV = 8;
+
+const ITEMS = {
+  1:{name:'작은 나사', price:2},
+  2:{name:'렌즈 링', price:6},
+  3:{name:'셔터 버튼', price:13},
+  4:{name:'필름 릴', price:28},
+  5:{name:'렌즈 어셈블리', price:60},
+  6:{name:'셔터 모듈', price:125},
+  7:{name:'빈티지 카메라', price:260},
+  8:{name:'명품 레인지파인더', price:540}
+};
+const PHOTOS = [
+  {t:'노을 진 골목',     reqLv:2, reward:35,  key:'alley'},
+  {t:'시계탑 광장',       reqLv:3, reward:55,  key:'clock'},
+  {t:'오래된 서점',       reqLv:3, reward:75,  key:'books'},
+  {t:'안개 낀 부두',     reqLv:4, reward:110, key:'harbor'},
+  {t:'초록 언덕의 나무', reqLv:4, reward:150, key:'hill'},
+  {t:'골목 끝 카페',     reqLv:5, reward:210, key:'cafe'},
+  {t:'자전거와 오후',     reqLv:5, reward:290, key:'bike'},
+  {t:'달빛 아래 야시장', reqLv:6, reward:420, key:'market'}
+];
+
+/* ---------- item svg icons ---------- */
+const ICO = {
+  1: `<svg viewBox="0 0 100 100"><g transform="rotate(-30 50 50)">
+        <rect x="43" y="12" width="14" height="20" rx="3" fill="#d9b571" stroke="#42260f" stroke-width="3"/>
+        <rect x="29" y="30" width="42" height="10" rx="4" fill="#e2c07c" stroke="#42260f" stroke-width="3"/>
+        <line x1="38" y1="35" x2="62" y2="35" stroke="#42260f" stroke-width="2.6"/>
+        <rect x="43" y="40" width="14" height="42" rx="3" fill="#c0954e" stroke="#42260f" stroke-width="3"/>
+        <path d="M43 49 L57 45 M43 59 L57 55 M43 69 L57 65 M44 78 L56 74" stroke="#42260f" stroke-width="2.4" stroke-linecap="round"/>
+      </g></svg>`,
+  2: `<svg viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="37" fill="none" stroke="#42260f" stroke-width="17"/>
+        <circle cx="50" cy="50" r="37" fill="none" stroke="#cda257" stroke-width="11"/>
+        <g stroke="#42260f" stroke-width="2.4" stroke-linecap="round" id="ringTicks"></g>
+        <path d="M30 36 Q42 24 60 28" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="4" stroke-linecap="round"/>
+      </svg>`,
+  3: `<svg viewBox="0 0 100 100">
+        <rect x="20" y="62" width="60" height="20" rx="6" fill="#cda257" stroke="#42260f" stroke-width="3.2"/>
+        <rect x="28" y="70" width="44" height="4" rx="2" fill="#8f6a32" opacity=".7"/>
+        <rect x="44" y="50" width="12" height="14" fill="#a37c42" stroke="#42260f" stroke-width="3"/>
+        <path d="M30 52 Q30 28 50 28 Q70 28 70 52 Z" fill="#b23b2e" stroke="#42260f" stroke-width="3.2" stroke-linejoin="round"/>
+        <path d="M38 42 Q40 33 49 33" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3.6" stroke-linecap="round"/>
+        <rect x="20" y="62" width="60" height="20" rx="6" fill="none" stroke="#42260f" stroke-width="3.2"/>
+      </svg>`,
+  4: `<svg viewBox="0 0 100 100">
+        <rect x="16" y="20" width="34" height="60" rx="8" fill="#4a3320" stroke="#2a190c" stroke-width="3.2"/>
+        <circle cx="33" cy="40" r="10" fill="#cda257" stroke="#2a190c" stroke-width="2.6"/><circle cx="33" cy="40" r="3.4" fill="#2a190c"/>
+        <rect x="20" y="56" width="26" height="16" rx="3" fill="#e7cf9f" stroke="#2a190c" stroke-width="2.4"/>
+        <path d="M50 28 L84 44 L84 74 L50 58 Z" fill="#d9a441" stroke="#2a190c" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M56 34 L56 60 M64 38 L64 64 M72 42 L72 68 M80 46 L80 72" stroke="#7a5326" stroke-width="2" opacity=".65"/>
+        <g fill="#2a190c"><rect x="57" y="37" width="4" height="5"/><rect x="65" y="41" width="4" height="5"/><rect x="73" y="45" width="4" height="5"/><rect x="57" y="51" width="4" height="5"/><rect x="65" y="55" width="4" height="5"/><rect x="73" y="59" width="4" height="5"/></g>
+      </svg>`,
+  5: `<svg viewBox="0 0 100 100">
+        <defs><radialGradient id="lsA" cx=".38" cy=".33" r=".72"><stop offset="0" stop-color="#9ed2e2"/><stop offset=".5" stop-color="#2c4d61"/><stop offset="1" stop-color="#0f1d27"/></radialGradient></defs>
+        <circle cx="50" cy="50" r="38" fill="#c79a54" stroke="#42260f" stroke-width="3.4"/>
+        <circle cx="50" cy="50" r="31" fill="#3a2a1c" stroke="#42260f" stroke-width="3"/>
+        <circle cx="50" cy="50" r="24" fill="url(#lsA)" stroke="#42260f" stroke-width="3"/>
+        <circle cx="50" cy="50" r="10" fill="#0b1720"/>
+        <path d="M34 42 Q40 30 54 30" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="62" cy="60" r="3.4" fill="rgba(255,255,255,.4)"/>
+        <g stroke="#42260f" stroke-width="2.2" stroke-linecap="round"><line x1="50" y1="8" x2="50" y2="16"/><line x1="50" y1="84" x2="50" y2="92"/><line x1="8" y1="50" x2="16" y2="50"/><line x1="84" y1="50" x2="92" y2="50"/></g>
+      </svg>`,
+  6: `<svg viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="38" fill="#c79a54" stroke="#42260f" stroke-width="3.4"/>
+        <circle cx="50" cy="50" r="31" fill="#1e130a" stroke="#42260f" stroke-width="3"/>
+        <g id="apBlades" fill="#b48b4d" stroke="#42260f" stroke-width="2"></g>
+        <circle cx="50" cy="50" r="9" fill="#0e0904"/>
+        <circle cx="50" cy="50" r="38" fill="none" stroke="#42260f" stroke-width="3.4"/>
+        <circle cx="29" cy="29" r="4" fill="#e7c47c" stroke="#42260f" stroke-width="2"/>
+      </svg>`,
+  7: `<svg viewBox="0 0 100 100">
+        <rect x="10" y="34" width="80" height="46" rx="9" fill="#5d3a22" stroke="#2e1b0d" stroke-width="3.4"/>
+        <rect x="10" y="34" width="80" height="13" rx="6" fill="#c79a54" stroke="#2e1b0d" stroke-width="3.4"/>
+        <rect x="38" y="24" width="26" height="12" rx="3" fill="#c79a54" stroke="#2e1b0d" stroke-width="3.4"/>
+        <rect x="76" y="26" width="9" height="9" rx="3" fill="#b23b2e" stroke="#2e1b0d" stroke-width="2.4"/>
+        <circle cx="50" cy="59" r="19" fill="#d8b06a" stroke="#2e1b0d" stroke-width="3.2"/>
+        <circle cx="50" cy="59" r="12" fill="#27404f" stroke="#2e1b0d" stroke-width="2.6"/>
+        <circle cx="45" cy="54" r="3.6" fill="rgba(255,255,255,.65)"/>
+        <rect x="17" y="40" width="18" height="11" rx="3" fill="#f5e8cf" stroke="#2e1b0d" stroke-width="2.4"/>
+        <rect x="70" y="40" width="14" height="9" rx="2" fill="#e9a75c" stroke="#2e1b0d" stroke-width="2.4"/>
+        <path d="M20 84 L20 76 M80 84 L80 76" stroke="#2e1b0d" stroke-width="3" stroke-linecap="round"/>
+      </svg>`,
+  8: `<svg viewBox="0 0 100 100">
+        <path d="M14 32 L86 32 L86 74 Q86 82 78 82 L22 82 Q14 82 14 74 Z" fill="#6a2825" stroke="#2a1611" stroke-width="3.4"/>
+        <rect x="14" y="32" width="72" height="13" rx="4" fill="#e7c47c" stroke="#2a1611" stroke-width="3.2"/>
+        <rect x="36" y="22" width="28" height="11" rx="3" fill="#e7c47c" stroke="#2a1611" stroke-width="3.2"/>
+        <rect x="68" y="24" width="10" height="9" rx="3" fill="#b23b2e" stroke="#2a1611" stroke-width="2.4"/>
+        <circle cx="48" cy="58" r="18" fill="#e7c47c" stroke="#2a1611" stroke-width="3.2"/>
+        <circle cx="48" cy="58" r="11.5" fill="#1f3b4b" stroke="#2a1611" stroke-width="2.6"/>
+        <circle cx="43.6" cy="53.6" r="3.4" fill="rgba(255,255,255,.7)"/>
+        <rect x="18" y="48" width="16" height="10" rx="2" fill="#fbf1da" stroke="#2a1611" stroke-width="2.2"/>
+        <path d="M82 16 l3 -8 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 Z" fill="#ffe08a" stroke="#8a5a12" stroke-width="1.6"/>
+        <path d="M22 80 L22 72 M72 80 L72 72" stroke="#2a1611" stroke-width="3" stroke-linecap="round"/>
+      </svg>`
+};
+
+/* ---------- photo scenes ---------- */
+function photoSVG(key){
+  const scenes = {
+    alley: `<rect width="120" height="90" fill="#f2d3a0"/><circle cx="82" cy="30" r="15" fill="#e88f4a"/><circle cx="82" cy="30" r="24" fill="rgba(232,143,74,.25)"/>
+      <path d="M0 90 L0 46 L24 46 L24 34 L40 34 L40 90 Z" fill="#8a5633"/><path d="M120 90 L120 42 L98 42 L98 28 L80 28 L80 90 Z" fill="#6f4326"/>
+      <path d="M40 90 L52 60 L68 60 L80 90 Z" fill="#c9924f"/><rect x="28" y="52" width="8" height="10" fill="#ffd98a"/><rect x="90" y="46" width="7" height="9" fill="#ffd98a"/><rect x="30" y="40" width="6" height="7" fill="#ffd98a"/>
+      <line x1="64" y1="46" x2="64" y2="72" stroke="#4a2c17" stroke-width="2"/><circle cx="64" cy="45" r="3.4" fill="#ffe9a8"/><circle cx="64" cy="45" r="9" fill="rgba(255,233,168,.3)"/>
+      <path d="M0 90 L120 90 L120 84 L0 84 Z" fill="rgba(60,35,15,.35)"/>`,
+    clock: `<rect width="120" height="90" fill="#ecd3a8"/><circle cx="24" cy="22" r="10" fill="#f7ead0" opacity=".85"/><circle cx="96" cy="16" r="7" fill="#f7ead0" opacity=".8"/>
+      <rect x="46" y="26" width="28" height="52" fill="#9c6a3c" stroke="#5a3a1e" stroke-width="2"/><path d="M42 26 L60 9 L78 26 Z" fill="#7c4a28" stroke="#5a3a1e" stroke-width="2"/>
+      <circle cx="60" cy="42" r="11" fill="#f8ecd4" stroke="#5a3a1e" stroke-width="2"/><line x1="60" y1="42" x2="60" y2="34" stroke="#4a2c17" stroke-width="2"/><line x1="60" y1="42" x2="66" y2="46" stroke="#4a2c17" stroke-width="2"/>
+      <rect x="54" y="62" width="12" height="16" rx="6" fill="#5a3a1e"/>
+      <rect y="76" width="120" height="14" fill="#b5824f"/><circle cx="20" cy="73" r="7" fill="#6e8a5a"/><circle cx="100" cy="73" r="7" fill="#6e8a5a"/><rect x="17" y="73" width="6" height="8" fill="#5a3a1e"/><rect x="97" y="73" width="6" height="8" fill="#5a3a1e"/>`,
+    books: `<rect width="120" height="90" fill="#eed7b2"/><rect x="14" y="32" width="92" height="52" fill="#7a4a2a" stroke="#4a2c17" stroke-width="2"/>
+      <path d="M10 32 L30 16 L90 16 L110 32 Z" fill="#8f3b2f" stroke="#4a2c17" stroke-width="2"/>
+      <path d="M34 18 L28 32 M50 16 L48 32 M66 16 L68 32 M82 18 L88 32" stroke="#f0d9b5" stroke-width="4"/>
+      <rect x="18" y="36" width="84" height="5" fill="#5a341c"/>
+      <g stroke="#4a2c17" stroke-width="1.4"><rect x="22" y="44" width="7" height="18" fill="#c98f4e"/><rect x="30" y="46" width="6" height="16" fill="#8f3b2f"/><rect x="37" y="43" width="7" height="19" fill="#6d8a7a"/><rect x="45" y="45" width="6" height="17" fill="#d9a441"/><rect x="52" y="44" width="7" height="18" fill="#7c4a28"/></g>
+      <rect x="66" y="46" width="34" height="14" fill="#f7ead2" stroke="#4a2c17" stroke-width="1.4"/><line x1="69" y1="51" x2="96" y2="51" stroke="#8a6c48" stroke-width="1.6"/><line x1="69" y1="55" x2="90" y2="55" stroke="#8a6c48" stroke-width="1.6"/>
+      <rect x="20" y="66" width="28" height="18" fill="#3f2715" stroke="#4a2c17" stroke-width="2"/><circle cx="41" cy="75" r="2.2" fill="#e1b96b"/>
+      <rect x="58" y="64" width="40" height="20" fill="#c98f4e" stroke="#4a2c17" stroke-width="2"/><path d="M64 74 q8 -8 16 0 q8 8 12 0" fill="none" stroke="#6b4226" stroke-width="2"/>`,
+    harbor: `<rect width="120" height="90" fill="#e7d3b0"/><circle cx="24" cy="20" r="10" fill="#f7ead0" opacity=".8"/><rect y="54" width="120" height="36" fill="#8fa5a0"/>
+      <path d="M0 62 q10 -3 20 0 t20 0 t20 0 t20 0 t20 0 t20 0" fill="none" stroke="#c9d8d2" stroke-width="2"/><path d="M0 72 q10 -3 20 0 t20 0 t20 0 t20 0 t20 0 t20 0" fill="none" stroke="#c9d8d2" stroke-width="2" opacity=".7"/>
+      <rect x="92" y="24" width="11" height="34" fill="#f2e3c6" stroke="#5a3a1e" stroke-width="1.6"/><path d="M87 24 L97.5 7 L109 24 Z" fill="#8f3b2f"/><rect x="95" y="32" width="6" height="6" fill="#ffd98a"/>
+      <path d="M16 64 L58 64 L50 76 L24 76 Z" fill="#5a3a22"/><line x1="36" y1="64" x2="36" y2="40" stroke="#4a2c17" stroke-width="2"/><path d="M36 44 L54 60 L36 60 Z" fill="#e1b96b"/><path d="M36 46 L22 60 L36 60 Z" fill="#c98f4e"/>
+      <rect x="60" y="40" width="5" height="22" fill="#7a5326"/><circle cx="62" cy="40" r="4" fill="#b23b2e"/>`,
+    hill: `<rect width="120" height="90" fill="#ecd6ad"/><circle cx="94" cy="22" r="11" fill="#e8a04a"/><circle cx="94" cy="22" r="18" fill="rgba(232,160,74,.25)"/>
+      <path d="M60 20 q8 -6 16 0 M20 26 q7 -5 14 0" fill="none" stroke="#f7ead0" stroke-width="4" stroke-linecap="round"/>
+      <path d="M0 90 Q40 46 120 62 L120 90 Z" fill="#8a9a62"/><path d="M0 90 Q30 66 70 78 Q96 86 120 78 L120 90 Z" fill="#6f8250"/>
+      <rect x="34" y="46" width="8" height="32" rx="3" fill="#5a3a1e"/><circle cx="38" cy="38" r="17" fill="#7c8f4e"/><circle cx="25" cy="45" r="10" fill="#8a9a62"/><circle cx="51" cy="45" r="10" fill="#6f8250"/>
+      <path d="M70 68 l10 -14 l10 14 Z" fill="#c98f4e"/><rect x="78" y="68" width="4" height="5" fill="#6b4226"/>`,
+    cafe: `<rect width="120" height="90" fill="#f0d8b0"/><rect x="12" y="20" width="96" height="58" fill="#7a4a2a" stroke="#4a2c17" stroke-width="2"/>
+      <path d="M10 20 L110 20 L104 30 L16 30 Z" fill="#8f3b2f"/><path d="M26 20 L24 30 M42 20 L41 30 M58 20 L58 30 M74 20 L75 30 M90 20 L92 30" stroke="#f0d9b5" stroke-width="4"/>
+      <rect x="20" y="34" width="50" height="36" fill="#f7e9cf" stroke="#4a2c17" stroke-width="2"/><rect x="20" y="62" width="50" height="8" fill="#b5824f"/>
+      <rect x="34" y="48" width="18" height="13" rx="3" fill="#fff7e8" stroke="#4a2c17" stroke-width="2"/><path d="M52 51 q6 4 0 8" fill="none" stroke="#4a2c17" stroke-width="2"/>
+      <path d="M39 44 q-2 -5 2 -8 M45 44 q-2 -5 2 -8" fill="none" stroke="#b9a585" stroke-width="2" stroke-linecap="round"/>
+      <rect x="78" y="34" width="22" height="36" fill="#5a341c" stroke="#4a2c17" stroke-width="2"/><circle cx="85" cy="52" r="2.6" fill="#e1b96b"/>
+      <rect x="16" y="78" width="88" height="5" fill="#3f2715"/>`,
+    bike: `<rect width="120" height="90" fill="#eed9b7"/><rect x="0" y="0" width="120" height="26" fill="#d9b98a"/><rect y="70" width="120" height="20" fill="#c69a63"/>
+      <path d="M0 70 L120 70" stroke="#8a6234" stroke-width="2"/>
+      <circle cx="34" cy="58" r="14" fill="none" stroke="#4a2c17" stroke-width="3"/><circle cx="86" cy="58" r="14" fill="none" stroke="#4a2c17" stroke-width="3"/>
+      <circle cx="34" cy="58" r="2.6" fill="#4a2c17"/><circle cx="86" cy="58" r="2.6" fill="#4a2c17"/>
+      <path d="M34 58 L52 38 L74 38 L86 58 M52 38 L62 58 L34 58 M62 58 L74 38 M50 32 L58 32 M70 32 L80 32" fill="none" stroke="#8f3b2f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="14" y="20" width="50" height="7" fill="#c98f4e" opacity=".55"/><circle cx="96" cy="20" r="8" fill="#f7ead0" opacity=".7"/>
+      <path d="M40 76 q8 -4 16 0" fill="none" stroke="#6b4226" stroke-width="2" opacity=".5"/>`,
+    market: `<rect width="120" height="90" fill="#2f2a44"/><circle cx="98" cy="16" r="10" fill="#fff0c2"/><circle cx="98" cy="16" r="17" fill="rgba(255,240,194,.2)"/>
+      <g fill="#fff8d8"><circle cx="18" cy="14" r="1.4"/><circle cx="40" cy="9" r="1.2"/><circle cx="60" cy="20" r="1.3"/><circle cx="76" cy="10" r="1.2"/><circle cx="12" cy="30" r="1"/></g>
+      <rect x="8" y="46" width="34" height="32" fill="#5a3a22"/><path d="M6 46 L25 34 L44 46 Z" fill="#8f3b2f"/>
+      <rect x="50" y="42" width="30" height="36" fill="#6b4526"/><path d="M48 42 L65 30 L82 42 Z" fill="#c98f4e"/>
+      <rect x="86" y="48" width="28" height="30" fill="#5a3a22"/><path d="M84 48 L100 36 L116 48 Z" fill="#8f3b2f"/>
+      <circle cx="25" cy="58" r="4.5" fill="#ffb04d"/><circle cx="25" cy="58" r="8" fill="rgba(255,176,77,.3)"/>
+      <circle cx="65" cy="54" r="4.5" fill="#ffb04d"/><circle cx="65" cy="54" r="8" fill="rgba(255,176,77,.3)"/>
+      <circle cx="100" cy="60" r="4.5" fill="#ffb04d"/><circle cx="100" cy="60" r="8" fill="rgba(255,176,77,.3)"/>
+      <path d="M8 46 q58 -10 112 2" fill="none" stroke="#1a1428" stroke-width="1.6"/>
+      <rect y="76" width="120" height="14" fill="#3f2f20"/><ellipse cx="25" cy="80" rx="16" ry="3" fill="rgba(255,200,120,.18)"/><ellipse cx="65" cy="80" rx="14" ry="3" fill="rgba(255,200,120,.18)"/><ellipse cx="100" cy="80" rx="14" ry="3" fill="rgba(255,200,120,.18)"/>`
+  };
+  return `<svg viewBox="0 0 120 90" aria-hidden="true">${scenes[key] || scenes.alley}</svg>`;
+}
+
+/* ---------- audio ---------- */
+const Snd = (() => {
+  let ctx = null, on = true;
+  function ac(){ if(!on) return null; try{ if(!ctx) ctx = new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==='suspended') ctx.resume(); return ctx; }catch(e){ return null; } }
+  function tone(f1,f2,dur,type,vol,delay=0){
+    const c = ac(); if(!c) return;
+    const t = c.currentTime + delay;
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(f1, t);
+    if(f2 && f2 !== f1) o.frequency.exponentialRampToValueAtTime(Math.max(20,f2), t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + 0.03);
+  }
+  function noise(dur, vol, delay=0, hz=1200){
+    const c = ac(); if(!c) return;
+    const t = c.currentTime + delay;
+    const len = Math.max(1, Math.floor(c.sampleRate * dur));
+    const buf = c.createBuffer(1, len, c.sampleRate); const d = buf.getChannelData(0);
+    for(let i=0;i<len;i++) d[i] = (Math.random()*2-1) * (1 - i/len);
+    const src = c.createBufferSource(); src.buffer = buf;
+    const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = hz;
+    const g = c.createGain(); g.gain.value = vol;
+    src.connect(f).connect(g).connect(c.destination); src.start(t);
+  }
+  return { get on(){ return on; }, set on(v){ on = !!v; if(!on && ctx){ try{ ctx.suspend(); }catch(e){} } else if(on){ ac(); } }, tone, noise };
+})();
+function sfxShutter(){ Snd.noise(0.035, 0.2, 0, 3400); Snd.tone(190, 90, 0.05, 'square', 0.06); Snd.tone(1300, 700, 0.03, 'triangle', 0.05, 0.012); }
+function sfxSpawn(){ Snd.tone(300, 240, 0.05, 'triangle', 0.06); Snd.noise(0.05, 0.06, 0, 800); }
+function sfxMerge(){ sfxShutter(); Snd.tone(523.25, 523.25, 0.1, 'triangle', 0.05, 0.07); Snd.tone(783.99, 783.99, 0.16, 'triangle', 0.05, 0.14); }
+function sfxDeliver(){ for(let i=0;i<4;i++) Snd.noise(0.02, 0.09, i*0.045, 2600); [523.25,659.25,783.99,1046.5].forEach((f,i)=>Snd.tone(f,f,0.2,'triangle',0.06,0.2+i*0.07)); }
+function sfxFlash(){ Snd.noise(0.12, 0.15, 0, 5200); Snd.tone(1500, 420, 0.12, 'sine', 0.05); }
+function sfxDeny(){ Snd.tone(190, 130, 0.12, 'sawtooth', 0.05); }
+function sfxLevel(){ [659.25,783.99,1046.5,1318.5].forEach((f,i)=>Snd.tone(f,f,0.18,'triangle',0.07,i*0.08)); }
+
+/* ---------- state ---------- */
+function makeSideOrder(){
+  const cap = Math.max(2, Math.min(5, S.maxLv));
+  const lv = 2 + Math.floor(Math.random() * Math.max(1, cap - 1));
+  const count = (lv === 2 && Math.random() < 0.4) ? 2 : 1;
+  return {kind:'side', photo:-1, lv, count, reward: Math.round(ITEMS[lv].price * (1.3 + Math.random()*0.4)) * count, title:'부품 수리 주문'};
+}
+function freshState(){
+  return {
+    v:1, gold:30, xp:0, maxLv:1, sel:-1, sound:true, merges:0, ordersDone:0, albumDone:0,
+    album: new Array(PHOTOS.length).fill(false),
+    board: new Array(N).fill(null),
+    sideOrder: {kind:'side', photo:-1, lv:2, count:1, reward:15, title:'부품 수리 주문'},
+    orders: []
+  };
+}
+let S = freshState();
+function syncOrders(){
+  const p = S.album.findIndex(v => !v);
+  let o0;
+  if(p >= 0) o0 = {kind:'photo', photo:p, lv:PHOTOS[p].reqLv, count:1, reward:PHOTOS[p].reward, title:PHOTOS[p].t};
+  else o0 = {kind:'bonus', photo:-1, lv:6, count:1, reward:520, title:'단골 손님의 기념 사진'};
+  if(!S.sideOrder || S.sideOrder.kind !== 'side') S.sideOrder = {kind:'side', photo:-1, lv:2, count:1, reward:15, title:'부품 수리 주문'};
+  S.orders = [o0, S.sideOrder];
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw){
+      const o = JSON.parse(raw);
+      if(o && o.v === 1 && Array.isArray(o.board) && o.board.length === N){
+        S = Object.assign(freshState(), o);
+        S.sel = -1;
+        S.board = o.board.map(it => (it && it.lv>=1 && it.lv<=MAXLV) ? {lv: it.lv} : null);
+        S.album = Array.isArray(o.album) ? PHOTOS.map((_,i)=>!!o.album[i]) : new Array(PHOTOS.length).fill(false);
+        if(!S.sideOrder || S.sideOrder.kind !== 'side') S.sideOrder = freshState().sideOrder;
+        S.albumDone = S.album.filter(Boolean).length;
+      }
+    }
+  }catch(e){ S = freshState(); }
+  syncOrders();
+}
+
+/* ---------- dom ---------- */
+const $ = s => document.querySelector(s);
+const boardEl = $('#board'), ordersEl = $('#orders'), fxEl = $('#fx'), ghostEl = $('#ghost'), toastEl = $('#toast');
+const cells = [];
+let toastTimer = 0;
+function toast(msg){ toastEl.textContent = msg; toastEl.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(()=>toastEl.classList.remove('on'), 1700); }
+const levelOf = xp => 1 + Math.floor(xp / 60);
+function addXp(n){
+  const before = levelOf(S.xp); S.xp += n; const after = levelOf(S.xp);
+  if(after > before){ S.gold += 15 * (after - before); toast('레벨 업! Lv.' + after + ' · 보너스 +' + (15*(after-before)) + 'G'); sfxLevel(); }
+}
+function anyEmpty(){ return S.board.some(it => !it); }
+function randomEmpty(){ const e=[]; for(let i=0;i<N;i++) if(!S.board[i]) e.push(i); return e.length ? e[Math.floor(Math.random()*e.length)] : -1; }
+
+/* ---------- fx ---------- */
+function fx(x, y, o){
+  const d = document.createElement('div'); d.className = 'pt ' + (o.cls||'');
+  const w = o.w || 7; d.style.width = w + 'px'; d.style.height = (o.h || w) + 'px';
+  d.style.background = o.c || '#f0d089';
+  d.style.setProperty('--x', x+'px'); d.style.setProperty('--y', y+'px');
+  d.style.setProperty('--dx', (o.dx||0)+'px'); d.style.setProperty('--dy', (o.dy||0)+'px');
+  d.style.setProperty('--d', (o.dur||650)+'ms'); d.style.setProperty('--sc', o.sc!==undefined?o.sc:0.25); d.style.setProperty('--rt', (o.rt||0)+'deg');
+  fxEl.appendChild(d); setTimeout(()=>d.remove(), (o.dur||650)+80);
+}
+function dustBurst(x, y, n=12){
+  for(let i=0;i<n;i++){
+    const a = Math.PI*2*(i/n) + Math.random()*0.6, dist = 30 + Math.random()*30;
+    fx(x, y, {cls: Math.random()<0.65?'star':'dust', c: ['#ffe1a0','#e7c47c','#fff3d6','#c59a52'][i%4], w: 5+Math.random()*6, dx: Math.cos(a)*dist, dy: Math.sin(a)*dist-8, dur: 480+Math.random()*260, rt: Math.random()*180, sc: 0.15});
+  }
+  for(let i=0;i<4;i++) fx(x+(Math.random()*26-13), y+(Math.random()*10-5), {cls:'dust', w: 14+Math.random()*10, dx:(Math.random()*20-10), dy:-(16+Math.random()*18), dur: 700, sc: 1.2});
+}
+function floatText(x, y, txt, color){ const d=document.createElement('div'); d.className='float-txt'; d.textContent=txt; if(color) d.style.color=color; const w = txt.length*15+12; const px = Math.min(Math.max(6, x-18), window.innerWidth - w - 6); d.style.setProperty('--x', px+'px'); d.style.setProperty('--y',(y-10)+'px'); fxEl.appendChild(d); setTimeout(()=>d.remove(), 900); }
+function cellCenter(i){ const r = cells[i].getBoundingClientRect(); return {x:r.left+r.width/2, y:r.top+r.height/2}; }
+function flashScreen(){ const f = $('#flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); }
+function spinLens(){ const b = $('#lensBox'); b.classList.remove('spin'); void b.offsetWidth; b.classList.add('spin'); setTimeout(()=>b.classList.remove('spin'), 1500); }
+
+/* ---------- static svg decorations ---------- */
+function buildLensTicks(){
+  let ticks = '';
+  for(let i=0;i<24;i++){
+    const a = i*15 * Math.PI/180;
+    const x1 = 50 + Math.cos(a)*36.5, y1 = 50 + Math.sin(a)*36.5, x2 = 50 + Math.cos(a)*43.5, y2 = 50 + Math.sin(a)*43.5;
+    ticks += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`;
+  }
+  $('#lensTicks').innerHTML = ticks;
+  let blades = '';
+  for(let i=0;i<6;i++){
+    blades += `<path d="M50 50 L${50+Math.cos(i*60*Math.PI/180)*27} ${50+Math.sin(i*60*Math.PI/180)*27} L${50+Math.cos((i*60+48)*Math.PI/180)*27} ${50+Math.sin((i*60+48)*Math.PI/180)*27} Z" transform="rotate(${i*7} 50 50)"/>`;
+  }
+  $('#lensBlades').innerHTML = blades;
+  // lens ring icon ticks
+  try{
+    const el = document.querySelector('#ringTicks'); if(el){
+      let t = '';
+      for(let i=0;i<12;i++){
+        const a = i*30*Math.PI/180;
+        t += `<line x1="${(50+Math.cos(a)*31).toFixed(1)}" y1="${(50+Math.sin(a)*31).toFixed(1)}" x2="${(50+Math.cos(a)*43).toFixed(1)}" y2="${(50+Math.sin(a)*43).toFixed(1)}"/>`;
+      }
+      el.innerHTML = t;
+    }
+  }catch(e){}
+}
+const ICO_DECOR = {
+  ringTicks: () => { let t=''; for(let i=0;i<12;i++){ const a=i*30*Math.PI/180; t+=`<line x1="${(50+Math.cos(a)*31).toFixed(1)}" y1="${(50+Math.sin(a)*31).toFixed(1)}" x2="${(50+Math.cos(a)*43).toFixed(1)}" y2="${(50+Math.sin(a)*43).toFixed(1)}"/>`; } return t; },
+  apBlades: () => { let b=''; for(let i=0;i<6;i++){ const a1=i*60*Math.PI/180, a2=(i*60+52)*Math.PI/180; b+=`<path d="M50 50 L${(50+Math.cos(a1)*30).toFixed(1)} ${(50+Math.sin(a1)*30).toFixed(1)} L${(50+Math.cos(a2)*30).toFixed(1)} ${(50+Math.sin(a2)*30).toFixed(1)} Z"/>`; } return b; }
+};
+function icoHTML(lv){
+  let s = ICO[lv] || '';
+  s = s.replace('id="ringTicks"></g>', 'id="ringTicks">' + ICO_DECOR.ringTicks() + '</g>');
+  s = s.replace('id="apBlades" fill="#b48b4d" stroke="#42260f" stroke-width="2"></g>', 'id="apBlades" fill="#b48b4d" stroke="#42260f" stroke-width="2">' + ICO_DECOR.apBlades() + '</g>');
+  return s;
+}
+function camStageSVG(){
+  return `<svg viewBox="0 0 150 100" aria-hidden="true">
+    <g class="part p1">
+      <rect x="16" y="34" width="118" height="52" rx="9" fill="#5d3a22" stroke="#2e1b0d" stroke-width="3"/>
+      <rect x="16" y="34" width="118" height="13" rx="6" fill="#c79a54" stroke="#2e1b0d" stroke-width="3"/>
+      <rect x="58" y="24" width="34" height="12" rx="3" fill="#c79a54" stroke="#2e1b0d" stroke-width="3"/>
+    </g>
+    <g class="part p2"><circle cx="75" cy="62" r="21" fill="#d8b06a" stroke="#2e1b0d" stroke-width="3"/></g>
+    <g class="part p3"><circle cx="75" cy="62" r="13.5" fill="#27404f" stroke="#2e1b0d" stroke-width="2.6"/><circle cx="70.5" cy="57.5" r="4" fill="rgba(255,255,255,.65)"/></g>
+    <g class="part p4"><rect x="120" y="24" width="11" height="10" rx="3" fill="#b23b2e" stroke="#2e1b0d" stroke-width="2.6"/></g>
+    <g class="part p5"><rect x="25" y="40" width="22" height="13" rx="3" fill="#f5e8cf" stroke="#2e1b0d" stroke-width="2.6"/></g>
+    <g class="part p6"><rect x="106" y="40" width="18" height="11" rx="2.5" fill="#f2b56b" stroke="#2e1b0d" stroke-width="2.6"/></g>
+    <g class="part p7"><path d="M18 92 q58 8 116 0" fill="none" stroke="#7e2f2b" stroke-width="4" stroke-linecap="round"/><path d="M132 20 l3 -8 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 Z" fill="#ffe08a" stroke="#8a5a12" stroke-width="1.6"/></g>
+  </svg>`;
+}
+
+/* ---------- rendering ---------- */
+function tileHTML(item){ return `<div class="tile">${icoHTML(item.lv)}<span class="lvbadge">${item.lv}</span></div>`; }
+function renderCell(i, anim){
+  const c = cells[i], it = S.board[i];
+  c.innerHTML = it ? tileHTML(it) : '';
+  c.classList.toggle('has', !!it); c.classList.toggle('sel', S.sel === i);
+  c.dataset.lv = it ? it.lv : 0; c.dataset.empty = it ? '0' : '1';
+  if(anim){ c.classList.remove('pop','spawn'); void c.offsetWidth; c.classList.add(anim); }
+}
+function renderBoard(animMap){ for(let i=0;i<N;i++) renderCell(i, animMap && animMap[i]); }
+function renderHUD(){
+  $('#gold').textContent = S.gold.toLocaleString('ko-KR');
+  $('#lvl').textContent = levelOf(S.xp);
+  $('#xpFill').style.width = Math.round((S.xp % 60)/60*100) + '%';
+  const sb = $('#soundBtn'); sb.textContent = S.sound ? '🔊' : '🔇'; sb.classList.toggle('off', !S.sound);
+  // camera restore stage
+  const lv = Math.min(7, S.maxLv);
+  const parts = $('#camSvg').querySelectorAll('.part');
+  parts.forEach((p, idx) => p.classList.toggle('on', idx < lv));
+  $('#camFill').style.width = Math.round(lv/7*100) + '%';
+  $('#camLv').textContent = S.maxLv >= 8 ? '완성!' : lv + '/7';
+  // album button
+  const unlocked = S.album.map((v,i)=>v?i:-1).filter(i=>i>=0);
+  $('#albCount').textContent = S.albumDone + '/' + PHOTOS.length;
+  const th = $('#albThumb');
+  if(unlocked.length){ th.innerHTML = photoSVG(PHOTOS[unlocked[unlocked.length-1]].key); } else th.textContent = '?';
+  renderOrders();
+}
+function renderOrders(){
+  ordersEl.innerHTML = S.orders.map((o,i)=>{
+    const have = orderAvail(o); const ready = have >= o.count;
+    const isPhoto = o.kind !== 'side';
+    const photo = isPhoto && o.photo >= 0 ? PHOTOS[o.photo] : null;
+    return `<div class="order ${ready?'ready':''}" data-i="${i}" role="button" aria-label="의뢰 납품">
+      <div class="o-thumb"><div class="ph">${photo ? photoSVG(photo.key) : `<svg viewBox="0 0 120 90"><rect width="120" height="90" fill="#3a2a1c"/><circle cx="60" cy="40" r="16" fill="none" stroke="#c9a25e" stroke-width="3"/><rect x="46" y="52" width="28" height="16" rx="3" fill="none" stroke="#c9a25e" stroke-width="3"/><path d="M52 30 l8 -8 l8 8" fill="none" stroke="#c9a25e" stroke-width="3"/></svg>`}</div></div>
+      <div class="o-mid">
+        <div class="o-title">${isPhoto ? '📷 ' + o.title : '🔧 ' + o.title}</div>
+        <div class="o-need">${icoHTML(o.lv)}<span>${ITEMS[o.lv].name}×${o.count}</span></div>
+        <div class="o-reward">+${o.reward}G${isPhoto ? ' · 인화' : ''}</div>
+      </div>
+      <div class="o-tag">${ready?'납품▶':have+'/'+o.count}</div>
+    </div>`;
+  }).join('');
+}
+function orderAvail(o){ let n=0; for(const it of S.board) if(it && it.lv === o.lv) n++; return n; }
+function renderAll(animMap){ renderBoard(animMap); renderOrders(); renderHUD(); }
+
+/* ---------- core actions ---------- */
+let lastGenAt = 0;
+function spawn(){
+  const now = performance.now(); if(now - lastGenAt < 120) return false; lastGenAt = now;
+  if(!anyEmpty()){ toast('보드가 가득 찼어요! 같은 부품을 합쳐 공간을 비워요'); sfxDeny(); return false; }
+  const i = randomEmpty(); S.board[i] = {lv:1};
+  if(S.sel >= 0 && !S.board[S.sel]) S.sel = -1;
+  renderCell(i, 'spawn'); renderOrders();
+  const gb = $('#genBtn'); gb.classList.remove('cool'); void gb.offsetWidth; gb.classList.add('cool');
+  const p = cellCenter(i); sfxSpawn();
+  fx(p.x, p.y, {cls:'dust', w:16, dx:(Math.random()*14-7), dy:-20, dur:520, sc:1.1});
+  save(); return true;
+}
+function tryMerge(a, b){
+  if(a === b) return false;
+  const A = S.board[a], B = S.board[b];
+  if(!A || !B || A.lv !== B.lv) return false;
+  if(A.lv >= MAXLV){ toast('명품 레인지파인더는 최고 등급이에요! 의뢰로 납품해 보세요'); sfxDeny(); return false; }
+  const nlv = A.lv + 1;
+  S.board[b] = {lv: nlv}; S.board[a] = null; S.sel = -1; S.merges++;
+  const anim = {}; anim[b] = 'pop';
+  renderBoard(anim); renderOrders(); renderHUD();
+  const p = cellCenter(b);
+  dustBurst(p.x, p.y, 10 + nlv);
+  floatText(p.x, p.y - 12, nlv === 7 ? '카메라 복원!' : (nlv === 8 ? '명품 완성!' : '찰칵!'));
+  sfxMerge(); spinLens();
+  if(nlv > S.maxLv) S.maxLv = nlv;
+  addXp(8);
+  if(nlv >= 6) toast(ITEMS[nlv].name + ' 완성! 카메라가 복원되어 가요');
+  renderHUD(); renderOrders(); save(); return true;
+}
+function handleTap(idx){
+  if(S.sel < 0){ if(S.board[idx]){ S.sel = idx; renderCell(idx); Snd.tone(420, 480, 0.05, 'triangle', 0.05); } return; }
+  if(S.sel === idx){ S.sel = -1; renderCell(idx); return; }
+  const a = S.sel, A = S.board[a], B = S.board[idx];
+  if(B && A && A.lv === B.lv){ if(!tryMerge(a, idx)) renderBoard(); return; }
+  if(!B){ S.board[idx] = A; S.board[a] = null; S.sel = -1; renderBoard(); save(); return; }
+  S.sel = idx; renderCell(a); renderCell(idx);
+}
+
+/* ---------- drag & drop ---------- */
+let drag = null, lastDrop = -1;
+function makeGhost(item){ ghostEl.innerHTML = `<div class="tile">${icoHTML(item.lv)}<span class="lvbadge">${item.lv}</span></div>`; ghostEl.classList.add('on'); }
+function placeGhost(x,y){ ghostEl.style.transform = `translate(${x-32}px,${y-32}px) scale(1.08)`; }
+function dropCellAt(x,y){ const el = document.elementFromPoint(x,y); const c = el && el.closest ? el.closest('.cell') : null; return c ? +c.dataset.idx : -1; }
+function clearDrop(){ if(lastDrop>=0 && cells[lastDrop]) cells[lastDrop].classList.remove('drop'); lastDrop = -1; }
+boardEl.addEventListener('pointerdown', e => {
+  const c = e.target.closest('.cell'); if(!c) return;
+  const idx = +c.dataset.idx; if(!S.board[idx]) return;
+  drag = {from: idx, sx: e.clientX, sy: e.clientY, active: false};
+  try{ c.setPointerCapture(e.pointerId); }catch(err){}
+});
+boardEl.addEventListener('pointermove', e => {
+  if(!drag) return;
+  const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+  if(!drag.active && Math.hypot(dx,dy) > 8){ drag.active = true; makeGhost(S.board[drag.from]); placeGhost(e.clientX, e.clientY); cells[drag.from].classList.add('sel'); }
+  if(drag.active){
+    e.preventDefault(); placeGhost(e.clientX, e.clientY);
+    const to = dropCellAt(e.clientX, e.clientY);
+    if(to !== lastDrop){ clearDrop(); if(to >= 0 && to !== drag.from){ cells[to].classList.add('drop'); lastDrop = to; } }
+  }
+});
+function endDrag(e, cancelled){
+  if(!drag) return;
+  const d = drag; drag = null; clearDrop(); ghostEl.classList.remove('on');
+  if(cells[d.from]) cells[d.from].classList.remove('sel');
+  if(cancelled){ renderBoard(); return; }
+  if(d.active){
+    const to = dropCellAt(e.clientX, e.clientY);
+    if(to >= 0 && to !== d.from){
+      const A = S.board[d.from], B = S.board[to];
+      if(B && A && A.lv === B.lv){ if(!tryMerge(d.from, to)) renderBoard(); }
+      else if(!B){ S.board[to] = A; S.board[d.from] = null; S.sel = -1; renderBoard(); save(); }
+      else { S.board[d.from] = B; S.board[to] = A; S.sel = -1; renderBoard(); save(); }
+    } else renderBoard();
+  } else handleTap(d.from);
+}
+boardEl.addEventListener('pointerup', e => endDrag(e, false));
+boardEl.addEventListener('pointercancel', e => endDrag(e, true));
+boardEl.addEventListener('contextmenu', e => e.preventDefault());
+
+/* ---------- orders / develop ---------- */
+let devTimer = 0;
+function showDevelop(idx){
+  const ph = PHOTOS[idx];
+  const mask = $('#devMask');
+  $('#devPhoto').innerHTML = photoSVG(ph.key);
+  $('#devCap').textContent = `${ph.t} · No.${String(idx+1).padStart(2,'0')}`;
+  const pol = $('#devPolaroid');
+  pol.classList.add('dev'); void pol.offsetWidth;
+  $('#devSub').textContent = '암실에서 현상 중…';
+  mask.classList.add('on');
+  sfxFlash(); flashScreen();
+  clearTimeout(devTimer);
+  devTimer = setTimeout(()=>{
+    pol.classList.remove('dev');
+    $('#devSub').textContent = '인화 완료! 사진첩에 한 장이 늘었어요';
+  }, 220);
+}
+function deliverOrder(i){
+  const o = S.orders[i]; if(!o) return false;
+  const have = orderAvail(o);
+  const card = ordersEl.querySelector(`.order[data-i="${i}"]`);
+  if(have < o.count){
+    toast(`${ITEMS[o.lv].name}이(가) ${o.count - have}개 더 필요해요`); sfxDeny();
+    if(card){ card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); }
+    return false;
+  }
+  let removed = 0;
+  for(let k=0;k<N && removed<o.count;k++){ if(S.board[k] && S.board[k].lv === o.lv){ S.board[k] = null; removed++; } }
+  S.sel = -1; S.gold += o.reward; S.ordersDone++;
+  const r = card ? card.getBoundingClientRect() : {left:180, top:200, width:0, height:0};
+  floatText(r.left + r.width/2, r.top + 4, '+' + o.reward + 'G');
+  dustBurst(r.left + r.width/2, r.top + r.height/2, 8);
+  sfxDeliver(); addXp(14);
+  let devIdx = -1;
+  if(o.kind === 'photo' || o.kind === 'bonus'){
+    if(o.photo >= 0 && !S.album[o.photo]){ S.album[o.photo] = true; S.albumDone = S.album.filter(Boolean).length; devIdx = o.photo; spinLens(); }
+    else if(o.kind === 'bonus'){ toast('단골 손님 감사 인사! +' + o.reward + 'G'); }
+  } else {
+    S.sideOrder = makeSideOrder();
+  }
+  syncOrders(); renderBoard(); renderHUD(); renderOrders(); save();
+  if(devIdx >= 0) showDevelop(devIdx);
+  return true;
+}
+ordersEl.addEventListener('click', e => { const c = e.target.closest('.order'); if(!c) return; deliverOrder(+c.dataset.i); });
+$('#devOk').addEventListener('click', () => { $('#devMask').classList.remove('on'); renderAll(); });
+$('#devMask').addEventListener('click', e => { if(e.target === $('#devMask')) $('#devMask').classList.remove('on'); });
+function openAlbum(){
+  const grid = $('#albGrid');
+  grid.innerHTML = PHOTOS.map((p,i)=>{
+    const on = S.album[i];
+    return `<div class="polaroid ${on?'':'locked'}"><div class="ph">${photoSVG(p.key)}${on?'':'?'}</div><div class="cap">${on ? p.t : '아직 인화 전'}</div></div>`;
+  }).join('') + (S.albumDone === 0 ? `<div class="alb-empty">사진 의뢰를 납품하면 첫 사진이 인화돼요!</div>` : '');
+  $('#albHeadCount').textContent = S.albumDone + '/' + PHOTOS.length;
+  $('#albumMask').classList.add('on');
+}
+$('#albumBtn').addEventListener('click', openAlbum);
+$('#albumClose').addEventListener('click', () => $('#albumMask').classList.remove('on'));
+$('#albumMask').addEventListener('click', e => { if(e.target === $('#albumMask')) $('#albumMask').classList.remove('on'); });
+
+/* ---------- header / lens ---------- */
+$('#lensBox').addEventListener('click', () => { spinLens(); sfxShutter(); flashScreen(); });
+$('#soundBtn').addEventListener('click', () => { S.sound = !S.sound; Snd.on = S.sound; renderHUD(); save(); if(S.sound) sfxSpawn(); });
+$('#resetBtn').addEventListener('click', () => $('#resetMask').classList.add('on'));
+$('#resetCancel').addEventListener('click', () => $('#resetMask').classList.remove('on'));
+$('#resetOk').addEventListener('click', () => {
+  $('#resetMask').classList.remove('on');
+  try{ localStorage.removeItem(KEY); }catch(e){}
+  S = freshState(); syncOrders(); renderAll(); toast('새 가게로 다시 시작했어요!');
+});
+$('#resetMask').addEventListener('click', e => { if(e.target === $('#resetMask')) $('#resetMask').classList.remove('on'); });
+$('#genBtn').addEventListener('click', () => spawn());
+
+/* ---------- boot ---------- */
+function buildBoard(){
+  boardEl.innerHTML = '';
+  for(let i=0;i<N;i++){ const c = document.createElement('div'); c.className='cell'; c.dataset.idx=i; c.dataset.lv=0; cells[i]=c; boardEl.appendChild(c); }
+}
+function boot(){
+  buildBoard(); load(); Snd.on = S.sound;
+  $('#logoBox').innerHTML = `<svg viewBox="0 0 24 24"><rect x="2" y="6.5" width="20" height="13" rx="3" fill="#3d270c"/><rect x="7" y="3.5" width="8" height="4" rx="1.5" fill="#3d270c"/><circle cx="12" cy="13" r="4.2" fill="#f0d089" stroke="#3d270c" stroke-width="1.4"/><circle cx="12" cy="13" r="2" fill="#3d270c"/><rect x="16.5" y="8.4" width="2.6" height="2" rx=".6" fill="#f0d089"/></svg>`;
+  $('#goldIco').innerHTML = `<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.4" fill="#f7dc9a" stroke="#7a4f1c" stroke-width="1.9"/><circle cx="10" cy="10" r="4.4" fill="none" stroke="#a26a25" stroke-width="1.7"/></svg>`;
+  $('#genIco').innerHTML = icoHTML(1);
+  $('#camSvg').innerHTML = camStageSVG();
+  buildLensTicks();
+  renderAll();
+  window.__game = {
+    key: KEY, MAXLV, ITEMS, PHOTOS,
+    state: () => JSON.parse(JSON.stringify(S)),
+    spawn, tryMerge, handleTap, deliverOrder, openAlbum,
+    reset(){ try{ localStorage.removeItem(KEY); }catch(e){} S = freshState(); syncOrders(); renderAll(); }
+  };
+}
+boot();
+})();
+</script>
+</body>
+</html>

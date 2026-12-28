@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1c1410">
+<title>[009] 잊혀진 도서관 — 도서관 정리 머지</title>
+<style>
+/* ===== shared merge engine styles ===== */
+*,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--font,'Noto Sans CJK KR',system-ui,sans-serif);
+  background:var(--bg);
+  background-attachment:fixed;
+  color:var(--ink);
+  min-height:100vh;
+  overflow-x:hidden;
+  overscroll-behavior:none;
+  user-select:none;-webkit-user-select:none;
+  touch-action:manipulation;
+  line-height:1.25;
+}
+button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+h1,h2,h3,p{margin:0}
+#app{
+  position:relative;max-width:430px;margin:0 auto;
+  padding:8px 8px 10px;
+  display:flex;flex-direction:column;gap:6px;
+  min-height:100vh;
+  background:var(--app-bg,transparent);
+}
+#app::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;background:var(--deco,none)}
+#app>:not(#fxLayer):not(#toast):not(#modal):not(.planet){position:relative;z-index:1}
+
+/* header */
+#topbar{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:42px}
+.brand{display:flex;align-items:center;gap:7px;min-width:0}
+.brand-ico{width:34px;height:34px;flex:none;display:grid;place-items:center}
+.brand-ico svg{width:100%;height:100%;display:block}
+.brand h1{font-size:17px;line-height:1.12;letter-spacing:-.4px;white-space:nowrap}
+.brand .sub{margin-top:2px;font-size:10.5px;opacity:.72;line-height:1.1;white-space:nowrap;letter-spacing:.1px}
+.top-right{display:flex;align-items:center;gap:5px;flex:none}
+.res-chip{
+  font-size:11.5px;font-weight:700;padding:5px 9px;border-radius:999px;
+  background:var(--card);border:1.5px solid var(--line);white-space:nowrap;
+  display:flex;gap:4px;align-items:center;line-height:1;
+  box-shadow:var(--chip-shadow,none);
+}
+.res-chip b{font-weight:800}
+.icon-btn{
+  width:32px;height:32px;border-radius:50%;display:grid;place-items:center;flex:none;
+  background:var(--card);border:1.5px solid var(--line);font-size:15px;line-height:1;
+  box-shadow:var(--chip-shadow,none);
+  transition:transform .1s;
+}
+.icon-btn:active{transform:scale(.9)}
+.icon-btn.off{opacity:.55}
+.icon-btn svg{width:18px;height:18px;display:block}
+
+/* panels */
+#panel{
+  background:var(--card);border:1.5px solid var(--line);border-radius:18px;
+  padding:8px;box-shadow:var(--shadow,none);position:relative;overflow:hidden;
+}
+#panel::before{content:'';position:absolute;inset:0;pointer-events:none;background:var(--panel-deco,none);opacity:1}
+
+/* generator bar */
+#genBar{
+  display:flex;align-items:center;gap:8px;
+  background:var(--card);border:1.5px solid var(--line);border-radius:16px;
+  padding:5px 7px;box-shadow:var(--shadow,none);
+}
+.gen-art{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:12px;background:var(--gen-art-bg,rgba(0,0,0,.05))}
+.gen-art svg{width:32px;height:32px;display:block}
+.gen-info{flex:1;min-width:0}
+.gen-title{font-size:12.5px;font-weight:800;display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden}
+#genNextName{font-weight:600;font-size:10.5px;opacity:.75;overflow:hidden;text-overflow:ellipsis}
+.charge-row{display:flex;align-items:center;gap:6px;margin-top:4px}
+.charge-bar{flex:1;height:7px;border-radius:99px;background:var(--bar-bg,rgba(0,0,0,.08));overflow:hidden}
+.charge-bar i{display:block;height:100%;width:100%;background:var(--accent);border-radius:99px}
+#genCharge{font-size:10.5px;font-weight:700;min-width:32px;text-align:right;font-variant-numeric:tabular-nums}
+.gen-btn{
+  display:flex;align-items:center;gap:5px;height:40px;padding:0 11px 0 7px;border-radius:14px;flex:none;
+  background:var(--accent);color:var(--on-accent,#fff);font-weight:800;font-size:13px;
+  box-shadow:0 3px 0 var(--accent-dark);transition:transform .08s, box-shadow .08s;
+}
+.gen-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--accent-dark)}
+.gen-btn .gen-next{width:25px;height:25px;display:grid;place-items:center;background:rgba(255,255,255,.28);border-radius:8px}
+.gen-btn .gen-next svg{width:21px;height:21px;display:block}
+.gen-btn.shake,.shake{animation:shk .32s}
+
+/* board */
+#boardArea{display:flex;justify-content:center}
+.board{
+  display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:5px;width:100%;max-width:374px;
+  background:var(--board-bg);border-radius:18px;border:1.5px solid var(--line);
+  touch-action:none;position:relative;box-shadow:var(--shadow,none);
+}
+.cell{
+  aspect-ratio:1/1;border-radius:12px;background:var(--cell-bg);position:relative;
+  display:grid;place-items:center;transition:background .1s, box-shadow .1s;
+}
+.cell.over{background:var(--cell-over)}
+.cell.over.ok{box-shadow:inset 0 0 0 2.5px var(--ok,#3ac27a)}
+.cell.over.bad{box-shadow:inset 0 0 0 2.5px var(--bad,#e85d5d)}
+.cell.selcell{box-shadow:inset 0 0 0 2px var(--sel)}
+.cell.shake{animation:shk .3s}
+.cell.special{background:var(--cell-lock-bg);overflow:hidden}
+.cell.special svg{width:86%;height:86%;display:block;pointer-events:none}
+.item{
+  position:absolute;inset:3px;border-radius:11px;display:grid;place-items:center;
+  cursor:grab;touch-action:none;background:var(--tile-bg);border:1.5px solid var(--tile-line);
+  transition:transform .08s ease, box-shadow .12s;will-change:transform;
+}
+.item svg{width:78%;height:78%;display:block;pointer-events:none;overflow:visible}
+.item .lvbadge{
+  position:absolute;right:2px;bottom:2px;font-size:8.5px;font-weight:800;line-height:1;
+  padding:2px 3.5px;border-radius:6px;background:var(--badge-bg);color:var(--badge-ink);pointer-events:none;
+  letter-spacing:-.2px;
+}
+.item.sel{transform:scale(1.09) translateY(-2px);box-shadow:0 0 0 3px var(--sel),0 6px 10px rgba(0,0,0,.18);z-index:2}
+.item.sel::after{
+  content:'';position:absolute;left:50%;top:-8px;width:0;height:0;margin-left:-5px;
+  border:5px solid transparent;border-bottom-color:var(--sel);
+}
+.item.dragsrc{opacity:.22}
+.item.pop{animation:pop .3s cubic-bezier(.3,1.7,.5,1)}
+.item.spawn{animation:spawnIn .22s ease-out}
+#dragGhost{
+  position:fixed;left:0;top:0;width:62px;height:62px;pointer-events:none;z-index:999;
+  border-radius:14px;background:var(--tile-bg);border:2px solid var(--sel);
+  display:grid;place-items:center;box-shadow:0 10px 18px rgba(0,0,0,.28);opacity:.96;
+  will-change:transform;
+}
+#dragGhost svg{width:78%;height:78%;display:block}
+
+/* hint */
+.hint{font-size:10.5px;opacity:.68;text-align:center;line-height:1.3;padding:0 4px}
+
+/* fx layer */
+#fxLayer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:900}
+.pt{
+  position:absolute;left:0;top:0;width:var(--sz,10px);height:var(--sz,10px);
+  background:var(--c,#fff);border-radius:50%;
+  animation:ptfly var(--d,.7s) cubic-bezier(.2,.7,.4,1) forwards;
+  transform:translate(var(--x),var(--y));
+}
+.pt-spark{border-radius:50%;box-shadow:0 0 8px var(--c,#fff)}
+.pt-fur{border-radius:50%;box-shadow:inset -2px -2px 0 rgba(0,0,0,.07)}
+.pt-confetti{border-radius:2px;height:calc(var(--sz) * .55)}
+.pt-petal{border-radius:70% 0 70% 0}
+.pt-paper{border-radius:1.5px;height:calc(var(--sz) * .8)}
+.pt-leaf{border-radius:80% 0 80% 0;height:calc(var(--sz) * .55)}
+.pt-fly{position:absolute;left:0;top:0;animation:ptfly var(--d,.7s) cubic-bezier(.2,.7,.4,1) forwards;transform:translate(var(--x),var(--y))}
+.float-txt{
+  position:fixed;left:0;top:0;font-size:12px;font-weight:800;color:var(--float-ink,#fff);
+  text-shadow:0 1px 3px rgba(0,0,0,.45);pointer-events:none;z-index:920;
+  animation:floatUp .95s ease-out forwards;white-space:nowrap;
+}
+
+/* toast */
+.toast{
+  position:fixed;left:50%;bottom:20px;transform:translate(-50%,14px);
+  background:rgba(18,18,24,.9);color:#fff;font-size:12.5px;font-weight:700;
+  padding:8px 14px;border-radius:999px;opacity:0;transition:opacity .2s, transform .2s;
+  z-index:960;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;
+  box-shadow:0 6px 16px rgba(0,0,0,.3);
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* modal */
+.modal{
+  position:fixed;inset:0;background:rgba(8,8,14,.55);backdrop-filter:blur(3px);
+  display:flex;align-items:center;justify-content:center;z-index:970;padding:16px;
+  animation:fadeIn .18s;
+}
+.modal[hidden]{display:none}
+.modal-card{
+  background:var(--card);border-radius:22px;border:1.5px solid var(--line);
+  padding:14px;width:100%;max-width:342px;max-height:88vh;overflow:auto;
+  box-shadow:0 18px 44px rgba(0,0,0,.38);
+  animation:popIn .24s cubic-bezier(.3,1.4,.5,1);
+  color:var(--ink);
+}
+.m-title{font-size:16px;font-weight:800;text-align:center}
+.m-desc{font-size:12.5px;opacity:.8;text-align:center;margin-top:6px;line-height:1.45}
+.modal-btn{
+  display:block;width:100%;padding:11px;border-radius:14px;margin-top:9px;
+  background:var(--accent);color:var(--on-accent,#fff);font-weight:800;font-size:14px;
+  box-shadow:0 3px 0 var(--accent-dark);transition:transform .08s;
+}
+.modal-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--accent-dark)}
+.modal-btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);box-shadow:none}
+.modal-btn.danger{background:var(--bad,#d9534f);box-shadow:0 3px 0 #9c3431;color:#fff}
+.choice-btn{
+  display:flex;align-items:center;gap:9px;width:100%;text-align:left;
+  padding:11px 12px;border-radius:14px;margin-top:8px;font-weight:700;font-size:13px;
+  background:var(--card2,rgba(0,0,0,.04));border:1.5px solid var(--line);line-height:1.3;
+  transition:transform .08s;
+}
+.choice-btn:active{transform:scale(.98)}
+.choice-btn .c-ico{font-size:17px;flex:none}
+
+/* animations */
+@keyframes pop{0%{transform:scale(.72)}55%{transform:scale(1.16)}100%{transform:scale(1)}}
+@keyframes spawnIn{0%{transform:scale(.5);opacity:.3}100%{transform:scale(1);opacity:1}}
+@keyframes shk{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes popIn{from{transform:scale(.86);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes ptfly{
+  0%{transform:translate(var(--x),var(--y)) rotate(0deg) scale(1);opacity:1}
+  100%{transform:translate(calc(var(--x) + var(--dx)),calc(var(--y) + var(--dy))) rotate(var(--r,180deg)) scale(var(--s,.55));opacity:0}
+}
+@keyframes floatUp{
+  0%{transform:translate(-50%,-50%) scale(.8);opacity:0}
+  20%{transform:translate(-50%,-70%) scale(1.05);opacity:1}
+  100%{transform:translate(-50%,-160%) scale(1);opacity:0}
+}
+
+/* ===== 009 도서관 정리 — 잊혀진 도서관 ===== */
+:root{
+  --font:'Noto Sans CJK KR','Apple SD Gothic Neo',sans-serif;
+  --bg:radial-gradient(ellipse 120% 60% at 50% 0%,#4a3220 0%,#2c1d14 46%,#1a110c 100%);
+  --deco:radial-gradient(circle at 50% 4%,rgba(255,205,120,.24),transparent 34%),radial-gradient(circle at 8% 60%,rgba(120,80,40,.2),transparent 30%),radial-gradient(circle at 92% 82%,rgba(120,80,40,.18),transparent 30%);
+  --app-bg:transparent;
+  --ink:#f4e4c5;
+  --card:#3a2417;
+  --card2:#fff6e4;
+  --line:#c9a25f;
+  --accent:#d9a845;
+  --accent-dark:#8a6420;
+  --on-accent:#2b1a0c;
+  --sel:#e2b455;
+  --board-bg:#3a2417;
+  --cell-bg:#4a2f1f;
+  --cell-over:#5c3c27;
+  --cell-lock-bg:#33251a;
+  --tile-bg:#f7ecd8;
+  --tile-line:#c9a25f;
+  --badge-bg:#e2b455;
+  --badge-ink:#3d2b1f;
+  --bar-bg:rgba(255,230,180,.2);
+  --ok:#7fc08a;
+  --bad:#e07060;
+  --shadow:0 4px 0 rgba(0,0,0,.38);
+  --float-ink:#ffe1a0;
+  --gen-art-bg:#4a2f1f;
+}
+.brand-ico{background:#3a2417;border:1.5px solid #c9a25f;border-radius:12px;padding:3px}
+.brand-ico svg{width:100%;height:100%}
+.brand h1{font-family:'Noto Serif CJK KR',serif;color:#f6e3bd;letter-spacing:0}
+.brand .sub{color:#c9a878;font-family:'Noto Serif CJK KR',serif}
+.res-chip{background:#3a2417;border-color:#c9a25f;color:#f0d49a;box-shadow:none}
+.icon-btn{background:#3a2417;border-color:#c9a25f;color:#f0d49a;box-shadow:none}
+
+/* parchment panel */
+#panel{background:linear-gradient(#f7ecd5,#ead6b3);border:1.5px solid #c9a25f;color:#3d2b1f;border-radius:16px;padding:8px;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.shelf-head{display:flex;justify-content:space-between;align-items:center;font-family:'Noto Serif CJK KR',serif;font-size:11.5px;font-weight:800;color:#5a3a1f}
+.shelf-head .sh-right{font-size:10px;color:#8a6a3c}
+.shelf-head b{color:#9c5a1c;font-size:13.5px}
+.shelf{
+  display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:5px;padding:6px 6px 4px;
+  border-radius:10px;background:linear-gradient(#33200f,#241509);
+  box-shadow:inset 0 3px 8px rgba(0,0,0,.55);border-bottom:5px solid #7a4a2b;
+}
+.book-slot{
+  height:68px;border-radius:7px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  gap:1px;padding-bottom:3px;border:0;background:transparent;position:relative;overflow:hidden;
+  transition:transform .08s;
+}
+.book-slot.empty{border:1.4px dashed #6e5233;justify-content:center;gap:3px}
+.book-slot.empty .bs-lock{width:16px;height:16px;opacity:.6}
+.book-slot.empty .bs-lock svg{width:100%;height:100%;display:block}
+.book-slot.empty .bs-nm{font-size:7.5px;color:#9a8262;font-weight:700}
+.book-slot .bs-art{width:34px;height:48px;display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
+.book-slot .bs-art svg{width:100%;height:100%;display:block}
+.book-slot .bs-nm{font-size:8px;color:#f0d49a;font-weight:700;line-height:1;white-space:nowrap}
+.book-slot.filled{background:rgba(255,220,150,.08)}
+.book-slot.filled:active{transform:scale(.94)}
+.book-slot.new .bs-art{animation:bookIn .6s cubic-bezier(.3,1.5,.5,1)}
+@keyframes bookIn{0%{transform:translateY(-18px) scale(1.2);opacity:0}100%{transform:none;opacity:1}}
+.shelf-foot{display:flex;align-items:center;gap:7px;margin-top:7px}
+.know-chip{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:800;color:#6b4a1f;background:#f9efdb;border:1.5px solid #d3b47a;border-radius:999px;padding:4px 10px;flex:none}
+.know-chip b{color:#9c5a1c;font-size:14px;font-variant-numeric:tabular-nums}
+.shelve-btn{flex:1;height:36px;border-radius:12px;background:linear-gradient(#e9bd62,#cf9c42);color:#2b1a0c;font-weight:800;font-size:12.5px;box-shadow:0 3px 0 #8a6420}
+.shelve-btn:disabled{background:#e3d5bb;color:#a89574;box-shadow:0 3px 0 #cbb994}
+.shelve-btn:not(:disabled){animation:shGlow 1.2s infinite}
+@keyframes shGlow{0%,100%{box-shadow:0 3px 0 #8a6420,0 0 0 0 rgba(201,151,63,.65)}50%{box-shadow:0 3px 0 #8a6420,0 0 0 7px rgba(201,151,63,0)}}
+.shelve-btn:not(:disabled):active{transform:translateY(2px);box-shadow:0 1px 0 #8a6420}
+
+/* gen bar & hint on dark library */
+#genBar{background:#3a2417;border:1.5px solid #c9a25f;color:#f4e4c5}
+.gen-title #genTitle{color:#f0d49a;font-family:'Noto Serif CJK KR',serif;font-weight:800}
+#genNextName{color:#c9a878}
+#genCharge{color:#f0d49a}
+.gen-btn{background:linear-gradient(#e9bd62,#cf9c42);color:#2b1a0c;box-shadow:0 3px 0 #8a6420;font-weight:800}
+.gen-btn .gen-next{background:rgba(255,255,255,.32)}
+#hint{color:#c9a878;font-family:'Noto Serif CJK KR',serif}
+
+.modal-card{color:#3d2b1f;background:linear-gradient(#f7ecd5,#ead6b3);border-color:#c9a25f}
+.modal-btn{color:#2b1a0c}
+.modal-btn.ghost{color:#3d2b1f;border-color:#c9a25f}
+.choice-btn{background:#f9efdb;border-color:#c9a25f;color:#3d2b1f}
+
+/* quote modal */
+.quote-card{
+  text-align:center;background:linear-gradient(#fffaf0,#f3e6cc);border:1.5px solid #d3b47a;border-radius:14px;
+  padding:14px 14px 16px;position:relative;font-family:'Noto Serif CJK KR',serif;
+  box-shadow:inset 0 0 0 4px rgba(255,255,255,.5);
+}
+.qc-book{width:58px;height:82px;margin:0 auto 2px}
+.qc-book svg{width:100%;height:100%;display:block;filter:drop-shadow(0 3px 3px rgba(90,60,20,.3))}
+.qc-tag{
+  font-family:'Noto Sans CJK KR',sans-serif;display:inline-block;font-size:10px;font-weight:800;
+  color:#9c5a1c;background:#fff1d6;border:1.5px solid #e0c28f;padding:2px 9px;border-radius:999px;
+}
+.qc-title{font-size:15.5px;font-weight:800;color:#4a2c14;margin-top:6px}
+.qc-quote{font-size:13.5px;line-height:1.8;color:#3d2b1f;margin-top:7px;padding:0 2px}
+.qc-quote::before{content:'“';color:#c9973f;font-size:18px}
+.qc-quote::after{content:'”';color:#c9973f;font-size:18px}
+.qc-done{margin-top:9px;font-size:11px;font-weight:800;color:#9c5a1c}
+
+/* completion modal */
+.done-card{text-align:center;font-family:'Noto Serif CJK KR',serif}
+.done-badge{font-size:34px;line-height:1}
+.done-title{font-size:18px;font-weight:800;color:#4a2c14;margin-top:4px}
+.done-desc{font-size:12.5px;line-height:1.7;color:#5a3a1f;margin-top:6px}
+
+</style>
+</head>
+<body data-game="009">
+<div id="app">
+  <header id="topbar">
+    <div class="brand">
+      <span class="brand-ico" aria-hidden="true">
+        <svg viewBox="0 0 40 40"><rect x="7" y="11" width="26" height="6" rx="2" fill="#e2b455"/><rect x="9" y="18" width="24" height="6" rx="2" fill="#b55a4a"/><rect x="6" y="25" width="28" height="7" rx="2" fill="#8a6fbf"/><path d="M12 14 h10 M13 21 h12 M11 28.5 h16" stroke="#fff3d6" stroke-width="1.6" stroke-linecap="round" opacity=".75"/></svg>
+      </span>
+      <div><h1>잊혀진 도서관</h1><p class="sub">도서관 정리 · 고서 복원 머지</p></div>
+    </div>
+    <div class="top-right">
+      <div id="resChip" class="res-chip">✦ 지식 <b id="resKnow">0</b></div>
+      <button id="soundBtn" class="icon-btn" aria-label="소리 켜기/끄기">🔊</button>
+      <button id="resetBtn" class="icon-btn" aria-label="리셋">↺</button>
+    </div>
+  </header>
+
+  <section id="panel" class="panel-009">
+    <div class="shelf-head">
+      <span>📖 서가 채집 도감</span>
+      <span class="sh-right"><b id="shelfCount">0</b> / 5</span>
+    </div>
+    <div class="shelf" id="shelf"></div>
+    <div class="shelf-foot">
+      <div class="know-chip">✦ 지식 <b id="knowCount">0</b></div>
+      <button id="shelveBtn" class="shelve-btn" disabled>서가에 꽂기 (고서 Lv4)</button>
+    </div>
+  </section>
+
+  <section id="genBar">
+    <div class="gen-art" id="genArt" aria-hidden="true">
+      <svg viewBox="0 0 40 40"><rect x="5" y="15" width="26" height="14" rx="3" fill="#5d3721" stroke="#c9a25f" stroke-width="2"/><rect x="9" y="18" width="4" height="9" fill="#e2b455"/><rect x="14" y="19" width="4" height="8" fill="#b55a4a"/><rect x="19" y="18" width="4" height="9" fill="#6b8f5e"/><path d="M31 17 l5 -5" stroke="#c9a25f" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="33" r="3" fill="#241509" stroke="#c9a25f" stroke-width="1.6"/><circle cx="25" cy="33" r="3" fill="#241509" stroke="#c9a25f" stroke-width="1.6"/></svg>
+    </div>
+    <div class="gen-info">
+      <div class="gen-title"><span id="genTitle">사서의 책 수레</span><span id="genNextName"></span></div>
+      <div class="charge-row"><div class="charge-bar"><i id="genChargeFill"></i></div><span id="genCharge">12/12</span></div>
+    </div>
+    <button id="genBtn" class="gen-btn" aria-label="찢긴 페이지 꺼내기"><span class="gen-next" id="genNextIcon"></span><span>꺼내기</span></button>
+  </section>
+
+  <main id="boardArea"><div id="board" class="board" aria-label="도서관 정리 머지 보드"></div></main>
+
+  <div id="hint" class="hint">페이지 → 낱장 → 표지 → 고서! 고서(Lv4)를 서가에 꽂아 구절 해금</div>
+
+  <div id="fxLayer"></div>
+  <div id="toast" class="toast" role="status"></div>
+  <div id="modal" class="modal" hidden><div class="modal-card" id="modalCard"></div></div>
+</div>
+
+<script>
+/* ===== shared merge engine ===== */
+(function(){
+'use strict';
+const M = window.MergeEngine = {};
+let cfg = null;
+let COLS = 5, ROWS = 5, N = 25;
+let KEY = '';
+const $ = (s, r) => (r || document).querySelector(s);
+
+let state = null;
+let sel = -1;
+let drag = null;
+let locked = false;
+let modalOpen = false;
+let lastTick = 0;
+let saveT = null;
+let toastT = null;
+let booted = false;
+const DOM = {};
+
+/* ---------- audio ---------- */
+let actx = null;
+function ac(){
+  if(!state || !state.sound) return null;
+  if(!actx){
+    try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){ actx = null; }
+  }
+  if(actx && actx.state === 'suspended'){ try { actx.resume().catch(function(){}); } catch(e){} }
+  return actx;
+}
+const S = {
+  tone: function(freq, dur, opt){
+    const ctx = ac(); if(!ctx || !freq) return;
+    opt = opt || {};
+    const t0 = ctx.currentTime + (opt.delay || 0);
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = opt.type || 'sine';
+    o.frequency.setValueAtTime(freq, t0);
+    if(opt.to) o.frequency.exponentialRampToValueAtTime(Math.max(20, opt.to), t0 + dur);
+    const v = opt.vol == null ? 0.1 : opt.vol;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(v, t0 + (opt.att || 0.008));
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t0); o.stop(t0 + dur + 0.03);
+  },
+  noise: function(dur, opt){
+    const ctx = ac(); if(!ctx) return;
+    opt = opt || {};
+    const t0 = ctx.currentTime + (opt.delay || 0);
+    const len = Math.max(1, Math.ceil(ctx.sampleRate * dur));
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for(let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const src = ctx.createBufferSource(); src.buffer = buf;
+    const f = ctx.createBiquadFilter();
+    f.type = opt.filter || 'bandpass';
+    f.frequency.setValueAtTime(opt.freq || 1200, t0);
+    if(opt.toFreq) f.frequency.exponentialRampToValueAtTime(opt.toFreq, t0 + dur);
+    f.Q.value = opt.q == null ? 0.8 : opt.q;
+    const g = ctx.createGain();
+    const v = opt.vol == null ? 0.08 : opt.vol;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(v, t0 + (opt.att || 0.012));
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    src.connect(f); f.connect(g); g.connect(ctx.destination);
+    src.start(t0); src.stop(t0 + dur + 0.03);
+  },
+  snd: function(name, a, b){
+    if(!cfg || !cfg.sound || typeof cfg.sound[name] !== 'function') return;
+    if(!state || !state.sound) return;
+    try { cfg.sound[name](a, b); } catch(e){}
+  }
+};
+
+/* ---------- state ---------- */
+function defaultState(){
+  const extra = cfg.hooks && cfg.hooks.initExtra ? cfg.hooks.initExtra() : {};
+  const initBoard = cfg.hooks && cfg.hooks.initBoard ? cfg.hooks.initBoard() : null;
+  const board = initBoard && initBoard.length === N ? initBoard : new Array(N).fill(null);
+  return {
+    v: 1,
+    board: board,
+    genCharges: cfg.gen.max,
+    genTimer: 0,
+    genNext: 0,
+    sound: true,
+    extra: extra
+  };
+}
+function load(){
+  try {
+    const raw = localStorage.getItem(KEY);
+    if(raw){
+      const s = JSON.parse(raw);
+      if(s && Array.isArray(s.board) && s.board.length === N && s.extra && s.genCharges != null){
+        if(s.genNext == null) s.genNext = 0;
+        if(s.genTimer == null) s.genTimer = 0;
+        if(s.sound == null) s.sound = true;
+        state = s;
+        return;
+      }
+    }
+  } catch(e){}
+  state = defaultState();
+}
+function save(){
+  if(saveT) clearTimeout(saveT);
+  saveT = setTimeout(function(){
+    saveT = null;
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){}
+  }, 50);
+}
+function saveNow(){
+  if(saveT){ clearTimeout(saveT); saveT = null; }
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){}
+}
+
+/* ---------- helpers ---------- */
+function toast(msg, ms){
+  if(!DOM.toast) return;
+  DOM.toast.textContent = msg;
+  DOM.toast.classList.add('show');
+  if(toastT) clearTimeout(toastT);
+  toastT = setTimeout(function(){ DOM.toast.classList.remove('show'); }, ms || 1700);
+}
+function shakeEl(el){
+  if(!el) return;
+  el.classList.remove('shake');
+  void el.offsetWidth;
+  el.classList.add('shake');
+  setTimeout(function(){ el.classList.remove('shake'); }, 340);
+}
+function cellCenter(idx){
+  if(!DOM.board) return {x: innerWidth / 2, y: innerHeight / 2};
+  const c = DOM.board.querySelector('.cell[data-idx="' + idx + '"]');
+  if(!c) return {x: innerWidth / 2, y: innerHeight / 2};
+  const r = c.getBoundingClientRect();
+  return {x: r.left + r.width / 2, y: r.top + r.height / 2};
+}
+function burst(x, y, kind, count){
+  if(!DOM.fx) return;
+  kind = kind || 'spark';
+  const cols = (cfg.fx && cfg.fx.colors && cfg.fx.colors[kind]) || ['#fff'];
+  count = count || 9;
+  for(let i = 0; i < count; i++){
+    const p = document.createElement('i');
+    p.className = 'pt pt-' + kind;
+    const a = Math.random() * Math.PI * 2, dist = 20 + Math.random() * 46;
+    p.style.setProperty('--x', (x - 4) + 'px');
+    p.style.setProperty('--y', (y - 4) + 'px');
+    p.style.setProperty('--dx', (Math.cos(a) * dist).toFixed(1) + 'px');
+    p.style.setProperty('--dy', (Math.sin(a) * dist - 16).toFixed(1) + 'px');
+    p.style.setProperty('--r', (Math.random() * 360 - 180).toFixed(0) + 'deg');
+    p.style.setProperty('--c', cols[i % cols.length]);
+    p.style.setProperty('--sz', (5 + Math.random() * 7).toFixed(1) + 'px');
+    p.style.setProperty('--d', (0.55 + Math.random() * 0.45).toFixed(2) + 's');
+    DOM.fx.appendChild(p);
+    setTimeout(function(){ p.remove(); }, 1150);
+  }
+}
+function floatText(x, y, text){
+  if(!DOM.fx) return;
+  const el = document.createElement('div');
+  el.className = 'float-txt';
+  el.textContent = text;
+  el.style.left = x + 'px';
+  el.style.top = y + 'px';
+  DOM.fx.appendChild(el);
+  setTimeout(function(){ el.remove(); }, 1000);
+}
+
+/* ---------- render ---------- */
+function cellInner(cell, idx){
+  if(!cell) return '';
+  if(cell.w){
+    return cfg.hooks && cfg.hooks.specialHTML ? cfg.hooks.specialHTML(cell, idx) : '';
+  }
+  const ch = cfg.chains[cell.c];
+  if(!ch || !ch.levels[cell.l - 1]) return '';
+  const lv = ch.levels[cell.l - 1];
+  return '<div class="item' + (sel === idx ? ' sel' : '') + '" data-idx="' + idx + '" data-chain="' + cell.c + '" data-lv="' + cell.l + '">'
+    + lv.svg + '<span class="lvbadge">Lv' + cell.l + '</span></div>';
+}
+function renderBoard(anim){
+  if(!DOM.board) return;
+  let html = '';
+  for(let i = 0; i < N; i++){
+    const cell = state.board[i];
+    let cls = 'cell';
+    if(cell && cell.w) cls += ' special';
+    html += '<div class="' + cls + '" data-idx="' + i + '">' + cellInner(cell, i) + '</div>';
+  }
+  DOM.board.innerHTML = html;
+  if(anim && anim.dst != null){
+    const el = DOM.board.querySelector('.cell[data-idx="' + anim.dst + '"] .item');
+    if(el) el.classList.add(anim.type || 'pop');
+  }
+  if(cfg.hooks && cfg.hooks.onRender) cfg.hooks.onRender();
+}
+function updateGenUI(){
+  if(!DOM.genBtn) return;
+  const cyc = cfg.gen.cycle;
+  const c = cyc[state.genNext % cyc.length];
+  const lv1 = cfg.chains[c].levels[0];
+  if(DOM.genNextName) DOM.genNextName.textContent = cfg.gen.nextLabel ? cfg.gen.nextLabel + lv1.name : ('다음: ' + lv1.name);
+  if(DOM.genNextIcon) DOM.genNextIcon.innerHTML = lv1.svg;
+  let frac = state.genCharges;
+  if(state.genCharges < cfg.gen.max) frac += Math.min(1, state.genTimer / cfg.gen.regen);
+  if(DOM.genCharge) DOM.genCharge.textContent = Math.floor(state.genCharges) + '/' + cfg.gen.max;
+  if(DOM.genChargeFill) DOM.genChargeFill.style.width = Math.max(0, Math.min(100, (frac / cfg.gen.max) * 100)) + '%';
+}
+function updateSoundBtn(){
+  if(!DOM.soundBtn) return;
+  DOM.soundBtn.textContent = state.sound ? '🔊' : '🔇';
+  DOM.soundBtn.classList.toggle('off', !state.sound);
+  DOM.soundBtn.setAttribute('aria-pressed', state.sound ? 'true' : 'false');
+}
+
+/* ---------- selection & merge ---------- */
+function setSel(i){
+  sel = i;
+  renderBoard();
+}
+function countItem(c, l){
+  let n = 0;
+  for(let i = 0; i < N; i++){
+    const it = state.board[i];
+    if(it && !it.w && it.c === c && it.l === l) n++;
+  }
+  return n;
+}
+function consumeItem(c, l, n){
+  if(n == null) n = 1;
+  let left = n;
+  for(let i = 0; i < N && left > 0; i++){
+    const it = state.board[i];
+    if(it && !it.w && it.c === c && it.l === l){ state.board[i] = null; left--; }
+  }
+  return n - left;
+}
+function moveItem(src, dst){
+  if(!state.board[src] || state.board[dst]) return false;
+  state.board[dst] = state.board[src];
+  state.board[src] = null;
+  sel = -1;
+  S.snd('move');
+  renderBoard({dst: dst, type: 'spawn'});
+  save();
+  return true;
+}
+function tryMerge(src, dst){
+  const a = state.board[src], b = state.board[dst];
+  if(!a || !b || a.w || b.w || a.c !== b.c || a.l !== b.l) return false;
+  if(a.l >= cfg.maxLv){
+    toast('최고 등급이에요!');
+    S.snd('error');
+    shakeEl(DOM.board.querySelector('.cell[data-idx="' + dst + '"]'));
+    return false;
+  }
+  const pc = cellCenter(dst);
+  state.board[src] = null;
+  state.board[dst] = {c: b.c, l: b.l + 1};
+  sel = -1;
+  renderBoard({dst: dst, type: 'pop'});
+  burst(pc.x, pc.y, (cfg.fx && cfg.fx.merge) || 'spark', 10);
+  const nm = cfg.chains[b.c].levels[b.l].name;
+  floatText(pc.x, pc.y - 22, nm + ' Lv' + (b.l + 1));
+  S.snd('merge', b.l + 1, b.c);
+  save();
+  if(cfg.hooks && cfg.hooks.onMerge) cfg.hooks.onMerge({c: b.c, l: b.l + 1}, dst, b.l);
+  return true;
+}
+function handleItemTap(idx){
+  const cell = state.board[idx];
+  if(!cell || cell.w) return;
+  if(sel === -1){
+    sel = idx;
+    S.snd('select');
+    renderBoard();
+    if(cfg.hooks && cfg.hooks.onSelect) cfg.hooks.onSelect(idx);
+    return;
+  }
+  if(sel === idx){
+    sel = -1;
+    S.snd('select');
+    renderBoard();
+    return;
+  }
+  const a = state.board[sel];
+  if(!a || a.w){ sel = idx; renderBoard(); return; }
+  if(a.c === cell.c && a.l === cell.l){
+    if(a.l >= cfg.maxLv){
+      toast('최고 등급이에요!');
+      S.snd('error');
+      shakeEl(DOM.board.querySelector('.cell[data-idx="' + idx + '"]'));
+      return;
+    }
+    tryMerge(sel, idx);
+    return;
+  }
+  sel = idx;
+  S.snd('select');
+  renderBoard();
+  if(cfg.hooks && cfg.hooks.onSelect) cfg.hooks.onSelect(idx);
+}
+function handleEmptyTap(idx){
+  if(sel === -1) return;
+  moveItem(sel, idx);
+}
+function handleSpecialTap(idx){
+  if(cfg.hooks && cfg.hooks.specialTap) cfg.hooks.specialTap(idx);
+}
+function targetAt(x, y){
+  const el = document.elementFromPoint(x, y);
+  if(!el) return null;
+  const slot = el.closest('[data-slot]');
+  if(slot) return {type: 'slot', idx: +slot.dataset.slot};
+  const c = el.closest('#board .cell');
+  if(c) return {type: 'cell', idx: +c.dataset.idx};
+  return null;
+}
+function clearOver(){
+  if(!DOM.board) return;
+  const els = DOM.board.querySelectorAll('.cell.over, .slot.over');
+  for(let i = 0; i < els.length; i++) els[i].classList.remove('over', 'ok', 'bad');
+  document.querySelectorAll('.slot.over').forEach(function(e){ e.classList.remove('over', 'ok', 'bad'); });
+}
+function markOver(t){
+  clearOver();
+  if(!t) return;
+  if(t.type === 'cell'){
+    const el = DOM.board && DOM.board.querySelector('.cell[data-idx="' + t.idx + '"]');
+    if(!el) return;
+    el.classList.add('over');
+    const src = drag ? state.board[drag.idx] : null;
+    const dst = state.board[t.idx];
+    const ok = !dst || (!dst.w && src && !src.w && dst.c === src.c && dst.l === src.l && dst.l < cfg.maxLv);
+    el.classList.add(ok ? 'ok' : 'bad');
+  } else if(t.type === 'slot'){
+    const el = document.querySelector('[data-slot="' + t.idx + '"]');
+    if(el){ el.classList.add('over', 'ok'); }
+  }
+}
+function handleDrop(src, target){
+  if(!target){ renderBoard(); return; }
+  if(target.type === 'slot'){
+    if(cfg.hooks && cfg.hooks.onDropSlot) cfg.hooks.onDropSlot(target.idx, src);
+    return;
+  }
+  const dst = target.idx;
+  if(dst === src){ handleItemTap(src); return; }
+  const dcell = state.board[dst];
+  if(!dcell){ moveItem(src, dst); return; }
+  if(dcell.w){
+    if(cfg.hooks && cfg.hooks.onDropSpecial) cfg.hooks.onDropSpecial(dst, src);
+    return;
+  }
+  const scell = state.board[src];
+  if(scell && dcell.c === scell.c && dcell.l === scell.l){
+    tryMerge(src, dst);
+  } else {
+    shakeEl(DOM.board.querySelector('.cell[data-idx="' + dst + '"]'));
+    S.snd('error');
+    renderBoard();
+  }
+}
+
+/* ---------- generator ---------- */
+function doSpawn(){
+  if(locked || modalOpen) return;
+  if(cfg.hooks && cfg.hooks.canSpawn){
+    const msg = cfg.hooks.canSpawn();
+    if(msg){
+      toast(msg);
+      shakeEl(DOM.genBtn);
+      S.snd('error');
+      return;
+    }
+  }
+  if(state.genCharges < 1){
+    toast('조금만 기다리면 충전돼요!');
+    shakeEl(DOM.genBtn);
+    S.snd('error');
+    return;
+  }
+  const idx = state.board.findIndex(function(x){ return x === null; });
+  if(idx < 0){
+    toast('보드가 가득 찼어요! 합성해서 자리를 비워요');
+    shakeEl(DOM.genBtn);
+    S.snd('error');
+    return;
+  }
+  const cyc = cfg.gen.cycle;
+  const c = cyc[state.genNext % cyc.length];
+  state.board[idx] = {c: c, l: 1};
+  state.genCharges -= 1;
+  state.genNext = (state.genNext + 1) % cyc.length;
+  updateGenUI();
+  renderBoard({dst: idx, type: 'spawn'});
+  const pc = cellCenter(idx);
+  burst(pc.x, pc.y, (cfg.fx && cfg.fx.spawn) || (cfg.fx && cfg.fx.merge) || 'spark', 5);
+  S.snd('spawn');
+  save();
+  if(cfg.hooks && cfg.hooks.onSpawn) cfg.hooks.onSpawn({c: c, l: 1}, idx);
+}
+
+/* ---------- modal ---------- */
+function openModal(html, opt){
+  opt = opt || {};
+  DOM.modal.hidden = false;
+  DOM.modalCard.innerHTML = html;
+  DOM.modal.dataset.noclose = opt.noClose ? '1' : '';
+  modalOpen = true;
+}
+function closeModal(force){
+  if(!DOM.modal || DOM.modal.hidden) return;
+  if(DOM.modal.dataset.noclose === '1' && !force) return;
+  DOM.modal.hidden = true;
+  DOM.modalCard.innerHTML = '';
+  DOM.modal.dataset.noclose = '';
+  modalOpen = false;
+  if(cfg.hooks && cfg.hooks.onModalClose) cfg.hooks.onModalClose();
+}
+
+/* ---------- reset ---------- */
+function hardReset(){
+  const snd = state.sound;
+  state = defaultState();
+  state.sound = snd;
+  sel = -1; drag = null; locked = false;
+  try { localStorage.removeItem(KEY); } catch(e){}
+  updateSoundBtn();
+  updateGenUI();
+  renderBoard();
+  if(cfg.hooks && cfg.hooks.onReset) cfg.hooks.onReset();
+  saveNow();
+  toast('새로 시작했어요!');
+}
+
+/* ---------- loop ---------- */
+function tick(now){
+  if(!lastTick) lastTick = now;
+  const dt = Math.min(0.25, Math.max(0, (now - lastTick) / 1000));
+  lastTick = now;
+  if(state.genCharges < cfg.gen.max){
+    state.genTimer += dt;
+    let inc = false;
+    while(state.genTimer >= cfg.gen.regen && state.genCharges < cfg.gen.max){
+      state.genTimer -= cfg.gen.regen;
+      state.genCharges += 1;
+      inc = true;
+    }
+    updateGenUI();
+    if(inc) save();
+  } else if(state.genTimer > 0){
+    state.genTimer = 0;
+  }
+  if(cfg.hooks && cfg.hooks.tick) cfg.hooks.tick(dt, now);
+  requestAnimationFrame(tick);
+}
+
+/* ---------- pointer input on board ---------- */
+function onDown(e){
+  if(locked || modalOpen) return;
+  if(e.pointerType === 'mouse' && e.button !== 0) return;
+  const cellEl = e.target.closest('#board .cell');
+  if(!cellEl) return;
+  const idx = +cellEl.dataset.idx;
+  const cell = state.board[idx];
+  drag = {idx: idx, sx: e.clientX, sy: e.clientY, moved: false, ptrId: e.pointerId, empty: !cell, special: !!(cell && cell.w), ghost: null};
+  if(cell && !cell.w){
+    S.snd('pick');
+    e.preventDefault();
+  }
+}
+function onMove(e){
+  if(!drag || e.pointerId !== drag.ptrId) return;
+  const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+  if(!drag.moved && Math.hypot(dx, dy) > 7 && !drag.empty && !drag.special){
+    const cell = state.board[drag.idx];
+    if(!cell) { drag = null; return; }
+    drag.moved = true;
+    if(sel !== -1){ sel = -1; renderBoard(); }
+    drag.srcEl = DOM.board.querySelector('.cell[data-idx="' + drag.idx + '"] .item');
+    if(drag.srcEl) drag.srcEl.classList.add('dragsrc');
+    const g = document.createElement('div');
+    g.id = 'dragGhost';
+    g.innerHTML = cfg.chains[cell.c].levels[cell.l - 1].svg;
+    document.body.appendChild(g);
+    drag.ghost = g;
+  }
+  if(drag.moved && drag.ghost){
+    drag.ghost.style.transform = 'translate(' + (e.clientX - 31) + 'px,' + (e.clientY - 36) + 'px) rotate(-4deg)';
+    markOver(targetAt(e.clientX, e.clientY));
+    e.preventDefault();
+  }
+}
+function onUp(e){
+  if(!drag || e.pointerId !== drag.ptrId) return;
+  const d = drag;
+  drag = null;
+  clearOver();
+  if(d.ghost) d.ghost.remove();
+  if(d.moved){
+    handleDrop(d.idx, targetAt(e.clientX, e.clientY));
+    return;
+  }
+  if(d.special){ handleSpecialTap(d.idx); return; }
+  if(d.empty){ handleEmptyTap(d.idx); return; }
+  handleItemTap(d.idx);
+}
+function onCancel(e){
+  if(!drag) return;
+  if(drag.ghost) drag.ghost.remove();
+  drag = null;
+  clearOver();
+  renderBoard();
+}
+
+/* ---------- boot ---------- */
+M.boot = function(){
+  if(booted) return;
+  booted = true;
+  cfg = window.GAME;
+  COLS = cfg.cols || 5; ROWS = cfg.rows || 5; N = COLS * ROWS;
+  KEY = 'mergeproto_' + cfg.key + '_v1';
+  DOM.board = $('#board');
+  DOM.genBtn = $('#genBtn');
+  DOM.genNextIcon = $('#genNextIcon');
+  DOM.genNextName = $('#genNextName');
+  DOM.genCharge = $('#genCharge');
+  DOM.genChargeFill = $('#genChargeFill');
+  DOM.soundBtn = $('#soundBtn');
+  DOM.resetBtn = $('#resetBtn');
+  DOM.toast = $('#toast');
+  DOM.fx = $('#fxLayer');
+  DOM.modal = $('#modal');
+  DOM.modalCard = $('#modalCard');
+
+  load();
+  updateSoundBtn();
+  updateGenUI();
+  renderBoard();
+
+  DOM.genBtn.addEventListener('click', doSpawn);
+  DOM.soundBtn.addEventListener('click', function(){
+    state.sound = !state.sound;
+    updateSoundBtn();
+    save();
+    S.snd('click');
+  });
+  DOM.resetBtn.addEventListener('click', function(){
+    if(locked) return;
+    openModal(
+      '<h3 class="m-title">처음부터 다시 시작할까요?</h3>'
+      + '<p class="m-desc">지금 보드와 기록이 모두 사라져요.</p>'
+      + '<button class="modal-btn danger" id="confirmReset">네, 리셋할게요</button>'
+      + '<button class="modal-btn ghost" id="cancelReset">취소</button>',
+      {noClose: true}
+    );
+    $('#confirmReset').onclick = function(){ hardReset(); closeModal(true); };
+    $('#cancelReset').onclick = function(){ closeModal(true); };
+  });
+  DOM.modal.addEventListener('pointerdown', function(e){
+    if(e.target === DOM.modal && DOM.modal.dataset.noclose !== '1') closeModal();
+  });
+  DOM.board.addEventListener('pointerdown', onDown);
+  window.addEventListener('pointermove', onMove, {passive: false});
+  window.addEventListener('pointerup', onUp);
+  window.addEventListener('pointercancel', onCancel);
+  document.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+
+  if(cfg.hooks && cfg.hooks.init) cfg.hooks.init();
+  updateGenUI();
+  renderBoard();
+  requestAnimationFrame(tick);
+  document.body.classList.add('ready');
+};
+
+/* ---------- public api ---------- */
+Object.assign(M, {
+  state: function(){ return state; },
+  save: save,
+  saveNow: saveNow,
+  toast: toast,
+  sfx: S,
+  snd: S.snd,
+  icon: function(c, l){ return cfg.chains[c].levels[l - 1].svg; },
+  name: function(c, l){ return cfg.chains[c].levels[l - 1].name; },
+  chainName: function(c){ return cfg.chains[c].nm; },
+  render: function(anim){ renderBoard(anim); updateGenUI(); },
+  renderBoard: renderBoard,
+  updateGenUI: updateGenUI,
+  openModal: openModal,
+  closeModal: closeModal,
+  isModalOpen: function(){ return modalOpen; },
+  cellCenter: cellCenter,
+  burst: burst,
+  floatText: floatText,
+  shakeEl: shakeEl,
+  setSel: setSel,
+  getSel: function(){ return sel; },
+  count: countItem,
+  consume: consumeItem,
+  removeAt: function(i){ state.board[i] = null; save(); renderBoard(); },
+  setCell: function(i, cell){ state.board[i] = cell; save(); renderBoard(); },
+  moveItem: moveItem,
+  setLock: function(v){ locked = !!v; },
+  isLocked: function(){ return locked; },
+  updateSoundBtn: updateSoundBtn,
+  hardReset: hardReset,
+  rectOf: function(el){
+    if(!el) return {x: innerWidth / 2, y: innerHeight / 2};
+    const r = el.getBoundingClientRect();
+    return {x: r.left + r.width / 2, y: r.top + r.height / 2};
+  }
+});
+})();
+
+</script>
+<script>
+const M = window.MergeEngine;
+const $id = function(id){ return document.getElementById(id); };
+const shelf = $id('shelf'), shelfCount = $id('shelfCount'), knowCount = $id('knowCount'),
+      resKnow = $id('resKnow'), shelveBtn = $id('shelveBtn');
+
+const BOOKS = [
+  {title:'달빛 아래의 편지', short:'달빛 편지', quote:'오래된 편지에는 늘 같은 달이 떠 있었다.', c1:'#7a4a2b', c2:'#a3673c'},
+  {title:'잃어버린 항해 일지', short:'항해 일지', quote:'지도에 없는 섬에서 우리는 처음으로 북극성을 보았다.', c1:'#2f5d4a', c2:'#49836b'},
+  {title:'별을 세는 기계', short:'별세기', quote:'기계는 밤마다 별을 세며 자기가 누구인지 배웠다.', c1:'#2f3f64', c2:'#4a6098'},
+  {title:'숲의 시간', short:'숲의 시간', quote:'숲은 서두르지 않는다. 그러나 결코 잊지도 않는다.', c1:'#5c3a24', c2:'#8a5a37'},
+  {title:'마지막 사서의 노트', short:'사서의 노트', quote:'책을 정리하는 일은 곧 시간을 정리하는 일이었다.', c1:'#6d2f33', c2:'#96474c'}
+];
+const BAND = '#e2b455';
+
+function bookSVG(i){
+  const b = BOOKS[i];
+  return '<svg viewBox="0 0 40 56">'
+    + '<rect x="6" y="4" width="28" height="48" rx="4" fill="' + b.c1 + '" stroke="#1c100a" stroke-width="2"/>'
+    + '<rect x="9" y="6" width="5" height="44" rx="2" fill="' + b.c2 + '"/>'
+    + '<rect x="15" y="11" width="16" height="3" rx="1" fill="' + BAND + '"/>'
+    + '<rect x="15" y="42" width="16" height="3" rx="1" fill="' + BAND + '"/>'
+    + '<circle cx="23" cy="27" r="5.6" fill="none" stroke="' + BAND + '" stroke-width="2"/>'
+    + '<path d="M23 24.4 v5.2 M20.4 27 h5.2" stroke="' + BAND + '" stroke-width="1.8" stroke-linecap="round"/>'
+    + '</svg>';
+}
+const LOCK_SVG = '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5" fill="none" stroke="#9a8262" stroke-width="2"/><path d="M8 11 V8 a4 4 0 0 1 8 0 v3" fill="none" stroke="#9a8262" stroke-width="2"/><circle cx="12" cy="16" r="1.6" fill="#9a8262"/></svg>';
+const DONE_SVG = '<svg viewBox="0 0 80 60" width="100" height="76"><circle cx="40" cy="30" r="27" fill="#ffe2a0" opacity=".45"/><rect x="14" y="34" width="52" height="12" rx="3" fill="#7a4a2b" stroke="#3d2413" stroke-width="2.4"/><rect x="18" y="22" width="44" height="11" rx="3" fill="#2f5d4a" stroke="#173026" stroke-width="2.4"/><rect x="23" y="10" width="34" height="11" rx="3" fill="#6d2f33" stroke="#3a1518" stroke-width="2.4"/><path d="M23 15.5 h22 M18 27.5 h30 M14 40 h34" stroke="#e2b455" stroke-width="2.4" stroke-linecap="round"/><path d="M62 8 l1.8 -3.6 l1.8 3.6 l3.6 1.8 l-3.6 1.8 l-1.8 3.6 l-1.8 -3.6 l-3.6 -1.8z" fill="#e2b455"/></svg>';
+
+/* ---------- chain ---------- */
+const CHAINS = [
+  {nm:'고서', levels:[
+    {name:'찢긴 페이지', svg:'<svg viewBox="0 0 64 64"><path d="M14 8 L46 8 L51 14 L46 20 L51 30 L46 40 L51 50 L44 58 L18 58 L14 52 L18 44 L14 34 L18 24 L14 16 Z" fill="#f6ead2" stroke="#b99b6b" stroke-width="2.2" stroke-linejoin="round"/><path d="M22 20 h18 M22 27 h21 M22 34 h13 M22 41 h19 M22 48 h11" stroke="#b99b6b" stroke-width="2" stroke-linecap="round" opacity=".85"/></svg>'},
+    {name:'얼룩진 낱장', svg:'<svg viewBox="0 0 64 64"><g transform="rotate(-8 32 34)"><rect x="14" y="14" width="28" height="36" rx="2" fill="#e8d7b4" stroke="#b0925f" stroke-width="2"/></g><g transform="rotate(6 32 34)"><rect x="20" y="12" width="28" height="38" rx="2" fill="#f8eed9" stroke="#b0925f" stroke-width="2.2"/><path d="M26 22 h16 M26 29 h16 M26 36 h12 M26 43 h14" stroke="#b0925f" stroke-width="2" stroke-linecap="round" opacity=".85"/></g><circle cx="42" cy="42" r="6" fill="none" stroke="#a9713e" stroke-width="2.2" opacity=".55"/></svg>'},
+    {name:'가죽 표지', svg:'<svg viewBox="0 0 64 64"><rect x="12" y="8" width="40" height="49" rx="5" fill="#7a4a2b" stroke="#4d2c17" stroke-width="2.4"/><rect x="17" y="8" width="6" height="49" fill="#5d3721"/><rect x="23" y="8" width="3" height="49" fill="#c9973f" opacity=".55"/><rect x="29" y="20" width="19" height="25" rx="2" fill="none" stroke="#e2b455" stroke-width="2.2"/><path d="M38.5 25 l5.5 7.5 l-5.5 7.5 l-5.5 -7.5 z" fill="#e2b455"/><rect x="50" y="28" width="7" height="9" rx="2" fill="#e2b455" stroke="#8a6420" stroke-width="1.6"/></svg>'},
+    {name:'복원된 고서', svg:'<svg viewBox="0 0 64 64"><circle cx="32" cy="33" r="28" fill="#ffe2a0" opacity=".35"/><rect x="12" y="7" width="40" height="51" rx="5" fill="#8a3a33" stroke="#4d1e1a" stroke-width="2.4"/><rect x="17" y="7" width="6" height="51" fill="#5f241f"/><rect x="23" y="7" width="3" height="51" fill="#f0c565"/><rect x="29" y="12" width="19" height="33" rx="2" fill="none" stroke="#f0c565" stroke-width="2.2"/><path d="M38.5 20 l6 8.5 l-6 8.5 l-6 -8.5 z" fill="#f0c565"/><circle cx="38.5" cy="28.5" r="2.2" fill="#8a3a33"/><path d="M33 58 v-8 h11 v8 l-5.5 -3z" fill="#d94a3a" stroke="#9e2a20" stroke-width="1.6"/><path d="M10 13 l1.6 -3 l1.6 3 l3 1.6 l-3 1.6 l-1.6 3 l-1.6 -3 l-3 -1.6z" fill="#ffe08a"/><circle cx="54" cy="17" r="2" fill="#ffe08a"/></svg>'}
+  ]}
+];
+
+/* ---------- state ---------- */
+function getEx(){
+  const ex = M.state().extra;
+  if(ex.shelf == null) ex.shelf = 0;
+  if(ex.know == null) ex.know = 0;
+  if(ex.round == null) ex.round = 0;
+  if(!Array.isArray(ex.unlocked) || ex.unlocked.length !== 5){
+    const old = Array.isArray(ex.unlocked) ? ex.unlocked : [];
+    ex.unlocked = [0, 1, 2, 3, 4].map(function(i){ return !!old[i]; });
+  }
+  return ex;
+}
+function countReady(){
+  const s = M.state();
+  let n = 0;
+  if(!s) return 0;
+  for(let i = 0; i < 25; i++){ const it = s.board[i]; if(it && !it.w && it.c === 0 && it.l === 4) n++; }
+  return n;
+}
+function refreshPanel(){
+  const s = M.state();
+  if(!s) return;
+  const ex = getEx();
+  let html = '';
+  for(let i = 0; i < 5; i++){
+    if(i < ex.shelf){
+      html += '<button class="book-slot filled" data-b="' + i + '" aria-label="' + BOOKS[i].title + ' 구절 보기">'
+        + '<span class="bs-art">' + bookSVG(i) + '</span>'
+        + '<span class="bs-nm">' + BOOKS[i].short + '</span></button>';
+    } else {
+      html += '<div class="book-slot empty">' + LOCK_SVG + '<span class="bs-nm">빈 자리</span></div>';
+    }
+  }
+  shelf.innerHTML = html;
+  shelfCount.textContent = ex.shelf;
+  knowCount.textContent = ex.know;
+  resKnow.textContent = ex.know;
+  const ready = countReady();
+  shelveBtn.disabled = !(ready > 0 && ex.shelf < 5);
+  shelveBtn.textContent = ex.shelf >= 5 ? '서가가 가득 찼어요' : (ready > 0 ? ('서가에 꽂기 (' + ready + '권)') : '서가에 꽂기 (고서 Lv4)');
+}
+
+/* ---------- actions ---------- */
+function openQuote(bi, isNew){
+  const ex = getEx();
+  const b = BOOKS[bi];
+  const complete = isNew && ex.shelf >= 5;
+  M.openModal(
+    '<div class="quote-card">'
+    + '<div class="qc-book">' + bookSVG(bi) + '</div>'
+    + '<div class="qc-tag">' + (isNew ? '새 책 구절 해금!' : '다시 읽는 구절') + '</div>'
+    + '<div class="qc-title">『' + b.title + '』</div>'
+    + '<div class="qc-quote">' + b.quote + '</div>'
+    + (complete ? '<div class="qc-done">✦ 서가 5/5 완성!</div>' : '')
+    + '</div>'
+    + '<button class="modal-btn" id="quoteClose">' + (complete ? '서가 완성 보기' : '덮기') + '</button>'
+  );
+  M.snd('special');
+  $id('quoteClose').onclick = function(){
+    if(complete) openComplete();
+    else M.closeModal();
+  };
+}
+function openComplete(){
+  const ex = getEx();
+  M.openModal(
+    '<div class="done-card">'
+    + '<div class="done-badge">' + DONE_SVG + '</div>'
+    + '<div class="done-title">서가 완성!</div>'
+    + '<div class="done-desc">다섯 권의 고서가 제자리를 찾았어요.<br>잊혀진 도서관에 다시 따뜻한 불이 켜집니다.<br><b>지식 ✦ ' + ex.know + '</b></div>'
+    + '</div>'
+    + '<button class="modal-btn" id="newShelfBtn">새 서가 열기</button>'
+    + '<button class="modal-btn ghost" id="doneCloseBtn">여기서 마무리</button>'
+  );
+  M.snd('special');
+  $id('newShelfBtn').onclick = function(){
+    ex.shelf = 0;
+    ex.round += 1;
+    M.save();
+    M.closeModal();
+    refreshPanel();
+    M.toast('제' + (ex.round + 1) + '서가가 열렸어요!');
+  };
+  $id('doneCloseBtn').onclick = function(){ M.closeModal(); };
+}
+function shelveBook(){
+  if(M.isLocked() || M.isModalOpen()) return;
+  const s = M.state();
+  const ex = getEx();
+  if(ex.shelf >= 5){
+    M.toast('서가가 가득 찼어요!');
+    return;
+  }
+  const idx = s.board.findIndex(function(x){ return x && !x.w && x.c === 0 && x.l === 4; });
+  if(idx < 0){
+    M.toast('복원된 고서(Lv4)가 없어요');
+    M.snd('error');
+    return;
+  }
+  const bi = ex.shelf;
+  s.board[idx] = null;
+  ex.shelf += 1;
+  ex.know += 2;
+  ex.unlocked[bi] = true;
+  M.setSel(-1);
+  M.save();
+  M.render();
+  refreshPanel();
+  const slotEl = shelf.querySelector('.book-slot[data-b="' + bi + '"]');
+  if(slotEl) slotEl.classList.add('new');
+  const pc = M.rectOf(slotEl || shelf);
+  M.burst(pc.x, pc.y, 'paper', 14);
+  M.burst(pc.x, pc.y, 'spark', 8);
+  M.floatText(pc.x, pc.y - 22, '지식 +2');
+  M.snd('shelve');
+  openQuote(bi, true);
+}
+
+/* ---------- sounds ---------- */
+const S = M.sfx;
+const SOUND = {
+  click: function(){ S.tone(392, .05, {type:'triangle', vol:.06}); },
+  select: function(){ S.tone(392, .06, {type:'triangle', vol:.08}); },
+  pick: function(){ S.noise(.05, {freq:2600, vol:.045, q:.6}); },
+  move: function(){ S.noise(.09, {freq:2000, toFreq:1300, vol:.055, q:.6}); },
+  spawn: function(){ S.noise(.12, {freq:1800, toFreq:900, vol:.07, q:.5}); S.tone(174, .09, {type:'triangle', vol:.08}); },
+  merge: function(lv){
+    S.noise(.15, {freq:2400, toFreq:1100, vol:.085, q:.6});
+    S.tone(174 + lv * 16, .13, {type:'triangle', vol:.1});
+    S.tone(659, .1, {type:'sine', vol:.05, delay:.05});
+  },
+  error: function(){ S.tone(150, .16, {type:'triangle', vol:.1, to:110}); },
+  shelve: function(){
+    S.noise(.22, {freq:2300, toFreq:800, vol:.1, q:.5});
+    S.tone(130, .2, {type:'triangle', vol:.13});
+    [523, 659, 784].forEach(function(f, i){ S.tone(f, .2, {type:'sine', vol:.075, delay:.08 + i * .09}); });
+  },
+  special: function(){
+    [659, 784, 988, 1319].forEach(function(f, i){ S.tone(f, .26, {type:'sine', vol:.07, delay:i * .11}); });
+    S.noise(.4, {freq:1800, vol:.025, q:.4});
+  }
+};
+
+/* ---------- config ---------- */
+window.GAME = {
+  key: '009', cols: 5, rows: 5, maxLv: 4,
+  chains: CHAINS,
+  gen: {max: 12, regen: 1.5, cycle: [0], nextLabel: '다음: '},
+  fx: {
+    merge: 'paper', spawn: 'paper',
+    colors: {
+      paper: ['#f6ead2', '#e8d7b4', '#fff6e2', '#d9b877', '#f3dfbf'],
+      spark: ['#ffd88a', '#fff3d6', '#e2b455']
+    }
+  },
+  sound: SOUND,
+  hooks: {
+    initExtra: function(){ return {shelf: 0, know: 0, round: 0, unlocked: [false, false, false, false, false]}; },
+    init: function(){
+      shelveBtn.addEventListener('click', shelveBook);
+      shelf.addEventListener('click', function(e){
+        const el = e.target.closest('.book-slot.filled');
+        if(el && el.dataset.b != null){
+          if(M.isModalOpen()) return;
+          openQuote(+el.dataset.b, false);
+        }
+      });
+      refreshPanel();
+    },
+    onRender: function(){ refreshPanel(); },
+    onReset: function(){ refreshPanel(); },
+    onModalClose: function(){ refreshPanel(); }
+  }
+};
+
+</script>
+<script>window.MergeEngine.boot();</script>
+</body>
+</html>
