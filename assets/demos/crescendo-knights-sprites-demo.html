@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#15130F">
+<title>CrescendoSprites 크레센도 나이츠 코드 아트 · 실시간 데모</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{--bg:#efe8da;--panel:#fbf8f0;--panel2:#e9e2d1;--line:#15130F;--text:#15130F;--muted:#575149;--red:#C8102E;--font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;--serif:"Noto Serif CJK KR","Nanum Myeongjo","Batang",Georgia,serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+html,body{margin:0;min-height:100%}
+body{font-family:var(--font);color:var(--text);background:radial-gradient(95% 70% at 50% 0%,#fbf8f0 0%,#d8d0bc 48%,#8a8272 100%);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;color:inherit;cursor:pointer}
+code{font-family:var(--mono);font-size:10px;color:#8E0B1F}
+.wrap{max-width:980px;margin:0 auto;padding:16px 14px 42px;display:flex;flex-direction:column;gap:12px}
+.head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{width:48px;height:48px;flex:none;display:grid;place-items:center;font-size:25px;border-radius:15px;background:linear-gradient(140deg,#15130F,#C8102E);border:3px solid #15130F;box-shadow:3px 3px 0 #15130F;color:#FBF8F0}
+.head h1{margin:0;font-size:19px;font-weight:900;letter-spacing:-.01em;color:#15130F;font-family:var(--serif)}
+.head p{margin:2px 0 0;font-size:11.5px;color:var(--muted);line-height:1.5}
+.badge{margin-left:auto;font-size:10px;font-weight:900;letter-spacing:.1em;color:#FBF8F0;border:2px solid #15130F;border-radius:999px;padding:5px 11px;background:#C8102E;box-shadow:2px 2px 0 #15130F;white-space:nowrap}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{font-size:12px;font-weight:900;padding:9px 12px;border-radius:12px;border:2px solid #15130F;background:#FBF8F0;color:#15130F;box-shadow:2px 2px 0 #15130F}
+.tab.on{background:#15130F;color:#F06A6A;box-shadow:2px 2px 0 #C8102E}
+.pane{display:none;flex-direction:column;gap:10px}
+.pane.on{display:flex}
+.card{background:var(--panel);border:2.5px solid #15130F;border-radius:16px;padding:11px;display:flex;flex-direction:column;gap:8px;box-shadow:4px 4px 0 #15130F}
+.card h2{margin:0;font-size:12px;font-weight:900;letter-spacing:.05em;color:#C8102E}
+.grid{display:grid;gap:8px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g7{grid-template-columns:repeat(7,minmax(0,1fr))}
+@media (max-width:720px){.tabs .tab{padding:8px 9px;font-size:11px}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g7{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.hall-box{border-radius:12px;overflow:hidden;border:2.5px solid #15130F;background:#F2EDE1;line-height:0;box-shadow:2px 2px 0 #15130F}
+.hall-box canvas{display:block;width:100%;height:auto}
+.hall-box .nm{font-size:10.5px;font-weight:900;padding:5px 6px;background:#E7E0CF;border-top:2px solid #15130F;line-height:1.3}
+.hall-box .nm em{display:block;font-style:normal;font-size:9px;color:var(--muted);font-weight:700}
+.mini{background:var(--panel2);border:2px solid #15130F;border-radius:13px;padding:7px;display:flex;flex-direction:column;gap:4px;box-shadow:2px 2px 0 #15130F}
+.mini canvas{display:block;width:100%;height:auto;border-radius:9px;background:#F2EDE1}
+.mini .nm{font-size:11px;font-weight:900;line-height:1.25}
+.mini .sub{font-size:9.5px;color:var(--muted);line-height:1.42}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pill{font-size:11px;font-weight:900;padding:7px 10px;border-radius:10px;border:2px solid #15130F;background:#FBF8F0;color:#15130F;box-shadow:2px 2px 0 #15130F}
+.pill.on{background:#C8102E;color:#FBF8F0}
+.port{background:var(--panel2);border:2px solid #15130F;border-radius:13px;padding:7px;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:2px 2px 0 #15130F}
+.port canvas{width:74px;height:74px;border-radius:50%;display:block}
+.port .nm{font-size:10px;font-weight:900;text-align:center}
+.read{font-size:10.5px;color:#3d3832;line-height:1.6;background:#E7E0CF;border:2px solid #15130F;border-radius:10px;padding:7px 9px}
+.read b{color:#C8102E}
+.foot{font-size:10.5px;color:var(--muted);line-height:1.6;margin:4px 2px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div class="logo">⚔</div>
+    <div>
+      <h1>CrescendoSprites <span style="color:#C8102E">코드 아트 라이브 데모</span></h1>
+      <p>#016 크레센도 나이츠: 메트로놈 검극 ULTRA — 흑백 모노크롬 펜화 × 붉은 붓터치 액센트 · 박자 기사 카덴차 · 지휘자 4종 · 콘서트 홀 4종 · 음표/메트로놈/검기/초상화</p>
+    </div>
+    <span class="badge">POINT STUDIO 공용 에셋</span>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-tab="bg">🎨 콘서트 홀 4종</button>
+    <button class="tab" data-tab="knight">⚔ 카덴차 6포즈</button>
+    <button class="tab" data-tab="boss">🎻 지휘자 4종</button>
+    <button class="tab" data-tab="fx">🎼 음표·메트로놈·검기</button>
+    <button class="tab" data-tab="portrait">🖼 초상화 7종</button>
+  </div>
+
+  <!-- BG -->
+  <div class="pane on" id="pane-bg">
+    <div class="card">
+      <h2>콘서트 홀 4종 — <code>drawHall(ctx, id, t, w, h)</code></h2>
+      <div class="grid g4" id="hallGrid"></div>
+      <div class="read"><b>서곡 현악 홀</b>(고딕 아치·파이프 오르간·붉은 커튼) → <b>금관 행진 광장</b>(기둥 회랑·황동 태양·붉은 융단) → <b>타악 폭풍의 원형극장</b>(폭풍 구름·번개·팀파니 북) → <b>최종 교향곡</b>(거대 오르간·장미창·체크 바닥). 모두 Canvas 벡터 펜화 + 붉은 붓터치.</div>
+    </div>
+  </div>
+
+  <!-- KNIGHT -->
+  <div class="pane" id="pane-knight">
+    <div class="card">
+      <h2>박자 기사 카덴차 — <code>drawKnight(ctx, x, y, s, pose, t)</code> · 발 기준 높이 ≈155×s</h2>
+      <div class="grid g2" id="knightGrid"></div>
+    </div>
+  </div>
+
+  <!-- BOSS -->
+  <div class="pane" id="pane-boss">
+    <div class="card">
+      <h2>지휘자/거장 보스 4종 — <code>drawBoss(ctx, id, x, y, s, t, {pose})</code></h2>
+      <div class="row" id="poseRow"></div>
+      <div class="grid g4" id="bossGrid"></div>
+    </div>
+  </div>
+
+  <!-- FX -->
+  <div class="pane" id="pane-fx">
+    <div class="card">
+      <h2>리듬 연출 — <code>drawNote / drawMetronome / drawStaff / drawSlash</code></h2>
+      <div class="hall-box" style="max-width:390px;margin:0 auto"><canvas id="fxCv" width="390" height="380"></canvas></div>
+      <div class="read">진홍 원 <b>♪ 공격 노트</b> · 흰 바탕 진홍 테 <b>SLASH 반격 노트</b> · 박자에 맞춰 흔들리는 <b>메트로놈</b> · 붉은 <b>일섬 brush</b>. <code>drawNote(c,x,y,r,kind,t)</code>, <code>drawSlash(c,x1,y1,x2,y2,prog,opts)</code></div>
+    </div>
+  </div>
+
+  <!-- PORTRAIT -->
+  <div class="pane" id="pane-portrait">
+    <div class="card">
+      <h2>초상화 7종 — <code>drawPortrait(ctx, who, size)</code></h2>
+      <div class="grid g7" id="portGrid"></div>
+      <div class="read">knight(카덴차) · metro(말하는 메트로놈) · violin · tuba · timpani · demon(디미닝도) · narrator(나레이터). 스토리 컷신·지휘자 도감에 사용.</div>
+    </div>
+  </div>
+  <p class="foot">파일: <code>assets/code/crescendo-knights-sprites.js</code> — <code>window.CrescendoSprites</code> (PALETTE · KNIGHT · HALLS · BOSSES · UPGRADES · CODEX · 8개 draw 함수). 외부 이미지 0건, 100% Canvas 벡터.</p>
+</div>
+
+<script src="../code/crescendo-knights-sprites.js"></script>
+<script>
+(function () {
+  'use strict';
+  var SPR = window.CrescendoSprites;
+  var t0 = performance.now();
+  function T() { return (performance.now() - t0) / 1000; }
+
+  // tabs
+  var tabs = document.querySelectorAll('.tab');
+  Array.prototype.forEach.call(tabs, function (tb) {
+    tb.addEventListener('click', function () {
+      var id = tb.getAttribute('data-tab');
+      Array.prototype.forEach.call(tabs, function (x) { x.classList.toggle('on', x === tb); });
+      ['bg', 'knight', 'boss', 'fx', 'portrait'].forEach(function (k) {
+        var p = document.getElementById('pane-' + k); if (p) p.classList.toggle('on', k === id);
+      });
+    });
+  });
+
+  // ---- halls ----
+  var hallGrid = document.getElementById('hallGrid');
+  var hallCvs = [];
+  SPR.HALLS.forEach(function (h) {
+    var box = document.createElement('div'); box.className = 'hall-box';
+    var cv = document.createElement('canvas'); cv.width = 195; cv.height = 400;
+    box.appendChild(cv);
+    var nm = document.createElement('div'); nm.className = 'nm'; nm.innerHTML = h.no + ' · ' + h.name + '<em>' + h.sub + '</em>';
+    box.appendChild(nm);
+    hallGrid.appendChild(box); hallCvs.push({ cv: cv, id: h.id });
+  });
+
+  // ---- knight poses ----
+  var knightGrid = document.getElementById('knightGrid');
+  var kPoses = [['idle', 'IDLE · 기본 호흡'], ['parry', 'PARRY · 패링 막기'], ['slash', 'SLASH · 반격 베기'], ['hurt', 'HURT · 피격'], ['cresc', 'CRESC · 필살 악장'], ['cheer', 'CHEER · 승리']];
+  var knightCvs = [];
+  kPoses.forEach(function (kp) {
+    var d = document.createElement('div'); d.className = 'mini';
+    var cv = document.createElement('canvas'); cv.width = 220; cv.height = 190;
+    d.appendChild(cv);
+    var nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = kp[1];
+    d.appendChild(nm);
+    knightGrid.appendChild(d); knightCvs.push({ cv: cv, pose: kp[0] });
+  });
+
+  // ---- bosses ----
+  var pose = 'idle';
+  var poseRow = document.getElementById('poseRow');
+  ['idle', 'attack', 'stagger', 'hurt', 'roar'].forEach(function (p) {
+    var b = document.createElement('button'); b.className = 'pill' + (p === 'idle' ? ' on' : ''); b.textContent = p.toUpperCase();
+    b.onclick = function () { pose = p; Array.prototype.forEach.call(poseRow.children, function (x) { x.classList.toggle('on', x === b); }); };
+    poseRow.appendChild(b);
+  });
+  var bossGrid = document.getElementById('bossGrid');
+  var bossCvs = [];
+  SPR.BOSSES.forEach(function (b, i) {
+    var d = document.createElement('div'); d.className = 'mini';
+    var cv = document.createElement('canvas'); cv.width = 250; cv.height = 300;
+    d.appendChild(cv);
+    var nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = b.emoji + ' ' + b.name + ' · ' + b.title;
+    var sb = document.createElement('div'); sb.className = 'sub'; sb.textContent = b.weapon + ' — ' + b.lore;
+    d.appendChild(nm); d.appendChild(sb);
+    bossGrid.appendChild(d); bossCvs.push({ cv: cv, id: b.id });
+  });
+
+  // ---- portraits ----
+  var portGrid = document.getElementById('portGrid');
+  var portList = [['knight', '카덴차'], ['metro', '메트로'], ['violin', '비올린'], ['tuba', '튜바'], ['timpani', '팀파니'], ['demon', '디미닝도'], ['narrator', '나레이터']];
+  var portCvs = [];
+  portList.forEach(function (pp) {
+    var d = document.createElement('div'); d.className = 'port';
+    var cv = document.createElement('canvas'); cv.width = 148; cv.height = 148;
+    d.appendChild(cv);
+    var nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = pp[1];
+    d.appendChild(nm);
+    portGrid.appendChild(d); portCvs.push({ cv: cv, who: pp[0] });
+  });
+
+  // ---- fx canvas ----
+  var fxCv = document.getElementById('fxCv');
+
+  function drawAll() {
+    var t = T();
+    hallCvs.forEach(function (o) { var g = o.cv.getContext('2d'); g.clearRect(0, 0, o.cv.width, o.cv.height); SPR.drawHall(g, o.id, t, o.cv.width, o.cv.height); });
+    knightCvs.forEach(function (o, i) { var g = o.cv.getContext('2d'); g.clearRect(0, 0, o.cv.width, o.cv.height); SPR.drawHall(g, 'overture', t, o.cv.width, o.cv.height, { live: false }); g.fillStyle = 'rgba(242,237,225,0.72)'; g.fillRect(0, o.cv.height - 46, o.cv.width, 46); SPR.drawKnight(g, o.cv.width * (i % 2 ? 0.62 : 0.38), o.cv.height - 10, 0.95, o.pose, t); });
+    bossCvs.forEach(function (o, i) { var g = o.cv.getContext('2d'); g.clearRect(0, 0, o.cv.width, o.cv.height); SPR.drawHall(g, SPR.HALLS[i].id, t, o.cv.width, o.cv.height, { live: false }); SPR.drawBoss(g, o.id, o.cv.width * 0.5, o.cv.height - 16, 0.92, t, { pose: pose }); });
+    portCvs.forEach(function (o) { var g = o.cv.getContext('2d'); g.clearRect(0, 0, o.cv.width, o.cv.height); SPR.drawPortrait(g, o.who, o.cv.width); });
+    drawFx(t);
+  }
+
+  function drawFx(t) {
+    var g = fxCv.getContext('2d'); var W = fxCv.width, H = fxCv.height;
+    g.clearRect(0, 0, W, H);
+    SPR.drawHall(g, 'overture', t, W, H, { live: false });
+    g.fillStyle = 'rgba(242,237,225,0.8)'; g.fillRect(0, 120, W, 110);
+    SPR.drawStaff(g, 14, 172, W - 28, t, { alpha: 0.55 });
+    // 메트로놈
+    SPR.drawMetronome(g, 60, 320, 1.25, Math.sin(t * (130 / 60) * Math.PI) * 0.42, t);
+    // 패링 선
+    g.save(); g.strokeStyle = 'rgba(200,16,46,0.8)'; g.lineWidth = 4; g.beginPath(); g.moveTo(122, 132); g.lineTo(122, 212); g.stroke(); g.restore();
+    // 노트 흐름 (우→좌)
+    var px = 208, cycle = 2.4, base = 122;
+    for (var i = 0; i < 3; i++) {
+      var tt = ((t + i * cycle / 3) % cycle) / cycle;      // 0..1
+      var dt = (1 - tt) * 1.15 - 0.35;                     // 남은 시간(초)
+      var x = base + dt * px;
+      if (x < -30 || x > W + 30) continue;
+      SPR.drawNote(g, x, 172, i === 1 ? 24 : 19, i === 1 ? 'slash' : 'attack', t, { hot: Math.abs(dt) < 0.07 });
+    }
+    // 붉은 검기
+    var sp = (t % 1.6) / 1.6;
+    SPR.drawSlash(g, 300, 264, 96, 322, Math.min(1, sp * 2.2), { width: 24, seed: 9 });
+    // 타이틀 미니
+    SPR.drawMiniScene(g, 'overture', t, 128, 76); // (작은 견본)
+  }
+
+  function loop() { drawAll(); requestAnimationFrame(loop); }
+  requestAnimationFrame(loop);
+
+  window.__demo = {
+    api: Object.keys(SPR),
+    halls: SPR.HALLS.length, bosses: SPR.BOSSES.length, codex: SPR.CODEX.length, upgrades: SPR.UPGRADES.length,
+    setPose: function (p) { pose = p; },
+    nonBlank: function (sel) {
+      var c = document.querySelector(sel); if (!c) return -1;
+      var g = c.getContext('2d'), d = g.getImageData(0, 0, c.width, c.height).data, n = 0;
+      for (var i = 3; i < d.length; i += 64) if (d[i] > 0) n++;
+      return n;
+    }
+  };
+})();
+</script>
+</body>
+</html>
