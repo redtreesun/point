@@ -233,7 +233,7 @@ ZONE 진입(인트로 스토리)
 ## 8. 코드 아트 에셋 추출 (`BloomHookSprites`)
 
 - **파일**: `assets/code/bloom-hook-sprites.js` (독립 모듈, `window.BloomHookSprites`)
-- **라이브 데모**: `assets/demos/bloom-hook-sprites-demo.html` (`demoUrl` 등록). 실제 모듈을 `<script src="../code/bloom-hook-sprites.js">`로 불러와 탭·버튼으로 조작.
+- **라이브 데모**: `assets/demos/bloom-hook-sprites-demo.html` (`demoUrl` 등록). 실제 모듈을 `src="../code/bloom-hook-sprites.js"` 스크립트로 불러와 탭·버튼으로 조작.
 - 모든 함수는 게임 전역 상태 없이 `(ctx, ...)`만으로 동작하는 순수 드로잉 함수.
 
 ### API
