@@ -69,5 +69,5 @@
 
 - Playwright 핵심 스모크 **24 / 24 PASS** (390×800 모바일 + 1280×800 데스크톱 + 스프라이트 데모 · 오류 0 · 외부 요청 0 · 가로 넘침 0) — `_tests/results_ultra_025_smoke.json`
 - 허브 로컬 검증(카드·썸네일 1280×720/플레이어 iframe/POINT_ASSET_SWAP/히스토리/기획서/데모/에셋 탭): **16 / 16 PASS** — `_tests/results_ultra_025_hub_local.json`
-- 라이브(redtreesun.github.io/point) 검증: **확인 중**
+- 라이브(redtreesun.github.io/point) 검증: **9 / 9 PASS** — 게임 200 · 부팅/훅 · 4속성 소환→집결·돌격→보스(아귀락 1100)→SUMMON BURST(보스 HP −70·각성) · 오류 0/4xx 0 · 허브 카드 · 데모 200 · 에셋 3종 200 · games.json 100슬롯 유지(023/024 보존) · assets.json 217·docs.json 100 — `_tests/results_ultra_025_live.json`
 - 라이브: https://redtreesun.github.io/point/games/025-summon-lord-ultra.html
