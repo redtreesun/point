@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>ArcaneCodexSprites 라이브 데모 — 아르카나 코덱스 ULTRA 코드 아트</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#0b0507;--bg2:#1e0c10;--card:rgba(34,14,18,.92);--card-solid:#22101a;--card2:rgba(255,220,160,.04);
+  --line:rgba(217,169,74,.2);--line2:rgba(217,169,74,.55);--text:#f6ecda;--muted:#cdb898;--faint:#9a8468;
+  --accent:#e8b050;--accent2:#ff6a4a;--gold:#ffd98a;--ok:#6fe0a0;--danger:#ff6b7d;
+  --shadow:0 12px 32px rgba(0,0,0,.5);--r:16px;--r-sm:12px;
+  --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+  --serif:Georgia,"Noto Serif KR","Nanum Myeongjo",serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+html,body{margin:0;min-height:100%}
+body{font-family:var(--font);color:var(--text);background:radial-gradient(900px 520px at 105% -10%,rgba(217,120,50,.20),transparent 62%),radial-gradient(800px 520px at -10% 108%,rgba(160,30,50,.22),transparent 62%),var(--bg);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overflow-x:hidden}
+button{font-family:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:980px;margin:0 auto;padding:14px 12px 40px;display:flex;flex-direction:column;gap:12px}
+.top{display:flex;align-items:center;gap:10px;padding:4px 2px}
+.logo{width:46px;height:46px;flex:none;display:grid;place-items:center;font-size:24px;border-radius:13px;background:linear-gradient(140deg,#e8b050,#8a2a2e);box-shadow:0 8px 22px rgba(160,60,30,.45)}
+.top .ttl{min-width:0;display:flex;flex-direction:column;line-height:1.22}
+.top .ttl small{font-size:10.5px;font-weight:800;letter-spacing:.1em;color:var(--faint)}
+.top .ttl b{font-size:17px;font-family:var(--serif)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 12px 14px;box-shadow:var(--shadow);min-width:0}
+.card h2{margin:0 0 2px;font-size:14.5px;color:#ffe6b8;font-family:var(--serif)}
+.card .sub{font-size:11px;color:var(--muted);line-height:1.5;margin:0 0 9px}
+.card code{font-family:var(--mono);font-size:10.5px;background:rgba(255,220,160,.08);padding:1px 5px;border-radius:5px;color:#ffd98a}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.chip{border:1px solid var(--line2);background:rgba(217,169,74,.08);color:#f0d8a8;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:800}
+.chip.on{background:linear-gradient(180deg,#ffe9a8,#c8882e);color:#2a1606;border-color:#fff0c0}
+canvas{display:block;width:100%;max-width:100%;border-radius:12px;background:#140808;border:1px solid var(--line)}
+.stage{display:grid;grid-template-columns:1fr;gap:10px}
+@media (min-width:760px){.stage.bgstage{grid-template-columns:1.1fr .9fr}}
+.bgcv{height:420px;background:#0b0507}
+.serincv{height:420px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.grid.boss{grid-template-columns:repeat(2,1fr)}
+.grid.cards{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+.cell{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:4px 4px 2px;text-align:center;min-width:0}
+.cell canvas{width:100%;height:104px;border:0;background:transparent}
+.grid.boss .cell canvas{height:200px}
+.grid.cards .cell canvas{height:70px;border-radius:8px;border:1px solid var(--line)}
+.cell .nm{font-size:10px;color:#f0e0c8;font-weight:800;padding:2px 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sl{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-top:8px}
+.sl input{flex:1}
+.sl b{color:#ffd98a;min-width:28px;text-align:right}
+.foot{font-size:10.5px;color:var(--faint);text-align:center;padding-top:6px;line-height:1.6}
+.api{font-family:var(--mono);font-size:11px;line-height:1.7;color:#f0d8b0;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:12px;padding:10px 12px;white-space:pre-wrap;word-break:break-word}
+.icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
+.ico{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:6px 2px 3px;text-align:center}
+.ico canvas{width:34px;height:34px;margin:0 auto;border:0;background:transparent}
+.ico span{display:block;font-size:8.5px;color:#d8c4a4;margin-top:2px;font-family:var(--mono)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="logo">📜</div>
+    <div class="ttl"><small>POINT STUDIO · CODE ART DEMO · assets/code/arcane-codex-sprites.js</small><b>ArcaneCodexSprites — 아르카나 코덱스: 잃어버린 서가 ULTRA 코드 아트 모듈</b></div>
+  </div>
+
+  <div class="card">
+    <h2>1. 촛불 서가 배경 4종 + 마지막 사서 「세린」 <code>drawBackground · drawSerin</code></h2>
+    <p class="sub">양피지 탑 · 잉크 지하묘지 · 유리 천문대 · 봉인된 금서고 — 오프스크린 캐시된 고딕 양장 서가, 촛불 깜빡임, 잉크 먼지, 스테인드글라스 장미창. 세린 포즈 버튼으로 시전 속성/금박 방패/피격을 바로 보세요.</p>
+    <div class="row" id="shelfBtns"></div>
+    <div class="row" id="poseBtns"></div>
+    <div class="stage bgstage">
+      <canvas id="bgcv" class="bgcv" width="390" height="420"></canvas>
+      <canvas id="serincv" class="serincv" width="390" height="420"></canvas>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. 금서의 화신 몬스터 12종 <code>drawEnemy(ctx, kind, x, y, r, opts)</code></h2>
+    <p class="sub">종이 나방 · 잉크방울 · 활자 골렘 · 묵몰이 귀신 · 심연 거머리 · 가짜 책 상자 · 유리 별매 · 성운 구체 · 별자리 필사승 · 금서 사냥개 · 저주 인장 · 금서의 그림자 (공격 예고 wind·피격 hurt·빙결 frozen).</p>
+    <div class="grid" id="enemyGrid"></div>
+  </div>
+
+  <div class="card">
+    <h2>3. 타락한 책의 화신 보스 4종 <code>drawEnemy(..., opts.phase2)</code></h2>
+    <p class="sub">타버린 서장 아그니스 · 먹빛 심연 노크티스 · 별을 삼킨 성서 루미나 · 금서의 왕 그리모아르(2페이즈 각성).</p>
+    <div class="row"><button class="chip" id="bossPhaseBtn">👑 그리모아르 각성(phase2): OFF</button></div>
+    <div class="grid boss" id="bossGrid"></div>
+  </div>
+
+  <div class="card">
+    <h2>4. 가죽 장정 카드 일러스트 36종 <code>drawCardArt(ctx, x, y, w, h, elem, artIdx)</code></h2>
+    <p class="sub">4속성(화염·서리·성광·심연) × 9모티프 = 36종. 가죽 결 · 고딕 아치 프레임 · 금박 테두리 · 속성별 모티프가 들어 있습니다.</p>
+    <div class="grid cards" id="cardGrid"></div>
+  </div>
+
+  <div class="card">
+    <h2>5. CHAIN BURST · 참격 · 탄환 · 방패 FX <code>drawChainBurst · drawSlash · drawProjectile · drawImpact · drawShieldFlash</code></h2>
+    <div class="grid" id="fxGrid"></div>
+  </div>
+
+  <div class="card">
+    <h2>6. 아이콘 30종 + 금박 필리그리 프레임 <code>icon · drawGoldFrame · drawFiligreeCorner</code></h2>
+    <div class="grid" style="grid-template-columns:1fr;margin-bottom:8px"><div class="cell"><canvas id="frameCv" width="360" height="110" style="height:96px"></canvas><div class="nm">drawGoldFrame + drawFiligreeCorner</div></div></div>
+    <div class="icons" id="iconGrid"></div>
+  </div>
+
+  <div class="card">
+    <h2>7. 재사용 API</h2>
+    <div class="api">ArcaneCodexSprites.ELEM · ELEM_ORDER · SHELVES
+drawBackground(ctx, W, H, shelfIdx, t, opts)   // 촛불 서가 배경 4종 (정적 캐시 + 동적 촛불/먼지)
+drawTitleScene(ctx, W, H, t) · drawRestScene(ctx, W, H, t)
+drawSerin(ctx, x, y, scale, { t, castT, castElem, guard, hurt })
+drawEnemy(ctx, kind, x, y, r, { t, seed, hurt, wind, frozen, phase2 })
+drawCardArt(ctx, x, y, w, h, elem, artIdx) · drawGoldFrame(ctx, x, y, w, h, r, opts)
+icon(ctx, name, size)   // flame·frost·radiant·abyss·guard·mana·coin·heart·r_candle … r_chalice
+drawChainBurst(ctx, x, y, R, elem, k) · drawSlash · drawProjectile · drawImpact · drawShieldFlash
+drawVignette(ctx, W, H, k) · hexA · mixHex · star4 · snowflake</div>
+    <div class="foot" style="margin-top:10px">POINT STUDIO 공용 에셋 — <a href="https://redtreesun.github.io/point/#assets" style="color:#ffd98a">redtreesun/point 에셋 라이브러리</a> · 사용 게임: <a href="../games/009-arcane-codex-ultra.html" style="color:#ffd98a">#009 아르카나 코덱스: 잃어버린 서가 ULTRA</a></div>
+  </div>
+</div>
+<script src="../code/arcane-codex-sprites.js"></script>
+<script>
+(function () {
+  'use strict';
+  var SPR = window.ArcaneCodexSprites;
+  var t0 = performance.now();
+  var state = { shelf: 0, pose: 'idle', castElem: 'flame', guard: 0, hurt: 0, phase2: false };
+  var FLAME = ['flame', 'frost', 'radiant', 'abyss'];
+  var ELEM_KO = { flame: '화염', frost: '서리', radiant: '성광', abyss: '심연' };
+
+  // ---- 1. 배경 + 세린 ----
+  var bgcv = document.getElementById('bgcv'), bgx = bgcv.getContext('2d');
+  var scv = document.getElementById('serincv'), sx = scv.getContext('2d');
+  var sb = document.getElementById('shelfBtns');
+  SPR.SHELVES.forEach(function (sh, i) {
+    var b = document.createElement('button'); b.className = 'chip' + (i === 0 ? ' on' : '');
+    b.textContent = (i + 1) + '. ' + sh.name + ' — ' + sh.sub;
+    b.addEventListener('click', function () { state.shelf = i; Array.prototype.forEach.call(sb.children, function (c, j) { c.classList.toggle('on', j === i); }); });
+    sb.appendChild(b);
+  });
+  var pb = document.getElementById('poseBtns');
+  var poses = [['idle', '평상'], ['flame', '시전 · 화염'], ['frost', '시전 · 서리'], ['radiant', '시전 · 성광'], ['abyss', '시전 · 심연'], ['guard', '금박 방패'], ['hurt', '피격']];
+  poses.forEach(function (p, i) {
+    var b = document.createElement('button'); b.className = 'chip' + (i === 0 ? ' on' : '');
+    b.textContent = p[1];
+    b.addEventListener('click', function () {
+      state.pose = p[0]; Array.prototype.forEach.call(pb.children, function (c, j) { c.classList.toggle('on', j === i); });
+    });
+    pb.appendChild(b);
+  });
+
+  // ---- 2. 몬스터 ----
+  var ENEMIES = [['moth', '종이 나방'], ['inkling', '잉크방울'], ['golem', '활자 골렘'], ['wraith', '묵몰이 귀신'], ['leech', '심연 거머리'], ['mimic', '가짜 책 상자'],
+    ['starHawk', '유리 별매'], ['orb', '성운 구체'], ['scribe', '별자리 필사승'], ['hound', '금서 사냥개'], ['seal', '저주 인장'], ['tome', '금서의 그림자']];
+  var enemyCells = [];
+  var eg = document.getElementById('enemyGrid');
+  ENEMIES.forEach(function (e, i) {
+    var d = document.createElement('div'); d.className = 'cell';
+    var c = document.createElement('canvas'); c.width = 150; c.height = 128;
+    var n = document.createElement('div'); n.className = 'nm'; n.textContent = e[1] + ' · ' + e[0];
+    d.appendChild(c); d.appendChild(n); eg.appendChild(d);
+    enemyCells.push({ cv: c, kind: e[0] });
+  });
+
+  // ---- 3. 보스 ----
+  var BOSSES = [['ash', '타버린 서장 · 아그니스'], ['nox', '먹빛 심연 · 노크티스'], ['lux', '별을 삼킨 성서 · 루미나'], ['grim', '금서의 왕 · 그리모아르']];
+  var bossCells = [];
+  var bg = document.getElementById('bossGrid');
+  BOSSES.forEach(function (b) {
+    var d = document.createElement('div'); d.className = 'cell';
+    var c = document.createElement('canvas'); c.width = 260; c.height = 260;
+    var n = document.createElement('div'); n.className = 'nm'; n.textContent = b[1];
+    d.appendChild(c); d.appendChild(n); bg.appendChild(d);
+    bossCells.push({ cv: c, kind: b[0] });
+  });
+  var bp = document.getElementById('bossPhaseBtn');
+  bp.addEventListener('click', function () { state.phase2 = !state.phase2; bp.textContent = '👑 그리모아르 각성(phase2): ' + (state.phase2 ? 'ON' : 'OFF'); bp.classList.toggle('on', state.phase2); });
+
+  // ---- 4. 카드 36종 (정적 1회) ----
+  var cg = document.getElementById('cardGrid');
+  SPR.ELEM_ORDER.forEach(function (elem) {
+    for (var a = 0; a < 9; a++) {
+      var d = document.createElement('div'); d.className = 'cell';
+      var c = document.createElement('canvas'); c.width = 192; c.height = 140;
+      var x = c.getContext('2d'); x.scale(2, 2); SPR.drawCardArt(x, 0, 0, 96, 70, elem, a);
+      var n = document.createElement('div'); n.className = 'nm'; n.textContent = ELEM_KO[elem] + ' #' + a;
+      d.appendChild(c); d.appendChild(n); cg.appendChild(d);
+    }
+  });
+
+  // ---- 5. FX ----
+  var FX = [['flame', 'CHAIN BURST · 화염'], ['frost', 'CHAIN BURST · 서리'], ['radiant', 'CHAIN BURST · 성광'], ['abyss', 'CHAIN BURST · 심연'],
+    ['proj', '탄환 · 참격'], ['shield', '금박 방패'], ['impact', '피격'], ['mixed', '혼합']];
+  var fxC = [];
+  var fg = document.getElementById('fxGrid');
+  FX.forEach(function (f) {
+    var d = document.createElement('div'); d.className = 'cell';
+    var c = document.createElement('canvas'); c.width = 150; c.height = 116;
+    var n = document.createElement('div'); n.className = 'nm'; n.textContent = f[1];
+    d.appendChild(c); d.appendChild(n); fg.appendChild(d);
+    fxC.push({ cv: c, kind: f[0] });
+  });
+
+  // ---- 6. 아이콘 ----
+  var ICONS = ['flame', 'frost', 'radiant', 'abyss', 'guard', 'mana', 'coin', 'heart', 'skull', 'clock', 'burst', 'book', 'lock', 'check', 'rest', 'sword', 'gear', 'pause',
+    'r_candle', 'r_bookmark', 'r_seal', 'r_inkwell', 'r_lamp', 'r_quill', 'r_key', 'r_clasp', 'r_hourglass', 'r_velvet', 'r_wick', 'r_chalice'];
+  var ig = document.getElementById('iconGrid');
+  ICONS.forEach(function (nm) {
+    var d = document.createElement('div'); d.className = 'ico';
+    var c = document.createElement('canvas'); c.width = 68; c.height = 68;
+    var x = c.getContext('2d'); x.scale(2, 2); SPR.icon(x, nm, 30);
+    var s = document.createElement('span'); s.textContent = nm;
+    d.appendChild(c); d.appendChild(s); ig.appendChild(d);
+  });
+  var fcv = document.getElementById('frameCv');
+  (function () {
+    var x = fcv.getContext('2d'); x.scale(2, 2);
+    x.fillStyle = '#1a0a0e'; x.fillRect(0, 0, 180, 55);
+    SPR.drawGoldFrame(x, 8, 6, 164, 43, 8, { lw: 2.2 });
+    x.fillStyle = '#ffd98a'; x.font = '900 13px ' + SPR.FONT; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText('금박 필리그리 프레임', 90, 28);
+  })();
+
+  // ---- 애니메이션 루프 ----
+  function loop(now) {
+    var t = (now - t0) / 1000;
+    // 배경
+    bgx.clearRect(0, 0, 390, 420);
+    SPR.drawBackground(bgx, 390, 420, state.shelf, t, {});
+    // 세린
+    sx.clearRect(0, 0, 390, 420);
+    SPR.drawBackground(sx, 390, 420, state.shelf, t, {});
+    var o = { t: t };
+    if (state.pose === 'guard') o.guard = 1;
+    else if (state.pose === 'hurt') o.hurt = 0.8;
+    else if (state.pose !== 'idle') { o.castElem = state.pose; o.castT = 0.75 + 0.25 * Math.sin(t * 6); }
+    SPR.drawSerin(sx, 195, 360, 1.75, o);
+    SPR.drawVignette(sx, 390, 420, 0.3);
+    // 몬스터 12종
+    for (var i = 0; i < enemyCells.length; i++) {
+      var e = enemyCells[i], c = e.cv.getContext('2d');
+      c.clearRect(0, 0, 150, 128);
+      SPR.drawEnemy(c, e.kind, 75, 66, 30, { t: t, seed: i * 1.3, hurt: (i === 3 && Math.sin(t * 3) > 0.7) ? 0.6 : 0, wind: (i === 4) ? Math.max(0, Math.sin(t * 1.6)) : 0, frozen: (i === 6 && Math.sin(t * 0.8) > 0.3) ? 1 : 0 });
+    }
+    // 보스 4종
+    for (var b = 0; b < bossCells.length; b++) {
+      var bc = bossCells[b].cv.getContext('2d');
+      bc.clearRect(0, 0, 260, 260);
+      SPR.drawEnemy(bc, bossCells[b].kind, 130, 128, 78, { t: t, seed: b * 2.2, wind: (b === 1) ? Math.max(0, Math.sin(t * 1.2)) * 0.8 : 0, phase2: (bossCells[b].kind === 'grim' && state.phase2) });
+    }
+    // FX
+    for (var f = 0; f < fxC.length; f++) {
+      var fc = fxC[f].cv.getContext('2d'), k = fxC[f].kind;
+      fc.clearRect(0, 0, 150, 116);
+      var ph = (t * 0.9 + f * 0.17) % 1;
+      if (k === 'proj') { SPR.drawProjectile(fc, 16, 90, 134, 26, ph, 'flame'); if (ph > 0.5) SPR.drawSlash(fc, 108, 36, 0.2, 40, 'radiant', (ph - 0.5) * 2); }
+      else if (k === 'shield') SPR.drawShieldFlash(fc, 75, 58, 48, ph, ph > 0.4);
+      else if (k === 'impact') SPR.drawImpact(fc, 75, 58, 38, 'frost', ph);
+      else if (k === 'mixed') { SPR.drawChainBurst(fc, 75, 58, 60, 'abyss', ph); SPR.drawProjectile(fc, 10, 100, 140, 20, (ph + 0.3) % 1, 'abyss'); }
+      else SPR.drawChainBurst(fc, 75, 58, 56, k, ph);
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
