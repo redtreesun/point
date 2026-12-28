@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#7A4E28">
+<title>DiaDrillSprites 다이아 브레이커 코드 아트 · 실시간 데모</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{--bg:#f6ead2;--panel:#fff6e0;--panel2:#f0dfbc;--line:#120D0A;--text:#1A1208;--muted:#5a4634;--gold:#FFB020;--red:#C8401E;--blue:#0E5F9E;--cream:#FFF6E0;--font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;--serif:"Noto Serif CJK KR","Nanum Myeongjo","Batang",Georgia,serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+html,body{margin:0;min-height:100%}
+body{font-family:var(--font);color:var(--text);background:radial-gradient(95% 70% at 50% 0%,#ffefcf 0%,#d8a05e 46%,#4a2e1a 100%);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;color:inherit;cursor:pointer}
+code{font-family:var(--mono);font-size:10px;color:var(--blue)}
+.wrap{max-width:980px;margin:0 auto;padding:16px 14px 42px;display:flex;flex-direction:column;gap:12px}
+.head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{width:48px;height:48px;flex:none;display:grid;place-items:center;font-size:25px;border-radius:15px;background:linear-gradient(140deg,#FFD24A,#F07A1E);border:3px solid #120D0A;box-shadow:3px 3px 0 #120D0A;color:#1A1208}
+.head h1{margin:0;font-size:19px;font-weight:900;letter-spacing:-.01em;color:#1A1208;font-family:var(--serif)}
+.head p{margin:2px 0 0;font-size:11.5px;color:#3a2c1e;line-height:1.5}
+.badge{margin-left:auto;font-size:10px;font-weight:900;letter-spacing:.1em;color:#1A1208;border:2px solid #120D0A;border-radius:999px;padding:5px 11px;background:#FFB020;box-shadow:2px 2px 0 #120D0A;white-space:nowrap}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{font-size:12px;font-weight:900;padding:9px 12px;border-radius:12px;border:2px solid #120D0A;background:#FFF6E0;color:#1A1208;box-shadow:2px 2px 0 #120D0A}
+.tab.on{background:#120D0A;color:#FFC94A;box-shadow:2px 2px 0 #C8401E}
+.pane{display:none;flex-direction:column;gap:10px}
+.pane.on{display:flex}
+.card{background:var(--panel);border:2.5px solid #120D0A;border-radius:16px;padding:11px;display:flex;flex-direction:column;gap:8px;box-shadow:4px 4px 0 #120D0A}
+.card h2{margin:0;font-size:12px;font-weight:900;letter-spacing:.05em;color:#C8401E}
+.card h2 code{font-weight:600;letter-spacing:0;color:#0E5F9E}
+.stage-box{position:relative;border-radius:14px;overflow:hidden;border:3px solid #120D0A;background:#120D0A;line-height:0;max-width:560px;width:100%;margin:0 auto;box-shadow:4px 4px 0 #120D0A}
+.stage-box canvas{display:block;width:100%;height:auto}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pill{font-size:11px;font-weight:900;padding:7px 10px;border-radius:10px;border:2px solid #120D0A;background:#FFF6E0;color:#1A1208;box-shadow:2px 2px 0 #120D0A}
+.pill.on{background:#FFB020}
+.grid{display:grid;gap:8px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g6{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media (max-width:620px){.tabs .tab{padding:8px 9px;font-size:11px}.g4,.g6{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mini{background:var(--panel2);border:2px solid #120D0A;border-radius:13px;padding:7px;display:flex;flex-direction:column;gap:4px;box-shadow:2px 2px 0 #120D0A}
+.mini canvas{display:block;width:100%;height:auto;border-radius:9px;background:radial-gradient(circle at 45% 30%,#3a2a1c,#120b06)}
+.mini .nm{font-size:10.6px;font-weight:900;color:#1A1208;line-height:1.25}
+.mini .sub{font-size:9px;color:var(--muted);line-height:1.4}
+.port{background:var(--panel2);border:2px solid #120D0A;border-radius:13px;padding:7px;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:2px 2px 0 #120D0A}
+.port canvas{width:76px;height:76px;border-radius:50%;display:block}
+.port .nm{font-size:10px;font-weight:900;text-align:center}
+.read{font-size:10.5px;color:#5a4634;line-height:1.6;background:#FFE9B0;border:2px solid #120D0A;border-radius:10px;padding:7px 9px}
+.read b{color:#C8401E}
+.foot{font-size:10.5px;color:#f3e2c4;line-height:1.6;margin:4px 2px 0}
+.foot code{color:#FFE9A8}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div class="logo">💎</div>
+    <div>
+      <h1>DiaDrillSprites <span style="color:#C8401E">코드 아트 라이브 데모</span></h1>
+      <p>#017 다이아 브레이커: 보석 채굴 드릴 ULTRA — 리벳·기계 도트 갱도 타일 · 광부 루크/드론 톱니 · 보석 6색 · 지하 보스 4종 · 광물 도감 12종</p>
+    </div>
+    <span class="badge">POINT STUDIO 공용 에셋</span>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-tab="tiles">⛏ 갱도 타일 셋</button>
+    <button class="tab" data-tab="hero">👷 루크·톱니</button>
+    <button class="tab" data-tab="gem">💎 보석 6색</button>
+    <button class="tab" data-tab="drill">💠 드릴 4종</button>
+    <button class="tab" data-tab="boss">👹 지하 보스 4종</button>
+    <button class="tab" data-tab="mineral">🔍 광물 12종</button>
+    <button class="tab" data-tab="fx">💥 이펙트·초상화</button>
+  </div>
+
+  <!-- TILES -->
+  <div class="pane on" id="pane-tiles">
+    <div class="card">
+      <h2>갱도 타일 · 램프 명암 — <code>drawTile()</code> · <code>drawLampShade()</code> · <code>drawCaveBackground()</code></h2>
+      <div class="stage-box"><canvas id="tileMain" width="560" height="420"></canvas></div>
+      <div class="row" id="tilePills"></div>
+      <div class="read" id="tileRead"></div>
+    </div>
+  </div>
+
+  <!-- HERO -->
+  <div class="pane" id="pane-hero">
+    <div class="card">
+      <h2>광부 루크 · 드론 톱니 — <code>drawDriller()</code> · <code>drawTonni()</code></h2>
+      <div class="stage-box"><canvas id="heroMain" width="560" height="320"></canvas></div>
+      <div class="read">굴착 중(<b>drill:1</b>)이면 비트가 회전하며 스파크가 튄다. <b>mega:true</b>면 열풍 오라가 켜지고, <b>air:true</b>면 점프 자세로 떠오른다.</div>
+    </div>
+  </div>
+
+  <!-- GEM -->
+  <div class="pane" id="pane-gem">
+    <div class="card">
+      <h2>보석 6색 다면체 — <code>drawGem()</code> · <code>drawShardBurst()</code></h2>
+      <div class="stage-box"><canvas id="gemMain" width="560" height="300"></canvas></div>
+      <div class="read">같은 색 보석이 3개 이상 맞닿으면 광맥 연쇄 붕괴. <b>루비 · 에메랄드 · 토파즈 · 자수정 · 사파이어 · 다이아몬드</b></div>
+    </div>
+  </div>
+
+  <!-- DRILL -->
+  <div class="pane" id="pane-drill">
+    <div class="card">
+      <h2>드릴 4종 — <code>drawDrillModel()</code> · <code>drawDrillBit()</code></h2>
+      <div class="stage-box"><canvas id="drillMain" width="560" height="300"></canvas></div>
+      <div class="read">굴착형 · 속공형 · 연쇄형 · 열풍형 — 드릴마다 굴착/연쇄/열풍 배율이 다르다.</div>
+    </div>
+  </div>
+
+  <!-- BOSS -->
+  <div class="pane" id="pane-boss">
+    <div class="card">
+      <h2>지하 보스 4종 — <code>drawBoss(c, idx, x, y, scale, t, state)</code></h2>
+      <div class="stage-box"><canvas id="bossMain" width="560" height="420"></canvas></div>
+      <div class="read">석영 골렘 · 에메랄드 마그마 웜 · 사파이어 프로스트 타이탄 · 다이아 코어 리바이어던(3페이즈)</div>
+    </div>
+  </div>
+
+  <!-- MINERAL -->
+  <div class="pane" id="pane-mineral">
+    <div class="card">
+      <h2>광물 도감 12종 — <code>drawMineral(c, x, y, r, idx, t)</code></h2>
+      <div class="grid g4" id="mineralGrid"></div>
+    </div>
+  </div>
+
+  <!-- FX -->
+  <div class="pane" id="pane-fx">
+    <div class="card">
+      <h2>이펙트 — <code>drawShardBurst()</code> · <code>drawDustPuff()</code> · <code>drawShockRing()</code> · <code>drawChainBolt()</code></h2>
+      <div class="stage-box"><canvas id="fxMain" width="560" height="320"></canvas></div>
+    </div>
+    <div class="card">
+      <h2>초상화 5종 — <code>drawPortrait(c, who, x, y, r, t)</code></h2>
+      <div class="grid g4" id="portraitGrid"></div>
+    </div>
+  </div>
+
+  <div class="foot">
+    배포 위치 <code>assets/code/dia-drill-sprites.js</code> · 게임 <code>games/017-dia-drill-ultra.html</code> · POINT STUDIO #017 ULTRA
+  </div>
+</div>
+
+<script src="../code/dia-drill-sprites.js"></script>
+<script>
+(function () {
+  'use strict';
+  var SPR = window.DiaDrillSprites;
+  function $(id) { return document.getElementById(id); }
+  var S = { tab: 'tiles', t0: performance.now() };
+
+  var TABS = ['tiles', 'hero', 'gem', 'drill', 'boss', 'mineral', 'fx'];
+  Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (b) {
+    b.addEventListener('click', function () {
+      S.tab = b.getAttribute('data-tab');
+      Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (x) { x.classList.toggle('on', x === b); });
+      TABS.forEach(function (k) { var p = $('pane-' + k); if (p) p.classList.toggle('on', k === S.tab); });
+      window.__demoDrawn = S.tab;
+      drawTab(S.tab, 0);
+    });
+  });
+
+  // ---- 타일 셋 ----
+  var tileDepth = 0;
+  var tileKinds = [
+    { label: '흙 soil', cell: { t: 'soil', seed: 3 } },
+    { label: '암석 rock', cell: { t: 'rock', seed: 4 } },
+    { label: '암반 bedrock', cell: { t: 'bedrock', seed: 5 } },
+    { label: '루비 광맥', cell: { t: 'gem', c: 0, seed: 6 } },
+    { label: '에메랄드 광맥', cell: { t: 'gem', c: 1, seed: 7 } },
+    { label: '다이아 광맥', cell: { t: 'gem', c: 5, seed: 8 } },
+    { label: '산소 캡슐', cell: { t: 'cap', seed: 9 } },
+    { label: '희귀 광물', cell: { t: 'ore', m: 3, seed: 10 } },
+    { label: '잔해 rubble', cell: { t: 'rubble', seed: 11 } }
+  ];
+  function drawTiles(t) {
+    var c = $('tileMain'), ctx = c.getContext('2d'), W = c.width, H = c.height;
+    ctx.clearRect(0, 0, W, H);
+    SPR.drawCaveBackground(ctx, W, H, tileDepth, t * 26, t);
+    SPR.drawSupports(ctx, W, H, tileDepth, t * 26, t);
+    var cell = 80, x0 = 112, y0 = 26;
+    for (var i = 0; i < tileKinds.length; i++) {
+      var gx = x0 + (i % 3) * (cell + 46), gy = y0 + Math.floor(i / 3) * (cell + 40);
+      ctx.save();
+      ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(gx - 4, gy - 4, cell + 8, cell + 8);
+      SPR.drawTile(ctx, gx, gy, cell, tileKinds[i].cell, tileDepth, t);
+      ctx.restore();
+    }
+    SPR.drawLampShade(ctx, W * 0.5, 196, 330, W, 0, H);
+    for (var j = 0; j < tileKinds.length; j++) {
+      var gx2 = x0 + (j % 3) * (cell + 46), gy2 = y0 + Math.floor(j / 3) * (cell + 40);
+      ctx.font = '900 13px sans-serif'; ctx.textAlign = 'center';
+      ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+      ctx.strokeText(tileKinds[j].label, gx2 + cell / 2, gy2 + cell + 16);
+      ctx.fillStyle = '#FFF0C8';
+      ctx.fillText(tileKinds[j].label, gx2 + cell / 2, gy2 + cell + 16);
+    }
+  }
+  function buildTilePills() {
+    var p = $('tilePills'); p.innerHTML = '';
+    SPR.DEPTHS.forEach(function (d, i) {
+      var b = document.createElement('button');
+      b.className = 'pill' + (i === tileDepth ? ' on' : '');
+      b.textContent = d.emoji + ' ' + d.name;
+      b.addEventListener('click', function () {
+        tileDepth = i;
+        Array.prototype.forEach.call(p.children, function (x, j) { x.classList.toggle('on', j === i); });
+        drawTiles((performance.now() - S.t0) / 1000);
+      });
+      p.appendChild(b);
+    });
+    var rd = $('tileRead');
+    if (rd) rd.innerHTML = '심층마다 <b>팔레트</b>가 바뀐다 — 석영 갱도(갈색) · 에메랄드 용암층(흑갈+마그마) · 사파이어 빙굴(청색) · 다이아 코어 제단(보라+황금). 캔버스 <code>drawLampShade()</code>가 플레이어 램프 주변만 밝게 남긴다.';
+  }
+
+  // ---- 영웅 ----
+  function drawHero(t) {
+    var c = $('heroMain'), ctx = c.getContext('2d'), W = c.width, H = c.height;
+    ctx.clearRect(0, 0, W, H);
+    SPR.drawCaveBackground(ctx, W, H, 0, 0, t);
+    var poses = [
+      { x: 78, label: '대기', opt: { face: 1, drill: 0 } },
+      { x: 196, label: '굴착', opt: { face: 1, drill: 1 } },
+      { x: 314, label: '점프', opt: { face: -1, drill: 0, air: true } },
+      { x: 428, label: 'MEGA', opt: { face: 1, drill: 1, mega: true } }
+    ];
+    poses.forEach(function (p) {
+      ctx.save(); ctx.translate(p.x, 150); ctx.scale(1.85, 1.85);
+      SPR.drawDriller(ctx, 0, 0, 44, t, p.opt);
+      ctx.restore();
+      ctx.font = '900 12px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#FFE9A8';
+      ctx.fillText(p.label, p.x, 260);
+    });
+    ctx.save(); ctx.translate(516, 126); ctx.scale(2.1, 2.1); SPR.drawTonni(ctx, 0, 0, 30, t); ctx.restore();
+    ctx.font = '900 12px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#FFE9A8'; ctx.fillText('톱니', 516, 176);
+  }
+
+  // ---- 보석 ----
+  function drawGems(t) {
+    var c = $('gemMain'), ctx = c.getContext('2d'), W = c.width, H = c.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#160D07'; ctx.fillRect(0, 0, W, H);
+    SPR.GEMS.forEach(function (g, i) {
+      var x = 70 + i * 84, y = 110;
+      SPR.drawGem(ctx, x, y, 76, i, t + i, i * 3.3);
+      ctx.font = '900 12px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#FFF6E0';
+      ctx.fillText(g.name, x, 176);
+      ctx.font = '700 10px monospace'; ctx.fillStyle = g.col2; ctx.fillText(g.col, x, 192);
+      ctx.fillText('광물 #' + g.mineral, x, 206);
+    });
+    for (var k = 0; k < 3; k++) SPR.drawShardBurst(ctx, 110 + k * 170, 262, 74, k * 2, (t * 0.7 + k * 0.33) % 1);
+  }
+
+  // ---- 드릴 ----
+  function drawDrills(t) {
+    var c = $('drillMain'), ctx = c.getContext('2d'), W = c.width, H = c.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#160D07'; ctx.fillRect(0, 0, W, H);
+    SPR.DRILLS.forEach(function (d, i) {
+      var x = 72 + i * 132, y = 116;
+      SPR.drawDrillModel(ctx, x, y, 92, i, t + i * 0.4);
+      ctx.font = '900 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#FFF6E0';
+      ctx.fillText(d.name, x, 196);
+      ctx.font = '700 9.4px monospace'; ctx.fillStyle = '#FFC94A';
+      ctx.fillText('굴착×' + d.drillMul.toFixed(2) + ' 연쇄×' + d.chainMul.toFixed(2) + ' 열풍×' + d.megMul.toFixed(2), x, 212);
+    });
+  }
+
+  // ---- 보스 ----
+  function drawBosses(t) {
+    var c = $('bossMain'), ctx = c.getContext('2d'), W = c.width, H = c.height;
+    ctx.clearRect(0, 0, W, H);
+    SPR.drawCaveBackground(ctx, W, H, 0, 0, t);
+    var spots = [[150, 118, 0.72], [418, 118, 0.72], [150, 316, 0.72], [418, 316, 0.72]];
+    SPR.BOSSES.forEach(function (b, i) {
+      var s = spots[i];
+      SPR.drawBoss(ctx, i, s[0], s[1], s[2], t + i, { phase: i === 3 ? 3 : 1, enraged: i >= 2, expose: i === 1 });
+      ctx.font = '900 12px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#FFE9A8';
+      ctx.fillText(b.emoji + ' ' + b.name + ' · HP ' + b.hp, s[0], s[1] + 118);
+    });
+  }
+
+  // ---- 광물 ----
+  function buildMinerals() {
+    var g = $('mineralGrid'); if (!g) return; g.innerHTML = '';
+    SPR.MINERALS.forEach(function (m, i) {
+      var d = document.createElement('div'); d.className = 'mini';
+      var cv = document.createElement('canvas'); cv.width = 140; cv.height = 140; cv.id = 'min' + i;
+      var nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = m.emoji + ' ' + m.name;
+      var sb = document.createElement('div'); sb.className = 'sub'; sb.textContent = m.en + ' · ' + m.rarity + ' · ' + m.value + 'G';
+      d.appendChild(cv); d.appendChild(nm); d.appendChild(sb); g.appendChild(d);
+    });
+  }
+  function drawMinerals(t) {
+    SPR.MINERALS.forEach(function (m, i) {
+      var cv = $('min' + i); if (!cv) return;
+      var c = cv.getContext('2d');
+      c.clearRect(0, 0, 140, 140);
+      SPR.drawMineral(c, 70, 70, 46, i, t + i * 0.3);
+    });
+  }
+
+  // ---- FX ----
+  function drawFxTab(t) {
+    var c = $('fxMain'), ctx = c.getContext('2d'), W = c.width, H = c.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#160D07'; ctx.fillRect(0, 0, W, H);
+    SPR.drawShardBurst(ctx, 110, 80, 70, 0, (t * 0.8) % 1);
+    SPR.drawShardBurst(ctx, 240, 80, 70, 1, (t * 0.8 + 0.4) % 1);
+    SPR.drawDustPuff(ctx, 370, 80, 52, (t * 0.9) % 1, '#D8B48A');
+    SPR.drawShockRing(ctx, 470, 80, 52, (t * 1.1) % 1, '#FFC94A', 8);
+    SPR.drawChainBolt(ctx, 90, 190, 470, 190, t, '#FFE066');
+    SPR.drawSpark(ctx, 280, 250, 12, '#FFF6C0', 0.5 + 0.5 * Math.sin(t * 6));
+    SPR.drawSpeedLines(ctx, W, 250, 90, t, 0.55);
+    ctx.font = '900 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#FFE9A8';
+    ctx.fillText('파편 · 먼지 · 충격파 · 연쇄 번개 · 스파크 · 스피드 라인', W / 2, 306);
+  }
+  function buildPortraits() {
+    var g = $('portraitGrid'); if (!g) return; g.innerHTML = '';
+    [['luke', '루크'], ['tonni', '톱니'], ['foreman', '골드비어드 대장'], ['boss', '보스(석영 골렘)']].forEach(function (p, i) {
+      var d = document.createElement('div'); d.className = 'port';
+      var cv = document.createElement('canvas'); cv.width = 152; cv.height = 152; cv.id = 'pt' + i;
+      var nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = p[1];
+      d.appendChild(cv); d.appendChild(nm); g.appendChild(d);
+    });
+  }
+  function drawPortraits(t) {
+    var keys = [{ w: 'luke' }, { w: 'tonni' }, { w: 'foreman' }, { w: 'boss', bossIdx: 0 }];
+    keys.forEach(function (k, i) {
+      var cv = $('pt' + i); if (!cv) return;
+      var c = cv.getContext('2d');
+      c.clearRect(0, 0, 152, 152);
+      SPR.drawPortrait(c, k.w, 76, 76, 72, t, { bossIdx: k.bossIdx || 0 });
+    });
+  }
+
+  function drawTab(tab, t) {
+    if (tab === 'tiles') drawTiles(t);
+    else if (tab === 'hero') drawHero(t);
+    else if (tab === 'gem') drawGems(t);
+    else if (tab === 'drill') drawDrills(t);
+    else if (tab === 'boss') drawBosses(t);
+    else if (tab === 'mineral') drawMinerals(t);
+    else if (tab === 'fx') { drawFxTab(t); drawPortraits(t); }
+  }
+
+  function boot() {
+    buildTilePills(); buildMinerals(); buildPortraits();
+    window.__demo = {
+      state: function () {
+        return {
+          tab: S.tab, drawn: window.__demoDrawn || 'tiles',
+          counts: {
+            depths: SPR.DEPTHS.length, drills: SPR.DRILLS.length, bosses: SPR.BOSSES.length,
+            minerals: SPR.MINERALS.length, gems: SPR.GEMS.length, upgrades: SPR.UPGRADES.length
+          }
+        };
+      }
+    };
+    window.__demoDrawn = 'tiles';
+    var loop = function () {
+      var t = (performance.now() - S.t0) / 1000;
+      drawTab(S.tab, t);
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+    window.__demoReady = true;
+  }
+  if (document.readyState === 'complete' || document.readyState === 'interactive') boot();
+  else window.addEventListener('DOMContentLoaded', boot);
+})();
+</script>
+</body>
+</html>
