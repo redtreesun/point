@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#F2728C">
+<title>MacaronSprites 마카롱 핀볼 코드 아트 · 실시간 데모</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{--bg:#fff3ea;--panel:#fffaf2;--panel2:#ffe9dd;--line:#3b2436;--text:#3b2436;--muted:#7a5a6a;--pink:#F2728C;--yellow:#F2C94C;--mint:#8FD6C4;--sky:#9CC8F2;--font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;--serif:"Noto Serif CJK KR","Nanum Myeongjo","Batang",Georgia,serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+html,body{margin:0;min-height:100%}
+body{font-family:var(--font);color:var(--text);background:radial-gradient(95% 70% at 50% 0%,#fff7ef 0%,#ffd0dd 46%,#f29aab 100%);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;color:inherit;cursor:pointer}
+code{font-family:var(--mono);font-size:10px;color:#a13a5b}
+.wrap{max-width:980px;margin:0 auto;padding:16px 14px 42px;display:flex;flex-direction:column;gap:12px}
+.head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{width:48px;height:48px;flex:none;display:grid;place-items:center;font-size:25px;border-radius:15px;background:linear-gradient(140deg,#FFE066,#F2728C);border:3px solid #3b2436;box-shadow:3px 3px 0 #3b2436;color:#fff}
+.head h1{margin:0;font-size:19px;font-weight:900;letter-spacing:-.01em;font-family:var(--serif)}
+.head p{margin:2px 0 0;font-size:11.5px;color:var(--muted);line-height:1.5}
+.badge{margin-left:auto;font-size:10px;font-weight:900;letter-spacing:.1em;color:#3b2436;border:2px solid #3b2436;border-radius:999px;padding:5px 11px;background:var(--mint);box-shadow:2px 2px 0 #3b2436;white-space:nowrap}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{font-size:12px;font-weight:900;padding:9px 12px;border-radius:12px;border:2px solid #3b2436;background:#fffaf2;color:#3b2436;box-shadow:2px 2px 0 #3b2436}
+.tab.on{background:#3b2436;color:#FFE066;box-shadow:2px 2px 0 #F2728C}
+.pane{display:none;flex-direction:column;gap:10px}
+.pane.on{display:flex}
+.card{background:var(--panel);border:2.5px solid #3b2436;border-radius:16px;padding:11px;display:flex;flex-direction:column;gap:8px;box-shadow:4px 4px 0 #3b2436}
+.card h2{margin:0;font-size:12px;font-weight:900;letter-spacing:.05em;color:#C93A63}
+.card h2 code{font-weight:600;letter-spacing:0;color:#a13a5b}
+.stage-box{position:relative;border-radius:14px;overflow:hidden;border:3px solid #3b2436;background:#3b2436;line-height:0;max-width:400px;width:100%;margin:0 auto;box-shadow:4px 4px 0 #3b2436}
+.stage-box canvas{display:block;width:100%;height:auto}
+.stage-box.tall{max-width:330px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pill{font-size:11px;font-weight:900;padding:7px 10px;border-radius:10px;border:2px solid #3b2436;background:#fffaf2;color:#3b2436;box-shadow:2px 2px 0 #3b2436}
+.pill.on{background:#F2C94C}
+.pill.sm{font-size:10px;padding:6px 8px;border-radius:9px}
+.grid{display:grid;gap:8px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:620px){.tabs .tab{padding:8px 9px;font-size:11px}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mini{background:var(--panel2);border:2px solid #3b2436;border-radius:13px;padding:7px;display:flex;flex-direction:column;gap:4px;box-shadow:2px 2px 0 #3b2436}
+.mini canvas{display:block;width:100%;height:auto;border-radius:9px;background:#fff3ea}
+.mini .nm{font-size:11px;font-weight:900;line-height:1.25}
+.mini .sub{font-size:9.5px;color:var(--muted);line-height:1.42}
+.read{font-size:10.5px;color:#5a4030;line-height:1.6;background:#FFE9A8;border:2px solid #3b2436;border-radius:10px;padding:7px 9px}
+.read b{color:#C93A63}
+.foot{font-size:10.5px;color:var(--muted);line-height:1.6;margin:4px 2px 0}
+.foot code{color:#a13a5b}
+.status{font-size:10.5px;color:#5a4030;background:#FFF7DC;border:2px dashed #3b2436;border-radius:10px;padding:6px 9px;line-height:1.5;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div class="logo">🧁</div>
+    <div>
+      <h1>MacaronSprites · 마카롱 브레이커 코드 아트</h1>
+      <p>#015 마카롱 브레이커: 파티시에 핀볼 ULTRA — 파스텔 디즈니 동화책풍 × 팝아트 말풍선 Canvas 2D 벡터 아트 모듈</p>
+    </div>
+    <div class="badge">CODE ASSET · ULTRA #015</div>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-tab="title">🏰 타이틀 장면</button>
+    <button class="tab" data-tab="boss">👑 보스 오븐 4종</button>
+    <button class="tab" data-tab="bump">🍬 범퍼·펙·플리퍼</button>
+    <button class="tab" data-tab="bg">🪟 4층 배경</button>
+    <button class="tab" data-tab="recipe">📖 레시피 12종</button>
+  </div>
+
+  <!-- TITLE -->
+  <section class="pane on" id="pane-title">
+    <div class="card">
+      <h2>drawTitleScene(c, t) <code>· 390×800 타이틀 일러스트</code></h2>
+      <div class="stage-box tall"><canvas id="cvTitle" width="390" height="800"></canvas></div>
+      <div class="read"><b>파티시에 마들렌</b>이 짜는주머니로 <b>마카롱 구슬</b>을 쏘아 올리고, 크림 고양이 <b>몽쉘</b>이 응원한다. 중앙엔 4층 <b>베이커리 타워</b>와 꼭대기의 <b>황금 마카롱</b>. 말풍선 <b>READY? · SLAM! · CRUNCH!</b>는 팝아트 오프셋 그림자 스타일.</div>
+    </div>
+  </section>
+
+  <!-- BOSS -->
+  <section class="pane" id="pane-boss">
+    <div class="card">
+      <h2>drawBoss(c, bossId, x, y, r, t, opts) <code>· 디저트 보스 오븐 4종</code></h2>
+      <div class="row" id="bossPills"></div>
+      <div class="stage-box" style="max-width:420px"><canvas id="cvBoss" width="420" height="300"></canvas></div>
+      <div class="row">
+        <button class="pill" id="btnHit">💥 때려 보기!</button>
+        <button class="pill" id="btnEnrage">🔥 격노 토글</button>
+        <button class="pill" id="btnShield">💎 슈가 갑옷 토글</button>
+      </div>
+      <div class="status" id="bossStatus"></div>
+      <div class="grid g4" id="portraits"></div>
+    </div>
+  </section>
+
+  <!-- BUMPER -->
+  <section class="pane" id="pane-bump">
+    <div class="card">
+      <h2>drawBumper · drawPeg · drawBall · drawFlipper · drawSling · drawPlunger</h2>
+      <div class="stage-box" style="max-width:420px"><canvas id="cvBump" width="420" height="330"></canvas></div>
+      <div class="row">
+        <button class="pill" id="btnBump">🍬 범퍼 팝!</button>
+        <button class="pill" id="btnPeg">✨ 펙 점등 토글</button>
+        <button class="pill" id="btnFlip">🧈 플리퍼 액션!</button>
+      </div>
+      <div class="status" id="bumpStatus"></div>
+      <div class="read">마카롱 6색(바닐라·딸기·말차·쇼콜라·레몬·로즈) 범퍼는 <b>스쿼시&amp;스트레치</b>로 튕기고, 진주 펙은 점등되면 글로우가 켜진다. 버터 플리퍼·슬링샷·짜는주머니 플런저 모두 순수 Canvas 벡터.</div>
+    </div>
+  </section>
+
+  <!-- BG -->
+  <section class="pane" id="pane-bg">
+    <div class="card">
+      <h2>drawBackground(c, floorIdx, t) <code>· 4층 베이커리 타워 배경</code></h2>
+      <div class="grid g4" id="bgGrid"></div>
+      <div class="read">1층 <b>바닐라 공방</b> → 2층 <b>딸기 온실</b> → 3층 <b>말차 다원</b> → 4층 <b>로열 쇼콜라</b>. 아치 창·벽지·바닥·레인 칸막이·발사 가이드까지 배경 한 장에 미리 렌더해 캐시한다.</div>
+    </div>
+  </section>
+
+  <!-- RECIPE -->
+  <section class="pane" id="pane-recipe">
+    <div class="card">
+      <h2>drawRecipe(c, recipe, x, y, r, t, unlocked) <code>· 마카롱 레시피 도감 12종</code></h2>
+      <div class="row"><button class="pill on" id="btnUnlock">🔓 해금 상태</button></div>
+      <div class="grid g3" id="recipeGrid"></div>
+      <div class="read">12종 레시피는 각각 <b>패시브 보너스</b>를 가진다 — 시작 생명 +1, 콤보 유지 +0.4초, 슬램 게이지 +15%, 보스 직격 +15% 등. 게임 본편에서는 조건 달성 시 영구 해금된다.</div>
+    </div>
+  </section>
+
+  <p class="foot">POINT STUDIO 공용 에셋 <code>assets/code/macaron-pinball-sprites.js</code> · 사용처: <code>games/015-macaron-pinball-ultra.html</code> · 외부 이미지 0 · 모든 픽셀 코드 생성</p>
+</div>
+
+<script src="../code/macaron-pinball-sprites.js"></script>
+<script>
+(function () {
+  'use strict';
+  var SPR = window.MacaronSprites;
+  var $ = function (id) { return document.getElementById(id); };
+  var GM = {
+    tab: 'title', floor: 0, bossIdx: 0, hitT: 0, hits: 0, enrage: false, shield: true,
+    bumpPop: 0, bumpHits: 0, lit: false, flip: 0, flipT: 0, unlocked: true, recipeIdx: 0
+  };
+
+  // ---------- 탭 ----------
+  Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (b) {
+    b.addEventListener('click', function () { setTab(b.getAttribute('data-tab')); });
+  });
+  function setTab(tab) {
+    GM.tab = tab;
+    Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === tab); });
+    Array.prototype.forEach.call(document.querySelectorAll('.pane'), function (p) { p.classList.toggle('on', p.id === 'pane-' + tab); });
+  }
+
+  // ---------- 보스 ----------
+  var bossPills = $('bossPills');
+  SPR.BOSSES.forEach(function (B, i) {
+    var b = document.createElement('button'); b.className = 'pill sm' + (i === 0 ? ' on' : ''); b.textContent = (i + 1) + ' ' + B.name;
+    b.addEventListener('click', function () { setBoss(i); });
+    bossPills.appendChild(b);
+  });
+  function refreshBossPills() {
+    Array.prototype.forEach.call(bossPills.children, function (b, i) { b.classList.toggle('on', i === GM.bossIdx); });
+  }
+  function setBoss(i) {
+    GM.bossIdx = ((i | 0) % SPR.BOSSES.length + SPR.BOSSES.length) % SPR.BOSSES.length;
+    GM.hits = 0; GM.hitT = 0; GM.enrage = false; GM.shield = true; refreshBossPills(); refreshBossStatus();
+  }
+  $('btnHit').addEventListener('click', function () { hitBoss(); });
+  $('btnEnrage').addEventListener('click', function () { GM.enrage = !GM.enrage; refreshBossStatus(); });
+  $('btnShield').addEventListener('click', function () { GM.shield = !GM.shield; refreshBossStatus(); });
+  function hitBoss() { GM.hits++; GM.hitT = 1; refreshBossStatus(); }
+  function refreshBossStatus() {
+    var B = SPR.BOSSES[GM.bossIdx];
+    $('bossStatus').textContent = B.name + ' · ' + B.title + ' · HP ' + B.hp + ' · 패턴: ' + B.pattern + ' · 맞은 횟수 ' + GM.hits + (GM.enrage ? ' · 🔥 격노' : '') + (GM.shield ? ' · 💎 갑옷' : ' · 갑옷 없음');
+  }
+
+  // ---------- 범퍼 ----------
+  $('btnBump').addEventListener('click', function () { GM.bumpPop = 1; GM.bumpHits++; refreshBumpStatus(); });
+  $('btnPeg').addEventListener('click', function () { GM.lit = !GM.lit; refreshBumpStatus(); });
+  $('btnFlip').addEventListener('click', function () { GM.flipT = 0.36; refreshBumpStatus(); });
+  function refreshBumpStatus() {
+    $('bumpStatus').textContent = '범퍼 팝 ' + GM.bumpHits + '회 · 펙 ' + (GM.lit ? '점등' : '꺼짐') + ' · 플리퍼 ' + (GM.flipT > 0 ? '액션!' : '대기');
+  }
+
+  // ---------- 배경 4종 ----------
+  var bgGrid = $('bgGrid');
+  var bgCanvases = [];
+  SPR.FLOORS.forEach(function (F, i) {
+    var d = document.createElement('div'); d.className = 'mini';
+    var cv = document.createElement('canvas'); cv.width = 195; cv.height = 400;
+    var nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = F.no + '층 ' + F.name;
+    var sb = document.createElement('div'); sb.className = 'sub'; sb.textContent = F.en + ' · 보스 ' + SPR.bossById(F.bossId).name;
+    d.appendChild(cv); d.appendChild(nm); d.appendChild(sb); bgGrid.appendChild(d); bgCanvases.push(cv);
+  });
+
+  // ---------- 초상화 4 ----------
+  var portraits = $('portraits');
+  var portCanvases = [];
+  SPR.BOSSES.forEach(function (B, i) {
+    var d = document.createElement('div'); d.className = 'mini';
+    var cv = document.createElement('canvas'); cv.width = 180; cv.height = 180;
+    var nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = B.name;
+    d.appendChild(cv); d.appendChild(nm); portraits.appendChild(d); portCanvases.push(cv);
+  });
+
+  // ---------- 레시피 12 ----------
+  var recipeGrid = $('recipeGrid');
+  var recipeCanvases = [];
+  SPR.RECIPES.forEach(function (R, i) {
+    var d = document.createElement('div'); d.className = 'mini';
+    var cv = document.createElement('canvas'); cv.width = 150; cv.height = 120;
+    var nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = R.name;
+    var ef = document.createElement('div'); ef.className = 'sub'; ef.textContent = '✨ ' + R.effect + ' · 🔓 ' + R.unlock;
+    d.appendChild(cv); d.appendChild(nm); d.appendChild(ef); recipeGrid.appendChild(d); recipeCanvases.push(cv);
+  });
+  $('btnUnlock').addEventListener('click', function () {
+    GM.unlocked = !GM.unlocked;
+    $('btnUnlock').classList.toggle('on', GM.unlocked);
+    $('btnUnlock').textContent = GM.unlocked ? '🔓 해금 상태' : '🔒 잠금 상태';
+  });
+
+  // ---------- 캔버스 ----------
+  var cvTitle = $('cvTitle'), cTitle = cvTitle.getContext('2d');
+  var cvBoss = $('cvBoss'), cBoss = cvBoss.getContext('2d');
+  var cvBump = $('cvBump'), cBump = cvBump.getContext('2d');
+
+  function drawBossPane(t) {
+    var W = cvBoss.width, H = cvBoss.height;
+    var B = SPR.BOSSES[GM.bossIdx];
+    cBoss.clearRect(0, 0, W, H);
+    cBoss.fillStyle = 'rgba(59,36,54,.16)';
+    cBoss.fillRect(0, 0, W, H);
+    var g = cBoss.createRadialGradient(W / 2, H * 0.42, 20, W / 2, H * 0.42, W * 0.62);
+    g.addColorStop(0, '#FFF6E6'); g.addColorStop(0.55, '#FFD9E4'); g.addColorStop(1, '#F2A9BC');
+    cBoss.fillStyle = g; cBoss.fillRect(0, 0, W, H);
+    for (var s = 0; s < 8; s++) SPR.sparkle(cBoss, (s * 71 + 30) % W, 20 + (s * 53) % H, 5 + (s % 3) * 2, '#FFFFFF', 0.5 + 0.3 * Math.sin(t * 2 + s));
+    var hurt = GM.hitT > 0 ? Math.min(1, GM.hitT * 1.4) : 0;
+    var hpr = Math.max(0.12, 1 - GM.hits * 0.12);
+    var bobY = Math.sin(t * 1.8) * 5 + (GM.hitT > 0 ? Math.sin(GM.hitT * 22) * 3 * GM.hitT : 0);
+    var sx = 1 + (hurt * 0.08) + Math.sin(t * 2.2) * 0.012, sy = 1 - (hurt * 0.06) + Math.cos(t * 2.2) * 0.012;
+    SPR.drawBoss(cBoss, B.id, W / 2, 140 + bobY, 78, t, { hurt: hurt, enrage: GM.enrage, hpRatio: hpr, sx: sx, sy: sy, look: { x: Math.sin(t * 0.8) * 0.6, y: 0.4 } });
+    if (GM.shield) {
+      var n = B.shield;
+      for (var i = 0; i < n; i++) {
+        var off = (i - (n - 1) / 2) * 46;
+        SPR.drawShield(cBoss, W / 2 + off, 140 + bobY + 78 * 0.86 + (i % 2 ? 4 : 0), 18, t, i);
+      }
+    }
+    // 이름표
+    cBoss.font = '900 15px ' + SPR.FONT; cBoss.textAlign = 'center'; cBoss.textBaseline = 'middle';
+    cBoss.fillStyle = '#3b2436'; cBoss.fillText(B.name + (GM.enrage ? ' 🔥' : ''), W / 2, 268);
+  }
+
+  function drawBumpPane(t) {
+    var W = cvBump.width, H = cvBump.height;
+    cBump.clearRect(0, 0, W, H);
+    var g = cBump.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#FFF8EA'); g.addColorStop(0.6, '#FFE3BE'); g.addColorStop(1, '#F8C9A4');
+    cBump.fillStyle = g; cBump.fillRect(0, 0, W, H);
+    // 헤더 미니 장식
+    cBump.strokeStyle = 'rgba(59,36,54,.15)'; cBump.lineWidth = 2;
+    for (var lx = 0; lx < W; lx += 42) { cBump.beginPath(); cBump.moveTo(lx + 21, 0); cBump.lineTo(lx + 21, H); cBump.stroke(); }
+    // 범퍼 6색 (2행 3열)
+    var kinds = ['vanilla', 'strawberry', 'matcha', 'chocolate', 'lemon', 'rose'];
+    var pop = GM.bumpPop;
+    for (var i = 0; i < kinds.length; i++) {
+      var bx = 72 + (i % 3) * 138, by = 68 + Math.floor(i / 3) * 84;
+      SPR.drawBumper(cBump, bx, by, 27, kinds[i], t, pop > 0 ? Math.max(0, pop - i * 0.05) : 0);
+    }
+    // 펙 줄
+    for (var p = 0; p < 7; p++) {
+      SPR.drawPeg(cBump, 52 + p * 52, 232, 10, kinds[p % 6], GM.lit || p === 2, t, 0);
+    }
+    // 플리퍼 + 구슬 + 슬링샷 + 플런저
+    var ang = GM.flipT > 0 ? -0.52 : 0.45;
+    SPR.drawSling(cBump, 'left', t, 0);
+    // 플런저 (오른쪽)
+    cBump.save(); cBump.translate(380, 300); cBump.scale(1.5, 1.5);
+    SPR.drawPlunger(cBump, 0, 0, 0.35 + 0.3 * Math.sin(t * 3), t, true);
+    cBump.restore();
+    // 플리퍼 2개
+    SPR.drawFlipper(cBump, 150, 296, ang, 52, 'left', t, GM.flipT > 0);
+    SPR.drawFlipper(cBump, 268, 296, Math.PI - (GM.flipT > 0 ? -0.52 : 0.45), 52, 'right', t, GM.flipT > 0);
+    // 구슬 (튀어 오르는 연출)
+    var bxp = 210 + Math.sin(t * 1.6) * 60, byp = 258 - Math.abs(Math.sin(t * 1.9)) * 54;
+    SPR.drawBall(cBump, bxp, byp, 9, t, { spin: t });
+    // 말풍선
+    SPR.drawBubble(cBump, 330, 262, 'POP!', { fill: '#FFE066', accent: '#F2728C', scale: 0.72, rot: 0.08, tail: -0.4 });
+  }
+
+  function drawRecipePane(t) {
+    SPR.RECIPES.forEach(function (R, i) {
+      var cv = recipeCanvases[i], c = cv.getContext('2d');
+      c.clearRect(0, 0, cv.width, cv.height);
+      SPR.drawRecipe(c, R, cv.width / 2, cv.height / 2 - 4, 26, t, GM.unlocked);
+    });
+  }
+
+  function frame(ts) {
+    requestAnimationFrame(frame);
+    var t = ts / 1000;
+    var dt = Math.min(0.05, (ts - (frame.last || ts)) / 1000); frame.last = ts;
+    if (GM.hitT > 0) GM.hitT = Math.max(0, GM.hitT - dt * 2.4);
+    if (GM.bumpPop > 0) GM.bumpPop = Math.max(0, GM.bumpPop - dt * 2.6);
+    if (GM.flipT > 0) GM.flipT = Math.max(0, GM.flipT - dt);
+
+    if (GM.tab === 'title') {
+      cTitle.save(); SPR.drawTitleScene(cTitle, t); cTitle.restore();
+    } else if (GM.tab === 'boss') {
+      drawBossPane(t);
+      portCanvases.forEach(function (cv, i) {
+        var c = cv.getContext('2d');
+        c.clearRect(0, 0, cv.width, cv.height);
+        var g = c.createRadialGradient(40, 30, 5, 90, 90, 130); g.addColorStop(0, '#FFF6E6'); g.addColorStop(1, '#F2A9BC');
+        c.fillStyle = g; c.fillRect(0, 0, cv.width, cv.height);
+        SPR.drawBoss(c, SPR.BOSSES[i].id, cv.width / 2, cv.height / 2 + 4, 47, t, { look: { x: Math.sin(t + i) * 0.5, y: 0.2 }, hpRatio: 1 - i * 0.2, enrage: i === 3 && GM.enrage });
+      });
+    } else if (GM.tab === 'bump') {
+      drawBumpPane(t);
+    } else if (GM.tab === 'bg') {
+      bgCanvases.forEach(function (cv, i) {
+        var c = cv.getContext('2d');
+        c.save(); c.scale(0.5, 0.5); SPR.drawBackground(c, i, t); c.restore();
+      });
+    } else if (GM.tab === 'recipe') {
+      drawRecipePane(t);
+    }
+  }
+  refreshBossStatus(); refreshBumpStatus();
+  requestAnimationFrame(frame);
+
+  // ---------- 테스트 API ----------
+  window.__demo = {
+    state: function () {
+      return {
+        ready: true, tab: GM.tab, floor: GM.floor, bossIdx: GM.bossIdx, bossId: SPR.BOSSES[GM.bossIdx].id,
+        hits: GM.hits, hurt: GM.hitT > 0, enrage: GM.enrage, shield: GM.shield,
+        bumpPop: GM.bumpPop, bumpHits: GM.bumpHits, lit: GM.lit, unlocked: GM.unlocked,
+        counts: {
+          floors: SPR.FLOORS.length, bosses: SPR.BOSSES.length, recipes: SPR.RECIPES.length,
+          tuning: SPR.TUNING.length, kinds: Object.keys(SPR.KIND).length, fns: SPR.fns.length
+        }
+      };
+    },
+    setTab: setTab, setBoss: setBoss, hitBoss: hitBoss,
+    setFloor: function (i) { GM.floor = i | 0; },
+    hitBumper: function () { GM.bumpPop = 1; GM.bumpHits++; refreshBumpStatus(); return GM.bumpHits; },
+    setLit: function (v) { GM.lit = !!v; refreshBumpStatus(); },
+    flip: function () { GM.flipT = 0.36; return GM.flipT; },
+    setEnrage: function (v) { GM.enrage = !!v; refreshBossStatus(); },
+    setUnlocked: function (v) { GM.unlocked = !!v; }
+  };
+})();
+</script>
+</body>
+</html>
