@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#12C4B0">
+<title>TidalCleanSprites 타이달 클린 코드 아트 · 실시간 데모</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{--bg:#eaf7ff;--panel:#fff9e8;--panel2:#f3e8cf;--line:#0B1B2B;--text:#0B1B2B;--muted:#4d4137;--yellow:#FFC93C;--red:#FF4D2E;--blue:#0E5F9E;--cyan:#59E3FF;--teal:#12C4B0;--font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;--serif:"Noto Serif CJK KR","Nanum Myeongjo","Batang",Georgia,serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+html,body{margin:0;min-height:100%}
+body{font-family:var(--font);color:var(--text);background:radial-gradient(95% 70% at 50% 0%,#f3fdff 0%,#8be9e0 46%,#0e86c9 100%);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;color:inherit;cursor:pointer}
+code{font-family:var(--mono);font-size:10px;color:#0E5F9E}
+.wrap{max-width:980px;margin:0 auto;padding:16px 14px 42px;display:flex;flex-direction:column;gap:12px}
+.head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{width:48px;height:48px;flex:none;display:grid;place-items:center;font-size:25px;border-radius:15px;background:linear-gradient(140deg,#FFC93C,#FF4D2E);border:3px solid #0B1B2B;box-shadow:3px 3px 0 #0B1B2B;color:#FFF8E6}
+.head h1{margin:0;font-size:19px;font-weight:900;letter-spacing:-.01em;color:#0B1B2B;font-family:var(--serif)}
+.head p{margin:2px 0 0;font-size:11.5px;color:var(--muted);line-height:1.5}
+.badge{margin-left:auto;font-size:10px;font-weight:900;letter-spacing:.1em;color:#0B1B2B;border:2px solid #0B1B2B;border-radius:999px;padding:5px 11px;background:#FFC93C;box-shadow:2px 2px 0 #0B1B2B;white-space:nowrap}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{font-size:12px;font-weight:900;padding:9px 12px;border-radius:12px;border:2px solid #0B1B2B;background:#FFF9E8;color:#0B1B2B;box-shadow:2px 2px 0 #0B1B2B}
+.tab.on{background:#0B1B2B;color:#FFC93C;box-shadow:2px 2px 0 #FF4D2E}
+.pane{display:none;flex-direction:column;gap:10px}
+.pane.on{display:flex}
+.card{background:var(--panel);border:2.5px solid #0B1B2B;border-radius:16px;padding:11px;display:flex;flex-direction:column;gap:8px;box-shadow:4px 4px 0 #0B1B2B}
+.card h2{margin:0;font-size:12px;font-weight:900;letter-spacing:.05em;color:#D8291B}
+.card h2 code{font-weight:600;letter-spacing:0;color:#0E5F9E}
+.stage-box{position:relative;border-radius:14px;overflow:hidden;border:3px solid #0B1B2B;background:#0B1B2B;line-height:0;max-width:560px;width:100%;margin:0 auto;box-shadow:4px 4px 0 #0B1B2B}
+.stage-box canvas{display:block;width:100%;height:auto}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pill{font-size:11px;font-weight:900;padding:7px 10px;border-radius:10px;border:2px solid #0B1B2B;background:#FFF9E8;color:#0B1B2B;box-shadow:2px 2px 0 #0B1B2B}
+.pill.on{background:#FFC93C}
+.pill.sm{font-size:10px;padding:6px 8px;border-radius:9px}
+.grid{display:grid;gap:8px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g6{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media (max-width:620px){.tabs .tab{padding:8px 9px;font-size:11px}.g4,.g6{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mini{background:var(--panel2);border:2px solid #0B1B2B;border-radius:13px;padding:7px;display:flex;flex-direction:column;gap:4px;box-shadow:2px 2px 0 #0B1B2B}
+.mini canvas{display:block;width:100%;height:auto;border-radius:9px;background:linear-gradient(180deg,#9bf3e6,#0e86c9)}
+.mini .nm{font-size:10.6px;font-weight:900;color:#0B1B2B;line-height:1.25}
+.mini .sub{font-size:9px;color:var(--muted);line-height:1.4}
+.port{background:var(--panel2);border:2px solid #0B1B2B;border-radius:13px;padding:7px;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:2px 2px 0 #0B1B2B}
+.port canvas{width:76px;height:76px;border-radius:50%;display:block}
+.port .nm{font-size:10px;font-weight:900;text-align:center}
+.read{font-size:10.5px;color:#4d4137;line-height:1.6;background:#FFE9B0;border:2px solid #0B1B2B;border-radius:10px;padding:7px 9px}
+.read b{color:#D8291B}
+.foot{font-size:10.5px;color:#173a52;line-height:1.6;margin:4px 2px 0}
+.foot code{color:#0E5F9E}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div class="logo">🏄</div>
+    <div>
+      <h1>TidalCleanSprites <span style="color:#D8291B">코드 아트 라이브 데모</span></h1>
+      <p>#013 타이달 클린: 파도 서핑 레이싱 ULTRA — 우키요에 파도 셰이더 · 서퍼/보드 4종 · 쓰레기 6종/괴물 4종 · 해양 보스 4종 · 바다 생물 16종</p>
+    </div>
+    <span class="badge">POINT STUDIO 공용 에셋</span>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-tab="wave">🌊 우키요에 파도 셰이더</button>
+    <button class="tab" data-tab="rider">🏄 서퍼·보드 4종</button>
+    <button class="tab" data-tab="trash">🗑️ 쓰레기 6·괴물 4</button>
+    <button class="tab" data-tab="boss">👹 해양 보스 4종</button>
+    <button class="tab" data-tab="creature">🐠 바다 생물 16종</button>
+    <button class="tab" data-tab="fx">💥 이펙트·초상화</button>
+  </div>
+
+  <!-- WAVE -->
+  <div class="pane on" id="pane-wave">
+    <div class="card">
+      <h2>우키요에 파도 셰이더 — <code>waveY(ch, x, t)</code> · <code>drawWaveSurface(c, pts, pal, opts)</code> · <code>drawBackground()</code></h2>
+      <div class="stage-box"><canvas id="waveMain" width="560" height="420"></canvas></div>
+      <div class="row" id="wavePills"></div>
+      <div class="read" id="waveRead"></div>
+      <div class="grid g4" id="waveCards"></div>
+    </div>
+  </div>
+
+  <!-- RIDER -->
+  <div class="pane" id="pane-rider">
+    <div class="card">
+      <h2>서퍼 마린 · 서핑보드 4종 — <code>drawRider(c, x, y, rot, {boardId, pose, turbo})</code></h2>
+      <div class="stage-box"><canvas id="riderMain" width="560" height="320"></canvas></div>
+      <div class="row" id="boardPills"></div>
+      <div class="row" id="posePills"></div>
+      <div class="read" id="riderRead"></div>
+      <div class="grid g4" id="boardCards"></div>
+    </div>
+  </div>
+
+  <!-- TRASH -->
+  <div class="pane" id="pane-trash">
+    <div class="card">
+      <h2>부유 쓰레기 6종 · 오염 괴물 4종 — <code>drawTrash(c, kind, …)</code> · <code>drawMonster(c, kind, …)</code></h2>
+      <div class="stage-box"><canvas id="trashMain" width="560" height="300"></canvas></div>
+      <div class="row" id="trashPills"></div>
+      <div class="read" id="trashRead"></div>
+      <div class="grid g4" id="trashCards"></div>
+    </div>
+  </div>
+
+  <!-- BOSS -->
+  <div class="pane" id="pane-boss">
+    <div class="card">
+      <h2>해양 보스 4종 — <code>drawBoss(c, idx, x, y, scale, t, {phase, hitFlash})</code></h2>
+      <div class="stage-box"><canvas id="bossMain" width="560" height="360"></canvas></div>
+      <div class="row" id="bossPills"></div>
+      <div class="row"><button class="pill sm" id="bossPhaseBtn">페이즈 1 → 2</button><button class="pill sm" id="bossHitBtn">피격 플래시 ON/OFF</button></div>
+      <div class="read" id="bossRead"></div>
+      <div class="grid g4" id="bossCards"></div>
+    </div>
+  </div>
+
+  <!-- CREATURE -->
+  <div class="pane" id="pane-creature">
+    <div class="card">
+      <h2>바다 생물 구출 도감 16종 — <code>drawCreature(c, idx, x, y, scale, t)</code></h2>
+      <div class="stage-box"><canvas id="crMain" width="560" height="300"></canvas></div>
+      <div class="row" id="crPills"></div>
+      <div class="read" id="crRead"></div>
+      <div class="grid g4" id="crCards"></div>
+    </div>
+  </div>
+
+  <!-- FX -->
+  <div class="pane" id="pane-fx">
+    <div class="card">
+      <h2>이펙트 · 초상화 — <code>drawShockRing · drawSplashBurst · drawFocusBurst · drawSpeedLines · drawGate · drawCage · drawPortrait</code></h2>
+      <div class="stage-box"><canvas id="fxMain" width="560" height="320"></canvas></div>
+      <div class="row" id="fxPills"></div>
+      <div class="read" id="fxRead"></div>
+      <div class="grid g6" id="portCards"></div>
+    </div>
+  </div>
+
+  <p class="foot">실제 <code>assets/code/tidal-clean-sprites.js</code> 모듈을 그대로 불러와 <code>window.TidalCleanSprites</code>를 실행합니다. 모든 그림은 Canvas 2D 벡터 드로잉(외부 이미지 0).</p>
+</div>
+
+<script src="../code/tidal-clean-sprites.js"></script>
+<script>
+(function () {
+  'use strict';
+  var SPR = window.TidalCleanSprites;
+  function $(id) { return document.getElementById(id); }
+  function mk(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  var POSES = [['ride', '라이드'], ['dive', '다이브'], ['air', '에어/플립'], ['turbo', '터보']];
+  var FXS = [['ring', '충격파 링'], ['splash', '물보라'], ['focus', '집중선 폭발'], ['speed', '스피드 라인'], ['gate', '체크포인트 게이트'], ['cage', '구출 케이지'], ['proj', '보스 탄환'], ['portrait', '초상화']];
+  var PORTS = [['marin', '마린'], ['clea', '클리 (드론 AI)'], ['doc', '닥터 웨이브'], ['boss', '보스'], ['narr', '나레이션']];
+  var S = { tab: 'wave', chapter: 0, board: 'coral', pose: 'ride', trash: 'bottle', boss: 0, bossPhase: 1, bossHit: false, cr: 0, fx: 'ring', portrait: 'marin' };
+
+  // pills
+  SPR.CHAPTERS.forEach(function (ch, i) { var b = mk('button', 'pill sm', ch.emoji + ' ' + ch.name); b.setAttribute('data-ch', i); b.onclick = function () { S.chapter = i; refresh(); }; $('wavePills').appendChild(b); });
+  SPR.BOARDS.forEach(function (bd) { var b = mk('button', 'pill sm', bd.emoji + ' ' + bd.name); b.setAttribute('data-board', bd.id); b.onclick = function () { S.board = bd.id; refresh(); }; $('boardPills').appendChild(b); });
+  POSES.forEach(function (p) { var b = mk('button', 'pill sm', p[1]); b.setAttribute('data-pose', p[0]); b.onclick = function () { S.pose = p[0]; refresh(); }; $('posePills').appendChild(b); });
+  SPR.TRASH_KINDS.forEach(function (k) { var b = mk('button', 'pill sm', SPR.TRASH[k].name); b.setAttribute('data-trash', k); b.onclick = function () { S.trash = k; refresh(); }; $('trashPills').appendChild(b); });
+  SPR.BOSSES.forEach(function (bs, i) { var b = mk('button', 'pill sm', bs.emoji + ' ' + bs.short); b.setAttribute('data-boss', i); b.onclick = function () { S.boss = i; S.bossPhase = 1; refresh(); }; $('bossPills').appendChild(b); });
+  $('bossPhaseBtn').onclick = function () { var mx = SPR.BOSSES[S.boss].phases.length + 1; S.bossPhase = S.bossPhase >= mx ? 1 : S.bossPhase + 1; refresh(); };
+  $('bossHitBtn').onclick = function () { S.bossHit = !S.bossHit; refresh(); };
+  SPR.CREATURES.forEach(function (c, i) { var b = mk('button', 'pill sm', (i + 1) + '. ' + c.name); b.setAttribute('data-cr', i); b.onclick = function () { S.cr = i; refresh(); }; $('crPills').appendChild(b); });
+  FXS.forEach(function (f) { var b = mk('button', 'pill sm', f[1]); b.setAttribute('data-fx', f[0]); b.onclick = function () { S.fx = f[0]; refresh(); }; $('fxPills').appendChild(b); });
+  PORTS.forEach(function (p) { var b = mk('button', 'pill sm', p[1]); b.setAttribute('data-port', p[0]); b.onclick = function () { S.portrait = p[0]; S.fx = 'portrait'; refresh(); }; $('fxPills').appendChild(b); });
+
+  // mini cards
+  SPR.CHAPTERS.forEach(function (ch, i) {
+    var d = mk('div', 'mini'); var c = mk('canvas'); c.width = 168; c.height = 100; c.setAttribute('data-wcard', i);
+    d.appendChild(c); d.appendChild(mk('div', 'nm', ch.emoji + ' ' + ch.name)); d.appendChild(mk('div', 'sub', ch.sub + ' · 보스 ' + ch.bossName));
+    $('waveCards').appendChild(d);
+  });
+  SPR.BOARDS.forEach(function (bd) {
+    var d = mk('div', 'mini'); var c = mk('canvas'); c.width = 168; c.height = 100; c.setAttribute('data-bcard', bd.id);
+    d.appendChild(c); d.appendChild(mk('div', 'nm', bd.emoji + ' ' + bd.name)); d.appendChild(mk('div', 'sub', bd.en + ' · ' + bd.role + ' · 속도 ' + bd.cruise));
+    $('boardCards').appendChild(d);
+  });
+  SPR.TRASH_KINDS.forEach(function (k) {
+    var meta = SPR.TRASH[k]; var d = mk('div', 'mini'); var c = mk('canvas'); c.width = 120; c.height = 100; c.setAttribute('data-tcard', k);
+    d.appendChild(c); d.appendChild(mk('div', 'nm', meta.name)); d.appendChild(mk('div', 'sub', (meta.monster ? '오염 괴물' : '부유 쓰레기') + ' · 점수 ' + meta.score + ' · ♻' + meta.coins));
+    $('trashCards').appendChild(d);
+  });
+  SPR.BOSSES.forEach(function (bs, i) {
+    var d = mk('div', 'mini'); var c = mk('canvas'); c.width = 168; c.height = 120; c.setAttribute('data-bcard2', i);
+    d.appendChild(c); d.appendChild(mk('div', 'nm', bs.emoji + ' ' + bs.name)); d.appendChild(mk('div', 'sub', 'HP ' + bs.hp + ' · 페이즈 ' + (bs.phases.length + 1) + ' · ' + bs.title));
+    $('bossCards').appendChild(d);
+  });
+  SPR.CREATURES.forEach(function (cr, i) {
+    var d = mk('div', 'mini'); var c = mk('canvas'); c.width = 120; c.height = 108; c.setAttribute('data-ccard', i);
+    d.appendChild(c); d.appendChild(mk('div', 'nm', cr.emoji + ' ' + cr.name)); d.appendChild(mk('div', 'sub', '해역 0' + (cr.ch + 1) + ' · ' + SPR.CHAPTERS[cr.ch].short));
+    $('crCards').appendChild(d);
+  });
+  PORTS.forEach(function (p) {
+    var d = mk('div', 'port'); var c = mk('canvas'); c.width = 152; c.height = 152; c.setAttribute('data-portc', p[0]);
+    d.appendChild(c); d.appendChild(mk('div', 'nm', p[1]));
+    $('portCards').appendChild(d);
+  });
+
+  function refresh() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-ch]'), function (b) { b.classList.toggle('on', +b.getAttribute('data-ch') === S.chapter); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-board]'), function (b) { b.classList.toggle('on', b.getAttribute('data-board') === S.board); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-pose]'), function (b) { b.classList.toggle('on', b.getAttribute('data-pose') === S.pose); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-trash]'), function (b) { b.classList.toggle('on', b.getAttribute('data-trash') === S.trash); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-boss]'), function (b) { b.classList.toggle('on', +b.getAttribute('data-boss') === S.boss); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-cr]'), function (b) { b.classList.toggle('on', +b.getAttribute('data-cr') === S.cr); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-fx]'), function (b) { b.classList.toggle('on', b.getAttribute('data-fx') === S.fx); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-port]'), function (b) { b.classList.toggle('on', b.getAttribute('data-port') === S.portrait); });
+    var ch = SPR.CHAPTERS[S.chapter], bd = SPR.BOARDS.filter(function (x) { return x.id === S.board; })[0], bs = SPR.BOSSES[S.boss], cr = SPR.CREATURES[S.cr], tr = SPR.TRASH[S.trash];
+    $('waveRead').innerHTML = '<b>' + ch.emoji + ' ' + ch.name + '</b> — 파고 amp <b>' + ch.wave.amp + '</b>px · 기본 수면 ' + ch.wave.base + 'px · 대포말 세기 ' + ch.wave.swell + (ch.wave.vortex ? ' · 소용돌이 +' + ch.wave.vortex : '') + '.<br>게임과 데모가 같은 <code>waveY()</code>·<code>waveInfo()</code>로 오므려 3중 사인파를 그린다.';
+    $('riderRead').innerHTML = '<b>' + bd.emoji + ' ' + bd.name + ' (' + bd.en + ')</b> — ' + bd.role + ' · 속도 ' + bd.cruise + ' · 부스트 ×' + bd.boostMul.toFixed(2) + ' · SLAM ×' + bd.slamMul.toFixed(2) + ' · 회전 ×' + bd.flipMul.toFixed(2) + '. 포즈: <b>' + S.pose + '</b>';
+    $('trashRead').innerHTML = '<b>' + tr.name + '</b> — ' + (tr.monster ? '오염 괴물' : '부유 쓰레기') + ' · 반경 ' + tr.r + ' · 점수 ' + tr.score + ' · 코인 ' + tr.coins + '. 공중 하강 SLAM 또는 다이브로 분쇄!';
+    $('bossRead').innerHTML = '<b>' + bs.emoji + ' ' + bs.name + '</b> — ' + bs.title + ' · HP <b>' + bs.hp + '</b> · 반경 ' + bs.r + ' · 페이즈 <b>' + S.bossPhase + ' / ' + (bs.phases.length + 1) + '</b>. 패턴: ' + bs.attacks.join(', ') + ' → 격노 ' + bs.rage.join(', ');
+    $('crRead').innerHTML = '<b>' + cr.emoji + ' ' + cr.name + '</b> (해역 0' + (cr.ch + 1) + ' · ' + SPR.CHAPTERS[cr.ch].short + ') — ' + cr.lore;
+    $('fxRead').innerHTML = '이펙트: <b>' + S.fx + '</b>' + (S.fx === 'portrait' ? ' · 초상화: <b>' + S.portrait + '</b>' : '') + '. 초상화는 스토리 컷(마린·클리·닥터 웨이브·보스·나레이션)에 쓰인다.';
+    drawAll();
+  }
+
+  function frame(now) {
+    var t = now / 1000;
+    drawMain(t);
+    requestAnimationFrame(frame);
+  }
+  function drawMini(t) {
+    SPR.CHAPTERS.forEach(function (ch, i) {
+      var cv = document.querySelector('[data-wcard="' + i + '"]'); if (!cv) return;
+      var c = cv.getContext('2d'), w = cv.width, h = cv.height;
+      c.clearRect(0, 0, w, h);
+      c.fillStyle = ch.pal.sky[1]; c.fillRect(0, 0, w, h);
+      SPR.drawSunDisc(c, w * 0.78, h * 0.28, 11, ch.pal.sun);
+      SPR.drawSeigaihaBand(c, 0, h * 0.5, w, h, 1, 0, 0, ch.pal.farSea[0], ch.pal.farSea[1], ch.pal.ink, 22);
+      var pts = [], sl = [];
+      for (var x = -4; x <= w + 4; x += 8) { var y = h * 0.74 + Math.sin(x * 0.05 + i) * h * 0.07; pts.push({ x: x, y: y }); sl.push(0.2); }
+      SPR.drawWaveSurface(c, pts, ch.pal, { W: w, H: h, t: 1, camX: 0, slopes: sl, clawScale: 0.5, seed: i, claws: true });
+    });
+    SPR.BOARDS.forEach(function (bd) {
+      var cv = document.querySelector('[data-bcard="' + bd.id + '"]'); if (!cv) return;
+      var c = cv.getContext('2d'), w = cv.width, h = cv.height;
+      c.clearRect(0, 0, w, h);
+      c.fillStyle = '#0E86C9'; c.fillRect(0, 0, w, h);
+      for (var k = 0; k < 3; k++) { c.beginPath(); c.moveTo(0, h * 0.62 + k * 10); c.quadraticCurveTo(w * 0.5, h * 0.5 + k * 10, w, h * 0.64 + k * 10); c.strokeStyle = 'rgba(255,253,244,' + (0.5 - k * 0.13) + ')'; c.lineWidth = 3; c.stroke(); }
+      c.save(); c.translate(w * 0.5, h * 0.6); c.scale(1.15, 1.15); SPR.drawRider(c, 0, 0, 0, { boardId: bd.id, t: 1.2, pose: 'ride', turbo: bd.id === 'kraken' }); c.restore();
+    });
+    SPR.TRASH_KINDS.forEach(function (k) {
+      var cv = document.querySelector('[data-tcard="' + k + '"]'); if (!cv) return;
+      var c = cv.getContext('2d'), w = cv.width, h = cv.height, meta = SPR.TRASH[k];
+      c.clearRect(0, 0, w, h);
+      c.fillStyle = meta.monster ? '#2B1B3D' : '#9BF3E6'; c.fillRect(0, 0, w, h);
+      c.save(); c.translate(w / 2, h / 2);
+      if (meta.monster) SPR.drawMonster(c, k, 0, 0, 0.95, 1.3, { phase: 1 }); else SPR.drawTrash(c, k, 0, 0, 1.15, 1.3, { phase: 1 });
+      c.restore();
+    });
+    SPR.BOSSES.forEach(function (bs, i) {
+      var cv = document.querySelector('[data-bcard2="' + i + '"]'); if (!cv) return;
+      var c = cv.getContext('2d'), w = cv.width, h = cv.height;
+      c.clearRect(0, 0, w, h);
+      var g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, SPR.CHAPTERS[i].pal.sky[1]); g.addColorStop(1, SPR.CHAPTERS[i].pal.sea[2]);
+      c.fillStyle = g; c.fillRect(0, 0, w, h);
+      c.save(); c.translate(w * 0.5, h * 0.5); c.scale(0.72, 0.72); SPR.drawBoss(c, i, 0, 0, 1, 1.2, { phase: 2 }); c.restore();
+    });
+    SPR.CREATURES.forEach(function (cr, i) {
+      var cv = document.querySelector('[data-ccard="' + i + '"]'); if (!cv) return;
+      var c = cv.getContext('2d'), w = cv.width, h = cv.height;
+      c.clearRect(0, 0, w, h);
+      var g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#CFF8FF'); g.addColorStop(1, cr.col);
+      c.fillStyle = g; c.fillRect(0, 0, w, h);
+      SPR.drawCreature(c, i, w / 2, h / 2 + 2, 0.95, 1.4, {});
+    });
+    PORTS.forEach(function (p) {
+      var cv = document.querySelector('[data-portc="' + p[0] + '"]'); if (!cv) return;
+      var c = cv.getContext('2d'), w = cv.width;
+      c.clearRect(0, 0, w, w);
+      SPR.drawPortrait(c, p[0], w / 2, w / 2, w / 2 - 3, t, { bossIdx: 0 });
+    });
+  }
+
+  function drawAll() {
+    var t = 1.2;
+    drawMini(t);
+    var wcv = $('waveMain').getContext('2d'), w = 560, h = 420;
+    wcv.clearRect(0, 0, w, h);
+    SPR.drawBackground(wcv, S.chapter, w, 800, t, 0);
+    wcv.save(); wcv.translate(0, -200);
+    var pts = [], sl = [];
+    for (var x = -8; x <= w + 8; x += 8) { var y = SPR.waveY(S.chapter, x, t); pts.push({ x: x, y: y }); sl.push((SPR.waveY(S.chapter, x + 3, t) - SPR.waveY(S.chapter, x - 3, t)) / 6); }
+    SPR.drawWaveSurface(wcv, pts, SPR.CHAPTERS[S.chapter].pal, { W: w, H: 800, t: t, camX: 0, slopes: sl, clawScale: 1.1, seed: 2 });
+    var inf = SPR.waveInfo(S.chapter, 170, t);
+    SPR.drawRider(wcv, 170, inf.y - 8, Math.atan(inf.slope) * 0.9, { boardId: S.board, t: 1.2, pose: 'ride', turbo: false });
+    wcv.restore();
+    var rcv = $('riderMain').getContext('2d'); rcv.clearRect(0, 0, 560, 320);
+    var rg = rcv.createLinearGradient(0, 0, 0, 320); rg.addColorStop(0, '#FFE7A8'); rg.addColorStop(1, '#FF8C42'); rcv.fillStyle = rg; rcv.fillRect(0, 0, 560, 320);
+    SPR.drawSunDisc(rcv, 460, 80, 34, '#FFF9E0');
+    rcv.fillStyle = '#1FC8DB'; rcv.fillRect(0, 236, 560, 84);
+    for (var k = 0; k < 3; k++) { rcv.beginPath(); rcv.moveTo(0, 244 + k * 20); rcv.quadraticCurveTo(280, 222 + k * 20, 560, 246 + k * 20); rcv.strokeStyle = ['#0B1B2B', '#FFFDF4', '#0E86C9'][k]; rcv.lineWidth = k === 0 ? 5 : 3; rcv.stroke(); }
+    var pose = S.pose === 'turbo' ? 'ride' : S.pose;
+    rcv.save(); rcv.translate(280, 190); rcv.scale(2.2, 2.2); SPR.drawRider(rcv, 0, 0, S.pose === 'dive' ? 0.25 : S.pose === 'air' ? -0.7 : 0, { boardId: S.board, t: 1.2, pose: pose, diving: S.pose === 'dive', turbo: S.pose === 'turbo' }); rcv.restore();
+    var tcv = $('trashMain').getContext('2d'); tcv.clearRect(0, 0, 560, 300);
+    tcv.fillStyle = '#0E86C9'; tcv.fillRect(0, 0, 560, 300);
+    SPR.drawSeigaihaBand(tcv, 0, 170, 560, 300, 1, 0, 0, '#1FC8DB', '#0E86C9', '#0B1B2B', 40);
+    SPR.TRASH_KINDS.forEach(function (kk, i) {
+      var px = 70 + (i % 5) * 104, py = (i < 5 ? 86 : 210) + Math.sin(1.2 + i) * 5;
+      var meta = SPR.TRASH[kk];
+      tcv.save(); tcv.translate(px, py); if (S.trash === kk) { tcv.scale(1.45, 1.45); SPR.drawShockRing(tcv, 0, 0, 44, '#FFC93C', 1, 4); }
+      if (meta.monster) SPR.drawMonster(tcv, kk, 0, 0, 1.15, 1.2, { phase: i }); else SPR.drawTrash(tcv, kk, 0, 0, 1.25, 1.2, { phase: i });
+      tcv.restore();
+      tcv.font = '900 11px "Noto Sans CJK KR",sans-serif'; tcv.textAlign = 'center'; tcv.fillStyle = '#FFF8E6'; tcv.strokeStyle = '#0B1B2B'; tcv.lineWidth = 3; tcv.strokeText(meta.name, px, py + 54); tcv.fillText(meta.name, px, py + 54);
+    });
+    var bcv = $('bossMain').getContext('2d'); bcv.clearRect(0, 0, 560, 360);
+    var bg = bcv.createLinearGradient(0, 0, 0, 360); bg.addColorStop(0, SPR.CHAPTERS[S.boss].pal.sky[1]); bg.addColorStop(0.6, SPR.CHAPTERS[S.boss].pal.sea[1]); bg.addColorStop(1, SPR.CHAPTERS[S.boss].pal.sea[3]); bcv.fillStyle = bg; bcv.fillRect(0, 0, 560, 360);
+    SPR.drawSeigaihaBand(bcv, 0, 240, 560, 360, 1.2, 0, 0, SPR.CHAPTERS[S.boss].pal.sea[0], SPR.CHAPTERS[S.boss].pal.sea[1], '#0B1B2B', 42);
+    bcv.save(); bcv.translate(280, 176); bcv.scale(1.85, 1.85); SPR.drawBoss(bcv, S.boss, 0, 0, 1, 1.4, { phase: S.bossPhase, hitFlash: S.bossHit ? 1 : 0 }); bcv.restore();
+    var ccv = $('crMain').getContext('2d'); ccv.clearRect(0, 0, 560, 300);
+    var cg = ccv.createLinearGradient(0, 0, 0, 300); cg.addColorStop(0, '#CFF8FF'); cg.addColorStop(1, SPR.CREATURES[S.cr].col); ccv.fillStyle = cg; ccv.fillRect(0, 0, 560, 300);
+    SPR.drawSeigaihaBand(ccv, 0, 200, 560, 300, 1.2, 0, 0, 'rgba(255,255,255,0.35)', 'rgba(89,227,255,0.35)', '#0B1B2B', 46);
+    ccv.save(); ccv.translate(280, 150); ccv.scale(2.5, 2.5); SPR.drawCreature(ccv, S.cr, 0, 0, 1, 1.4, {}); ccv.restore();
+    var fcv = $('fxMain').getContext('2d'); fcv.clearRect(0, 0, 560, 320);
+    var fg = fcv.createLinearGradient(0, 0, 0, 320); fg.addColorStop(0, '#FFE7A8'); fg.addColorStop(1, '#0E86C9'); fcv.fillStyle = fg; fcv.fillRect(0, 0, 560, 320);
+    var fx = S.fx;
+    if (fx === 'ring') { [30, 70, 110].forEach(function (r, i) { SPR.drawShockRing(fcv, 180 + i * 100, 160, r, ['#FFC93C', '#59E3FF', '#FF3D9E'][i], 1, 7 - i); }); }
+    else if (fx === 'splash') { [0, 1, 2].forEach(function (i) { SPR.drawSplashBurst(fcv, 140 + i * 140, 250, 60 + i * 16, 1.2 + i * 0.2, SPR.CHAPTERS[0].pal, i + 1); }); }
+    else if (fx === 'focus') { SPR.drawFocusBurst(fcv, 280, 160, 110, '#FFC93C', 1.2); }
+    else if (fx === 'speed') { fcv.fillStyle = '#0E86C9'; fcv.fillRect(0, 0, 560, 320); SPR.drawSpeedLines(fcv, 560, 320, 1.2, 0.9, ['#FFFDF4', '#FFC93C', '#59E3FF']); }
+    else if (fx === 'gate') { SPR.drawGate(fcv, 180, 290, 1.2, {}); SPR.drawGate(fcv, 420, 290, 1.7, {}); }
+    else if (fx === 'cage') { SPR.drawCage(fcv, 170, 200, 1.2, 0); SPR.drawCage(fcv, 330, 200, 1.5, 13); SPR.drawCage(fcv, 470, 200, 1.8, 8); }
+    else if (fx === 'proj') { ['drop', 'orb', 'wave', 'garbage'].forEach(function (k, i) { SPR.drawProjectile(fcv, k, 110 + i * 115, 160, 20, 1.2, { trashKind: 'bottle', rot: 0.3 }); }); }
+    else { PORTS.forEach(function (p, i) { SPR.drawPortrait(fcv, p[0], 100 + i * 90, 160, 42, 1.2, { bossIdx: 0 }); }); }
+  }
+
+  function drawMain(t) {
+    var fx = S.fx;
+    if (S.tab === 'wave') {
+      var c = $('waveMain').getContext('2d'), w = 560, h = 420;
+      c.clearRect(0, 0, w, h);
+      var cx = 400 + t * 120;
+      SPR.drawBackground(c, S.chapter, w, 800, t, cx);
+      c.save(); c.translate(0, -200);
+      var pts = [], sl = [];
+      for (var x = -8; x <= w + 8; x += 8) { var y = SPR.waveY(S.chapter, cx + x, t); pts.push({ x: x, y: y }); sl.push((SPR.waveY(S.chapter, cx + x + 3, t) - SPR.waveY(S.chapter, cx + x - 3, t)) / 6); }
+      SPR.drawWaveSurface(c, pts, SPR.CHAPTERS[S.chapter].pal, { W: w, H: 800, t: t, camX: cx, slopes: sl, clawScale: 1.1, seed: 2 });
+      var inf = SPR.waveInfo(S.chapter, cx + 170, t);
+      SPR.drawRider(c, 170, inf.y - 8, Math.atan(inf.slope) * 0.9, { boardId: S.board, t: t, pose: 'ride', turbo: false });
+      c.restore();
+      SPR.drawSpeedLines(c, w, h, t, 0.18, ['#FFFDF4', '#FFC93C']);
+    } else if (S.tab === 'rider') {
+      var rc = $('riderMain').getContext('2d');
+      rc.clearRect(0, 0, 560, 320);
+      var rg = rc.createLinearGradient(0, 0, 0, 320); rg.addColorStop(0, '#FFE7A8'); rg.addColorStop(1, '#FF8C42'); rc.fillStyle = rg; rc.fillRect(0, 0, 560, 320);
+      SPR.drawSunDisc(rc, 460, 84, 34, '#FFF9E0');
+      rc.fillStyle = '#1FC8DB'; rc.fillRect(0, 232, 560, 88);
+      for (var k = 0; k < 3; k++) { rc.beginPath(); rc.moveTo(0, 244 + k * 20 + Math.sin(t * 2 + k) * 4); rc.quadraticCurveTo(280, 220 + k * 20 + Math.sin(t * 2 + k + 1) * 6, 560, 246 + k * 20); rc.strokeStyle = ['#0B1B2B', '#FFFDF4', '#0E86C9'][k]; rc.lineWidth = k === 0 ? 5 : 3; rc.stroke(); }
+      var bob = Math.sin(t * 3) * 6;
+      var pose = S.pose === 'turbo' ? 'ride' : S.pose;
+      rc.save(); rc.translate(280, 182 + bob); rc.scale(2.2, 2.2); SPR.drawRider(rc, 0, 0, S.pose === 'dive' ? 0.25 : S.pose === 'air' ? Math.sin(t * 3) : 0, { boardId: S.board, t: t, pose: pose, diving: S.pose === 'dive', turbo: S.pose === 'turbo' }); rc.restore();
+    } else if (S.tab === 'trash') {
+      var tc = $('trashMain').getContext('2d');
+      tc.clearRect(0, 0, 560, 300);
+      tc.fillStyle = '#0E86C9'; tc.fillRect(0, 0, 560, 300);
+      SPR.drawSeigaihaBand(tc, 0, 170, 560, 300, t, t * 20, 0.3, '#1FC8DB', '#0E86C9', '#0B1B2B', 40);
+      SPR.TRASH_KINDS.forEach(function (kk, i) {
+        var px = 70 + (i % 5) * 104, py = (i < 5 ? 86 : 210) + Math.sin(t * 2 + i) * 6;
+        var meta = SPR.TRASH[kk];
+        tc.save(); tc.translate(px, py); var sc2 = 1 + 0.12 * Math.sin(t * 4 + i); tc.scale(sc2, sc2);
+        if (meta.monster) SPR.drawMonster(tc, kk, 0, 0, 1.15, t, { phase: i }); else SPR.drawTrash(tc, kk, 0, 0, 1.25, t, { phase: i });
+        tc.restore();
+        tc.font = '900 11px "Noto Sans CJK KR",sans-serif'; tc.textAlign = 'center'; tc.fillStyle = '#FFF8E6'; tc.strokeStyle = '#0B1B2B'; tc.lineWidth = 3; tc.strokeText(meta.name, px, py + 54); tc.fillText(meta.name, px, py + 54);
+      });
+    } else if (S.tab === 'boss') {
+      var bc = $('bossMain').getContext('2d');
+      bc.clearRect(0, 0, 560, 360);
+      var bgl = bc.createLinearGradient(0, 0, 0, 360); bgl.addColorStop(0, SPR.CHAPTERS[S.boss].pal.sky[1]); bgl.addColorStop(0.6, SPR.CHAPTERS[S.boss].pal.sea[1]); bgl.addColorStop(1, SPR.CHAPTERS[S.boss].pal.sea[3]); bc.fillStyle = bgl; bc.fillRect(0, 0, 560, 360);
+      SPR.drawSeigaihaBand(bc, 0, 240, 560, 360, t, t * 26, 0.3, SPR.CHAPTERS[S.boss].pal.sea[0], SPR.CHAPTERS[S.boss].pal.sea[1], '#0B1B2B', 42);
+      bc.save(); bc.translate(280 + Math.sin(t * 0.8) * 30, 176 + Math.sin(t * 1.6) * 8); bc.scale(1.85, 1.85); SPR.drawBoss(bc, S.boss, 0, 0, 1, t, { phase: S.bossPhase, hitFlash: S.bossHit ? Math.max(0, 0.5 + 0.5 * Math.sin(t * 8)) : 0 }); bc.restore();
+    } else if (S.tab === 'creature') {
+      var cc = $('crMain').getContext('2d');
+      cc.clearRect(0, 0, 560, 300);
+      var cg2 = cc.createLinearGradient(0, 0, 0, 300); cg2.addColorStop(0, '#CFF8FF'); cg2.addColorStop(1, SPR.CREATURES[S.cr].col); cc.fillStyle = cg2; cc.fillRect(0, 0, 560, 300);
+      SPR.drawSeigaihaBand(cc, 0, 200, 560, 300, t, t * 16, 0.3, 'rgba(255,255,255,0.4)', 'rgba(89,227,255,0.4)', '#0B1B2B', 46);
+      cc.save(); cc.translate(280, 152 + Math.sin(t * 2.4) * 6); cc.scale(2.5, 2.5); SPR.drawCreature(cc, S.cr, 0, 0, 1, t, {}); cc.restore();
+    } else if (S.tab === 'fx') {
+      var fc = $('fxMain').getContext('2d');
+      fc.clearRect(0, 0, 560, 320);
+      var fg2 = fc.createLinearGradient(0, 0, 0, 320); fg2.addColorStop(0, '#FFE7A8'); fg2.addColorStop(1, '#0E86C9'); fc.fillStyle = fg2; fc.fillRect(0, 0, 560, 320);
+      if (fx === 'ring') { [30 + 14 * Math.sin(t * 4), 70, 110].forEach(function (r, i) { SPR.drawShockRing(fc, 180 + i * 100, 160, r, ['#FFC93C', '#59E3FF', '#FF3D9E'][i], 1, 7 - i); }); }
+      else if (fx === 'splash') { [0, 1, 2].forEach(function (i) { var p2 = (t * 0.7 + i * 0.3) % 1; SPR.drawSplashBurst(fc, 140 + i * 140, 250, 40 + p2 * 50, t * 3, SPR.CHAPTERS[0].pal, i + 1); }); }
+      else if (fx === 'focus') { SPR.drawFocusBurst(fc, 280, 160, 100 + 10 * Math.sin(t * 5), '#FFC93C', t); }
+      else if (fx === 'speed') { fc.fillStyle = '#0E86C9'; fc.fillRect(0, 0, 560, 320); SPR.drawSpeedLines(fc, 560, 320, t, 0.9, ['#FFFDF4', '#FFC93C', '#59E3FF']); }
+      else if (fx === 'gate') { SPR.drawGate(fc, 180, 290, t, {}); SPR.drawGate(fc, 420, 290, t + 0.4, {}); }
+      else if (fx === 'cage') { SPR.drawCage(fc, 170, 200, t, 0); SPR.drawCage(fc, 330, 200, t + 0.3, 13); SPR.drawCage(fc, 470, 200, t + 0.6, 8); }
+      else if (fx === 'proj') { ['drop', 'orb', 'wave', 'garbage'].forEach(function (k, i) { SPR.drawProjectile(fc, k, 110 + i * 115, 160 + Math.sin(t * 3 + i) * 8, 20, t, { trashKind: 'bottle', rot: t }); }); }
+      else { SPR.drawPortrait(fc, S.portrait, 280, 160, 96, t, { bossIdx: 0 }); }
+    }
+  }
+
+  // tabs
+  Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (b) {
+    b.addEventListener('click', function () {
+      S.tab = b.getAttribute('data-tab');
+      Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (x) { x.classList.toggle('on', x === b); });
+      Array.prototype.forEach.call(document.querySelectorAll('.pane'), function (p) { p.classList.toggle('on', p.id === 'pane-' + S.tab); });
+      window.__demoDrawn = S.tab;
+      drawAll();
+    });
+  });
+
+  window.__demo = {
+    state: function () {
+      return { tab: S.tab, chapter: S.chapter, board: S.board, pose: S.pose, trash: S.trash, boss: S.boss, bossPhase: S.bossPhase, bossHit: S.bossHit, cr: S.cr, fx: S.fx, portrait: S.portrait,
+        counts: { chapters: SPR.CHAPTERS.length, boards: SPR.BOARDS.length, bosses: SPR.BOSSES.length, creatures: SPR.CREATURES.length, upgrades: SPR.UPGRADES.length, trash: SPR.TRASH_KINDS.length, trashTypes: 6, monsters: 4 } };
+    },
+    setTab: function (tab) { var b = document.querySelector('.tab[data-tab="' + tab + '"]'); if (b) b.click(); },
+    setChapter: function (i) { var b = document.querySelector('[data-ch="' + i + '"]'); if (b) b.click(); },
+    setBoard: function (id) { var b = document.querySelector('[data-board="' + id + '"]'); if (b) b.click(); },
+    setPose: function (p) { var b = document.querySelector('[data-pose="' + p + '"]'); if (b) b.click(); },
+    setTrash: function (k) { var b = document.querySelector('[data-trash="' + k + '"]'); if (b) b.click(); },
+    setBoss: function (i) { var b = document.querySelector('[data-boss="' + i + '"]'); if (b) b.click(); },
+    setBossPhase: function (p) { S.bossPhase = p; refresh(); },
+    setCreature: function (i) { var b = document.querySelector('[data-cr="' + i + '"]'); if (b) b.click(); },
+    setFx: function (k) { var b = document.querySelector('[data-fx="' + k + '"]'); if (b) b.click(); },
+    setPortrait: function (w) { var b = document.querySelector('[data-port="' + w + '"]'); if (b) b.click(); }
+  };
+
+  refresh();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
