@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>AbyssSprites 심해 코드 그림 스프라이트 · 실시간 데모</title>
+<style>
+*,*::before,*::after{ box-sizing: border-box; }
+:root{
+  color-scheme: dark;
+  --bg:#060b14; --panel:rgba(12,24,38,.94); --panel-solid:#0c1826; --card-2:rgba(255,255,255,.05);
+  --line:rgba(140,220,255,.14); --line2:rgba(140,220,255,.3);
+  --text:#eaf8ff; --muted:#8fb4c8; --faint:#5f8299;
+  --accent:#22d3ee; --accent2:#a06bff; --gold:#ffd24a; --warm:#ff9f43; --ok:#34d399; --danger:#ff5470;
+  --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+html[data-theme="light"]{
+  color-scheme: light;
+  --bg:#e8f1fb; --panel:rgba(255,255,255,.95); --panel-solid:#ffffff; --card-2:rgba(10,40,70,.05);
+  --line:rgba(10,50,90,.13); --line2:rgba(10,50,90,.28);
+  --text:#0f2233; --muted:#3f5d75; --faint:#6c8aa1;
+}
+html,body{ margin:0; height:100%; }
+body{ font-family:var(--font); color:var(--text); background:var(--bg); overflow:hidden; -webkit-font-smoothing:antialiased; -webkit-tap-highlight-color:transparent; }
+button{ font-family:inherit; color:inherit; cursor:pointer; }
+code{ font-family:var(--mono); }
+
+.app{ display:grid; grid-template-columns:minmax(0,1fr) 358px; height:100dvh; }
+.stage-wrap{
+  padding:14px; min-width:0; min-height:0; display:flex; align-items:center; justify-content:center;
+  background:
+    radial-gradient(820px 520px at 50% 110%, rgba(34,130,220,.20), transparent 62%),
+    radial-gradient(700px 400px at 10% 0%, rgba(160,107,255,.14), transparent 60%);
+}
+.phone{
+  position:relative; flex:none; border-radius:22px; overflow:hidden;
+  box-shadow:0 24px 60px rgba(0,0,0,.6), 0 0 0 1px rgba(140,220,255,.16);
+  background:#02101e;
+}
+#cv{ width:100%; height:100%; display:block; }
+.stage-tag{
+  position:absolute; top:10px; left:10px; z-index:2; display:inline-flex; align-items:center; gap:6px; height:26px; padding:0 9px;
+  border-radius:999px; font-size:10.5px; font-weight:800; color:#fff; background:rgba(4,20,36,.6);
+  border:1px solid rgba(140,220,255,.28); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); pointer-events:none;
+}
+
+.panel{ background:var(--panel); border-left:1px solid var(--line); display:flex; flex-direction:column; min-height:0; min-width:0; }
+.panel-head{ display:flex; align-items:center; gap:10px; padding:13px 14px 10px; border-bottom:1px solid var(--line); flex:none; }
+.logo{ width:40px; height:40px; flex:none; display:grid; place-items:center; font-size:20px; border-radius:12px; background:linear-gradient(140deg,#22d3ee,#3b3fae); box-shadow:0 8px 20px rgba(34,130,220,.3); }
+.panel-head .ttl{ min-width:0; display:flex; flex-direction:column; line-height:1.2; }
+.panel-head small{ font-size:10px; font-weight:800; letter-spacing:.12em; color:var(--faint); }
+.panel-head h1{ margin:0; font-size:15px; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.icon-btn{ margin-left:auto; width:38px; height:38px; flex:none; border-radius:11px; font-size:16px; border:1px solid var(--line); background:var(--card-2); color:var(--text); }
+.icon-btn:active{ transform:scale(.95); }
+
+.panel-body{ padding:12px 14px 18px; overflow:auto; display:flex; flex-direction:column; min-width:0; gap:10px; }
+.sec-title{ margin:0; font-size:11px; font-weight:800; letter-spacing:.08em; color:var(--faint); display:flex; gap:6px; align-items:baseline; flex-wrap:wrap; }
+.sec-title code{ font-size:10px; font-weight:600; letter-spacing:0; color:var(--faint); }
+.seg{ display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:5px; padding:4px; border-radius:13px; border:1px solid var(--line); background:var(--card-2); }
+.seg-wrap{ display:flex; flex-direction:column; gap:8px; }
+.seg-btn{
+  height:38px; padding:0 4px; border-radius:10px; border:1px solid transparent; background:transparent; color:var(--muted);
+  font-size:12px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  transition:background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+.seg-btn[aria-pressed="true"]{ background:linear-gradient(135deg, rgba(34,211,238,.30), rgba(160,107,255,.24)); border-color:rgba(34,211,238,.6); color:var(--text); }
+.toggle{
+  display:flex; align-items:center; gap:9px; width:100%; height:44px; padding:0 13px; border-radius:13px;
+  border:1px solid var(--line); background:var(--card-2); font-size:12.5px; font-weight:800; color:var(--text); text-align:left;
+}
+.toggle .dot{ width:9px; height:9px; border-radius:50%; background:var(--faint); flex:none; }
+.toggle code{ margin-left:auto; font-size:10px; font-weight:600; color:var(--faint); white-space:nowrap; }
+.toggle[aria-pressed="true"]{ border-color:rgba(34,211,238,.7); background:rgba(34,211,238,.15); }
+.toggle[aria-pressed="true"] .dot{ background:var(--accent); box-shadow:0 0 10px var(--accent); }
+.hidden{ display:none !important; }
+.state-box{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+.state-cell{ padding:8px 9px; border-radius:11px; border:1px solid var(--line); background:var(--card-2); display:flex; flex-direction:column; gap:2px; min-width:0; }
+.state-cell span{ font-size:10px; font-weight:700; color:var(--faint); letter-spacing:.04em; }
+.state-cell b{ font-size:12px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.last-line{ font-family:var(--mono); font-size:11px; color:var(--muted); min-width:0; max-width:100%; padding:6px 9px; border-radius:9px; border:1px solid var(--line); background:var(--card-2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.foot{ margin:0; font-size:10.5px; color:var(--faint); line-height:1.55; }
+.foot code{ color:var(--muted); }
+
+@media (max-width:760px){
+  .app{ grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; }
+  .stage-wrap{ padding:8px 8px 4px; }
+  .phone{ border-radius:18px; }
+  .panel{ border-left:0; border-top:1px solid var(--line); max-height:46dvh; border-radius:18px 18px 0 0; }
+  .panel-head{ padding:9px 12px 8px; }
+  .logo{ width:34px; height:34px; font-size:17px; }
+  .panel-head h1{ font-size:13.5px; }
+  .panel-body{ padding:10px 12px 16px; gap:8px; }
+  .toggle{ height:40px; }
+  .seg-btn{ height:34px; font-size:11.5px; }
+  .stage-tag{ top:6px; left:6px; height:20px; padding:0 7px; font-size:8.5px; gap:4px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="stage-wrap" id="stageWrap">
+    <div class="phone" id="phone">
+      <span class="stage-tag" id="stageTag">🌊 심해 스프라이트 · 390×800</span>
+      <canvas id="cv" width="390" height="800" aria-label="심해 코드 그림 스프라이트 캔버스"></canvas>
+    </div>
+  </div>
+
+  <aside class="panel">
+    <div class="panel-head">
+      <span class="logo" aria-hidden="true">🌊</span>
+      <div class="ttl">
+        <small>POINT STUDIO · ASSET DEMO</small>
+        <h1>AbyssSprites 코드 그림</h1>
+      </div>
+      <button class="icon-btn" id="themeBtn" type="button" title="다크/라이트 전환" aria-label="다크 라이트 테마 전환">☀️</button>
+    </div>
+    <div class="panel-body">
+      <h2 class="sec-title">보기 <code>drawBoss · drawDiver · drawRelicCard</code></h2>
+      <div class="seg" id="viewSeg" role="group" aria-label="보기 모드">
+        <button class="seg-btn" type="button" data-v="scene" aria-pressed="true">🎬 실시간 장면</button>
+        <button class="seg-btn" type="button" data-v="relics" aria-pressed="false">🧿 유물·아이콘 세트</button>
+      </div>
+
+      <div class="seg-wrap" id="sceneBox">
+        <h2 class="sec-title">보스 3종 <code>createAngler · createKraken · createLeviathan</code></h2>
+        <div class="seg" id="bossSeg" role="group" aria-label="보스 선택">
+          <button class="seg-btn" type="button" data-v="angler" aria-pressed="true">🐡 철갑 앵글러</button>
+          <button class="seg-btn" type="button" data-v="kraken" aria-pressed="false">🦑 크림슨 크라켄</button>
+          <button class="seg-btn" type="button" data-v="leviathan" aria-pressed="false">🐉 리바이어던</button>
+        </div>
+        <h2 class="sec-title">페이즈 <code>setEnrage(b, 1|2|3)</code></h2>
+        <div class="seg" id="phaseSeg" role="group" aria-label="페이즈">
+          <button class="seg-btn" type="button" data-v="1" aria-pressed="true">1P</button>
+          <button class="seg-btn" type="button" data-v="2" aria-pressed="false">2P 격노</button>
+          <button class="seg-btn" type="button" data-v="3" aria-pressed="false">최종 격노</button>
+        </div>
+
+        <button class="toggle" id="jawBtn" type="button" aria-pressed="false"><span class="dot"></span>👄 입 벌림 — 입속 코어 약점<code>jaw</code></button>
+        <button class="toggle hidden" id="whipBtn" type="button" aria-pressed="false"><span class="dot"></span>🐙 촉수 휘두르기 — 다관절 촉수<code>whipOn</code></button>
+        <button class="toggle hidden" id="beamBtn" type="button" aria-pressed="false"><span class="dot"></span>🌊 수류 브레스 — 예고 → 발사<code>beamOn</code></button>
+
+        <h2 class="sec-title">잠수부 수호자 <code>drawDiver · drawPropulsionBubbles</code></h2>
+        <div class="seg" id="chargeSeg" role="group" aria-label="작살 차지">
+          <button class="seg-btn" type="button" data-v="0" aria-pressed="true">보통 작살</button>
+          <button class="seg-btn" type="button" data-v="1" aria-pressed="false">1단 차지</button>
+          <button class="seg-btn" type="button" data-v="2" aria-pressed="false">2단 황금</button>
+        </div>
+        <button class="toggle" id="dashBtn" type="button" aria-pressed="false"><span class="dot"></span>💨 대시 자세 + 추진 기포<code>dashT</code></button>
+      </div>
+
+      <div class="state-box">
+        <div class="state-cell"><span>보스</span><b id="stBoss">철갑 앵글러</b></div>
+        <div class="state-cell"><span>페이즈</span><b id="stPhase">1P</b></div>
+        <div class="state-cell"><span>보기</span><b id="stView">실시간 장면</b></div>
+      </div>
+
+      <div class="last-line" id="last">마지막 실행: —</div>
+      <p class="foot">
+        <code>assets/code/abyss-sprites.js</code>(AbyssSprites)의 실제 드로잉 함수 <code>drawAngler · drawKraken · drawTentacle · drawBeam ·
+        drawLeviathan · drawWeakMarkers · drawDiver · drawPropulsionBubbles · drawHarpoon · drawOrbBullet · drawInkGlob · drawShockwave · drawVortex ·
+        drawIconBtn · drawRelicCard</code>를 그대로 실행합니다. #002 심해 리바이어던 ULTRA 의 게임 상태와 분리된 독립 모듈이며 외부 리소스 0건입니다.
+      </p>
+    </div>
+  </aside>
+</div>
+
+<script src="../code/abyss-sprites.js"></script>
+<script>
+(function () {
+  'use strict';
+  var S = window.AbyssSprites;
+  var W = 390, H = 800, TAU = Math.PI * 2, ARENA = S.ARENA;
+  var cv = document.getElementById('cv');
+  var ctx = cv.getContext('2d');
+  var stageWrap = document.getElementById('stageWrap');
+  var phone = document.getElementById('phone');
+  var tag = document.getElementById('stageTag');
+  var lastEl = document.getElementById('last');
+  var themeBtn = document.getElementById('themeBtn');
+  var viewSeg = document.getElementById('viewSeg');
+  var sceneBox = document.getElementById('sceneBox');
+  var jawBtn = document.getElementById('jawBtn');
+  var whipBtn = document.getElementById('whipBtn');
+  var beamBtn = document.getElementById('beamBtn');
+  var dashBtn = document.getElementById('dashBtn');
+  var stBoss = document.getElementById('stBoss');
+  var stPhase = document.getElementById('stPhase');
+  var stView = document.getElementById('stView');
+
+  var ST = {
+    view: 'scene', boss: 'angler', phase: 1, jaw: false, whip: false, beam: false,
+    charge: 0, dash: false
+  };
+  var BOSS_LABEL = { angler: '철갑 앵글러', kraken: '크림슨 크라켄', leviathan: '아비스 리바이어던' };
+  var PHASE_LABEL = { '1': '1P', '2': '2P 격노', '3': '최종 격노' };
+  var VIEW_LABEL = { scene: '실시간 장면', relics: '유물·아이콘 세트' };
+  var CHARGE_LABEL = { '0': '보통 작살', '1': '1단 차지', '2': '2단 황금 차지' };
+
+  var diver = { x: 140, y: 552 };
+  var bosses = {};
+  var frames = 0, lastAction = '초기 상태', t = 0, lastT = 0;
+
+  function say(msg) { lastAction = msg; lastEl.textContent = '마지막 실행: ' + msg; }
+
+  function getBoss(id) {
+    if (!bosses[id]) {
+      if (id === 'angler') bosses[id] = S.createAngler({ x: 228, y: 296 });
+      else if (id === 'kraken') bosses[id] = S.createKraken({ x: 220, y: 300 });
+      else bosses[id] = S.createLeviathan({ x: 190, y: 240 });
+      applyBossState(bosses[id]);
+    }
+    return bosses[id];
+  }
+  function applyBossState(b) {
+    S.setEnrage(b, ST.phase);
+    b.jawTarget = (b.id === 'angler' && ST.jaw) ? 1 : 0;
+    b.whipOn = b.id === 'kraken' && ST.whip;
+    b.beamOn = b.id === 'leviathan' && ST.beam;
+    if (b.id === 'kraken') b.ang = Math.atan2(diver.y - b.y, diver.x - b.x);
+  }
+
+  themeBtn.addEventListener('click', function () {
+    var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    themeBtn.textContent = next === 'dark' ? '☀️' : '🌙';
+    say('테마 ' + (next === 'dark' ? '다크' : '라이트'));
+  });
+
+  function wireSeg(id, onPick) {
+    var box = document.getElementById(id);
+    Array.prototype.forEach.call(box.querySelectorAll('.seg-btn'), function (btn) {
+      btn.addEventListener('click', function () {
+        Array.prototype.forEach.call(box.querySelectorAll('.seg-btn'), function (b) {
+          b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+        });
+        onPick(btn.getAttribute('data-v'));
+      });
+    });
+  }
+
+  function refreshUI() {
+    sceneBox.classList.toggle('hidden', ST.view !== 'scene');
+    jawBtn.classList.toggle('hidden', !(ST.view === 'scene' && ST.boss === 'angler'));
+    whipBtn.classList.toggle('hidden', !(ST.view === 'scene' && ST.boss === 'kraken'));
+    beamBtn.classList.toggle('hidden', !(ST.view === 'scene' && ST.boss === 'leviathan'));
+    stBoss.textContent = BOSS_LABEL[ST.boss];
+    stPhase.textContent = PHASE_LABEL[String(ST.phase)];
+    stView.textContent = VIEW_LABEL[ST.view];
+    tag.textContent = ST.view === 'scene' ? ('🌊 ' + BOSS_LABEL[ST.boss] + ' · ' + PHASE_LABEL[String(ST.phase)]) : '🧿 유물 10종 · 아이콘 세트';
+  }
+
+  wireSeg('viewSeg', function (v) { ST.view = v; refreshUI(); say('보기 → ' + VIEW_LABEL[v]); });
+  wireSeg('bossSeg', function (v) { ST.boss = v; var b = getBoss(v); applyBossState(b); refreshUI(); say('보스 → ' + BOSS_LABEL[v]); });
+  wireSeg('phaseSeg', function (v) {
+    ST.phase = parseInt(v, 10) || 1;
+    Object.keys(bosses).forEach(function (k) { applyBossState(bosses[k]); });
+    refreshUI();
+    say('페이즈 → ' + PHASE_LABEL[v] + ' · setEnrage(b, ' + ST.phase + ')');
+  });
+  wireSeg('chargeSeg', function (v) {
+    ST.charge = parseInt(v, 10) || 0;
+    say('작살 → ' + CHARGE_LABEL[v] + ' · drawDiver({ chargeLvl:' + ST.charge + ' })');
+  });
+
+  function wireToggle(btn, key, onMsg) {
+    btn.addEventListener('click', function () {
+      ST[key] = !ST[key];
+      btn.setAttribute('aria-pressed', ST[key] ? 'true' : 'false');
+      var b = bosses[ST.boss];
+      if (b) applyBossState(b);
+      say(onMsg(ST[key]));
+    });
+  }
+  wireToggle(jawBtn, 'jaw', function (on) { return '입 벌림 ' + (on ? 'ON · 입속 코어 약점 활성' : 'OFF'); });
+  wireToggle(whipBtn, 'whip', function (on) { return '촉수 휘두르기 ' + (on ? 'ON · 5촉수 whip 모드(핫 글로우)' : 'OFF · idle 물결'); });
+  wireToggle(beamBtn, 'beam', function (on) { return '수류 브레스 ' + (on ? 'ON · 예고(0.95s) → 발사(1.3s) 반복' : 'OFF'); });
+  wireToggle(dashBtn, 'dash', function (on) { return '대시 자세 ' + (on ? 'ON · 무적 오라 + 추진 기포' : 'OFF'); });
+
+  /* ================= 배경 ================= */
+  function drawSeaBackdrop() {
+    var g = ctx;
+    var bg = g.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#0a3a5c'); bg.addColorStop(0.32, '#062338'); bg.addColorStop(0.7, '#03111f'); bg.addColorStop(1, '#010812');
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    // 상단 빛줄기
+    g.save(); g.globalCompositeOperation = 'lighter';
+    for (var i = 0; i < 4; i++) {
+      var rx = 40 + i * 100 + Math.sin(t * 0.6 + i) * 16;
+      var rg = g.createLinearGradient(rx, 0, rx + 40, 620);
+      rg.addColorStop(0, 'rgba(120,220,255,.16)'); rg.addColorStop(1, 'rgba(80,180,255,0)');
+      g.fillStyle = rg;
+      g.beginPath(); g.moveTo(rx - 12, 0); g.lineTo(rx + 30, 0); g.lineTo(rx + 110, 620); g.lineTo(rx - 50, 620); g.closePath(); g.fill();
+    }
+    g.restore();
+    // 부유 플랑크톤
+    g.fillStyle = 'rgba(150,230,255,.5)';
+    for (var k = 0; k < 28; k++) {
+      var px = 10 + ((k * 97 + 31) % 370);
+      var py = 110 + ((k * 53 + 17) % 470) - ((t * 8 + k * 11) % 20);
+      g.globalAlpha = 0.25 + 0.35 * Math.max(0, Math.sin(t * 1.1 + k));
+      g.beginPath(); g.arc(px, py, 1 + (k % 3) * 0.5, 0, TAU); g.fill();
+    }
+    g.globalAlpha = 1;
+    // 아레나 프레임 (게임 ARENA 8,100,374,500)
+    g.strokeStyle = 'rgba(110,210,255,.12)'; g.lineWidth = 1;
+    g.beginPath(); g.roundRect(ARENA.x, ARENA.y, ARENA.w, ARENA.h, 14); g.stroke();
+  }
+
+  function drawCaption(text) {
+    var g = ctx;
+    g.save();
+    g.font = '800 12px ' + S.FONT;
+    var tw = g.measureText(text).width;
+    var w = Math.min(W - 28, tw + 26), h = 28;
+    var x = (W - w) / 2, y = 56;
+    g.fillStyle = 'rgba(2,16,30,.66)';
+    g.beginPath(); g.roundRect(x, y, w, h, 14); g.fill();
+    g.strokeStyle = 'rgba(110,220,255,.4)'; g.lineWidth = 1.2;
+    g.beginPath(); g.roundRect(x, y, w, h, 14); g.stroke();
+    g.fillStyle = '#d9f6ff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(text, W / 2, y + h / 2 + 0.5, w - 14);
+    g.restore();
+  }
+
+  /* ================= 장면 ================= */
+  function drawScene(dt) {
+    var g = ctx;
+    drawSeaBackdrop();
+    var b = getBoss(ST.boss);
+
+    // 앵글러 좌우 방향: 게임과 동일하게 플레이어 쪽으로 회전
+    if (b.id === 'angler') {
+      b.faceLerp += ((diver.x < b.x ? -1 : 1) - b.faceLerp) * Math.min(1, dt * 8.5);
+      if (Math.abs(b.faceLerp) < 0.55) b.faceLerp = b.faceLerp < 0 ? -0.55 : 0.55;
+    }
+    if (b.id === 'kraken') b.ang = Math.atan2(diver.y - b.y, diver.x - b.x);
+    S.updateBoss(b, dt, t);
+    S.drawBoss(g, b, t);
+
+    // 잠수부 수호자 — 약점(또는 보스)을 조준
+    var aimX = b.x, aimY = b.y;
+    for (var i = 0; i < b.weak.length; i++) { if (b.weak[i].active) { aimX = b.weak[i].x; aimY = b.weak[i].y; break; } }
+    var facing = Math.atan2(aimY - diver.y, aimX - diver.x);
+    var lvl = ST.charge;
+    S.drawDiver(g, diver.x, diver.y, {
+      t: t, facing: facing, aim: { x: aimX, y: aimY },
+      charging: lvl > 0, chargeLvl: lvl, chargeT: lvl === 2 ? 0.98 : (lvl === 1 ? 0.55 : 0),
+      dashT: ST.dash ? 1 : 0, dashInv: ST.dash, moving: ST.dash, moveAng: facing,
+      bubbles: ST.dash
+    });
+
+    // 캡션
+    var cap = BOSS_LABEL[ST.boss] + ' · ' + PHASE_LABEL[String(ST.phase)];
+    if (ST.boss === 'angler') cap += ST.jaw ? ' · 입 벌림(약점 노출)' : '';
+    if (ST.boss === 'kraken') cap += ST.whip ? ' · 촉수 휘두름' : '';
+    if (ST.boss === 'leviathan') cap += ST.beam ? (' · 브레스 ' + (b.beam && b.beam.phase === 'fire' ? '발사!' : '예고')) : '';
+
+    // 하단 수호자 상태
+    g.save();
+    g.font = '700 10.5px ' + S.FONT; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = 'rgba(180,235,255,.82)';
+    var dline = '잠수부 · ' + CHARGE_LABEL[String(lvl)] + (ST.dash ? ' · 대시(무적+기포)' : '');
+    g.fillText(dline, W / 2, 768);
+    g.restore();
+    drawCaption(cap);
+  }
+
+  /* ================= 유물 · 아이콘 세트 ================= */
+  function drawRelicsSheet() {
+    var g = ctx;
+    drawSeaBackdrop();
+    drawCaption('유물 10종 · 전투 아이콘 세트 미리보기');
+
+    // 유물 카드 10종 (2열 × 5행)
+    var cw = 178, ch = 62, gapX = 6, gapY = 6;
+    var x0 = 12, y0 = 88;
+    for (var i = 0; i < S.RELICS.length; i++) {
+      var col = i % 2, row = (i / 2) | 0;
+      var x = x0 + col * (cw + gapX), y = y0 + row * (ch + gapY);
+      S.drawRelicCard(g, x, y, cw, ch, S.RELICS[i], { lit: true });
+    }
+
+    // 전투 아이콘 세트
+    var sy = 430;
+    g.save();
+    g.font = '800 11px ' + S.FONT; g.textAlign = 'left'; g.textBaseline = 'middle';
+    g.fillStyle = '#8feaff';
+    g.fillText('전투 아이콘 세트 — drawHarpoon · drawVortex', 14, sy);
+    g.fillStyle = 'rgba(143,234,255,.55)'; g.font = '700 9.5px ' + S.FONT;
+    g.fillText('약점 마커·HUD 버튼 — drawWeakMarker·drawIconBtn', 14, sy + 138);
+    g.restore();
+
+    // 행 1 : 작살 0/1/2단계 + 드론 버블
+    var r1 = sy + 36;
+    S.drawHarpoon(g, 50, r1, { ang: 0, lvl: 0 });
+    S.drawHarpoon(g, 132, r1, { ang: 0, lvl: 1 });
+    S.drawHarpoon(g, 226, r1, { ang: 0, lvl: 2 });
+    S.drawHarpoon(g, 322, r1 + Math.sin(t * 2) * 3, { drone: true, r: 6 });
+    g.save();
+    g.font = '700 9.5px ' + S.FONT; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(217,246,255,.78)';
+    g.fillText('작살', 50, r1 + 22); g.fillText('1단 차지', 132, r1 + 22); g.fillText('2단 황금', 226, r1 + 22); g.fillText('드론 버블', 322, r1 + 24);
+    g.restore();
+
+    // 행 2 : 물방울 탄 · 먹물 구체 · 지진파 링 · 소용돌이
+    var r2 = sy + 82;
+    S.drawOrbBullet(g, 50, r2, 7, '130,220,255');
+    S.drawOrbBullet(g, 92, r2, 6, '255,120,170');
+    S.drawInkGlob(g, 150, r2, 11, t);
+    S.drawShockwave(g, 226, r2, 8 + ((t * 9) % 8), 0.85);
+    S.drawVortex(g, 320, r2, 26, t, 0.9);
+    g.save();
+    g.font = '700 9.5px ' + S.FONT; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(217,246,255,.78)';
+    g.fillText('물방울 탄', 70, r2 + 40); g.fillText('먹물 구체', 150, r2 + 40); g.fillText('지진파 링', 226, r2 + 40); g.fillText('소용돌이', 320, r2 + 40);
+    g.restore();
+
+    // 행 3 : 약점 마커 3종 + HUD 버튼 3종
+    var r3 = sy + 170;
+    S.drawWeakMarker(g, 52, r3, 14, { t: t, kind: 'lure' });
+    S.drawWeakMarker(g, 124, r3, 14, { t: t, kind: 'mouth' });
+    S.drawWeakMarker(g, 196, r3, 14, { t: t, kind: 'core' });
+    S.drawIconBtn(g, 272, r3, 'sound');
+    S.drawIconBtn(g, 314, r3, 'mute');
+    S.drawIconBtn(g, 356, r3, 'pause');
+    g.save();
+    g.font = '700 9.5px ' + S.FONT; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(217,246,255,.78)';
+    g.fillText('약점: 미끼', 52, r3 + 30); g.fillText('약점: 입속', 124, r3 + 30); g.fillText('약점: 코어', 196, r3 + 30);
+    g.fillText('소리', 272, r3 + 28); g.fillText('음소거', 314, r3 + 28); g.fillText('일시정지', 356, r3 + 28);
+    g.restore();
+
+    // 하단 안내
+    g.save();
+    g.font = '600 10px ' + S.FONT; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(150,200,225,.75)';
+    g.fillText('유물 아이콘 글리프는 #002 게임 원문(RELICS), 카드 프레임·등급 칩·', 14, 694);
+    g.fillText('이름·설명은 drawRelicCard 가 Canvas 2D 로 그립니다.', 14, 712);
+    g.fillText('대장간 4계열(FORGES)·전투 아이콘은 메타데이터/드로잉 함수로 포함.', 14, 730);
+    g.restore();
+  }
+
+  function drawFrame(dt) {
+    if (ST.view === 'relics') drawRelicsSheet();
+    else drawScene(dt);
+  }
+
+  function frame(ts) {
+    var dt = lastT ? Math.min(0.05, (ts - lastT) / 1000) : 0;
+    lastT = ts;
+    t += dt;
+    frames++;
+    drawFrame(dt || 0.016);
+    requestAnimationFrame(frame);
+  }
+
+  function fit() {
+    var r = stageWrap.getBoundingClientRect();
+    var availW = Math.max(80, r.width - 28), availH = Math.max(80, r.height - 28);
+    var scale = Math.min(availW / W, availH / H);
+    phone.style.width = Math.floor(W * scale) + 'px';
+    phone.style.height = Math.floor(H * scale) + 'px';
+  }
+  var fitQueued = false;
+  function queueFit() {
+    if (fitQueued) return;
+    fitQueued = true;
+    requestAnimationFrame(function () { fitQueued = false; fit(); });
+  }
+  window.addEventListener('resize', queueFit);
+  if (window.ResizeObserver) new ResizeObserver(queueFit).observe(stageWrap);
+
+  function init() {
+    cv.width = W; cv.height = H;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    getBoss(ST.boss);
+    refreshUI();
+    fit();
+    requestAnimationFrame(frame);
+    say('초기 상태 · 철갑 앵글러 1P');
+  }
+  init();
+
+  // 검증·디버그용 상태 훅
+  window.__abyssSpritesDemo = {
+    state: function () {
+      var b = bosses[ST.boss];
+      return {
+        view: ST.view, boss: ST.boss, phase: ST.phase, jaw: ST.jaw, whip: ST.whip, beam: ST.beam,
+        charge: ST.charge, dash: ST.dash, frames: frames, lastAction: lastAction,
+        bossObj: b ? { id: b.id, x: Math.round(b.x), y: Math.round(b.y), phase: b.phase, final: b.final, jaw: +((b.jaw || 0).toFixed(2)), beamPhase: b.beam ? b.beam.phase : null, vulnT: b.vulnT, tentMode: b.tents ? b.tents[0].mode : null, weakActive: b.weak.map(function (w) { return w.kind + ':' + w.active; }).join(',') } : null,
+        canvas: cv.toDataURL().length
+      };
+    }
+  };
+})();
+</script>
+</body>
+</html>

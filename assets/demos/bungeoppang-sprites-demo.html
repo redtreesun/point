@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>BungeoppangSprites 코드 그림 스프라이트 · 실시간 데모</title>
+<style>
+*,*::before,*::after{ box-sizing: border-box; }
+:root{
+  color-scheme: dark;
+  --bg:#090b15; --panel:rgba(20,24,44,.92); --panel-solid:#14182c; --card-2:rgba(255,255,255,.05);
+  --line:rgba(255,255,255,.11); --line2:rgba(255,255,255,.26);
+  --text:#eef1ff; --muted:#9aa4c7; --faint:#6b7599;
+  --accent:#ff9f43; --accent2:#22d3ee; --gold:#ffd24a; --warm:#ff9f43; --ok:#34d399;
+  --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+html[data-theme="light"]{
+  color-scheme: light;
+  --bg:#eef1fb; --panel:rgba(255,255,255,.95); --panel-solid:#ffffff; --card-2:rgba(15,23,42,.045);
+  --line:rgba(15,23,42,.12); --line2:rgba(15,23,42,.26);
+  --text:#131829; --muted:#4a5578; --faint:#7b86a3;
+}
+html,body{ margin:0; height:100%; }
+body{ font-family:var(--font); color:var(--text); background:var(--bg); overflow:hidden; -webkit-font-smoothing:antialiased; -webkit-tap-highlight-color:transparent; }
+button{ font-family:inherit; color:inherit; cursor:pointer; }
+code{ font-family:var(--mono); }
+
+.app{ display:grid; grid-template-columns:minmax(0,1fr) 356px; height:100dvh; }
+.stage-wrap{
+  padding:14px; min-width:0; min-height:0; display:flex; align-items:center; justify-content:center;
+  background:
+    radial-gradient(800px 500px at 50% 110%, rgba(255,159,67,.16), transparent 60%),
+    radial-gradient(700px 400px at 10% 0%, rgba(255,90,140,.10), transparent 60%);
+}
+.phone{
+  position:relative; flex:none; border-radius:22px; overflow:hidden;
+  box-shadow:0 24px 60px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.12);
+  background:#070b22;
+}
+#cv{ width:100%; height:100%; display:block; }
+.stage-tag{
+  position:absolute; top:10px; left:10px; z-index:2; display:inline-flex; align-items:center; gap:6px; height:26px; padding:0 9px;
+  border-radius:999px; font-size:10.5px; font-weight:800; color:#fff; background:rgba(8,10,22,.55);
+  border:1px solid rgba(255,255,255,.22); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); pointer-events:none;
+}
+
+.panel{ background:var(--panel); border-left:1px solid var(--line); display:flex; flex-direction:column; min-height:0; min-width:0; }
+.panel-head{ display:flex; align-items:center; gap:10px; padding:13px 14px 10px; border-bottom:1px solid var(--line); flex:none; }
+.logo{ width:40px; height:40px; flex:none; display:grid; place-items:center; font-size:20px; border-radius:12px; background:linear-gradient(140deg,#ffb347,#e0452f); box-shadow:0 8px 20px rgba(224,69,47,.28); }
+.panel-head .ttl{ min-width:0; display:flex; flex-direction:column; line-height:1.2; }
+.panel-head small{ font-size:10px; font-weight:800; letter-spacing:.12em; color:var(--faint); }
+.panel-head h1{ margin:0; font-size:15px; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.icon-btn{ margin-left:auto; width:38px; height:38px; flex:none; border-radius:11px; font-size:16px; border:1px solid var(--line); background:var(--card-2); color:var(--text); }
+.icon-btn:active{ transform:scale(.95); }
+
+.panel-body{ padding:12px 14px 18px; overflow:auto; display:flex; flex-direction:column; min-width:0; gap:10px; }
+.sec-title{ margin:0; font-size:11px; font-weight:800; letter-spacing:.08em; color:var(--faint); display:flex; gap:6px; align-items:baseline; flex-wrap:wrap; }
+.sec-title code{ font-size:10px; font-weight:600; letter-spacing:0; color:var(--faint); }
+.seg{ display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:5px; padding:4px; border-radius:13px; border:1px solid var(--line); background:var(--card-2); }
+.seg-wrap{ display:flex; flex-direction:column; gap:6px; }
+.seg-btn{
+  height:38px; padding:0 4px; border-radius:10px; border:1px solid transparent; background:transparent; color:var(--muted);
+  font-size:12px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  transition:background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+.seg-btn[aria-pressed="true"]{ background:linear-gradient(135deg, rgba(255,159,67,.34), rgba(255,90,140,.2)); border-color:rgba(255,159,67,.6); color:var(--text); }
+.toggle{
+  display:flex; align-items:center; gap:9px; width:100%; height:44px; padding:0 13px; border-radius:13px;
+  border:1px solid var(--line); background:var(--card-2); font-size:12.5px; font-weight:800; color:var(--text); text-align:left;
+}
+.toggle .dot{ width:9px; height:9px; border-radius:50%; background:var(--faint); flex:none; }
+.toggle code{ margin-left:auto; font-size:10px; font-weight:600; color:var(--faint); white-space:nowrap; }
+.toggle[aria-pressed="true"]{ border-color:rgba(255,159,67,.7); background:rgba(255,159,67,.16); }
+.toggle[aria-pressed="true"] .dot{ background:var(--warm); box-shadow:0 0 10px var(--warm); }
+.hidden{ display:none !important; }
+.state-box{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+.state-cell{ padding:8px 9px; border-radius:11px; border:1px solid var(--line); background:var(--card-2); display:flex; flex-direction:column; gap:2px; min-width:0; }
+.state-cell span{ font-size:10px; font-weight:700; color:var(--faint); letter-spacing:.04em; }
+.state-cell b{ font-size:12px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.last-line{ font-family:var(--mono); font-size:11px; color:var(--muted); min-width:0; max-width:100%; padding:6px 9px; border-radius:9px; border:1px solid var(--line); background:var(--card-2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.foot{ margin:0; font-size:10.5px; color:var(--faint); line-height:1.55; }
+.foot code{ color:var(--muted); }
+
+@media (max-width:760px){
+  .app{ grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; }
+  .stage-wrap{ padding:8px 8px 4px; }
+  .phone{ border-radius:18px; }
+  .panel{ border-left:0; border-top:1px solid var(--line); max-height:46dvh; border-radius:18px 18px 0 0; }
+  .panel-head{ padding:9px 12px 8px; }
+  .logo{ width:34px; height:34px; font-size:17px; }
+  .panel-head h1{ font-size:13.5px; }
+  .panel-body{ padding:10px 12px 16px; gap:8px; }
+  .toggle{ height:40px; }
+  .seg-btn{ height:34px; font-size:11.5px; }
+  .stage-tag{ top:6px; left:6px; height:20px; padding:0 7px; font-size:8.5px; gap:4px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="stage-wrap" id="stageWrap">
+    <div class="phone" id="phone">
+      <span class="stage-tag" id="stageTag">🐟 붕어빵 스프라이트 · 390×800</span>
+      <canvas id="cv" width="390" height="800" aria-label="붕어빵 코드 그림 스프라이트 캔버스"></canvas>
+    </div>
+  </div>
+
+  <aside class="panel">
+    <div class="panel-head">
+      <span class="logo" aria-hidden="true">🐟</span>
+      <div class="ttl">
+        <small>POINT STUDIO · ASSET DEMO</small>
+        <h1>BungeoppangSprites 코드 그림</h1>
+      </div>
+      <button class="icon-btn" id="themeBtn" type="button" title="다크/라이트 전환" aria-label="다크 라이트 테마 전환">☀️</button>
+    </div>
+    <div class="panel-body">
+      <h2 class="sec-title">카테고리 <code>drawFish · drawCustomer · drawKettle…</code></h2>
+      <div class="seg" id="catSeg" role="group" aria-label="스프라이트 카테고리">
+        <button class="seg-btn" type="button" data-v="fish" aria-pressed="true">🐟 붕어빵</button>
+        <button class="seg-btn" type="button" data-v="customer" aria-pressed="false">👥 손님</button>
+        <button class="seg-btn" type="button" data-v="prop" aria-pressed="false">🫖 소품</button>
+        <button class="seg-btn" type="button" data-v="all" aria-pressed="false">🖼 전체</button>
+      </div>
+
+      <!-- 붕어빵 -->
+      <div class="seg-wrap" id="fishBox">
+        <h2 class="sec-title">토핑 <code>TOPPINGS</code></h2>
+        <div class="seg" id="topSeg" role="group" aria-label="토핑 선택">
+          <button class="seg-btn" type="button" data-v="none" aria-pressed="false">없음</button>
+          <button class="seg-btn" type="button" data-v="redbean" aria-pressed="true">팥</button>
+          <button class="seg-btn" type="button" data-v="custard" aria-pressed="false">슈크림</button>
+          <button class="seg-btn" type="button" data-v="cheese" aria-pressed="false">치즈</button>
+          <button class="seg-btn" type="button" data-v="sweetpotato" aria-pressed="false">고구마</button>
+        </div>
+        <h2 class="sec-title">굽기 단계 <code>drawFish({ stage })</code></h2>
+        <div class="seg" id="stageSeg" role="group" aria-label="굽기 단계">
+          <button class="seg-btn" type="button" data-v="dough" aria-pressed="false">반죽</button>
+          <button class="seg-btn" type="button" data-v="cooking" aria-pressed="true">익는 중</button>
+          <button class="seg-btn" type="button" data-v="golden" aria-pressed="false">황금</button>
+          <button class="seg-btn" type="button" data-v="done" aria-pressed="false">완성</button>
+          <button class="seg-btn" type="button" data-v="burnt" aria-pressed="false">탐</button>
+        </div>
+        <button class="toggle" id="gaugeBtn" type="button" aria-pressed="true"><span class="dot"></span>⏱ 타이밍 게이지 표시<code>drawGauge</code></button>
+      </div>
+
+      <!-- 손님 -->
+      <div class="seg-wrap hidden" id="custBox">
+        <h2 class="sec-title">손님 5종 <code>drawCustomer(type)</code></h2>
+        <div class="seg" id="custSeg" role="group" aria-label="손님 유형">
+          <button class="seg-btn" type="button" data-v="student" aria-pressed="true">학생</button>
+          <button class="seg-btn" type="button" data-v="office" aria-pressed="false">직장인</button>
+          <button class="seg-btn" type="button" data-v="grandma" aria-pressed="false">할머니</button>
+          <button class="seg-btn" type="button" data-v="couple" aria-pressed="false">커플</button>
+          <button class="seg-btn" type="button" data-v="youtuber" aria-pressed="false">유튜버</button>
+        </div>
+        <h2 class="sec-title">표정 6종 <code>drawFace(mood)</code></h2>
+        <div class="seg" id="moodSeg" role="group" aria-label="표정">
+          <button class="seg-btn" type="button" data-v="idle" aria-pressed="true">기본</button>
+          <button class="seg-btn" type="button" data-v="smile" aria-pressed="false">미소</button>
+          <button class="seg-btn" type="button" data-v="happy" aria-pressed="false">활짝</button>
+          <button class="seg-btn" type="button" data-v="worried" aria-pressed="false">걱정</button>
+          <button class="seg-btn" type="button" data-v="angry" aria-pressed="false">화남</button>
+          <button class="seg-btn" type="button" data-v="sleepy" aria-pressed="false">졸림</button>
+        </div>
+        <button class="toggle" id="bubbleBtn" type="button" aria-pressed="true"><span class="dot"></span>💬 주문 말풍선<code>drawOrderBubble</code></button>
+      </div>
+
+      <!-- 소품 -->
+      <div class="seg-wrap hidden" id="propBox">
+        <h2 class="sec-title">소품 6종 <code>drawKettle · drawBag · drawLantern · drawNeonSign…</code></h2>
+        <div class="seg" id="propSeg" role="group" aria-label="소품 선택" style="grid-template-columns:repeat(3,1fr); grid-auto-flow:row;">
+          <button class="seg-btn" type="button" data-v="kettle" aria-pressed="true">🫖 주전자</button>
+          <button class="seg-btn" type="button" data-v="kettleGold" aria-pressed="false">🏆 황금 주전자</button>
+          <button class="seg-btn" type="button" data-v="bag" aria-pressed="false">🛍 종이봉투</button>
+          <button class="seg-btn" type="button" data-v="lantern" aria-pressed="false">🏮 홍등</button>
+          <button class="seg-btn" type="button" data-v="neon" aria-pressed="false">💡 네온 간판</button>
+          <button class="seg-btn" type="button" data-v="bins" aria-pressed="false">🥣 토핑 통</button>
+        </div>
+        <button class="toggle" id="kettleBtn" type="button" aria-pressed="true"><span class="dot"></span>🫗 주전자 기울여 붓기 + 반죽 줄기<code>pourTo</code></button>
+        <button class="toggle hidden" id="neonBtn" type="button" aria-pressed="true"><span class="dot"></span>✨ 네온 점등 (깜빡임)<code>on</code></button>
+      </div>
+
+      <h2 class="sec-title">크기 · 배경 <code>scale · backdrop</code></h2>
+      <div class="seg" id="sizeSeg" role="group" aria-label="스프라이트 크기">
+        <button class="seg-btn" type="button" data-v="1" aria-pressed="true">1×</button>
+        <button class="seg-btn" type="button" data-v="1.3" aria-pressed="false">1.3×</button>
+        <button class="seg-btn" type="button" data-v="1.6" aria-pressed="false">1.6×</button>
+      </div>
+      <div class="seg" id="bgSeg" role="group" aria-label="배경">
+        <button class="seg-btn" type="button" data-v="night" aria-pressed="true">🌙 밤</button>
+        <button class="seg-btn" type="button" data-v="day" aria-pressed="false">☀️ 낮</button>
+        <button class="seg-btn" type="button" data-v="grid" aria-pressed="false">🏁 격자</button>
+      </div>
+
+      <div class="state-box">
+        <div class="state-cell"><span>현재 그림</span><b id="stPick">붕어빵 · 팥</b></div>
+        <div class="state-cell"><span>크기</span><b id="stSize">1×</b></div>
+        <div class="state-cell"><span>배경</span><b id="stBg">밤</b></div>
+      </div>
+
+      <div class="last-line" id="last">마지막 실행: —</div>
+      <p class="foot">
+        <code>assets/code/bungeoppang-sprites.js</code>(BungeoppangSprites)의 실제 드로잉 함수 <code>drawFish · drawFishBody · drawGauge ·
+        drawCustomer · drawFace · drawOrderBubble · drawKettle · drawBag · drawLantern · drawNeonSign · drawToppingBins · drawFlame</code>을
+        그대로 실행합니다. #001 붕어빵 ULTRA 의 게임 상태와 분리된 독립 모듈이며 외부 리소스 0건입니다.
+      </p>
+    </div>
+  </aside>
+</div>
+
+<script src="../code/bungeoppang-sprites.js"></script>
+<script>
+(function () {
+  'use strict';
+  var S = window.BungeoppangSprites;
+  var W = 390, H = 800;
+  var cv = document.getElementById('cv');
+  var ctx = cv.getContext('2d');
+  var stageWrap = document.getElementById('stageWrap');
+  var phone = document.getElementById('phone');
+  var tag = document.getElementById('stageTag');
+  var lastEl = document.getElementById('last');
+  var themeBtn = document.getElementById('themeBtn');
+  var gaugeBtn = document.getElementById('gaugeBtn');
+  var bubbleBtn = document.getElementById('bubbleBtn');
+  var kettleBtn = document.getElementById('kettleBtn');
+  var neonBtn = document.getElementById('neonBtn');
+  var fishBox = document.getElementById('fishBox');
+  var custBox = document.getElementById('custBox');
+  var propBox = document.getElementById('propBox');
+  var stPick = document.getElementById('stPick');
+  var stSize = document.getElementById('stSize');
+  var stBg = document.getElementById('stBg');
+
+  var ST = {
+    cat: 'fish', topping: 'redbean', stage: 'cooking', cust: 'student', mood: 'idle', prop: 'kettle',
+    size: 1, bg: 'night', gauge: true, bubble: true, pour: true, neonOn: true
+  };
+  var SIZE_LABEL = { '1': '1×', '1.3': '1.3×', '1.6': '1.6×' };
+  var BG_LABEL = { night: '밤', day: '낮', grid: '격자' };
+  var CAT_LABEL = { fish: '붕어빵', customer: '손님', prop: '소품', all: '전체' };
+  var TOP_LABEL = { none: '토핑 없음', redbean: '팥', custard: '슈크림', cheese: '피자치즈', sweetpotato: '고구마' };
+  var STAGE_LABEL = { dough: '반죽', cooking: '익는 중', golden: '황금 PERFECT', done: '완성', burnt: '탄 붕어빵' };
+  var CUST_LABEL = { student: '학생', office: '직장인', grandma: '할머니', couple: '커플', youtuber: '유튜버' };
+  var MOOD_LABEL = { idle: '기본', smile: '미소', happy: '활짝', worried: '걱정', angry: '화남', sleepy: '졸림' };
+  var PROP_LABEL = { kettle: '반죽 주전자', kettleGold: '황금 주전자', bag: '종이봉투', lantern: '홍등', neon: '노점 네온 간판', bins: '토핑 통 4종' };
+
+  var t = 0, lastT = 0, frames = 0, lastAction = '초기 상태';
+  function say(msg) { lastAction = msg; lastEl.textContent = '마지막 실행: ' + msg; }
+
+  themeBtn.addEventListener('click', function () {
+    var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    themeBtn.textContent = next === 'dark' ? '☀️' : '🌙';
+    say('테마 ' + (next === 'dark' ? '다크' : '라이트'));
+  });
+
+  function wireSeg(id, onPick) {
+    var box = document.getElementById(id);
+    Array.prototype.forEach.call(box.querySelectorAll('.seg-btn'), function (btn) {
+      btn.addEventListener('click', function () {
+        Array.prototype.forEach.call(box.querySelectorAll('.seg-btn'), function (b) {
+          b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+        });
+        onPick(btn.getAttribute('data-v'));
+      });
+    });
+  }
+
+  function refreshBoxes() {
+    fishBox.classList.toggle('hidden', ST.cat !== 'fish');
+    custBox.classList.toggle('hidden', ST.cat !== 'customer');
+    propBox.classList.toggle('hidden', ST.cat !== 'prop');
+    var isKettle = ST.prop === 'kettle' || ST.prop === 'kettleGold';
+    kettleBtn.classList.toggle('hidden', !(ST.cat === 'prop' && isKettle));
+    neonBtn.classList.toggle('hidden', !(ST.cat === 'prop' && ST.prop === 'neon'));
+    stSize.textContent = SIZE_LABEL[String(ST.size)];
+    stBg.textContent = BG_LABEL[ST.bg];
+    if (ST.cat === 'fish') stPick.textContent = '붕어빵 · ' + TOP_LABEL[ST.topping] + ' · ' + STAGE_LABEL[ST.stage];
+    else if (ST.cat === 'customer') stPick.textContent = CUST_LABEL[ST.cust] + ' · ' + MOOD_LABEL[ST.mood];
+    else if (ST.cat === 'prop') stPick.textContent = PROP_LABEL[ST.prop];
+    else stPick.textContent = '전체 진열';
+    tag.textContent = '🐟 ' + CAT_LABEL[ST.cat] + ' · ' + SIZE_LABEL[String(ST.size)] + ' · 390×800';
+  }
+
+  wireSeg('catSeg', function (v) { ST.cat = v; refreshBoxes(); say('카테고리 → ' + CAT_LABEL[v]); });
+  wireSeg('topSeg', function (v) { ST.topping = v; refreshBoxes(); say('토핑 → ' + TOP_LABEL[v] + ' · drawFish({ topping })'); });
+  wireSeg('stageSeg', function (v) { ST.stage = v; refreshBoxes(); say('굽기 단계 → ' + STAGE_LABEL[v] + ' · drawFish({ stage:"' + v + '" })'); });
+  wireSeg('custSeg', function (v) { ST.cust = v; refreshBoxes(); say('손님 → ' + CUST_LABEL[v] + ' · drawCustomer("' + v + '")'); });
+  wireSeg('moodSeg', function (v) { ST.mood = v; refreshBoxes(); say('표정 → ' + MOOD_LABEL[v] + ' · drawFace("' + v + '")'); });
+  wireSeg('propSeg', function (v) { ST.prop = v; refreshBoxes(); say('소품 → ' + PROP_LABEL[v]); });
+  wireSeg('sizeSeg', function (v) { ST.size = parseFloat(v) || 1; refreshBoxes(); say('크기 → ' + SIZE_LABEL[String(ST.size)]); });
+  wireSeg('bgSeg', function (v) { ST.bg = v; refreshBoxes(); say('배경 → ' + BG_LABEL[v]); });
+
+  gaugeBtn.addEventListener('click', function () {
+    ST.gauge = !ST.gauge;
+    gaugeBtn.setAttribute('aria-pressed', ST.gauge ? 'true' : 'false');
+    say('타이밍 게이지 ' + (ST.gauge ? 'ON' : 'OFF') + ' · drawGauge');
+  });
+  bubbleBtn.addEventListener('click', function () {
+    ST.bubble = !ST.bubble;
+    bubbleBtn.setAttribute('aria-pressed', ST.bubble ? 'true' : 'false');
+    say('주문 말풍선 ' + (ST.bubble ? 'ON' : 'OFF') + ' · drawOrderBubble');
+  });
+  kettleBtn.addEventListener('click', function () {
+    ST.pour = !ST.pour;
+    kettleBtn.setAttribute('aria-pressed', ST.pour ? 'true' : 'false');
+    say('주전자 붓기 ' + (ST.pour ? 'ON' : 'OFF') + ' · drawKettle({ pourTo })');
+  });
+  neonBtn.addEventListener('click', function () {
+    ST.neonOn = !ST.neonOn;
+    neonBtn.setAttribute('aria-pressed', ST.neonOn ? 'true' : 'false');
+    say('네온 간판 ' + (ST.neonOn ? 'ON' : 'OFF') + ' · drawNeonSign({ on })');
+  });
+
+  /* ---------- 배경 ---------- */
+  function drawBackdrop() {
+    var g = ctx;
+    if (ST.bg === 'night') {
+      var ng = g.createLinearGradient(0, 0, 0, H);
+      ng.addColorStop(0, '#0a0f26'); ng.addColorStop(0.55, '#1a1630'); ng.addColorStop(1, '#2a1a24');
+      g.fillStyle = ng; g.fillRect(0, 0, W, H);
+      var wg = g.createRadialGradient(195, 640, 20, 195, 640, 300);
+      wg.addColorStop(0, 'rgba(255,170,80,.20)'); wg.addColorStop(1, 'rgba(255,150,60,0)');
+      g.fillStyle = wg; g.fillRect(0, 300, W, 500);
+      g.fillStyle = 'rgba(255,246,220,.5)';
+      for (var i = 0; i < 26; i++) {
+        var sx = 14 + ((i * 97 + 29) % 360), sy = 40 + ((i * 53 + 17) % 230);
+        g.beginPath(); g.arc(sx, sy + Math.sin(t * 1.3 + i) * 1.2, 1 + (i % 3) * 0.4, 0, 6.2832); g.fill();
+      }
+    } else if (ST.bg === 'day') {
+      var dg = g.createLinearGradient(0, 0, 0, H);
+      dg.addColorStop(0, '#eaf2fd'); dg.addColorStop(0.6, '#dbe8f8'); dg.addColorStop(1, '#f6e6d2');
+      g.fillStyle = dg; g.fillRect(0, 0, W, H);
+      var sg = g.createRadialGradient(320, 110, 10, 320, 110, 190);
+      sg.addColorStop(0, 'rgba(255,240,170,.7)'); sg.addColorStop(1, 'rgba(255,240,170,0)');
+      g.fillStyle = sg; g.fillRect(0, 0, W, 400);
+    } else {
+      var cs = 26;
+      for (var y = 0; y < H; y += cs) {
+        for (var x = 0; x < W; x += cs) {
+          var odd = ((x / cs) + (y / cs)) % 2 === 0;
+          g.fillStyle = odd ? '#1a1f33' : '#242b47';
+          g.fillRect(x, y, cs, cs);
+        }
+      }
+    }
+  }
+
+  function drawCaption(text) {
+    var g = ctx;
+    g.save();
+    g.font = '800 12px ' + S.FONT;
+    var tw = g.measureText(text).width;
+    var w = Math.min(W - 28, tw + 26), h = 28;
+    var x = (W - w) / 2, y = 56;
+    g.fillStyle = 'rgba(10,8,20,.62)';
+    g.beginPath(); g.roundRect(x, y, w, h, 14); g.fill();
+    g.strokeStyle = 'rgba(255,210,140,.38)'; g.lineWidth = 1.2;
+    g.beginPath(); g.roundRect(x, y, w, h, 14); g.stroke();
+    g.fillStyle = '#ffecd0'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(text, W / 2, y + h / 2 + 0.5, w - 14);
+    g.restore();
+  }
+
+  /* ---------- 붕어빵 ---------- */
+  function drawFishScene() {
+    var g = ctx;
+    var sz = ST.size;
+    var topping = ST.topping === 'none' ? null : ST.topping;
+    var rx = 86 * sz, ry = 49 * sz;
+    var cy = 400;
+    // 접시 같은 바닥 원 (분위기)
+    g.save();
+    g.globalCompositeOperation = 'lighter';
+    var pg = g.createRadialGradient(195, cy + 10, 10, 195, cy + 10, 190 * Math.min(1.4, sz));
+    pg.addColorStop(0, 'rgba(255,180,90,.20)'); pg.addColorStop(1, 'rgba(255,150,60,0)');
+    g.fillStyle = pg; g.beginPath(); g.arc(195, cy + 10, 190 * Math.min(1.4, sz), 0, 6.2832); g.fill();
+    g.restore();
+
+    var progress = null;
+    if (ST.stage === 'cooking') progress = 0.18 + 0.64 * (0.5 - 0.5 * Math.cos(t * 1.5)); // 0.18 ~ 0.82 왕복
+    else if (ST.stage === 'dough') progress = 0.02;
+
+    S.drawFish(g, 195, cy, {
+      stage: ST.stage, topping: topping, hasTopping: !!topping,
+      rx: rx, ry: ry, t: t, idx: 1, side: 1, progress: progress,
+      gauge: ST.stage === 'cooking' && ST.gauge, goldenKettle: false, badge: true
+    });
+
+    // 토핑 이름 태그 (작게)
+    var cap = '붕어빵 · ' + TOP_LABEL[ST.topping] + ' · ' + STAGE_LABEL[ST.stage];
+    if (ST.stage === 'cooking') cap += ' (' + Math.round(progress * 100) + '%)';
+    drawCaption(cap);
+    if (ST.stage === 'cooking') {
+      // 게임 zones() 구간 안내
+      g.save();
+      g.font = '700 10.5px ' + S.FONT; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillStyle = 'rgba(255,236,190,.8)';
+      g.fillText('게이지: 앞면 구간 — 황금 구간에서 뒤집기!', W / 2, cy + ry + 62);
+      g.restore();
+    }
+  }
+
+  /* ---------- 손님 ---------- */
+  function drawCustomerScene() {
+    var g = ctx;
+    var sz = ST.size;
+    var sc = 1.42 * sz;
+    var baseY = 560;
+    var mood = ST.mood;
+    // 표정 '활짝'일 땐 말풍선도 감사 하트로
+    if (ST.bubble) {
+      var headTop = baseY - 140 * sc;
+      var by = Math.max(58, headTop - 128 * Math.min(1.2, sz));
+      S.drawOrderBubble(g, 195, by, {
+        scale: Math.min(1.35, 0.95 + 0.2 * sz), t: t,
+        topping: ST.topping === 'none' ? 'redbean' : ST.topping,
+        qty: 2, got: 0, patience: 0.72, happy: mood === 'happy'
+      });
+    }
+    S.drawCustomer(g, 195, baseY, ST.cust, { t: t, phase: 0.4, scale: sc, mood: mood });
+    drawCaption(CUST_LABEL[ST.cust] + ' · 표정 ' + MOOD_LABEL[mood]);
+    if (mood === 'happy') {
+      g.save(); g.font = '800 12px ' + S.FONT; g.textAlign = 'center'; g.fillStyle = 'rgba(255,236,190,.9)';
+      g.fillText('활짝 — 황금빛 기쁨 오라 + 말풍선 감사 하트', W / 2, baseY + 44);
+      g.restore();
+    }
+  }
+
+  /* ---------- 소품 ---------- */
+  function drawPropScene() {
+    var g = ctx;
+    var sz = ST.size;
+    if (ST.prop === 'kettle' || ST.prop === 'kettleGold') {
+      var gold = ST.prop === 'kettleGold';
+      var sc = 2.5 * sz;
+      var kx = 236, ky = 360;
+      var snap = 0;
+      if (ST.pour) {
+        var period = 1.9;
+        var ph = (t % period) / period;
+        if (ph < 0.9) snap = Math.sin(Math.min(1, (ph / 0.9) * 1.15) * Math.PI);
+      }
+      var pouring = snap > 0.12 && snap < 0.99;
+      S.drawKettle(g, kx, ky, {
+        gold: gold, t: t, scale: sc, tilt: -0.55 * snap, lift: 5 * snap,
+        pourTo: pouring ? { x: 148, y: 590 } : null, pourSn: snap, label: true
+      });
+      // 받는 자리 (철판 홈)
+      S.drawMoldCavity(g, 130, 628, 74, 42);
+      drawCaption(PROP_LABEL[ST.prop] + (ST.pour ? ' · 붓는 중' : ''));
+    } else if (ST.prop === 'bag') {
+      var item = { quality: 'perfect', hasTopping: ST.topping !== 'none', topping: ST.topping === 'none' ? null : ST.topping };
+      S.drawBag(g, 195, 410, 3.6 * sz, item);
+      // 반짝임
+      g.save(); g.globalCompositeOperation = 'lighter';
+      var sp = 0.5 + 0.5 * Math.sin(t * 4);
+      var sg = g.createRadialGradient(195, 400, 10, 195, 400, 130 * sz);
+      sg.addColorStop(0, 'rgba(255,225,130,' + (0.16 + 0.1 * sp).toFixed(3) + ')'); sg.addColorStop(1, 'rgba(255,200,80,0)');
+      g.fillStyle = sg; g.beginPath(); g.arc(195, 400, 130 * sz, 0, 6.2832); g.fill();
+      g.restore();
+      drawCaption('종이봉투 · ' + (ST.topping === 'none' ? '토핑 없음' : TOP_LABEL[ST.topping]) + ' · perfect');
+    } else if (ST.prop === 'lantern') {
+      S.drawLantern(ctx, 195, 210, '붕', 0.3, t, 3.0 * sz);
+      drawCaption('홍등 · drawLantern(ctx, 195, 210, "붕")');
+    } else if (ST.prop === 'neon') {
+      var nsc = Math.min(1.45 * sz, 344 / 158);
+      S.drawNeonSign(ctx, 195, 380, { text: '붕어빵', on: ST.neonOn, t: t, scale: nsc });
+      drawCaption('노점 네온 간판 · ' + (ST.neonOn ? '점등' : '소등') + ' · scale ' + nsc.toFixed(2));
+    } else if (ST.prop === 'bins') {
+      var bsc = Math.min(0.62 * sz, 372 / 374);
+      var bw = 374 * bsc;
+      S.drawToppingBins(ctx, 195 - bw / 2, 360, {
+        selected: ST.topping === 'none' ? null : ST.topping,
+        unlocked: { custard: true, cheese: true, sweetpotato: true },
+        t: t, scale: bsc, pulse: 0
+      });
+      drawCaption('토핑 통 4종 · 선택 ' + (ST.topping === 'none' ? '없음' : TOP_LABEL[ST.topping]));
+    }
+  }
+
+  /* ---------- 전체 진열 ---------- */
+  function drawAllScene() {
+    var g = ctx;
+    drawCaption('전체 코드 그림 — 붕어빵 5굽기×5토핑 · 손님 5종 · 소품');
+    // 1) 붕어빵 매트릭스 5×5
+    var tops = [null, 'redbean', 'custard', 'cheese', 'sweetpotato'];
+    var stages = ['dough', 'cooking', 'golden', 'done', 'burnt'];
+    var colX = [48, 122, 196, 270, 344];
+    var rowY = [120, 168, 216, 264, 312];
+    g.save();
+    g.font = '700 9px ' + S.FONT; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = 'rgba(255,225,180,.75)';
+    for (var c = 0; c < 5; c++) g.fillText(c === 0 ? '토핑 없음' : (c === 1 ? '팥' : (c === 2 ? '슈크림' : (c === 3 ? '치즈' : '고구마'))), colX[c], 96);
+    g.restore();
+    for (var r = 0; r < 5; r++) {
+      for (var cc = 0; cc < 5; cc++) {
+        var tp = tops[cc];
+        S.drawFish(g, colX[cc], rowY[r], {
+          stage: stages[r], topping: tp, hasTopping: !!tp, rx: 30, ry: 17, t: t, idx: r * 5 + cc,
+          progress: stages[r] === 'cooking' ? 0.52 : null, gauge: false, badge: stages[r] === 'golden' || stages[r] === 'done'
+        });
+      }
+    }
+    // 2) 손님 5종
+    var custs = ['student', 'office', 'grandma', 'couple', 'youtuber'];
+    var cxs = [44, 118, 192, 266, 340];
+    for (var i = 0; i < 5; i++) S.drawCustomer(g, cxs[i], 540, custs[i], { t: t, phase: i * 0.7, scale: 0.56, mood: 'smile' });
+    g.save();
+    g.font = '700 9px ' + S.FONT; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = 'rgba(255,225,180,.75)';
+    for (var j = 0; j < 5; j++) g.fillText(CUST_LABEL[custs[j]], cxs[j], 552);
+    g.restore();
+    // 3) 소품
+    S.drawKettle(g, 62, 664, { gold: false, t: t, scale: 0.92, label: false });
+    S.drawKettle(g, 62, 728, { gold: true, t: t, scale: 0.72, label: false });
+    S.drawBag(g, 138, 678, 1.3, { quality: 'perfect', hasTopping: true, topping: 'custard' });
+    S.drawLantern(ctx, 208, 612, '빵', 1.4, t, 1.25);
+    S.drawNeonSign(ctx, 312, 664, { text: '붕어빵', on: true, t: t, scale: 0.55 });
+    S.drawFlame(g, 208, 760, 2.2, true);
+    S.drawFlame(g, 238, 760, 2.2, false);
+    g.save();
+    g.font = '700 9px ' + S.FONT; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = 'rgba(255,225,180,.75)';
+    g.fillText('주전자 · 황금 주전자', 74, 772);
+    g.fillText('종이봉투', 138, 724);
+    g.fillText('홍등 · 불꽃', 222, 778);
+    g.fillText('네온 간판', 312, 724);
+    g.restore();
+  }
+
+  function drawFrame() {
+    drawBackdrop();
+    if (ST.cat === 'fish') drawFishScene();
+    else if (ST.cat === 'customer') drawCustomerScene();
+    else if (ST.cat === 'prop') drawPropScene();
+    else drawAllScene();
+  }
+
+  function frame(ts) {
+    var dt = lastT ? Math.min(0.05, (ts - lastT) / 1000) : 0;
+    lastT = ts;
+    t += dt;
+    frames++;
+    drawFrame();
+    requestAnimationFrame(frame);
+  }
+
+  function fit() {
+    var r = stageWrap.getBoundingClientRect();
+    var availW = Math.max(80, r.width - 28), availH = Math.max(80, r.height - 28);
+    var scale = Math.min(availW / W, availH / H);
+    phone.style.width = Math.floor(W * scale) + 'px';
+    phone.style.height = Math.floor(H * scale) + 'px';
+  }
+  var fitQueued = false;
+  function queueFit() {
+    if (fitQueued) return;
+    fitQueued = true;
+    requestAnimationFrame(function () { fitQueued = false; fit(); });
+  }
+  window.addEventListener('resize', queueFit);
+  if (window.ResizeObserver) new ResizeObserver(queueFit).observe(stageWrap);
+
+  function init() {
+    cv.width = W; cv.height = H;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    refreshBoxes();
+    fit();
+    requestAnimationFrame(frame);
+  }
+  init();
+
+  // 검증·디버그용 상태 훅
+  window.__bungeoppangSpritesDemo = {
+    state: function () {
+      return {
+        cat: ST.cat, topping: ST.topping, stage: ST.stage, cust: ST.cust, mood: ST.mood, prop: ST.prop,
+        size: ST.size, bg: ST.bg, gauge: ST.gauge, bubble: ST.bubble, pour: ST.pour, neonOn: ST.neonOn,
+        frames: frames, lastAction: lastAction, canvas: cv.toDataURL().length
+      };
+    }
+  };
+})();
+</script>
+</body>
+</html>
