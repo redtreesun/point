@@ -57,6 +57,15 @@ status: drafting
 - `?dev=1` 또는 `🛠️` → DEV 패널 **22버튼**: 심층 4 점프 · 보스 4 직행 · 무적 GOD · 산소 무한 · 배속 0.5/1/2× · MEGA 100% · 코인 +5000 · 도감 전체 해금 · 전 드릴 해금 · 강화 MAX · 체력/산소 풀 · 즉시 클리어 · 에셋 초기화.
 - `window.__assetHooks` (+ `POINT_ASSET_SWAP` postMessage) · `window.GameSprites/FX/SFX` · `window.__game` 테스트 API.
 
-## 7. 검증
+## 7. 검증 (2026-12-29 · ULTRA 고속 모드)
 
-*(검증 결과는 배포 직후 이 절에 기록)*
+- **로컬 핵심 스모크 21/21 PASS** (`_tests/ultra017_smoke.py`) — 390×800 · 1280×800 · 오류 0 · 외부 요청 0 · 가로 넘침 0
+  1) 타이틀 부팅·`__gameReady` 2) 390 넘침 0·캔버스 390×800·4심층/4드릴/4보스/12광물 3) 프롤로그 5줄 4) 캠프 카드 5·탭 4·잠김 3
+  5) 심층 01 진입·HUD 3바·하단 5버튼 6) 아래 굴착 홀드 → 깊이/블록/점수/산소 7) 광맥 연쇄 붕괴≥3·산사태 콤보 8) 점프 공중→착지
+  9) 좌우 이동·좌우 굴착 10) 낙석 경고→추락 소멸 11) MEGA 발동·HUD 12) 산소 캡슐 회수 13) 보스 아레나·드릴 피해
+  14) 아레나 연쇄→보스 피해 15) 보스 격파→결과 랭크·첫 돌파 저장 16) 결과→캠프·심층 02 해금 17) 산소 0 질식 패배
+  18) `?dev=1` DEV 22버튼·심층 04 점프·`__assetHooks`/`GameSprites`/`GameFX`/`GameSFX` 19) 1280×800 캐비닛·넘침 0 20) 스프라이트 데모 4/4/4/12/6/4·렌더 21) SFX 데모 37종 재생
+- **라이브 18/18 PASS** (`_tests/ultra017_live_check.py`, `https://redtreesun.github.io/point`)
+  · 11개 URL HTTP 200 · games/assets/docs.json 3탭 등록(100/94/39) · 허브 카드·썸네일 1280×720 · `#play=017-dia-drill` iframe 부팅·굴착·연쇄·보스·DEV·결과 · 데모 2종 · GDD · 콘솔 오류 0
+- **배포**: `feat/017-dia-drill-ultra` → `origin/main` (slot-017 교체, 015/016 및 slot-018~ 유지, 충돌 마커 0)
+- **스크린샷**: `browser/ultra/017-title.png` · `017-play.png` · `017-thumb-16x9.png` (1280×720)
