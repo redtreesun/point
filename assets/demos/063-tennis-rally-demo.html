@@ -1,38 +1,59 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><title>063 테니스 랠리 — 에셋 데모</title>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>063 테니스 랠리 ULTRA v4 — 에셋 데모</title>
 <style>
- body{margin:0;background:#101014;color:#eee;font-family:sans-serif;display:flex;gap:20px;justify-content:center;padding:16px;flex-wrap:wrap}
- canvas{background:#000;border-radius:8px;width:390px;height:800px}
- .p{max-width:380px} h1{font-size:18px} code{background:#222;padding:2px 5px;border-radius:4px}
- button{margin:4px 4px 0 0;padding:8px 12px;border-radius:6px;border:0;background:#3b82f6;color:#fff;font-size:13px}
+ body{margin:0;background:#07120b;color:#eee;font-family:-apple-system,"Malgun Gothic",sans-serif;display:flex;gap:20px;justify-content:center;padding:16px;flex-wrap:wrap}
+ canvas{background:#0d2417;border-radius:14px;width:390px;height:800px;max-width:94vw;box-shadow:0 0 40px rgba(129,199,132,.3)}
+ .p{max-width:380px} h1{font-size:19px} code{background:#1c3524;padding:2px 5px;border-radius:4px}
+ button{margin:4px 4px 0 0;padding:8px 12px;border-radius:8px;border:0;background:#2e7d32;color:#fff;font-size:13px;font-weight:700;cursor:pointer}
+ button.alt{background:#37474f}
 </style></head><body>
 <canvas id="cv" width="390" height="800"></canvas>
 <div class="p">
-<h1>063 테니스 랠리</h1>
-<p>움직이는 공을 구간에서 탭하는 점묘화 테니스</p>
-<p>화풍 <b>점묘화</b> · 팔레트 <code>#fbf7ef #2e7d32 #ffca28 #c8e6c9 #81c784</code></p>
-<p>스프라이트 키: <code>bg, boss</code></p>
-<p><button onclick="POINT_SFX.bgmStart()">BGM 재생</button><button onclick="POINT_SFX.bgmStop()">정지</button></p>
-<p><button onclick="POINT_SFX.hit()">hit</button><button onclick="POINT_SFX.shoot()">shoot</button><button onclick="POINT_SFX.coin()">coin</button><button onclick="POINT_SFX.hurt()">hurt</button><button onclick="POINT_SFX.clear()">clear</button></p>
-<p style="opacity:.7;font-size:12px">이 페이지는 v3 게임에서 뽑아낸 스프라이트·사운드 코드만으로 그려집니다.</p>
+<h1>🎾 063 테니스 랠리 ULTRA v4</h1>
+<p>RPG × 테니스 랠리 보스 래더 — 착지 링으로 달려가 타이밍 샷으로 빈 곳을 찌르는 점묘화 테니스.</p>
+<p>화풍 <b>점묘화 코트 5종</b> (클레이·잔디·하드·실내·센터) · 팔레트 <code>#fbf7ef #2e7d32 #ffca28 #c8e6c9 #81c784</code></p>
+<p>스프라이트 키: <code>bg, court, net, athlete, ball</code> · FX: <code>burst, confetti, dust, ring, text</code></p>
+<p>
+<button onclick="court=(court+1)%5">코트 교체</button>
+<button onclick="POINT_FX.confetti(195,300);POINT_SFX.winner()">위너 연출</button>
+<button onclick="POINT_FX.burst(195,430,'#ffca28',26,320);POINT_SFX.pop('perfect')">퍼펙트 히트</button>
+</p>
+<p><button onclick="POINT_SFX.bgmStart()">BGM 재생</button><button class="alt" onclick="POINT_SFX.bgmStop()">정지</button></p>
+<p>강도:
+<button class="alt" onclick="POINT_SFX.setIntensity(0)">0</button><button class="alt" onclick="POINT_SFX.setIntensity(1)">1</button><button class="alt" onclick="POINT_SFX.setIntensity(2)">2</button><button class="alt" onclick="POINT_SFX.setIntensity(3)">3</button><button class="alt" onclick="POINT_SFX.setIntensity(4)">4</button>
+</p>
+<p>
+<button onclick="POINT_SFX.swing()">swing</button><button onclick="POINT_SFX.pop('good')">pop</button><button onclick="POINT_SFX.bounce()">bounce</button><button onclick="POINT_SFX.smash()">smash</button><button onclick="POINT_SFX.whistle()">whistle</button><button onclick="POINT_SFX.levelup()">levelup</button><button onclick="POINT_SFX.clear()">clear</button>
+</p>
+<p style="opacity:.7;font-size:12px">이 페이지는 v4 게임에서 뽑아낸 스프라이트·사운드 코드만으로 그려집니다. 실제 게임: <code>games/063-tennis-rally-ultra-v4.html</code></p>
 </div>
 <script src="../code/063-tennis-rally-sprites.js"></script>
 <script src="../code/063-tennis-rally-sfx.js"></script>
 <script>
-var cv=document.getElementById('cv'), c=cv.getContext('2d');
-var S=window.POINT_SPRITES||{}, keys=["bg", "boss"];
-var t0=performance.now();
-function draw(t){
-  c.clearRect(0,0,390,800);
-  if(S.bg){ try{ S.bg(c,t); }catch(e){ c.fillStyle='#222'; c.fillRect(0,0,390,800); } }
-  var n=0;
-  for(var i=0;i<keys.length;i++){
-    var k=keys[i]; if(k==='bg'||!S[k]) continue;
-    var x=80+(n%2)*230, y=220+Math.floor(n/2)*140; n++;
-    try{ S[k](c,x,y,34,t); }catch(e){}
-    try{ S[k](c,{x:x,y:y,r:34,kind:1,hp:10,weak:true},t); }catch(e){}
-  }
-  requestAnimationFrame(function(){ draw((performance.now()-t0)/1000); });
+var cv=document.getElementById('cv'),c=cv.getContext('2d');
+var S=window.POINT_SPRITES,FX=window.POINT_FX,court=4,t0=performance.now(),last=0;
+function draw(ts){
+ requestAnimationFrame(draw);
+ var t=(ts-t0)/1000,dt=Math.min(0.05,(ts-last)/1000||0.016);last=ts;
+ S.bg(c,t,court,Math.sin(t*0.7)>0.4);
+ S.court(c,t,court);
+ /* 랠리 애니메이션: 공이 양쪽을 오가고 선수가 따라 움직인다 */
+ var ph=(t%2.4)/2.4, toPlayer=ph<0.5, k=toPlayer?ph*2:(ph-0.5)*2;
+ var x0=toPlayer?150:265,y0=toPlayer?205:625,x1=toPlayer?265:150,y1=toPlayer?625:205;
+ var bx=x0+(x1-x0)*k,by=y0+(y1-y0)*k,bz=Math.sin(k*Math.PI)*95;
+ var foeX=195+Math.sin(t*1.7)*62, plX=195+Math.sin(t*1.7+2.4)*74;
+ /* 착지 링 */
+ c.strokeStyle='#ffca28';c.lineWidth=3;
+ c.beginPath();c.ellipse(x1,y1,30,13,0,0,6.283);c.stroke();
+ var rr=74-44*k;c.strokeStyle='rgba(129,199,132,.9)';
+ c.beginPath();c.ellipse(x1,y1,rr,rr*0.43,0,0,6.283);c.stroke();
+ S.athlete(c,foeX,212,0.86,'#ffca28','#ffccbc',null,t*9,1,'#ffca28');
+ S.net(c,t,Math.sin(t*3)*0.6);
+ S.athlete(c,plX,640,1.08,'#2e7d32','#ffe0b2',k>0.92?-0.4:null,t*10,1,'#ffca28');
+ S.ball(c,bx,by,bz,t*9);
+ FX.update(dt);FX.draw(c);
 }
-draw(0);
+requestAnimationFrame(draw);
 </script></body></html>
