@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>072 시간 도서관 v4 — RPG × 타임루프 도서관 미스터리</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#0d0906;overflow:hidden;font-family:-apple-system,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#f4e9d0}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 35%,#3a2a16 0%,#17100a 62%,#0d0906 100%)}
+#frame{position:relative;width:390px;height:800px;overflow:hidden;background:#241a0e;box-shadow:0 0 50px rgba(0,0,0,.7),0 0 0 1px rgba(201,163,95,.35);touch-action:none;transform-origin:center center;border-radius:6px}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hidden{display:none!important}
+#hud{position:absolute;left:0;right:0;top:0;z-index:4;padding:9px 12px 7px;background:linear-gradient(rgba(20,13,6,.92),rgba(20,13,6,.72) 78%,transparent);pointer-events:none}
+#hud .r1{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:700}
+#clockTxt{font-size:19px;letter-spacing:1px;color:#ffd98a}
+#clockTxt.danger{color:#ff8a7a;animation:pulse .6s infinite alternate}
+@keyframes pulse{from{opacity:.65}to{opacity:1}}
+.bars{margin-top:5px;display:flex;gap:6px;align-items:center;font-size:10.5px;font-weight:700}
+.bar{flex:1;height:9px;background:rgba(0,0,0,.55);border:1px solid rgba(201,163,95,.5);border-radius:5px;overflow:hidden}
+.bar i{display:block;height:100%;transition:width .25s}
+#hpFill{background:linear-gradient(90deg,#c94f4f,#ff8a7a)}
+#mpFill{background:linear-gradient(90deg,#2e7f8f,#7ad4e8)}
+#xpFill{background:linear-gradient(90deg,#b08a4f,#ffd98a)}
+#timeBar{margin-top:5px;height:5px;background:rgba(0,0,0,.55);border-radius:3px;overflow:hidden}
+#timeFill{display:block;height:100%;background:linear-gradient(90deg,#7ad4e8,#ffd98a,#ff8a7a);transition:width .3s}
+#panel{position:absolute;left:0;right:0;bottom:0;z-index:5;padding:10px 12px 14px;background:linear-gradient(transparent,rgba(18,11,5,.94) 22%)}
+#dlg{background:rgba(36,26,14,.94);border:1px solid rgba(201,163,95,.65);border-radius:12px;padding:11px 13px;font-size:14px;line-height:1.55;min-height:62px;box-shadow:0 4px 18px rgba(0,0,0,.5)}
+#dlg .who{color:#ffd98a;font-weight:800;font-size:12px;letter-spacing:.5px;margin-bottom:2px}
+#dlg .sys{color:#9adbe8}
+#intent{margin:7px 2px 0;font-size:12.5px;font-weight:700;color:#ffb0a0;min-height:17px;text-shadow:0 1px 3px #000}
+#btns{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.abtn{flex:1 1 30%;padding:12px 6px;border:1px solid rgba(201,163,95,.7);border-radius:11px;background:linear-gradient(#5a4423,#3d2c15);color:#f4e9d0;font-size:13.5px;font-weight:800;cursor:pointer;box-shadow:0 3px 0 #1c130a;transition:transform .06s}
+.abtn:active{transform:translateY(2px);box-shadow:0 1px 0 #1c130a}
+.abtn small{display:block;font-size:10.5px;font-weight:600;opacity:.78;margin-top:2px}
+.abtn.primary{background:linear-gradient(#8a6430,#5f421e);border-color:#ffd98a}
+.abtn.teal{background:linear-gradient(#2e5f5a,#1f4440)}
+.abtn:disabled{opacity:.42;cursor:default}
+.choice{flex:1 1 100%;text-align:left;padding:12px 14px;font-size:14px;line-height:1.45}
+.choice small{font-size:11.5px}
+.ov{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:26px;background:rgba(16,10,5,.9);text-align:center;overflow:auto}
+.ov h1{font-size:34px;letter-spacing:2px;color:#ffd98a;text-shadow:0 3px 0 #4a3a22,0 6px 22px rgba(255,190,90,.35);line-height:1.2}
+.ov h2{font-size:20px;color:#ffd98a;margin-bottom:10px}
+.ov .sub{font-size:13px;line-height:1.65;opacity:.92;margin:10px 0 16px}
+.ov .tag{display:inline-block;padding:4px 12px;border:1px solid #c9a35f;border-radius:20px;font-size:11.5px;color:#ffd98a;letter-spacing:1px;margin-bottom:12px}
+.btn{display:block;width:100%;max-width:308px;margin:6px auto;padding:14px 16px;border:1px solid rgba(201,163,95,.75);border-radius:13px;font-size:15.5px;font-weight:800;cursor:pointer;background:linear-gradient(#8a6430,#5f421e);color:#fff6e0;box-shadow:0 4px 0 #1c130a}
+.btn:active{transform:translateY(2px)}
+.btn.alt{background:rgba(255,246,224,.1);color:#f4e9d0}
+.btn.small{font-size:12.5px;padding:10px 12px}
+.card{width:100%;max-width:320px;text-align:left;background:rgba(58,44,23,.85);border:1px solid rgba(201,163,95,.55);border-radius:12px;padding:11px 13px;margin:5px auto;font-size:13px;line-height:1.55;cursor:pointer;color:#f4e9d0}
+.card b{color:#ffd98a}
+.card .dim{opacity:.72;font-size:11.5px}
+#devbtn{position:absolute;right:10px;top:96px;z-index:7;width:34px;height:34px;border-radius:50%;border:1px solid rgba(201,163,95,.6);background:rgba(30,20,10,.75);color:#ffd98a;font-size:15px;cursor:pointer}
+#sndbtn{position:absolute;left:10px;top:96px;z-index:7;width:34px;height:34px;border-radius:50%;border:1px solid rgba(201,163,95,.6);background:rgba(30,20,10,.75);color:#ffd98a;font-size:15px;cursor:pointer}
+#dev{position:absolute;inset:0;z-index:10;background:rgba(10,7,4,.96);padding:18px;overflow:auto;text-align:left;font-size:12.5px}
+#dev h2{font-size:15px;margin:12px 0 7px;color:#ffd98a}
+#dev .g{display:flex;flex-wrap:wrap;gap:6px}
+#dev .g button{padding:9px 11px;border-radius:8px;border:1px solid rgba(201,163,95,.5);background:#2e2113;color:#f4e9d0;font-size:12px;cursor:pointer}
+#dev .g button.on{background:#8a6430}
+#toast{position:absolute;left:50%;top:128px;transform:translateX(-50%);z-index:9;background:rgba(30,20,10,.94);border:1px solid #ffd98a;color:#ffd98a;font-weight:800;font-size:13.5px;padding:9px 16px;border-radius:22px;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap;max-width:94%}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="frame">
+<canvas id="cv" width="390" height="800"></canvas>
+<div id="hud" class="hidden">
+  <div class="r1"><span id="loopTxt">루프 1</span><span id="clockTxt">23:00</span><span id="coinTxt">🪙 0</span></div>
+  <div class="bars"><span>Lv.<b id="lvTxt">1</b></span><div class="bar"><i id="hpFill"></i></div><span id="hpTxt"></span></div>
+  <div class="bars"><span>MP</span><div class="bar"><i id="mpFill"></i></div><div class="bar" style="flex:.7"><i id="xpFill"></i></div><span id="clueTxt">📖 0/6</span></div>
+  <div id="timeBar"><i id="timeFill"></i></div>
+</div>
+<div id="panel" class="hidden">
+  <div id="dlg"></div>
+  <div id="intent"></div>
+  <div id="btns"></div>
+</div>
+<div id="menu" class="ov"></div>
+<div id="dev" class="hidden"></div>
+<div id="toast"></div>
+<button id="sndbtn" title="사운드">🔊</button>
+<button id="devbtn" title="개발자 패널">🛠️</button>
+</div></div>
+<script>
+/* POINT STUDIO — 072 시간 도서관 v4 · 스프라이트 코드 (RPG × 타임루프 도서관 미스터리) */
+/* 사용: sprites.js 로드 후 → window.GameSprites.{bg,hero,enemy,boss,book,clock}(ctx,...) */
+(function(){
+'use strict';
+var PA=['#f4e9d0','#4a3a22','#b08a4f','#e8d8b8','#d9c49a','#2e5f5a','#c94f4f','#ffd98a'];
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function seeded(seed){var s=seed*9973+12345;return function(){s=(s*1103515245+12345)%2147483648;return s/2147483648;};}
+var BOOKCOL=['#8a4b3a','#2e5f5a','#7a6234','#5a4a7a','#94552e','#3f6b4f','#a03d3d','#31556e'];
+function shelf(c,x,y,w,h,seed,t){
+  var rnd=seeded(seed);
+  c.fillStyle='#3a2b18';rr(c,x-4,y-6,w+8,h+12,4);c.fill();
+  c.fillStyle='#241a0e';c.fillRect(x,y,w,h);
+  var rows=Math.max(2,Math.floor(h/64));
+  for(var r=0;r<rows;r++){
+    var ry=y+r*(h/rows),rh=h/rows;
+    var bx=x+4;
+    while(bx<x+w-14){
+      var bw=8+rnd()*10,bh=rh-14-rnd()*10;
+      if(rnd()<0.08){bx+=12;continue;}
+      c.fillStyle=BOOKCOL[Math.floor(rnd()*BOOKCOL.length)];
+      c.fillRect(bx,ry+rh-8-bh,bw,bh);
+      c.fillStyle='rgba(255,230,180,.55)';c.fillRect(bx+1,ry+rh-8-bh+4,bw-2,2);
+      c.fillRect(bx+1,ry+rh-16,bw-2,2);
+      bx+=bw+2;
+    }
+    c.fillStyle='#543f22';c.fillRect(x,ry+rh-8,w,6);
+    c.fillStyle='rgba(255,220,160,.18)';c.fillRect(x,ry+rh-8,w,2);
+  }
+}
+function bg(c,W,H,t,room){
+  room=room||0;
+  var g=c.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#2a1f12');g.addColorStop(.55,'#4a3820');g.addColorStop(1,'#1c130a');
+  c.fillStyle=g;c.fillRect(0,0,W,H);
+  /* 달빛 아치 창 */
+  var wx=W/2,wy=150;
+  var mg=c.createRadialGradient(wx,wy,10,wx,wy,190);
+  mg.addColorStop(0,'rgba(255,240,200,.5)');mg.addColorStop(1,'rgba(255,240,200,0)');
+  c.fillStyle=mg;c.fillRect(0,0,W,420);
+  c.fillStyle='#16283a';c.beginPath();c.moveTo(wx-62,268);c.lineTo(wx-62,150);c.arc(wx,150,62,Math.PI,0);c.lineTo(wx+62,268);c.closePath();c.fill();
+  c.save();c.clip();
+  c.fillStyle='#f7ecd0';c.beginPath();c.arc(wx+26,116,24,0,7);c.fill();
+  c.fillStyle='#16283a';c.beginPath();c.arc(wx+38,108,21,0,7);c.fill();
+  var rnd=seeded(7);
+  c.fillStyle='rgba(255,255,255,.85)';
+  for(var i=0;i<40;i++){var sx=wx-58+rnd()*116,sy=92+rnd()*168;var tw=.4+.6*Math.abs(Math.sin(t*1.4+i));c.globalAlpha=tw;c.fillRect(sx,sy,2,2);}
+  c.globalAlpha=1;c.restore();
+  c.strokeStyle='#b08a4f';c.lineWidth=5;c.beginPath();c.moveTo(wx-62,268);c.lineTo(wx-62,150);c.arc(wx,150,62,Math.PI,0);c.lineTo(wx+62,268);c.stroke();
+  c.lineWidth=3;c.beginPath();c.moveTo(wx,88);c.lineTo(wx,268);c.moveTo(wx-62,180);c.lineTo(wx+62,180);c.stroke();
+  /* 서가 */
+  shelf(c,8,120,104,300,room*3+1,t);
+  shelf(c,W-112,120,104,300,room*3+2,t);
+  if(room>=5){shelf(c,118,300,64,120,room*5+3,t);shelf(c,W-182,300,64,120,room*5+4,t);}
+  /* 바닥 원근 */
+  c.fillStyle='#33241289';c.fillStyle='#332412';c.beginPath();c.moveTo(0,H);c.lineTo(70,430);c.lineTo(W-70,430);c.lineTo(W,H);c.closePath();c.fill();
+  c.strokeStyle='rgba(176,138,79,.35)';c.lineWidth=2;
+  for(var f=0;f<6;f++){var fy=452+f*f*13+f*22;c.beginPath();c.moveTo(0,fy);c.lineTo(W,fy);c.stroke();}
+  for(var v=-4;v<=4;v++){c.beginPath();c.moveTo(W/2+v*34,430);c.lineTo(W/2+v*96,H);c.stroke();}
+  /* 카펫 */
+  c.fillStyle='rgba(122,44,44,.75)';c.beginPath();c.moveTo(W/2-52,438);c.lineTo(W/2+52,438);c.lineTo(W/2+96,H);c.lineTo(W/2-96,H);c.closePath();c.fill();
+  c.strokeStyle='#c9a35f';c.lineWidth=2;c.stroke();
+  /* 떠다니는 먼지·페이지 */
+  for(var d=0;d<26;d++){
+    var dx=(d*67+Math.sin(t*.5+d)*14)%W,dy=(d*113+t*(6+d%5))%520+70;
+    c.fillStyle='rgba(255,235,190,'+(0.12+0.18*Math.abs(Math.sin(t+d)))+')';
+    c.beginPath();c.arc(dx,dy,1.6,0,7);c.fill();
+  }
+  for(var p=0;p<3;p++){
+    var px=W/2+Math.sin(t*.7+p*2.1)*120,py=240+Math.cos(t*.9+p*1.7)*70+p*36;
+    c.save();c.translate(px,py);c.rotate(Math.sin(t+p)*.5);
+    c.fillStyle='rgba(244,233,208,.92)';rr(c,-13,-9,26,18,2);c.fill();
+    c.strokeStyle='rgba(74,58,34,.6)';c.lineWidth=1;
+    for(var l=0;l<3;l++){c.beginPath();c.moveTo(-9,-4+l*5);c.lineTo(9,-4+l*5);c.stroke();}
+    c.restore();
+  }
+  /* 촛불 글로우 */
+  [[34,452],[W-34,452]].forEach(function(pos,i){
+    var fl=1+Math.sin(t*9+i*3)*.12;
+    var cg=c.createRadialGradient(pos[0],pos[1],2,pos[0],pos[1],64*fl);
+    cg.addColorStop(0,'rgba(255,190,90,.75)');cg.addColorStop(1,'rgba(255,190,90,0)');
+    c.fillStyle=cg;c.fillRect(pos[0]-70,pos[1]-70,140,140);
+    c.fillStyle='#e8d8b8';c.fillRect(pos[0]-4,pos[1],8,26);
+    c.fillStyle='#ffb84d';c.beginPath();c.ellipse(pos[0],pos[1]-6,4,8*fl,0,0,7);c.fill();
+    c.fillStyle='#fff3c4';c.beginPath();c.ellipse(pos[0],pos[1]-4,2,4,0,0,7);c.fill();
+  });
+}
+function hero(c,x,y,s,t,pose){
+  pose=pose||'idle';
+  var bob=pose==='idle'?Math.sin(t*2.4)*2:0;
+  var atk=pose==='attack'?Math.sin(Math.min(1,(t%1))*Math.PI):0;
+  c.save();c.translate(x,y+bob);c.scale(s,s);
+  c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(0,46,26,7,0,0,7);c.fill();
+  /* 코트 */
+  c.fillStyle='#2e5f5a';c.beginPath();c.moveTo(-16,44);c.lineTo(-11,-6);c.quadraticCurveTo(0,-14,11,-6);c.lineTo(16,44);c.quadraticCurveTo(0,38,-16,44);c.fill();
+  c.fillStyle='#1f4440';c.beginPath();c.moveTo(0,-12);c.lineTo(11,-6);c.lineTo(16,44);c.quadraticCurveTo(7,40,0,42);c.closePath();c.fill();
+  c.strokeStyle='#c9a35f';c.lineWidth=2;c.beginPath();c.moveTo(0,-10);c.lineTo(0,40);c.stroke();
+  /* 스카프 */
+  c.fillStyle='#c94f4f';rr(c,-10,-16,20,8,4);c.fill();
+  c.beginPath();c.moveTo(7,-9);c.lineTo(16,8+Math.sin(t*3)*2);c.lineTo(8,10);c.closePath();c.fill();
+  /* 머리 */
+  c.fillStyle='#f2c9a0';c.beginPath();c.arc(0,-28,13,0,7);c.fill();
+  c.fillStyle='#3a2a1a';c.beginPath();c.arc(0,-32,13.5,Math.PI*.95,Math.PI*2.05);c.quadraticCurveTo(6,-24,0,-26);c.quadraticCurveTo(-8,-24,-13,-30);c.closePath();c.fill();
+  c.fillStyle='#2b1d10';c.beginPath();c.arc(-4.5,-27,1.7,0,7);c.arc(4.5,-27,1.7,0,7);c.fill();
+  c.strokeStyle='#8a5a3a';c.lineWidth=1.4;c.beginPath();c.arc(0,-22,3.4,.15*Math.PI,.85*Math.PI);c.stroke();
+  /* 팔 + 랜턴 */
+  var swing=pose==='attack'?-atk*26:Math.sin(t*2.4)*3;
+  c.strokeStyle='#2e5f5a';c.lineWidth=7;c.lineCap='round';
+  c.beginPath();c.moveTo(-10,-4);c.lineTo(-20,12+swing*.3);c.stroke();
+  c.beginPath();c.moveTo(10,-4);c.lineTo(22,6+swing);c.stroke();
+  var lx=24,ly=14+swing;
+  var lg=c.createRadialGradient(lx,ly,2,lx,ly,44);
+  lg.addColorStop(0,'rgba(255,205,110,.85)');lg.addColorStop(1,'rgba(255,205,110,0)');
+  c.fillStyle=lg;c.fillRect(lx-46,ly-46,92,92);
+  c.fillStyle='#4a3a22';rr(c,lx-7,ly-10,14,20,3);c.fill();
+  c.fillStyle='#ffd98a';rr(c,lx-4.5,ly-6,9,12,2);c.fill();
+  c.strokeStyle='#4a3a22';c.lineWidth=2;c.beginPath();c.arc(lx,ly-12,5,Math.PI,0);c.stroke();
+  /* 책 */
+  c.save();c.translate(-22,16+swing*.3);c.rotate(-.25);
+  c.fillStyle='#8a4b3a';rr(c,-9,-6,18,13,2);c.fill();
+  c.fillStyle='#f4e9d0';c.fillRect(-7,-4,14,9);
+  c.strokeStyle='rgba(74,58,34,.7)';c.lineWidth=1;
+  c.beginPath();c.moveTo(-5,-1);c.lineTo(5,-1);c.moveTo(-5,2);c.lineTo(5,2);c.stroke();c.restore();
+  c.restore();
+}
+function ghostBook(c,x,y,s,t,col,face){
+  var bob=Math.sin(t*2.1)*5;
+  c.save();c.translate(x,y+bob);c.scale(s,s);
+  c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(0,52-bob,34,8,0,0,7);c.fill();
+  var flap=Math.sin(t*5)*.16;
+  c.fillStyle=col;
+  c.save();c.rotate(-.12-flap);rr(c,-46,-34,46,68,5);c.fill();c.restore();
+  c.save();c.rotate(.12+flap);rr(c,0,-34,46,68,5);c.fill();c.restore();
+  c.fillStyle='#f4e9d0';
+  c.save();c.rotate(-.1-flap*.7);rr(c,-41,-29,38,58,3);c.fill();c.restore();
+  c.save();c.rotate(.1+flap*.7);rr(c,3,-29,38,58,3);c.fill();c.restore();
+  c.strokeStyle='rgba(74,58,34,.45)';c.lineWidth=1.6;
+  for(var l=0;l<5;l++){c.beginPath();c.moveTo(-34,-18+l*10);c.lineTo(-10,-20+l*10);c.moveTo(10,-20+l*10);c.lineTo(34,-18+l*10);c.stroke();}
+  /* 얼굴 */
+  c.fillStyle='#2b1d10';
+  if(face==='angry'){
+    c.save();c.rotate(.35);rr(c,-22,-16,13,4,2);c.fill();c.restore();
+    c.save();c.rotate(-.35);rr(c,9,-16,13,4,2);c.fill();c.restore();
+  }
+  c.beginPath();c.arc(-13,-6,4.4,0,7);c.arc(13,-6,4.4,0,7);c.fill();
+  c.fillStyle='#ffd98a';c.beginPath();c.arc(-13,-6,1.8,0,7);c.arc(13,-6,1.8,0,7);c.fill();
+  c.strokeStyle='#2b1d10';c.lineWidth=2.6;c.beginPath();c.arc(0,10,7,1.15*Math.PI,1.85*Math.PI);c.stroke();
+  c.restore();
+}
+function enemy(c,kind,x,y,s,t){
+  if(kind==='dust'){ghostBook(c,x,y,s,t,'#7a6234','sad');}
+  else if(kind==='page'){
+    ghostBook(c,x,y,s,t,'#a03d3d','angry');
+    c.save();c.translate(x,y);c.scale(s,s);
+    c.fillStyle='rgba(244,233,208,.9)';
+    for(var i=0;i<3;i++){var a=t*2.4+i*2.1;c.save();c.translate(Math.cos(a)*58,Math.sin(a)*30);c.rotate(a);rr(c,-10,-7,20,14,2);c.fill();c.restore();}
+    c.restore();
+  }
+  else if(kind==='clock'){
+    c.save();c.translate(x,y+Math.sin(t*1.8)*4);c.scale(s,s);
+    c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(0,54,34,8,0,0,7);c.fill();
+    c.fillStyle='#4a3a22';c.beginPath();c.arc(0,0,46,0,7);c.fill();
+    c.fillStyle='#f4e9d0';c.beginPath();c.arc(0,0,39,0,7);c.fill();
+    c.strokeStyle='#b08a4f';c.lineWidth=3;c.beginPath();c.arc(0,0,42,0,7);c.stroke();
+    c.fillStyle='#4a3a22';c.font='bold 13px serif';c.textAlign='center';c.textBaseline='middle';
+    ['XII','III','VI','IX'].forEach(function(n,i){var a=i*Math.PI/2-Math.PI/2;c.fillText(n,Math.cos(a)*29,Math.sin(a)*29);});
+    var ha=-t*.9,ma=-t*2.7;
+    c.strokeStyle='#2b1d10';c.lineCap='round';
+    c.lineWidth=5;c.beginPath();c.moveTo(0,0);c.lineTo(Math.cos(ha)*20,Math.sin(ha)*20);c.stroke();
+    c.lineWidth=3.4;c.beginPath();c.moveTo(0,0);c.lineTo(Math.cos(ma)*31,Math.sin(ma)*31);c.stroke();
+    c.fillStyle='#c94f4f';c.beginPath();c.arc(0,0,4.6,0,7);c.fill();
+    c.strokeStyle='#4a3a22';c.lineWidth=6;
+    c.beginPath();c.moveTo(-40,8);c.lineTo(-58,-8+Math.sin(t*4)*5);c.stroke();
+    c.beginPath();c.moveTo(40,8);c.lineTo(58,-8+Math.cos(t*4)*5);c.stroke();
+    c.restore();
+  }
+  else if(kind==='guardian'){
+    ghostBook(c,x,y,s*1.12,t,'#31556e','angry');
+    c.save();c.translate(x,y-58*s);c.scale(s,s);
+    c.fillStyle='#c9a35f';c.beginPath();c.moveTo(-18,8);c.lineTo(-14,-10);c.lineTo(-5,0);c.lineTo(0,-15);c.lineTo(6,0);c.lineTo(15,-10);c.lineTo(18,8);c.closePath();c.fill();
+    c.fillStyle='#c94f4f';c.beginPath();c.arc(0,2,3.4,0,7);c.fill();
+    c.restore();
+  }
+  else{ghostBook(c,x,y,s,t,'#5a4a7a','sad');}
+}
+function boss(c,x,y,s,t,phase){
+  phase=phase||1;
+  var bob=Math.sin(t*1.5)*4;
+  c.save();c.translate(x,y+bob);c.scale(s,s);
+  var aura=c.createRadialGradient(0,0,10,0,0,120);
+  aura.addColorStop(0,phase>=3?'rgba(201,79,79,.4)':'rgba(90,74,122,.42)');aura.addColorStop(1,'rgba(0,0,0,0)');
+  c.fillStyle=aura;c.fillRect(-125,-125,250,250);
+  /* 망토 */
+  c.fillStyle=phase>=3?'#4a2430':'#2c2440';
+  c.beginPath();c.moveTo(-42,74);c.quadraticCurveTo(-52,-6,-20,-34);c.lineTo(20,-34);c.quadraticCurveTo(52,-6,42,74);
+  c.quadraticCurveTo(22,60,8,74);c.quadraticCurveTo(-6,58,-20,74);c.quadraticCurveTo(-32,62,-42,74);c.fill();
+  c.strokeStyle='#c9a35f';c.lineWidth=2.4;c.beginPath();c.moveTo(-20,-32);c.quadraticCurveTo(0,-22,20,-32);c.stroke();
+  /* 얼굴·모자 */
+  c.fillStyle='#e8dcc4';c.beginPath();c.arc(0,-48,19,0,7);c.fill();
+  c.fillStyle='#1f1a30';c.beginPath();c.ellipse(0,-62,34,8,0,0,7);c.fill();
+  c.fillRect(-19,-96,38,36);
+  c.fillStyle='#c9a35f';c.fillRect(-19,-68,38,6);
+  c.fillStyle='#ffd98a';c.beginPath();c.arc(0,-65,4,0,7);c.fill();
+  /* 가면 눈 */
+  c.fillStyle='#241a0e';rr(c,-16,-56,32,11,5);c.fill();
+  c.fillStyle=phase>=3?'#ff7a6e':'#ffd98a';
+  c.beginPath();c.arc(-7,-50.5,2.8,0,7);c.arc(7,-50.5,2.8,0,7);c.fill();
+  c.strokeStyle='#8a5a3a';c.lineWidth=1.8;c.beginPath();c.arc(0,-36,6,.15*Math.PI,.85*Math.PI);c.stroke();
+  /* 팔 + 거대한 책 */
+  var wave=Math.sin(t*2.2)*5;
+  c.strokeStyle=phase>=3?'#4a2430':'#2c2440';c.lineWidth=13;c.lineCap='round';
+  c.beginPath();c.moveTo(-26,-16);c.lineTo(-56,8+wave);c.stroke();
+  c.beginPath();c.moveTo(26,-16);c.lineTo(56,2-wave);c.stroke();
+  c.save();c.translate(0,26);c.rotate(Math.sin(t*1.3)*.05);
+  c.fillStyle='#5a2e3a';rr(c,-40,-26,80,52,5);c.fill();
+  c.fillStyle='#f4e9d0';rr(c,-35,-21,33,42,3);c.fill();rr(c,2,-21,33,42,3);c.fill();
+  c.strokeStyle='rgba(74,58,34,.55)';c.lineWidth=1.6;
+  for(var l=0;l<4;l++){c.beginPath();c.moveTo(-29,-12+l*9);c.lineTo(-8,-12+l*9);c.moveTo(8,-12+l*9);c.lineTo(29,-12+l*9);c.stroke();}
+  c.fillStyle='#c94f4f';c.font='bold 15px serif';c.textAlign='center';c.fillText('終',0,6);
+  c.restore();
+  /* 궤도 시계 톱니 */
+  for(var i=0;i<5;i++){
+    var a=t*.8+i*(Math.PI*2/5),gx=Math.cos(a)*84,gy=Math.sin(a)*44-8;
+    c.save();c.translate(gx,gy);c.rotate(a*2);
+    c.strokeStyle='rgba(201,163,95,.85)';c.lineWidth=3;
+    c.beginPath();c.arc(0,0,9,0,7);c.stroke();
+    for(var k=0;k<6;k++){var ka=k*Math.PI/3;c.beginPath();c.moveTo(Math.cos(ka)*9,Math.sin(ka)*9);c.lineTo(Math.cos(ka)*13,Math.sin(ka)*13);c.stroke();}
+    c.restore();
+  }
+  c.restore();
+}
+function book(c,x,y,s,col,t,glow){
+  c.save();c.translate(x,y+Math.sin(t*2)*3);c.scale(s,s);c.rotate(Math.sin(t*1.6)*.06);
+  if(glow){var g=c.createRadialGradient(0,0,4,0,0,52);g.addColorStop(0,'rgba(255,217,138,.8)');g.addColorStop(1,'rgba(255,217,138,0)');c.fillStyle=g;c.fillRect(-54,-54,108,108);}
+  c.fillStyle=col;rr(c,-24,-32,48,64,5);c.fill();
+  c.fillStyle='rgba(255,255,255,.16)';c.fillRect(-24,-32,8,64);
+  c.strokeStyle='#c9a35f';c.lineWidth=2.4;rr(c,-18,-26,36,52,3);c.stroke();
+  c.fillStyle='#ffd98a';c.beginPath();c.arc(0,-6,9,0,7);c.fill();
+  c.strokeStyle='#4a3a22';c.lineWidth=2;c.beginPath();c.moveTo(0,-6);c.lineTo(0,-13);c.moveTo(0,-6);c.lineTo(5,-3);c.stroke();
+  c.fillStyle='rgba(244,233,208,.9)';c.fillRect(-11,12,22,3);c.fillRect(-8,19,16,3);
+  c.restore();
+}
+function clockFace(c,x,y,r,minutes,t){
+  c.save();c.translate(x,y);
+  c.fillStyle='#241a0e';c.beginPath();c.arc(0,0,r+5,0,7);c.fill();
+  c.fillStyle='#f4e9d0';c.beginPath();c.arc(0,0,r,0,7);c.fill();
+  c.strokeStyle='#b08a4f';c.lineWidth=3;c.beginPath();c.arc(0,0,r,0,7);c.stroke();
+  c.fillStyle='#4a3a22';
+  for(var i=0;i<12;i++){var a=i*Math.PI/6;c.save();c.rotate(a);c.fillRect(-1.4,-r+3,2.8,i%3===0?8:5);c.restore();}
+  var h=((minutes/60)%12)/12*Math.PI*2-Math.PI/2,m=(minutes%60)/60*Math.PI*2-Math.PI/2;
+  c.strokeStyle='#2b1d10';c.lineCap='round';
+  c.lineWidth=Math.max(3,r*.11);c.beginPath();c.moveTo(0,0);c.lineTo(Math.cos(h)*r*.52,Math.sin(h)*r*.52);c.stroke();
+  c.lineWidth=Math.max(2,r*.07);c.beginPath();c.moveTo(0,0);c.lineTo(Math.cos(m)*r*.78,Math.sin(m)*r*.78);c.stroke();
+  c.fillStyle='#c94f4f';c.beginPath();c.arc(0,0,r*.1,0,7);c.fill();
+  c.restore();
+}
+window.GameSprites={bg:bg,hero:hero,enemy:enemy,boss:boss,book:book,clock:clockFace,shelf:shelf,palette:PA};
+window.POINT_SPRITES=window.GameSprites;
+})();
+
+/* POINT STUDIO — 072 시간 도서관 v4 · BGM·효과음 (92BPM 레이어드: 하프·패드·시계 초침·종) */
+(function(){
+'use strict';
+var GameSFX=(function(){
+  var ac=null,master=null,bgmTimer=null,step=0,on=true,intensity=0,mode='explore';
+  function ensure(){
+    if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)();
+      master=ac.createGain();master.gain.value=0.24;
+      var comp=ac.createDynamicsCompressor();master.connect(comp);comp.connect(ac.destination);
+    }catch(e){}}
+    if(ac&&ac.state==='suspended')ac.resume();
+    return ac;
+  }
+  function tone(f,d,type,vol,slide,delay){
+    var a=ensure();if(!a||!on)return;
+    var t0=a.currentTime+(delay||0);
+    var o=a.createOscillator(),g=a.createGain();
+    o.type=type||'sine';o.frequency.setValueAtTime(f,t0);
+    if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,slide),t0+d);
+    g.gain.setValueAtTime(0.0001,t0);
+    g.gain.exponentialRampToValueAtTime(vol||0.15,t0+0.012);
+    g.gain.exponentialRampToValueAtTime(0.001,t0+d);
+    o.connect(g);g.connect(master);o.start(t0);o.stop(t0+d+0.05);
+  }
+  function noise(d,vol,fc,delay){
+    var a=ensure();if(!a||!on)return;
+    var t0=a.currentTime+(delay||0);
+    var n=a.createBufferSource(),buf=a.createBuffer(1,Math.max(1,a.sampleRate*d),a.sampleRate),dd=buf.getChannelData(0);
+    for(var i=0;i<dd.length;i++)dd[i]=(Math.random()*2-1)*(1-i/dd.length);
+    n.buffer=buf;
+    var f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=fc||1200;f.Q.value=0.8;
+    var g=a.createGain();g.gain.value=vol||0.12;
+    n.connect(f);f.connect(g);g.connect(master);n.start(t0);
+  }
+  function bell(f,vol,delay){tone(f,1.6,'sine',vol||0.16,null,delay);tone(f*2.76,0.9,'sine',(vol||0.16)*0.4,null,delay);tone(f*5.4,0.4,'sine',(vol||0.16)*0.15,null,delay);}
+  /* C major → Am → F → G, 92BPM 8분음표 */
+  var CHORDS=[[261.6,329.6,392],[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7]];
+  var MEL=[4,2,0,2, 4,4,2,-1, 0,2,4,5, 4,2,1,-1];
+  var SCALE=[0,2,4,5,7,9,11,12,14];
+  function bgmStart(m){
+    mode=m||mode;var a=ensure();if(!a||!on)return;
+    if(bgmTimer)clearInterval(bgmTimer);
+    var spb=60/92/2;step=0;
+    bgmTimer=setInterval(function(){
+      if(!on)return;
+      var s=step++,bar=Math.floor(s/8)%4,ch=CHORDS[bar];
+      /* 패드: 마디 시작 */
+      if(s%8===0)ch.forEach(function(f){tone(f,spb*8,'triangle',0.028);tone(f*2,spb*8,'sine',0.012);});
+      /* 베이스 */
+      if(s%4===0)tone(ch[0]/2,spb*3.4,'sine',0.11);
+      if(s%8===6)tone(ch[0]/2*1.5,spb*1.6,'sine',0.07);
+      /* 하프 아르페지오 */
+      var arp=ch[s%3]*(s%6>=3?2:1);
+      tone(arp,spb*1.7,'triangle',0.045);
+      /* 멜로디 */
+      var deg=MEL[s%16];
+      if(deg>=0)tone(261.6*Math.pow(2,SCALE[deg]/12),spb*1.9,'sine',mode==='boss'?0.075:0.06);
+      /* 시계 초침 */
+      noise(0.015,s%2?0.018:0.03,4200);
+      if(intensity>=2&&s%2===0)noise(0.02,0.045,3000);
+      /* 보스: 저음 펄스+종 */
+      if(mode==='boss'){
+        if(s%4===2)tone(65.4,spb*1.4,'sawtooth',0.05,55);
+        if(s%16===0)bell(392,0.05);
+      }
+      if(intensity>=1&&s%8===4)noise(0.05,0.035,900);
+    },spb*1000);
+  }
+  function bgmStop(){if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null;}}
+  return {
+    ensure:ensure,
+    setIntensity:function(v){intensity=v;},
+    setMode:function(m){if(m!==mode){mode=m;if(bgmTimer)bgmStart(m);}else mode=m;},
+    hit:function(){noise(0.09,0.16,700);tone(300,0.1,'square',0.1,140);},
+    crit:function(){noise(0.14,0.2,1600);tone(880,0.18,'triangle',0.16,1760);bell(1318,0.07);},
+    light:function(){tone(1046,0.32,'sine',0.13,2093);tone(1568,0.26,'triangle',0.08,2349,0.05);},
+    warp:function(){tone(1200,0.4,'sine',0.13,300);tone(600,0.4,'triangle',0.09,150,0.06);noise(0.3,0.05,2400);},
+    hurt:function(){tone(170,0.2,'sawtooth',0.14,75);noise(0.12,0.1,500);},
+    defend:function(){tone(440,0.16,'triangle',0.1,440);tone(660,0.2,'sine',0.08,null,0.04);},
+    breakSfx:function(){noise(0.25,0.22,2800);bell(1568,0.12);tone(784,0.3,'square',0.07,392,0.03);},
+    heal:function(){[523,659,784].forEach(function(f,i){tone(f,0.24,'sine',0.1,null,i*0.07);});},
+    coin:function(){tone(1180,0.08,'sine',0.11,1560);tone(1560,0.14,'sine',0.09,null,0.06);},
+    page:function(){noise(0.16,0.09,1800);noise(0.12,0.06,2600,0.07);},
+    step:function(){noise(0.05,0.05,600);},
+    select:function(){tone(740,0.07,'triangle',0.08,880);},
+    clue:function(){[659,784,988,1318].forEach(function(f,i){bell(f,0.09,i*0.1);});},
+    levelup:function(){[523,659,784,1046,1318].forEach(function(f,i){tone(f,0.3,'triangle',0.12,null,i*0.09);});bell(1568,0.08,0.45);},
+    relic:function(){bell(880,0.12);bell(1174,0.1,0.12);bell(1568,0.09,0.24);},
+    boss:function(){bell(196,0.2);bell(196,0.18,0.5);tone(98,1.2,'sawtooth',0.09,73);},
+    loopBell:function(){for(var i=0;i<3;i++)bell(261.6,0.2,i*0.55);},
+    tick:function(){noise(0.02,0.06,4200);},
+    clear:function(){[523,659,784,1046].forEach(function(f,i){bell(f,0.11,i*0.13);});},
+    shoot:function(){tone(880,0.06,'triangle',0.07,600);},
+    toggle:function(){on=!on;if(!on)bgmStop();else bgmStart(mode);return on;},
+    isOn:function(){return on;},
+    bgmStart:bgmStart,bgmStop:bgmStop
+  };
+})();
+window.GameSFX=GameSFX;
+window.POINT_SFX=window.GameSFX;
+})();
+
+</script>
+<script>
+(function(){
+'use strict';
+/* ===== 072 시간 도서관 v4 — 메인 RPG × 하위 타임루프 도서관 미스터리 =====
+   핵심 재미: 자정까지 60분. 죽어도·자정이 돼도 기억(단서·레벨·유물)은 남는다.
+   루프마다 동선을 최적화하고, 지난 루프의 지식으로 새 선택지를 열어 사서장에게 닿아라. */
+var W=390,H=800;
+var cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+function el(id){return document.getElementById(id);}
+function clamp(v,a,b){return v<a?a:(v>b?b:v);}
+function rnd(a,b){return a+Math.random()*(b-a);}
+function ri(a,b){return Math.floor(rnd(a,b+1));}
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)];}
+var SKEY='point.072.time-library.v1';
+var BOOKS=[
+ {n:'시작의 책',col:'#8a4b3a',d:'“모든 루프는 현관에서 시작된다.” 이동 시간 -1분(최소 1).'},
+ {n:'기억의 책',col:'#2e5f5a',d:'사서의 진짜 이름을 기억한다. 새 대화 선택지 해금.'},
+ {n:'시간의 책',col:'#31556e',d:'사서장의 「시간 역행」을 봉인한다.'},
+ {n:'예언의 책',col:'#5a4a7a',d:'적의 다음 행동을 더 정확히 읽는다. 약점 피해 +25%.'},
+ {n:'끝의 책',col:'#a03d3d',d:'금서고의 암호. 파수꾼의 보호막을 무력화한다.'},
+ {n:'무한의 책',col:'#b08a4f',d:'자정 너머의 페이지. 심연 루프(NG+) 해금.'}
+];
+var RELICS=[
+ {n:'공격의 표식',icon:'⚔️',d:'공격력 +18%'},
+ {n:'빠른 발',icon:'👣',d:'조사 시간 -2분(최소 2)'},
+ {n:'단단한 보호구',icon:'🛡️',d:'최대 체력 +25%'},
+ {n:'큰 시야',icon:'🔭',d:'브레이크 게이지 +50%'},
+ {n:'동전 주머니',icon:'👛',d:'코인 +20%'},
+ {n:'균형의 표식',icon:'⚖️',d:'공격력 +10%, 체력 +10%'}
+];
+var ROOMS=[
+ {n:'현관',x:195,y:648,desc:'자정의 종이 울리면 언제나 이곳에서 눈을 뜬다. 늙은 사서 「모로」가 카운터 너머에서 졸고 있다.',links:[1,2]},
+ {n:'첫 서가',x:92,y:566,desc:'먼지 쌓인 책이 저절로 열린다. 첫 페이지에 오늘 날짜가 적혀 있다 — 벌써 몇 번째지?',links:[0,3]},
+ {n:'기억의 서가',x:298,y:566,desc:'책등마다 누군가의 이름이 새겨져 있다. 내 이름도 있다. 지워진 흔적과 함께.',links:[0,4]},
+ {n:'시간의 서고',x:92,y:478,desc:'수백 개의 시계가 전부 23시를 가리킨 채 서로 다른 속도로 째깍인다.',links:[1,5,6]},
+ {n:'예언실',x:298,y:478,desc:'한 줄만 남은 예언이 벽에 떠 있다. “읽는 자가, 쓰인 자를 만난다.”',links:[2,5]},
+ {n:'금서고',x:195,y:424,desc:'쇠사슬로 묶인 책들이 속삭인다. 암호를 아는 자만 들어올 수 있는 방.',links:[3,4,6],locked:true},
+ {n:'시계탑',x:195,y:352,desc:'거대한 톱니와 종. 그 앞에 사서장이 서 있다. “또 왔구나, 읽는 자여.”',links:[3,5,7],boss:true},
+ {n:'무한 서고',x:195,y:286,desc:'끝이 보이지 않는 서가. 자정 너머의 시간이 책장 사이로 흘러간다.',links:[6],locked:true}
+];
+var ENEMIES={
+ dust:{n:'먼지 망령',weak:'light',hp:48,atk:7,xp:14,coin:9,intents:['attack','attack','dust'],desc:'읽히지 못한 책의 한숨이 뭉친 망령.'},
+ page:{n:'찢긴 페이지',weak:'ink',hp:58,atk:9,xp:20,coin:13,intents:['attack','combo','attack','heavy'],desc:'찢긴 문장들이 칼날처럼 날아다닌다.'},
+ clock:{n:'거꾸로 시계',weak:'time',hp:72,atk:10,xp:28,coin:18,intents:['attack','rewind','heavy','attack'],desc:'거꾸로 도는 시계. 상처를 되감는다.'},
+ guardian:{n:'금서 파수꾼',weak:'light',hp:104,atk:13,xp:44,coin:32,intents:['shield','heavy','attack','combo'],desc:'금서를 지키는 왕관을 쓴 책. 보호막을 두른다.'}
+};
+var INTENT_TXT={attack:'⚠️ 다음: 공격',heavy:'⚠️ 다음: 강공격 (방어 추천!)',combo:'⚠️ 다음: 2연속 공격',dust:'⚠️ 다음: 먼지 뿌리기 (명중↓)',rewind:'⚠️ 다음: 시간 역행 (자힐)',shield:'⚠️ 다음: 보호막 전개',storm:'⚠️ 다음: 페이지 폭풍 (강공격)',summon:'⚠️ 다음: 망령 소환',stop:'⚠️ 다음: 시계 정지 (턴 스킵!)',rage:'⚠️ 다음: 격노의 일격'};
+/* ---- 저장 (v3 키 유지, 필드 확장) ---- */
+var save={stage:1,coins:0,upg:{p:0,s:0,h:0},codex:[],relics:[],best:0,level:1,xp:0,loops:0,clears:0,ng:0,trust:0,timeBonus:0,potionsMax:3,seenIntro:false};
+try{var raw=localStorage.getItem(SKEY);if(raw){var o=JSON.parse(raw);if(o&&typeof o==='object'){for(var k in save){if(o[k]!==undefined)save[k]=o[k];}if(!save.upg)save.upg={p:0,s:0,h:0};}}}catch(e){}
+function persist(){try{localStorage.setItem(SKEY,JSON.stringify(save));}catch(e){}}
+function hasBook(i){return save.codex.indexOf(BOOKS[i].n)>=0;}
+function hasRelic(i){return save.relics.indexOf(RELICS[i].n)>=0;}
+function clueCount(){return BOOKS.filter(function(b){return save.codex.indexOf(b.n)>=0;}).length;}
+/* ---- GameFX ---- */
+var GameFX=(function(){
+  var parts=[],floats=[],shakeT=0,flashA=0,flashCol='#fff';
+  return {
+    burst:function(x,y,col,n,sp){for(var i=0;i<(n||18);i++){var a=Math.random()*6.28,v=rnd(.4,1)*(sp||3.2);parts.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1.2,life:1,decay:rnd(.012,.03),col:col,r:rnd(1.6,4)});}},
+    pages:function(x,y,n){for(var i=0;i<(n||10);i++)parts.push({x:x+rnd(-30,30),y:y+rnd(-20,20),vx:rnd(-1.4,1.4),vy:rnd(-2.4,-.6),life:1,decay:rnd(.008,.016),col:'#f4e9d0',r:rnd(3,6),page:true,rot:rnd(0,6)});},
+    ring:function(x,y,col){parts.push({x:x,y:y,vx:0,vy:0,life:1,decay:.045,col:col,r:6,ring:true});},
+    text:function(x,y,str,col,big){floats.push({x:x,y:y,str:str,col:col||'#ffd98a',life:1,big:!!big});},
+    shake:function(v){shakeT=Math.max(shakeT,v||8);},
+    flash:function(col,a){flashCol=col;flashA=a||.55;},
+    update:function(){
+      parts=parts.filter(function(p){p.x+=p.vx;p.y+=p.vy;if(!p.ring)p.vy+=.07;if(p.page){p.vy-=.09;p.vx+=Math.sin(p.y*.05)*.05;p.rot+=.08;}p.life-=p.decay;return p.life>0;});
+      floats=floats.filter(function(f){f.y-=.85;f.life-=.016;return f.life>0;});
+      if(shakeT>0)shakeT*=.86;if(flashA>0)flashA-=.03;
+    },
+    draw:function(c){
+      parts.forEach(function(p){
+        c.globalAlpha=Math.max(0,p.life);
+        if(p.ring){c.strokeStyle=p.col;c.lineWidth=3;c.beginPath();c.arc(p.x,p.y,p.r+(1-p.life)*70,0,7);c.stroke();}
+        else if(p.page){c.save();c.translate(p.x,p.y);c.rotate(p.rot);c.fillStyle=p.col;c.fillRect(-p.r,-p.r*.7,p.r*2,p.r*1.4);c.restore();}
+        else{c.fillStyle=p.col;c.beginPath();c.arc(p.x,p.y,p.r*p.life+0.6,0,7);c.fill();}
+      });
+      c.globalAlpha=1;
+      floats.forEach(function(f){
+        c.globalAlpha=Math.max(0,Math.min(1,f.life*1.6));
+        c.font='800 '+(f.big?27:19)+'px sans-serif';c.textAlign='center';
+        c.lineWidth=4;c.strokeStyle='rgba(20,12,4,.85)';c.strokeText(f.str,f.x,f.y);
+        c.fillStyle=f.col;c.fillText(f.str,f.x,f.y);
+      });
+      c.globalAlpha=1;
+      if(flashA>0){c.fillStyle=flashCol;c.globalAlpha=Math.max(0,flashA);c.fillRect(-30,-30,W+60,H+60);c.globalAlpha=1;}
+    },
+    shakeAmt:function(){return shakeT;}
+  };
+})();
+window.GameFX=GameFX;
+/* ---- 상태 ---- */
+var G=null;
+var dev={god:false,freezeTime:false,speed:1};
+function maxHP(){var v=62+(save.level-1)*11+save.upg.h*9;if(hasRelic(2))v*=1.25;if(hasRelic(5))v*=1.1;return Math.round(v);}
+function maxMP(){return 24+(save.level-1)*4;}
+function atkPow(){var v=13+(save.level-1)*2.6+save.upg.p*2.4;if(hasRelic(0))v*=1.18;if(hasRelic(5))v*=1.1;return v;}
+function xpNeed(){return 30+(save.level-1)*26;}
+function moveCost(){return Math.max(1,3-(hasBook(0)?1:0)-Math.floor(save.upg.s/2));}
+function searchCost(){return Math.max(2,5-(hasRelic(1)?2:0));}
+function newRun(first){
+  save.loops++;persist();
+  G={mode:'explore',room:0,minutes:23*60,limit:60+save.timeBonus,hp:maxHP(),mp:maxMP(),
+     potions:save.potionsMax,investigated:{},cleared:{},keyKnown:hasBook(4),bossDown:false,
+     enemy:null,turn:0,defending:false,blind:0,combo:0,log:[],startedAt:Date.now(),firstBattleDone:false};
+  el('hud').classList.remove('hidden');el('panel').classList.remove('hidden');el('menu').classList.add('hidden');
+  GameSFX.setMode('explore');GameSFX.setIntensity(0);
+  if(first&&!save.seenIntro){
+    say('???','…종이 울렸다. 또 23시다. <span class="sys">자정까지 60분. 단서를 모아 사서장에게 닿아라. 죽어도 기억은 남는다.</span>');
+    setBtns([{t:'🔍 현관 조사하기',s:'첫 30초: 망령과의 첫 전투',fn:function(){investigate(0);},cls:'primary'},
+             {t:'🗺️ 서가로 이동',s:'지도에서 방을 탭',fn:function(){exploreUI();}}]);
+  }else{
+    say('내레이션','루프 '+save.loops+' — 23:00, 현관에서 눈을 뜬다. 단서 '+clueCount()+'/6 · Lv.'+save.level+' <span class="sys">기억은 남았다.</span>');
+    exploreUI();
+  }
+  updateHUD();
+}
+function clockStr(){var m=G?G.minutes:1380;var h=Math.floor(m/60)%24,mm=m%60;return (h<10?'0':'')+h+':'+(mm<10?'0':'')+mm;}
+function updateHUD(){
+  if(!G)return;
+  el('loopTxt').textContent='🔁 루프 '+save.loops+(save.ng?' · 심연+'+save.ng:'');
+  var ct=el('clockTxt');ct.textContent='🕰️ '+clockStr();
+  var remain=(23*60+G.limit)-G.minutes;
+  ct.className=remain<=10?'danger':'';
+  el('coinTxt').textContent='🪙 '+save.coins;
+  el('lvTxt').textContent=save.level;
+  el('hpFill').style.width=clamp(G.hp/maxHP()*100,0,100)+'%';
+  el('hpTxt').textContent=Math.max(0,Math.ceil(G.hp))+'/'+maxHP();
+  el('mpFill').style.width=clamp(G.mp/maxMP()*100,0,100)+'%';
+  el('xpFill').style.width=clamp(save.xp/xpNeed()*100,0,100)+'%';
+  el('clueTxt').textContent='📖 '+clueCount()+'/6';
+  el('timeFill').style.width=clamp((G.minutes-1380)/G.limit*100,0,100)+'%';
+  GameSFX.setIntensity(remain<=10?2:(remain<=25?1:0));
+}
+var toastTimer=null;
+function toast(msg){var t=el('toast');t.textContent=msg;t.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.style.opacity=0;},2100);}
+function say(who,html){el('dlg').innerHTML='<div class="who">'+who+'</div>'+html;}
+function setBtns(list){
+  var box=el('btns');box.innerHTML='';
+  list.forEach(function(b){
+    var btn=document.createElement('button');
+    btn.className='abtn '+(b.cls||'');
+    btn.innerHTML=b.t+(b.s?'<small>'+b.s+'</small>':'');
+    if(b.disabled)btn.disabled=true;
+    btn.onclick=function(){GameSFX.ensure();GameSFX.select();b.fn();};
+    box.appendChild(btn);
+  });
+}
+function choices(list){
+  var box=el('btns');box.innerHTML='';
+  list.forEach(function(b){
+    var btn=document.createElement('button');
+    btn.className='abtn choice '+(b.cls||'');
+    btn.innerHTML=b.t+(b.s?'<small>'+b.s+'</small>':'');
+    btn.onclick=function(){GameSFX.ensure();GameSFX.page();b.fn();};
+    box.appendChild(btn);
+  });
+}
+function spendTime(min,after){
+  if(dev.freezeTime){if(after)after();return true;}
+  G.minutes+=min;
+  if(G.minutes>=23*60+G.limit){updateHUD();loopReset('midnight');return false;}
+  var remain=(23*60+G.limit)-G.minutes;
+  if(remain<=10)GameSFX.tick();
+  updateHUD();
+  if(after)after();
+  return true;
+}
+function loopReset(reason){
+  G.mode='loopend';GameSFX.loopBell();GameSFX.setMode('explore');
+  GameFX.flash('#fff6e0',.85);GameFX.pages(W/2,300,26);
+  var title=reason==='death'?'💀 쓰러졌다…':'🔔 자정의 종';
+  var msg=reason==='death'
+    ?'페이지가 흩어지며 의식이 멀어진다. 하지만 — <b>기억은 남았다.</b><br>단서 '+clueCount()+'/6 · Lv.'+save.level+' · 유물 '+save.relics.length+'/6'
+    :'종이 열두 번 울린다. 도서관이 처음으로 되감긴다. 하지만 — <b>기억은 남았다.</b><br>단서 '+clueCount()+'/6 · Lv.'+save.level+' · 유물 '+save.relics.length+'/6';
+  say(title,msg);
+  el('intent').textContent='';
+  setBtns([{t:'🔁 다음 루프 시작 (23:00)',s:'동선을 바꿔 더 멀리 가보자',cls:'primary',fn:function(){newRun(false);}},
+           {t:'🏠 메뉴',fn:showMenu}]);
+  persist();
+}
+function gainXP(v){
+  save.xp+=v;
+  if(save.xp>=xpNeed()){
+    save.xp-=xpNeed();save.level++;G.hp=maxHP();G.mp=maxMP();
+    GameSFX.levelup();GameFX.burst(120,430,'#ffd98a',34,4);GameFX.ring(120,430,'#ffd98a');
+    toast('⭐ 레벨 업! Lv.'+save.level);
+    persist();updateHUD();
+    return true;
+  }
+  persist();updateHUD();return false;
+}
+function levelUpChoice(done){
+  G.mode='levelup';
+  say('⭐ 레벨 업 — Lv.'+save.level,'기억이 선명해진다. 무엇을 새길까? <span class="sys">체력·MP 완전 회복!</span>');
+  var pool=[
+    {t:'⚔️ 잉크 검술',s:'공격력 영구 +2.4 (강화와 중첩)',fn:function(){save.upg.p++;finish();}},
+    {t:'❤️ 단단한 제본',s:'최대 체력 영구 +9',fn:function(){save.upg.h++;G.hp=maxHP();finish();}},
+    {t:'🕰️ 시간 연장',s:'루프 제한 +6분 (현재 '+(60+save.timeBonus)+'분)',fn:function(){save.timeBonus+=6;G.limit+=6;finish();}},
+    {t:'🧪 물약 가방',s:'루프마다 물약 +1 (현재 '+save.potionsMax+'개)',fn:function(){save.potionsMax++;G.potions++;finish();}},
+    {t:'👣 빠른 걸음',s:'이동 시간 감소에 가까워진다 (2단계마다 -1분)',fn:function(){save.upg.s++;finish();}}
+  ];
+  var shuffled=pool.sort(function(){return Math.random()-.5;}).slice(0,3);
+  function finish(){persist();updateHUD();toast('새겼다!');done();}
+  choices(shuffled);
+}
+function gainCoins(v){
+  if(hasRelic(4))v=Math.round(v*1.2);
+  save.coins+=v;persist();updateHUD();GameSFX.coin();
+  return v;
+}
+function gainBook(i,done){
+  if(hasBook(i)){done&&done();return;}
+  save.codex.push(BOOKS[i].n);save.stage=Math.max(save.stage,Math.min(5,clueCount()));
+  persist();GameSFX.clue();GameFX.burst(W/2,300,'#ffd98a',40,4.4);GameFX.ring(W/2,300,'#ffd98a');GameFX.pages(W/2,300,16);
+  toast('📖 단서 획득: '+BOOKS[i].n+' ('+clueCount()+'/6)');
+  updateHUD();
+  say('📖 '+BOOKS[i].n,BOOKS[i].d+'<br><span class="sys">이 기억은 루프가 끝나도 사라지지 않는다.</span>');
+  setBtns([{t:'계속',cls:'primary',fn:function(){done?done():exploreUI();}}]);
+}
+function gainRelic(i,done){
+  if(hasRelic(i)){var c=gainCoins(25);say('✨ 유물 중복',RELICS[i].icon+' '+RELICS[i].n+'은(는) 이미 있다. 대신 코인 +'+c);setBtns([{t:'계속',cls:'primary',fn:function(){done?done():exploreUI();}}]);return;}
+  save.relics.push(RELICS[i].n);persist();GameSFX.relic();
+  GameFX.burst(W/2,320,'#7ad4e8',34,4);toast(RELICS[i].icon+' 유물: '+RELICS[i].n);
+  if(i===2||i===5)G.hp=Math.min(maxHP(),G.hp+20);
+  updateHUD();
+  say('✨ 유물 획득',RELICS[i].icon+' <b>'+RELICS[i].n+'</b> — '+RELICS[i].d+'<br><span class="sys">유물도 루프를 넘어 남는다. ('+save.relics.length+'/6)</span>');
+  setBtns([{t:'계속',cls:'primary',fn:function(){done?done():exploreUI();}}]);
+}
+/* ---- 탐험 ---- */
+function roomLocked(r){
+  if(r===5&&!G.keyKnown&&!hasBook(4))return '🔒 금서고는 암호가 필요하다. (끝의 책 또는 사서의 신뢰)';
+  if(r===7&&!G.bossDown&&save.clears===0)return '🔒 무한 서고는 사서장을 넘어야 열린다.';
+  return null;
+}
+function moveTo(r){
+  var lock=roomLocked(r);
+  if(lock){toast(lock);GameSFX.hurt();return;}
+  if(ROOMS[G.room].links.indexOf(r)<0){toast('인접한 방으로만 이동할 수 있어요');return;}
+  GameSFX.step();
+  if(!spendTime(moveCost()))return;
+  G.room=r;G.mode='explore';
+  GameFX.pages(W/2,420,6);
+  say('📍 '+ROOMS[r].n,ROOMS[r].desc);
+  exploreUI();updateHUD();
+  /* 조우: 조사 안 한 방은 확률 조우 (보스방 제외) */
+  if(r!==6&&r!==0&&!G.cleared[r]&&Math.random()<0.34){
+    setTimeout(function(){if(G&&G.mode==='explore'&&G.room===r)startBattle(pickRoomEnemy(r),false);},650);
+  }
+}
+function pickRoomEnemy(r){
+  if(r===5)return 'guardian';
+  if(r===3)return Math.random()<.6?'clock':'page';
+  if(r===4)return Math.random()<.6?'page':'clock';
+  if(r===7)return pick(['guardian','clock','page']);
+  return Math.random()<.65?'dust':'page';
+}
+function exploreUI(){
+  if(!G)return;
+  G.mode='explore';el('intent').textContent='';
+  var r=G.room,btns=[];
+  if(r===6){
+    btns.push({t:'⚔️ 사서장과 대면',s:'단서 '+clueCount()+'/6 — 단서가 많을수록 약해진다',cls:'primary',fn:function(){bossIntro();}});
+  }else if(!G.investigated[r]){
+    btns.push({t:'🔍 조사하기',s:searchCost()+'분 소요 · 단서/사건/전투',cls:'primary',fn:function(){investigate(r);}});
+  }else{
+    btns.push({t:'🔍 다시 둘러보기',s:'이미 조사한 방',fn:function(){say('📍 '+ROOMS[r].n,ROOMS[r].desc+'<br><span class="sys">이 루프에서는 더 얻을 게 없다.</span>');exploreUI();}});
+  }
+  if(r===0){
+    btns.push({t:'🧓 사서 모로',s:'대화 · 강화 상점',cls:'teal',fn:npcMorro});
+  }
+  btns.push({t:'🧪 물약 ('+G.potions+')',s:'체력 45% 회복',fn:function(){usePotion(exploreUI);},disabled:G.potions<=0||G.hp>=maxHP()});
+  btns.push({t:'📖 도감·유물',s:'단서 '+clueCount()+'/6 · 유물 '+save.relics.length+'/6',fn:showCodex});
+  btns.push({t:'🏠 메뉴',fn:showMenu});
+  setBtns(btns);
+  el('intent').innerHTML='<span style="color:#9adbe8">🗺️ 지도에서 인접한 방을 탭해 이동 ('+moveCost()+'분)</span>';
+}
+function usePotion(done){
+  if(G.potions<=0){toast('물약이 없어요');return;}
+  G.potions--;var heal=Math.round(maxHP()*0.45);
+  G.hp=Math.min(maxHP(),G.hp+heal);GameSFX.heal();
+  GameFX.burst(120,430,'#8ae8a0',22,3);GameFX.text(120,380,'+'+heal,'#8ae8a0',true);
+  toast('🧪 체력 +'+heal);updateHUD();
+  if(done)done();
+}
+/* ---- 조사 이벤트 (선택지 미스터리) ---- */
+function investigate(r){
+  if(G.investigated[r]){exploreUI();return;}
+  if(!spendTime(searchCost()))return;
+  G.investigated[r]=true;G.mode='event';GameSFX.page();
+  if(r===0){
+    if(!G.firstBattleDone&&save.loops<=2&&!hasBook(0)){
+      say('🔍 현관','카운터 밑에서 바스락 소리. 읽히지 못한 책 한 권이 스스로 펼쳐지며 먼지 망령이 솟구친다!<br><span class="sys">적의 「다음 행동」을 보고 공격/방어를 고르자. 약점은 빛 ✨</span>');
+      setBtns([{t:'⚔️ 맞서 싸운다',cls:'primary',fn:function(){startBattle('dust',false,true);}}]);
+    }else{
+      say('🔍 현관','방명록의 마지막 줄 — 내 글씨다. “'+(save.loops)+'번째. 이번엔 꼭.” 쓰지 않은 기억이 손끝에 남는다.');
+      choices([
+        {t:'✍️ 방명록에 힌트를 남긴다',s:'다음 루프의 나에게: 경험치 +10',fn:function(){var lv=gainXP(10);toast('경험치 +10');if(lv)levelUpChoice(exploreUI);else exploreUI();}},
+        {t:'🪙 카운터 서랍을 연다',s:'코인 획득',fn:function(){var c=gainCoins(ri(10,20));toast('🪙 +'+c);exploreUI();}}
+      ]);
+    }
+    return;
+  }
+  if(r===1){
+    if(!hasBook(0)){
+      say('🔍 첫 서가','책이 저절로 열린다. 첫 문장 — “모든 루프는 현관에서 시작된다. 그리고 첫 서가에서 빨라진다.”');
+      setBtns([{t:'📖 시작의 책을 읽는다',cls:'primary',fn:function(){gainBook(0,exploreUI);}}]);
+    }else treasureOrFight(r,'첫 서가 책갈피 사이에 동전이 끼어 있다.');
+    return;
+  }
+  if(r===2){
+    if(!hasBook(1)){
+      say('🔍 기억의 서가','내 이름이 적힌 책등. 펼치자 사서의 얼굴이 스친다. 이름은… <b>모로가 아니다.</b> 진짜 이름은 「세라핀」.');
+      choices([
+        {t:'📖 기억의 책을 품는다',s:'사서와의 대화가 달라진다',fn:function(){gainBook(1,exploreUI);}},
+        {t:'⚔️ 속삭이는 책들과 싸운다',s:'경험치·코인 (찢긴 페이지)',fn:function(){startBattle('page',false);}}
+      ]);
+    }else treasureOrFight(r,'이름 없는 책등 뒤에서 희미한 빛이 샌다.');
+    return;
+  }
+  if(r===3){
+    if(!hasBook(2)){
+      say('🔍 시간의 서고','가장 큰 시계 뒤에 책 한 권이 거꾸로 꽂혀 있다. 표지의 바늘이 내 심장 박동과 같은 속도로 돈다.');
+      choices([
+        {t:'📖 시간의 책을 꺼낸다',s:'사서장의 시간 역행 봉인',fn:function(){gainBook(2,exploreUI);}},
+        {t:'🕰️ 시계 바늘을 거꾸로 돌린다',s:'시간 +8분 회복, 단 거꾸로 시계 출현',fn:function(){G.minutes=Math.max(1380,G.minutes-8);updateHUD();toast('⏪ 시간 8분 회복!');startBattle('clock',false);}}
+      ]);
+    }else treasureOrFight(r,'시계 하나가 멈춰 있다. 그 안에 무언가 들어 있다.');
+    return;
+  }
+  if(r===4){
+    if(!hasBook(3)){
+      if(!hasBook(1)){
+        say('🔍 예언실','예언의 한 줄이 흐릿하다. “기억 없는 자는 예언을 읽을 수 없다.” <span class="sys">기억의 책이 먼저 필요하다.</span>');
+        G.investigated[r]=false;
+        setBtns([{t:'돌아간다',fn:exploreUI}]);
+      }else{
+        say('🔍 예언실','기억이 닿자 글자가 선명해진다. “사서장의 약점은, 읽는 자의 확신이다.”');
+        setBtns([{t:'📖 예언의 책을 읽는다',cls:'primary',fn:function(){gainBook(3,exploreUI);}}]);
+      }
+    }else treasureOrFight(r,'예언의 여백에 작은 글씨가 새로 생겼다.');
+    return;
+  }
+  if(r===5){
+    if(!hasBook(4)){
+      say('🔍 금서고','쇠사슬 책들 한가운데, 검은 책이 심장처럼 뛴다. 파수꾼의 왕관이 그 위에서 빛난다.');
+      choices([
+        {t:'⚔️ 파수꾼을 쓰러뜨리고 끝의 책을 얻는다',s:'강적! 보호막 패턴 주의',cls:'primary',fn:function(){startBattle('guardian',false,false,function(){gainBook(4,exploreUI);});}},
+        {t:'🤫 몰래 책만 빼낸다',s:'50% 성공, 실패 시 기습당함',fn:function(){
+          if(Math.random()<.5){toast('성공!');gainBook(4,exploreUI);}
+          else{say('💥 들켰다!','쇠사슬이 울리고 파수꾼이 내리꽂힌다!');setBtns([{t:'⚔️ 싸운다',cls:'primary',fn:function(){startBattle('guardian',false,false,function(){gainBook(4,exploreUI);});}}]);}
+        }}
+      ]);
+    }else treasureOrFight(r,'금서 하나가 스스로 페이지를 넘기며 코인을 뱉는다.');
+    return;
+  }
+  if(r===7){
+    say('🔍 무한 서고','끝없는 서가에서 심연의 망령들이 몰려온다. 이길수록 강해지는 무한 루프 훈련장!');
+    choices([
+      {t:'⚔️ 심연 전투 (고보상)',s:'적 강화 · 코인/경험치 2배',cls:'primary',fn:function(){startBattle(pick(['guardian','clock','page']),false,false,null,true);}},
+      {t:'🧘 명상한다',s:'체력·MP 회복, 6분 소요',fn:function(){if(!spendTime(6))return;G.hp=maxHP();G.mp=maxMP();GameSFX.heal();toast('완전 회복!');updateHUD();exploreUI();}}
+    ]);
+    return;
+  }
+  exploreUI();
+}
+function treasureOrFight(r,txt){
+  say('🔍 '+ROOMS[r].n,txt);
+  choices([
+    {t:'✨ 조심스럽게 꺼낸다',s:'코인 또는 유물 기회',fn:function(){
+      var roll=Math.random();
+      var missing=RELICS.map(function(x,i){return i;}).filter(function(i){return !hasRelic(i);});
+      if(roll<.3&&missing.length){gainRelic(pick(missing),exploreUI);}
+      else{var c=gainCoins(ri(14,30));toast('🪙 +'+c);exploreUI();}
+    }},
+    {t:'⚔️ 망령을 불러내 싸운다',s:'경험치·코인',fn:function(){startBattle(pickRoomEnemy(r),false);}}
+  ]);
+}
+/* ---- NPC 사서 모로 / 상점 ---- */
+function npcMorro(){
+  G.mode='event';
+  var knowsName=hasBook(1);
+  say('🧓 사서 모로',knowsName
+    ?'“…세라핀이라고 불렀니? 그 이름, 몇 번째 루프에서 주웠니.” 늙은 사서의 눈이 처음으로 또렷해진다.'
+    :'“처음 보는 얼굴이구나.” 거짓말이다. 그는 매 루프 같은 말을 한다. 정말 처음일까?');
+  var list=[];
+  if(knowsName&&save.trust<2){
+    list.push({t:'💬 “세라핀, 금서고 암호를 알려줘요”',s:'지난 루프의 기억으로 여는 선택지',cls:'primary',fn:function(){
+      save.trust=2;G.keyKnown=true;persist();GameSFX.clue();
+      say('🧓 세라핀','“…암호는 「끝은 시작의 다른 이름」. 가렴. 그리고 이번엔, 나를 기억해줘서 고맙구나.”<br><span class="sys">🔓 금서고 개방! (이 루프)</span>');
+      toast('🔓 금서고 개방');
+      setBtns([{t:'고마워요',cls:'primary',fn:exploreUI}]);
+    }});
+  }
+  list.push({t:'🛒 강화 상점',s:'코인으로 영구 강화 (루프를 넘어 유지)',fn:shopUI});
+  list.push({t:'💬 도서관에 대해 묻는다',s:'힌트',fn:function(){
+    var hints=['“자정까지 60분. 동선이 곧 실력이지. 시작의 책부터 챙기렴.”',
+      '“망령마다 약점이 달라. 먼지는 빛, 페이지는 잉크, 시계는 시간 왜곡.”',
+      '“사서장은 단서를 모을수록 약해져. 특히 시간의 책이 역행을 막지.”',
+      '“죽는 건 끝이 아니야. 기억이 남는 한, 루프는 네 편이지.”'];
+    say('🧓 사서 모로',pick(hints));
+    setBtns([{t:'계속 대화',fn:npcMorro},{t:'돌아간다',fn:exploreUI}]);
+  }});
+  list.push({t:'돌아간다',fn:exploreUI});
+  choices(list);
+}
+function shopUI(){
+  G.mode='event';
+  var costP=40+save.upg.p*35,costH=40+save.upg.h*35,costS=55+save.upg.s*45;
+  say('🛒 강화 상점','🪙 '+save.coins+' 보유. 강화는 루프가 끝나도 사라지지 않는다.');
+  choices([
+    {t:'⚔️ 잉크 검술 Lv.'+save.upg.p+' → '+(save.upg.p+1),s:'공격력 +2.4 · 🪙 '+costP,fn:function(){buy(costP,function(){save.upg.p++;});}},
+    {t:'❤️ 단단한 제본 Lv.'+save.upg.h+' → '+(save.upg.h+1),s:'최대 체력 +9 · 🪙 '+costH,fn:function(){buy(costH,function(){save.upg.h++;G.hp+=9;});}},
+    {t:'👣 빠른 걸음 Lv.'+save.upg.s+' → '+(save.upg.s+1),s:'2단계마다 이동 -1분 · 🪙 '+costS,fn:function(){buy(costS,function(){save.upg.s++;});}},
+    {t:'🧪 물약 보충',s:'물약 가득 채우기 · 🪙 15',fn:function(){buy(15,function(){G.potions=save.potionsMax;});}},
+    {t:'돌아간다',fn:npcMorro}
+  ]);
+  function buy(cost,fn){
+    if(save.coins<cost){toast('🪙 코인이 부족해요');GameSFX.hurt();shopUI();return;}
+    save.coins-=cost;fn();persist();GameSFX.coin();toast('강화 완료!');updateHUD();shopUI();
+  }
+}
+function showCodex(){
+  G.mode='event';
+  var html='<b>📖 책 도감 (단서)</b><br>'+BOOKS.map(function(b,i){
+    return (hasBook(i)?'✅ <b>'+b.n+'</b>':'❓ ???')+' <span class="sys">'+(hasBook(i)?b.d:'아직 찾지 못했다')+'</span>';
+  }).join('<br>')+'<br><br><b>✨ 유물</b><br>'+RELICS.map(function(r,i){
+    return (hasRelic(i)?r.icon+' <b>'+r.n+'</b> — '+r.d:'❓ ???');
+  }).join('<br>');
+  say('📖 도감',html);
+  setBtns([{t:'닫기',cls:'primary',fn:exploreUI}]);
+}
+/* ---- 전투 RPG ---- */
+function scaleMul(){return 1+save.ng*0.45+(save.loops>8?0.15:0);}
+function startBattle(kind,isBoss,first,onWin,abyss){
+  var base=isBoss?null:ENEMIES[kind];
+  var mul=scaleMul()*(abyss?1.5:1);
+  var clues=clueCount();
+  if(isBoss){
+    G.enemy={kind:'boss',n:'시간의 사서장',weak:'time',boss:true,
+      hp:Math.round((300-clues*22)*scaleMul()),max:Math.round((300-clues*22)*scaleMul()),
+      atk:Math.round((17-clues)*scaleMul()),xp:120,coin:90,
+      breakG:0,breakMax:6,shield:0,stun:0,delayed:0,phase:1,intent:'storm',turn:0,abyss:false};
+    GameSFX.setMode('boss');GameSFX.boss();
+  }else{
+    G.enemy={kind:kind,n:base.n,weak:base.weak,boss:false,
+      hp:Math.round(base.hp*mul),max:Math.round(base.hp*mul),
+      atk:Math.round(base.atk*mul),xp:Math.round(base.xp*(abyss?2:1)),coin:Math.round(base.coin*(abyss?2:1)),
+      breakG:0,breakMax:4,shield:0,stun:0,delayed:0,intent:base.intents[0],turn:0,abyss:!!abyss,
+      intents:base.intents,desc:base.desc};
+    GameSFX.setMode('boss');
+  }
+  G.mode='battle';G.defending=false;G.blind=0;G.onWin=onWin||null;G.firstBattle=!!first;
+  GameFX.burst(258,300,'#c94f4f',22,3.4);GameFX.shake(5);
+  say('⚔️ '+G.enemy.n+(G.enemy.abyss?' (심연)':''),
+    (isBoss?'“읽는 자여, 자정은 내 것이다.” 단서 '+clues+'/6 — '+(hasBook(2)?'시간 역행 봉인됨!':'시간의 책이 없어 역행을 막을 수 없다!')
+      :G.enemy.desc)+'<br><span class="sys">약점: '+weakName(G.enemy.weak)+' · 브레이크를 채우면 기절!</span>');
+  battleUI();updateHUD();
+}
+function weakName(w){return w==='light'?'✨ 빛 마법':(w==='time'?'⏳ 시간 왜곡':'🖋️ 잉크 공격');}
+function bossIntent(e){
+  var ratio=e.hp/e.max;
+  e.phase=ratio>0.66?1:(ratio>0.33?2:3);
+  if(e.phase===1)return pick(['storm','attack','summon','attack']);
+  if(e.phase===2)return hasBook(2)?pick(['storm','heavy','summon']):pick(['rewind','storm','heavy']);
+  return pick(['stop','rage','storm','heavy']);
+}
+function nextIntent(e){
+  if(e.boss)e.intent=bossIntent(e);
+  else e.intent=e.intents[e.turn%e.intents.length];
+}
+function battleUI(){
+  var e=G.enemy;if(!e)return;
+  el('intent').textContent=e.stun>0?'💫 기절 중! 지금이 기회다':(INTENT_TXT[e.intent]||'');
+  var mp=G.mp;
+  setBtns([
+    {t:'🖋️ 잉크 공격',s:'기본 공격'+(e.weak==='ink'?' · 약점!':''),cls:'primary',fn:function(){playerAttack('ink');}},
+    {t:'✨ 빛 마법',s:'MP 6'+(e.weak==='light'?' · 약점!':''),fn:function(){playerAttack('light');},disabled:mp<6},
+    {t:'⏳ 시간 왜곡',s:'MP 8 · 적 행동 지연'+(e.weak==='time'?' · 약점!':''),fn:function(){playerAttack('time');},disabled:mp<8},
+    {t:'🛡️ 방어',s:'피해 65%↓ · MP +6',fn:playerDefend},
+    {t:'🧪 물약 ('+G.potions+')',s:'체력 45% 회복',fn:function(){if(G.potions<=0)return;usePotion(null);enemyTurn();},disabled:G.potions<=0},
+    {t:'🏃 도망',s:e.boss?'보스전 불가':'성공률 65%',fn:playerFlee,disabled:e.boss}
+  ]);
+}
+function playerAttack(type){
+  var e=G.enemy;if(!e||G.mode!=='battle')return;
+  if(type==='light'){if(G.mp<6)return;G.mp-=6;GameSFX.light();}
+  if(type==='time'){if(G.mp<8)return;G.mp-=8;GameSFX.warp();e.delayed=1;}
+  if(type==='ink')GameSFX.hit();
+  G.heroPose='attack';G.heroPoseT=performance.now();
+  var isWeak=e.weak===type;
+  var mul=type==='ink'?1:(type==='light'?1.25:0.85);
+  if(isWeak)mul*=hasBook(3)?1.65:1.4;
+  var crit=Math.random()<0.14;
+  if(crit)mul*=1.7;
+  var dmg=Math.round(atkPow()*mul*rnd(.88,1.14));
+  if(G.blind>0&&Math.random()<.35){dmg=0;GameFX.text(258,240,'빗나감!','#c9c9c9',true);}
+  if(e.shield>0&&dmg>0){
+    var absorbed=Math.min(e.shield,dmg);e.shield-=absorbed;dmg-=absorbed;
+    GameFX.text(258,252,'🛡️ -'+absorbed,'#9adbe8');
+    if(hasBook(4)&&e.kind==='guardian'){e.shield=0;GameFX.text(258,222,'끝의 책: 보호막 무력화!','#ffd98a',true);}
+  }
+  e.hp-=dmg;
+  var brk=(isWeak?2:1)*(hasRelic(3)?1.5:1);
+  e.breakG+=brk;
+  GameFX.burst(258,300,isWeak?'#ffd98a':'#f4e9d0',crit?30:18,crit?4.6:3.2);
+  GameFX.pages(258,300,crit?12:6);
+  if(dmg>0)GameFX.text(258,238,(crit?'💥 ':'')+dmg,crit?'#ffcf5a':(isWeak?'#ffd98a':'#ffffff'),crit||isWeak);
+  if(crit){GameSFX.crit();GameFX.shake(9);G.combo++;}
+  else G.combo=0;
+  if(e.breakG>=e.breakMax&&e.hp>0){
+    e.breakG=0;e.stun=1;GameSFX.breakSfx();GameFX.ring(258,300,'#ffd98a');GameFX.shake(10);
+    toast('💫 브레이크! 적 기절');
+    var bonus=Math.round(atkPow()*0.8);e.hp-=bonus;
+    GameFX.text(258,205,'BREAK +'+bonus,'#ffd98a',true);
+  }
+  updateHUD();
+  if(e.hp<=0){winBattle();return;}
+  say('⚔️ '+e.n,(dmg>0?(isWeak?'약점을 찔렀다! ':'')+dmg+' 피해. ':'공격이 빗나갔다. ')+'적 체력 '+Math.max(0,Math.ceil(e.hp))+'/'+e.max+(e.shield>0?' · 보호막 '+Math.ceil(e.shield):''));
+  setTimeout(function(){if(G&&G.mode==='battle')enemyTurn();},430);
+  setBtns([{t:'…',disabled:true,fn:function(){}}]);
+}
+function playerDefend(){
+  G.defending=true;G.mp=Math.min(maxMP(),G.mp+6);GameSFX.defend();
+  GameFX.ring(120,430,'#9adbe8');
+  say('🛡️ 방어','책을 방패처럼 펼쳤다. 피해 65% 감소, MP +6.');
+  updateHUD();setBtns([{t:'…',disabled:true,fn:function(){}}]);
+  setTimeout(function(){if(G&&G.mode==='battle')enemyTurn();},380);
+}
+function playerFlee(){
+  if(Math.random()<0.65){
+    toast('🏃 도망쳤다');GameSFX.step();G.enemy=null;GameSFX.setMode('explore');
+    if(!spendTime(2))return;
+    say('🏃 도망','서가 사이로 몸을 숨겼다. 시간 2분 소요.');
+    exploreUI();
+  }else{
+    say('🏃 도망 실패!','페이지가 발목을 잡는다!');
+    setBtns([{t:'…',disabled:true,fn:function(){}}]);
+    setTimeout(function(){if(G&&G.mode==='battle')enemyTurn();},420);
+  }
+}
+function hurtPlayer(raw,label){
+  var dmg=raw*rnd(.85,1.15);
+  if(G.defending)dmg*=0.35;
+  dmg=Math.max(1,Math.round(dmg));
+  if(dev.god)dmg=0;
+  G.hp-=dmg;GameSFX.hurt();GameFX.shake(G.defending?3:8);
+  GameFX.burst(120,430,'#ff8a7a',16,3);
+  GameFX.text(120,375,'-'+dmg,'#ff8a7a',true);
+  updateHUD();
+  return dmg;
+}
+function enemyTurn(){
+  var e=G.enemy;if(!e||G.mode!=='battle')return;
+  if(!spendTime(1))return; /* 전투 1턴 = 1분 */
+  e.turn++;
+  if(e.stun>0){
+    e.stun--;say('💫 '+e.n,'기절해서 움직이지 못한다!');
+    nextIntent(e);G.defending=false;battleUI();return;
+  }
+  if(e.delayed>0){
+    e.delayed--;say('⏳ '+e.n,'시간 왜곡에 묶여 행동이 지연됐다!');
+    GameFX.ring(258,300,'#7ad4e8');
+    nextIntent(e);G.defending=false;battleUI();return;
+  }
+  var it=e.intent,msg='';
+  if(it==='attack'){var d=hurtPlayer(e.atk);msg=e.n+'의 공격! '+d+' 피해.';}
+  else if(it==='heavy'||it==='storm'||it==='rage'){var d2=hurtPlayer(e.atk*1.65);msg=(it==='storm'?'🌪️ 페이지 폭풍!':it==='rage'?'🔥 격노의 일격!':'💢 강공격!')+' '+d2+' 피해.';GameFX.pages(160,380,14);}
+  else if(it==='combo'){var d3=hurtPlayer(e.atk*0.62);var d4=hurtPlayer(e.atk*0.62);msg='✂️ 2연속 공격! '+(d3+d4)+' 피해.';}
+  else if(it==='dust'){G.blind=2;var d5=hurtPlayer(e.atk*0.5);msg='🌫️ 먼지 뿌리기! '+d5+' 피해, 명중률 하락(2턴).';}
+  else if(it==='rewind'){
+    if(e.boss&&hasBook(2)){msg='⏪ 시간 역행 — 하지만 시간의 책이 봉인했다!';GameFX.ring(258,300,'#ffd98a');}
+    else{var heal=Math.round(e.max*0.16);e.hp=Math.min(e.max,e.hp+heal);msg='⏪ 시간 역행! 체력 '+heal+' 회복.';GameFX.text(258,238,'+'+heal,'#8ae8a0',true);GameSFX.warp();}
+  }
+  else if(it==='shield'){e.shield=Math.round(e.max*0.22);msg='🛡️ 보호막 전개! ('+e.shield+')';GameSFX.defend();GameFX.ring(258,300,'#9adbe8');}
+  else if(it==='summon'){var d6=hurtPlayer(e.atk*0.8);msg='📚 망령 소환! 협공 '+d6+' 피해.';GameFX.pages(258,300,18);}
+  else if(it==='stop'){
+    msg='🕰️ 시계 정지! 내 시간이 멈췄다 — 다음 턴을 빼앗겼다.';
+    GameFX.flash('#9adbe8',.4);GameSFX.warp();
+    say('⚔️ '+e.n,msg);
+    G.defending=false;nextIntent(e);updateHUD();
+    if(G.hp<=0){loopReset('death');return;}
+    setBtns([{t:'… 시간이 멈췄다',disabled:true,fn:function(){}}]);
+    setTimeout(function(){if(G&&G.mode==='battle')enemyTurn();},750);
+    return;
+  }
+  if(G.blind>0)G.blind--;
+  G.defending=false;
+  if(G.hp<=0){say('💀 쓰러졌다',msg);setTimeout(function(){loopReset('death');},700);return;}
+  say('⚔️ '+e.n,msg+'<br><span class="sys">내 체력 '+Math.ceil(G.hp)+'/'+maxHP()+' · 적 '+Math.max(0,Math.ceil(e.hp))+'/'+e.max+'</span>');
+  nextIntent(e);
+  battleUI();updateHUD();
+}
+function winBattle(){
+  var e=G.enemy,wasBoss=e.boss,onWin=G.onWin,first=G.firstBattle;
+  G.enemy=null;G.mode='event';GameSFX.setMode('explore');GameSFX.clear();
+  GameFX.burst(258,300,'#ffd98a',44,5);GameFX.pages(258,300,22);GameFX.shake(6);
+  var coins=gainCoins(e.coin);
+  var leveled=gainXP(e.xp);
+  if(!wasBoss)G.cleared[G.room]=true;
+  if(first){G.firstBattleDone=true;save.seenIntro=true;persist();}
+  var after=function(){
+    if(wasBoss){bossEnding();return;}
+    if(onWin){onWin();return;}
+    /* 유물 드롭 기회 */
+    var missing=RELICS.map(function(x,i){return i;}).filter(function(i){return !hasRelic(i);});
+    if(missing.length&&Math.random()<0.16){gainRelic(pick(missing),exploreUI);return;}
+    exploreUI();
+  };
+  say('🎉 승리!',e.n+'을(를) 물리쳤다!<br>경험치 +'+e.xp+' · 🪙 +'+coins+(first?'<br><span class="sys">잘했어. 이제 첫 서가에서 시작의 책을 찾자. 지도는 아래, 방을 탭해 이동!</span>':''));
+  setBtns([{t:'계속',cls:'primary',fn:function(){if(leveled)levelUpChoice(after);else after();}}]);
+  updateHUD();
+}
+function bossIntro(){
+  G.mode='event';
+  var clues=clueCount();
+  say('🕰️ 시간의 사서장','“또 왔구나, 읽는 자여. 이번 루프의 기억은 몇 페이지나 되지?”<br>단서 <b>'+clues+'/6</b> — '+(clues>=5?'사서장의 그림자가 흔들린다. 지금이 기회다!':clues>=3?'아직 단서가 부족하지만, 싸울 수는 있다.':'단서가 적으면 사서장은 압도적이다. 그래도 도전할까?'));
+  choices([
+    {t:'⚔️ 대면한다',s:'페이즈 패턴: 폭풍·소환 → 역행 → 시계 정지·격노',cls:'primary',fn:function(){startBattle('boss',true);}},
+    {t:'↩️ 물러나 단서를 더 모은다',fn:exploreUI}
+  ]);
+}
+function bossEnding(){
+  G.bossDown=true;save.clears++;
+  var loopsUsed=save.loops;
+  if(!save.best||loopsUsed<save.best)save.best=loopsUsed;
+  save.stage=5;persist();
+  GameSFX.clear();GameFX.pages(W/2,300,34);
+  var canSecret=hasBook(1)&&save.trust>=2&&clueCount()>=5;
+  say('🌅 자정을 넘었다','사서장이 책을 덮는다. “읽는 자여, 네가 쓴 결말을 보여다오.”<br>클리어! 사용 루프 <b>'+loopsUsed+'</b> · 최단 기록 '+(save.best||loopsUsed)+'루프');
+  var list=[
+    {t:'📖 무한의 책을 펼친다',s:'심연 루프(NG+) 해금 · 적 강화, 보상 증가',cls:'primary',fn:function(){
+      var done=function(){save.ng++;persist();toast('🌌 심연 루프 +'+save.ng);newRun(false);};
+      if(!hasBook(5))gainBook(5,done);else done();
+    }},
+    {t:'⏪ 시간을 되돌려 처음부터',s:'기록 유지, 새 루프 시작',fn:function(){newRun(false);}}
+  ];
+  if(canSecret)list.splice(1,0,{t:'🧓 세라핀과 도서관에 남는다',s:'숨은 결말 — 기억해준 자의 결말',fn:function(){
+    say('🌙 숨은 결말','“이번엔 내가 너를 기억하마.” 세라핀이 차를 내온다. 자정의 종이, 처음으로 부드럽게 울린다.<br><span class="sys">숨은 결말 달성! 계속 탐험하거나 심연 루프에 도전하자.</span>');
+    setBtns([{t:'🔁 새 루프',cls:'primary',fn:function(){newRun(false);}},{t:'🏠 메뉴',fn:showMenu}]);
+  }});
+  list.push({t:'🏠 메뉴',fn:showMenu});
+  choices(list);
+}
+/* ---- 렌더 ---- */
+var startT=performance.now();
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function drawMap(c,t){
+  /* 지도 패널 */
+  c.fillStyle='rgba(24,16,8,.82)';rr(c,26,258,338,428,16);c.fill();
+  c.strokeStyle='rgba(201,163,95,.55)';c.lineWidth=1.6;c.stroke();
+  c.fillStyle='#ffd98a';c.font='800 12px sans-serif';c.textAlign='left';
+  c.fillText('🗺️ 시간 도서관 지도 — 인접한 방 탭',40,282);
+  /* 연결선 */
+  var drawn={};
+  ROOMS.forEach(function(r,i){
+    r.links.forEach(function(j){
+      var key=Math.min(i,j)+'-'+Math.max(i,j);if(drawn[key])return;drawn[key]=1;
+      var adj=G&&G.room===i||G&&G.room===j;
+      c.strokeStyle=adj?'rgba(255,217,138,.85)':'rgba(201,163,95,.32)';
+      c.lineWidth=adj?3:2;c.setLineDash(adj?[]:[5,5]);
+      c.beginPath();c.moveTo(r.x,r.y);c.lineTo(ROOMS[j].x,ROOMS[j].y);c.stroke();c.setLineDash([]);
+    });
+  });
+  ROOMS.forEach(function(r,i){
+    var here=G&&G.room===i,adj=G&&ROOMS[G.room].links.indexOf(i)>=0,lock=G&&roomLocked(i);
+    var pulse=adj?1+Math.sin(t*4)*0.07:1;
+    c.save();c.translate(r.x,r.y);c.scale(pulse,pulse);
+    if(here){var g=c.createRadialGradient(0,0,4,0,0,44);g.addColorStop(0,'rgba(255,217,138,.75)');g.addColorStop(1,'rgba(255,217,138,0)');c.fillStyle=g;c.fillRect(-46,-46,92,92);}
+    c.fillStyle=here?'#8a6430':(lock?'#33281a':(adj?'#4a5a52':'#3d2c15'));
+    rr(c,-42,-21,84,42,11);c.fill();
+    c.strokeStyle=here?'#ffd98a':(adj?'#9adbe8':'rgba(201,163,95,.6)');c.lineWidth=here?3:1.8;c.stroke();
+    c.fillStyle=lock?'rgba(244,233,208,.45)':'#f4e9d0';
+    c.font='800 12.5px sans-serif';c.textAlign='center';
+    c.fillText((lock?'🔒 ':'')+r.n,0,1);
+    c.font='10px sans-serif';c.fillStyle='rgba(244,233,208,.75)';
+    var sub=r.boss?'👑 보스':(G&&G.investigated[i]?'조사 완료':(adj?moveCost()+'분':''));
+    if(i===1&&!hasBook(0))sub='📖 단서';
+    if(i===2&&!hasBook(1))sub='📖 단서';
+    if(i===3&&!hasBook(2))sub='📖 단서';
+    if(i===4&&!hasBook(3))sub='📖 단서';
+    if(i===5&&!hasBook(4))sub='📖 단서';
+    c.fillText(sub,0,15);
+    c.restore();
+    if(here)GameSprites.hero(c,r.x+52,r.y-6,0.42,t,'idle');
+  });
+}
+function drawBattle(c,t){
+  var e=G.enemy;if(!e)return;
+  /* 적 */
+  if(e.boss)GameSprites.boss(c,252,318,1.18,t,e.phase||1);
+  else GameSprites.enemy(c,e.kind,252,318,1.12,t);
+  if(e.shield>0){c.strokeStyle='rgba(122,212,232,.8)';c.lineWidth=3;c.beginPath();c.arc(252,318,86+Math.sin(t*4)*4,0,7);c.stroke();}
+  if(e.stun>0){c.font='24px sans-serif';c.textAlign='center';c.fillText('💫',252,208+Math.sin(t*6)*4);}
+  /* 적 HP/브레이크 */
+  c.fillStyle='rgba(20,12,4,.85)';rr(c,140,150,224,46,10);c.fill();
+  c.strokeStyle='rgba(201,163,95,.7)';c.lineWidth=1.4;c.stroke();
+  c.fillStyle='#ffd98a';c.font='800 13px sans-serif';c.textAlign='left';
+  c.fillText(e.n+(e.boss?' · 페이즈 '+(e.phase||1):''),150,168);
+  c.fillStyle='rgba(0,0,0,.6)';rr(c,150,174,204,9,4);c.fill();
+  c.fillStyle='#c94f4f';rr(c,150,174,204*clamp(e.hp/e.max,0,1),9,4);c.fill();
+  c.fillStyle='rgba(0,0,0,.6)';rr(c,150,186,204,6,3);c.fill();
+  c.fillStyle='#ffd98a';rr(c,150,186,204*clamp(e.breakG/e.breakMax,0,1),6,3);c.fill();
+  /* 영웅 */
+  var pose=(G.heroPose==='attack'&&performance.now()-G.heroPoseT<420)?'attack':'idle';
+  GameSprites.hero(c,104,428,1.25,t,pose);
+  if(G.defending){c.strokeStyle='rgba(154,219,232,.85)';c.lineWidth=3;c.beginPath();c.arc(104,428,62,0,7);c.stroke();}
+  /* 약점 힌트 */
+  c.fillStyle='rgba(20,12,4,.8)';rr(c,24,512,342,30,9);c.fill();
+  c.fillStyle='#f4e9d0';c.font='700 12px sans-serif';c.textAlign='center';
+  c.fillText('약점 '+weakName(e.weak)+' · 브레이크 '+Math.floor(e.breakG)+'/'+e.breakMax+' · 적 HP '+Math.max(0,Math.ceil(e.hp))+'/'+e.max,195,531);
+}
+function draw(tms){
+  var t=(tms-startT)/1000*dev.speed;
+  ctx.save();
+  var sh=GameFX.shakeAmt();
+  if(sh>0.4)ctx.translate(rnd(-sh,sh),rnd(-sh,sh));
+  var room=G?G.room:0;
+  GameSprites.bg(ctx,W,H,t,room);
+  if(!G||el('menu').classList.contains('hidden')===false&&!G){
+    GameSprites.hero(ctx,120,470,1.5,t,'idle');
+    GameSprites.boss(ctx,282,420,1.05,t,1);
+    GameSprites.clock(ctx,195,205,44,1380+((t*2)%60),t);
+    GameSprites.book(ctx,195,560,0.9,'#b08a4f',t,true);
+  }else if(G.mode==='battle'){
+    drawBattle(ctx,t);
+  }else{
+    /* 탐험: 현재 방 장면 + 지도 */
+    GameSprites.hero(ctx,104,196,0.92,t,'idle');
+    if(G.room===6)GameSprites.boss(ctx,282,190,0.82,t,1);
+    else if(G.room===0){GameSprites.enemy(ctx,'dust',292,180,0.62,t);}
+    else{
+      var bookIdx=[-1,0,1,2,3,4,-1,5][G.room];
+      if(bookIdx>=0&&!hasBook(bookIdx))GameSprites.book(ctx,282,182,0.95,BOOKS[bookIdx].col,t,true);
+      else GameSprites.book(ctx,282,182,0.8,'#5a4a7a',t,false);
+    }
+    GameSprites.clock(ctx,195,168,34,G.minutes,t);
+    c_label(ROOMS[G.room].n);
+    drawMap(ctx,t);
+  }
+  GameFX.update();GameFX.draw(ctx);
+  /* 자정 임박 비네트 */
+  if(G&&(23*60+G.limit)-G.minutes<=10&&G.mode!=='loopend'){
+    var a=.16+.12*Math.sin(t*5);
+    var vg=ctx.createRadialGradient(195,400,180,195,400,520);
+    vg.addColorStop(0,'rgba(160,30,30,0)');vg.addColorStop(1,'rgba(160,30,30,'+a+')');
+    ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+  }
+  ctx.restore();
+  requestAnimationFrame(draw);
+}
+function c_label(txt){
+  ctx.fillStyle='rgba(20,12,4,.82)';rr(ctx,128,224,134,28,9);ctx.fill();
+  ctx.strokeStyle='rgba(201,163,95,.65)';ctx.lineWidth=1.2;ctx.stroke();
+  ctx.fillStyle='#ffd98a';ctx.font='800 13px sans-serif';ctx.textAlign='center';
+  ctx.fillText('📍 '+txt,195,243);
+}
+/* ---- 메뉴 ---- */
+function showMenu(){
+  G=null;
+  el('hud').classList.add('hidden');el('panel').classList.add('hidden');
+  var m=el('menu');m.classList.remove('hidden');
+  var hasSave=save.loops>0||clueCount()>0||save.level>1;
+  m.innerHTML=
+    '<div class="tag">POINT STUDIO · No.072 · v4.0 ULTRA</div>'+
+    '<h1>시간 도서관</h1>'+
+    '<div class="sub">메인 <b>RPG</b> × 하위 <b>타임루프 도서관 미스터리</b><br>'+
+    '자정까지 <b>60분</b>. 죽어도, 자정이 돼도 <b>기억은 남는다.</b><br>'+
+    '단서 6권을 모아 시간의 사서장에게 닿아라.</div>'+
+    (hasSave?'<div class="sub" style="margin-top:0">🔁 루프 '+save.loops+' · Lv.'+save.level+' · 단서 '+clueCount()+'/6 · 유물 '+save.relics.length+'/6'+(save.best?' · 최단 클리어 '+save.best+'루프':'')+(save.ng?' · 심연+'+save.ng:'')+'</div>':'')+
+    '<button class="btn" id="mStart">'+(hasSave?'🔁 다음 루프 시작 (23:00)':'🕰️ 첫 루프 시작 (23:00)')+'</button>'+
+    '<button class="btn alt" id="mHow">📖 플레이 방법</button>'+
+    '<button class="btn alt" id="mCodex">📚 도감 · 유물 ('+clueCount()+'/6)</button>'+
+    '<div class="sub" style="font-size:11.5px;opacity:.7">단일 오프라인 HTML · Canvas 2D · Web Audio 절차 생성<br>?dev=1 개발자 패널 · 저장 키 point.072.time-library.v1</div>';
+  el('mStart').onclick=function(){GameSFX.ensure();GameSFX.page();GameSFX.bgmStart('explore');newRun(!hasSave);};
+  el('mHow').onclick=function(){
+    m.innerHTML='<h2>📖 플레이 방법</h2><div class="sub" style="text-align:left;max-width:320px">'+
+    '🗺️ <b>탐험</b> — 지도에서 인접한 방을 탭해 이동(3분). 조사(5분)로 단서·사건·전투.<br><br>'+
+    '⚔️ <b>전투 RPG</b> — 적의 다음 행동 예고를 보고 잉크/빛/시간 왜곡/방어를 고른다. 약점을 찌르면 브레이크가 차고, 가득 차면 기절!<br><br>'+
+    '🔁 <b>타임루프</b> — 자정(60분)이나 죽음이면 현관으로. 단서·레벨·유물·강화는 남는다. 지난 루프의 지식이 새 선택지를 연다.<br><br>'+
+    '👑 <b>보스</b> — 시계탑의 사서장. 단서가 많을수록 약해지고, 시간의 책은 역행을 봉인한다.<br><br>'+
+    '⭐ 레벨업 3택 · 유물 6종 · 강화 상점 · 숨은 결말 · 심연 루프(NG+)</div>'+
+    '<button class="btn" id="mBack">돌아가기</button>';
+    el('mBack').onclick=showMenu;
+  };
+  el('mCodex').onclick=function(){
+    m.innerHTML='<h2>📚 도감 · 유물</h2>'+
+      BOOKS.map(function(b,i){return '<div class="card">'+(hasBook(i)?'✅ <b>'+b.n+'</b><br><span class="dim">'+b.d+'</span>':'❓ ???<br><span class="dim">아직 찾지 못했다</span>')+'</div>';}).join('')+
+      RELICS.map(function(r,i){return '<div class="card">'+(hasRelic(i)?r.icon+' <b>'+r.n+'</b> — '+r.d:'❓ ???')+'</div>';}).join('')+
+      '<button class="btn" id="mBack">돌아가기</button>';
+    el('mBack').onclick=showMenu;
+  };
+}
+/* ---- 입력 ---- */
+function frameScale(){
+  var s=Math.min(window.innerWidth/390,window.innerHeight/800);
+  el('frame').style.transform='scale('+s+')';
+  return s;
+}
+window.addEventListener('resize',frameScale);frameScale();
+cv.addEventListener('pointerdown',function(ev){
+  GameSFX.ensure();
+  if(!G||G.mode!=='explore')return;
+  var rect=el('frame').getBoundingClientRect();
+  var x=(ev.clientX-rect.left)/rect.width*390,y=(ev.clientY-rect.top)/rect.height*800;
+  for(var i=0;i<ROOMS.length;i++){
+    if(Math.abs(x-ROOMS[i].x)<46&&Math.abs(y-ROOMS[i].y)<26){
+      if(i===G.room){toast('📍 지금 있는 방: '+ROOMS[i].n);return;}
+      moveTo(i);return;
+    }
+  }
+});
+document.addEventListener('keydown',function(ev){
+  if(!G||G.mode!=='explore')return;
+  var dirs={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]};
+  var d=dirs[ev.key];if(!d)return;
+  var cur=ROOMS[G.room],best=null,bestScore=1e9;
+  cur.links.forEach(function(j){
+    var dx=ROOMS[j].x-cur.x,dy=ROOMS[j].y-cur.y;
+    var score=-(dx*d[0]+dy*d[1]);
+    if(dx*d[0]+dy*d[1]>10&&score<bestScore){bestScore=score;best=j;}
+  });
+  if(best!==null)moveTo(best);
+});
+el('sndbtn').onclick=function(){
+  GameSFX.ensure();
+  var on=GameSFX.toggle();
+  el('sndbtn').textContent=on?'🔊':'🔇';
+  if(on)GameSFX.bgmStart(G&&G.mode==='battle'?'boss':'explore');
+  toast(on?'🔊 사운드 켜짐':'🔇 사운드 꺼짐');
+};
+/* ---- 개발자 패널 ---- */
+function devOn(){
+  var d=el('dev');
+  if(!d.classList.contains('hidden')){d.classList.add('hidden');return;}
+  d.classList.remove('hidden');
+  d.innerHTML='<h2>🛠️ 개발자 패널 — 072 시간 도서관 v4</h2>'+
+  '<div>저장 키: '+SKEY+'<br>루프 '+save.loops+' · Lv.'+save.level+' · 단서 '+clueCount()+'/6 · 유물 '+save.relics.length+'/6 · 코인 '+save.coins+(G?' · 시각 '+clockStr()+' · 방 '+ROOMS[G.room].n:'')+'</div>'+
+  '<h2>치트</h2><div class="g">'+
+  '<button data-v="coins">+1000 코인</button><button data-v="level">레벨업</button>'+
+  '<button data-v="books">단서 전부</button><button data-v="relics">유물 전부</button>'+
+  '<button data-v="boss">시계탑으로</button><button data-v="heal">완전 회복</button>'+
+  '<button data-v="time">시간 +30분</button><button data-v="god" class="'+(dev.god?'on':'')+'">무적 '+(dev.god?'ON':'OFF')+'</button>'+
+  '<button data-v="freeze" class="'+(dev.freezeTime?'on':'')+'">시간 정지 '+(dev.freezeTime?'ON':'OFF')+'</button>'+
+  '<button data-v="loop">루프 리셋</button></div>'+
+  '<h2>스테이지 점프</h2><div class="g">'+ROOMS.map(function(r,i){return '<button data-room="'+i+'">'+r.n+'</button>';}).join('')+'</div>'+
+  '<h2>저장</h2><div class="g"><button data-v="reset">저장 초기화</button><button data-v="close">닫기</button></div>';
+  d.querySelectorAll('button').forEach(function(b){
+    b.onclick=function(){
+      var v=b.getAttribute('data-v'),room=b.getAttribute('data-room');
+      if(room!==null){if(!G)newRun(false);G.room=+room;G.keyKnown=true;d.classList.add('hidden');say('📍 '+ROOMS[+room].n,ROOMS[+room].desc);exploreUI();updateHUD();return;}
+      if(v==='close'){d.classList.add('hidden');return;}
+      if(v==='coins'){save.coins+=1000;persist();toast('🪙 +1000');}
+      if(v==='level'){if(!G)newRun(false);save.xp=xpNeed();var lv=gainXP(0);d.classList.add('hidden');if(lv)levelUpChoice(exploreUI);return;}
+      if(v==='books'){BOOKS.forEach(function(bk){if(save.codex.indexOf(bk.n)<0)save.codex.push(bk.n);});persist();toast('📖 단서 전부');}
+      if(v==='relics'){RELICS.forEach(function(r){if(save.relics.indexOf(r.n)<0)save.relics.push(r.n);});persist();toast('✨ 유물 전부');}
+      if(v==='boss'){if(!G)newRun(false);G.room=6;d.classList.add('hidden');bossIntro();updateHUD();return;}
+      if(v==='heal'){if(G){G.hp=maxHP();G.mp=maxMP();G.potions=save.potionsMax;updateHUD();}toast('완전 회복');}
+      if(v==='time'){if(G){G.limit+=30;updateHUD();}toast('⏰ 제한 +30분');}
+      if(v==='god'){dev.god=!dev.god;}
+      if(v==='freeze'){dev.freezeTime=!dev.freezeTime;}
+      if(v==='loop'){d.classList.add('hidden');if(G)loopReset('midnight');return;}
+      if(v==='reset'){try{localStorage.removeItem(SKEY);}catch(e){}location.reload();return;}
+      updateHUD();devOn();devOn();
+    };
+  });
+}
+el('devbtn').onclick=devOn;
+if(location.search.indexOf('dev=1')>=0)setTimeout(devOn,150);
+/* ---- 에셋 훅 ---- */
+window.__assetHooks={
+  version:'v4.0',
+  sprites:function(){return Object.keys(window.GameSprites||{});},
+  apply:function(overrides){
+    if(!overrides)return;
+    if(overrides.sprites)Object.assign(window.GameSprites,overrides.sprites);
+    if(overrides.sfx)Object.assign(window.GameSFX,overrides.sfx);
+    if(overrides.fx)Object.assign(window.GameFX,overrides.fx);
+  },
+  state:function(){return {loops:save.loops,level:save.level,clues:clueCount(),relics:save.relics.length,room:G?G.room:null,minutes:G?G.minutes:null,mode:G?G.mode:'menu'};}
+};
+window.addEventListener('message',function(e){
+  if(e.data&&e.data.type==='POINT_ASSET_SWAP')window.__assetHooks.apply(e.data.overrides||{});
+});
+showMenu();
+requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>

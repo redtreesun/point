@@ -1,38 +1,45 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><title>072 시간 도서관 — 에셋 데모</title>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>072 시간 도서관 v4 — 에셋 데모</title>
 <style>
- body{margin:0;background:#101014;color:#eee;font-family:sans-serif;display:flex;gap:20px;justify-content:center;padding:16px;flex-wrap:wrap}
- canvas{background:#000;border-radius:8px;width:390px;height:800px}
- .p{max-width:380px} h1{font-size:18px} code{background:#222;padding:2px 5px;border-radius:4px}
- button{margin:4px 4px 0 0;padding:8px 12px;border-radius:6px;border:0;background:#3b82f6;color:#fff;font-size:13px}
+ body{margin:0;background:#17100a;color:#f4e9d0;font-family:sans-serif;display:flex;gap:20px;justify-content:center;padding:16px;flex-wrap:wrap}
+ canvas{background:#241a0e;border-radius:10px;width:390px;height:800px;max-width:94vw;box-shadow:0 0 0 1px rgba(201,163,95,.5)}
+ .p{max-width:380px} h1{font-size:19px;color:#ffd98a} code{background:#2e2113;padding:2px 5px;border-radius:4px}
+ button{margin:4px 4px 0 0;padding:8px 12px;border-radius:7px;border:1px solid rgba(201,163,95,.6);background:#3d2c15;color:#f4e9d0;font-size:13px;cursor:pointer}
 </style></head><body>
 <canvas id="cv" width="390" height="800"></canvas>
 <div class="p">
-<h1>072 시간 도서관</h1>
-<p>뒤섞인 페이지를 순서대로 맞추는 세피아 판화 퍼즐</p>
-<p>화풍 <b>세피아 판화</b> · 팔레트 <code>#f4e9d0 #4a3a22 #b08a4f #e8d8b8 #d9c49a</code></p>
-<p>스프라이트 키: <code>bg, boss</code></p>
-<p><button onclick="POINT_SFX.bgmStart()">BGM 재생</button><button onclick="POINT_SFX.bgmStop()">정지</button></p>
-<p><button onclick="POINT_SFX.hit()">hit</button><button onclick="POINT_SFX.shoot()">shoot</button><button onclick="POINT_SFX.coin()">coin</button><button onclick="POINT_SFX.hurt()">hurt</button><button onclick="POINT_SFX.clear()">clear</button></p>
-<p style="opacity:.7;font-size:12px">이 페이지는 v3 게임에서 뽑아낸 스프라이트·사운드 코드만으로 그려집니다.</p>
+<h1>072 시간 도서관 v4.0</h1>
+<p>메인 RPG × 하위 타임루프 도서관 미스터리 — 자정까지 60분, 죽어도 기억은 남는다.</p>
+<p>화풍 <b>세피아 판화</b> · 팔레트 <code>#f4e9d0 #4a3a22 #b08a4f #2e5f5a #c94f4f #ffd98a</code></p>
+<p>스프라이트 키: <code>bg, hero, enemy, boss, book, clock, shelf</code><br>
+적 종류: <code>dust, page, clock, guardian</code> · 보스 페이즈 1~3</p>
+<p><button onclick="POINT_SFX.bgmStart('explore')">BGM 탐험</button><button onclick="POINT_SFX.bgmStart('boss')">BGM 보스</button><button onclick="POINT_SFX.bgmStop()">정지</button></p>
+<p><button onclick="POINT_SFX.hit()">hit</button><button onclick="POINT_SFX.crit()">crit</button><button onclick="POINT_SFX.light()">light</button><button onclick="POINT_SFX.warp()">warp</button><button onclick="POINT_SFX.breakSfx()">break</button><button onclick="POINT_SFX.clue()">clue</button><button onclick="POINT_SFX.loopBell()">loopBell</button><button onclick="POINT_SFX.levelup()">levelup</button></p>
+<p style="opacity:.75;font-size:12px">v4 게임에서 추출한 스프라이트·사운드 코드만으로 그려집니다. 게임 본편: <code>games/072-time-library-ultra-v4.html</code></p>
 </div>
 <script src="../code/072-time-library-sprites.js"></script>
 <script src="../code/072-time-library-sfx.js"></script>
 <script>
-var cv=document.getElementById('cv'), c=cv.getContext('2d');
-var S=window.POINT_SPRITES||{}, keys=["bg", "boss"];
-var t0=performance.now();
-function draw(t){
+var cv=document.getElementById('cv'),c=cv.getContext('2d');
+var S=window.POINT_SPRITES,t0=performance.now();
+function draw(now){
+  var t=(now-t0)/1000;
   c.clearRect(0,0,390,800);
-  if(S.bg){ try{ S.bg(c,t); }catch(e){ c.fillStyle='#222'; c.fillRect(0,0,390,800); } }
-  var n=0;
-  for(var i=0;i<keys.length;i++){
-    var k=keys[i]; if(k==='bg'||!S[k]) continue;
-    var x=80+(n%2)*230, y=220+Math.floor(n/2)*140; n++;
-    try{ S[k](c,x,y,34,t); }catch(e){}
-    try{ S[k](c,{x:x,y:y,r:34,kind:1,hp:10,weak:true},t); }catch(e){}
-  }
-  requestAnimationFrame(function(){ draw((performance.now()-t0)/1000); });
+  S.bg(c,390,800,t,3);
+  S.clock(c,195,168,38,1380+((t*3)%60),t);
+  S.hero(c,92,300,1.15,t,'idle');
+  S.enemy(c,'dust',292,272,0.95,t);
+  S.enemy(c,'page',92,478,0.95,t);
+  S.enemy(c,'clock',292,478,0.95,t);
+  S.enemy(c,'guardian',92,648,0.9,t);
+  S.boss(c,292,640,0.78,t,2);
+  S.book(c,195,392,0.85,'#b08a4f',t,true);
+  c.fillStyle='#ffd98a';c.font='800 13px sans-serif';c.textAlign='center';
+  c.fillText('영웅 · 먼지 망령',195,372);
+  c.fillText('찢긴 페이지 · 거꾸로 시계',195,552);
+  c.fillText('금서 파수꾼 · 시간의 사서장',195,732);
+  requestAnimationFrame(draw);
 }
-draw(0);
+requestAnimationFrame(draw);
 </script></body></html>
