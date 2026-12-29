@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>070 e스포츠 감독 v4 — POINT STUDIO</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#02090f;overflow:hidden;font-family:-apple-system,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#eafff8}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(600px 400px at 50% 30%,#0a2637,#02090f)}
+#frame{position:relative;width:390px;height:800px;overflow:hidden;background:#03131f;box-shadow:0 0 44px rgba(0,255,200,.25);touch-action:none;transform-origin:center center;border:1px solid rgba(0,255,200,.35)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:54px 20px 20px;background:linear-gradient(180deg,rgba(3,19,31,.72),rgba(3,19,31,.93) 55%);z-index:5;text-align:center;overflow-y:auto}
+.hidden{display:none!important}
+h1{font-size:30px;letter-spacing:-.5px;line-height:1.2;text-shadow:0 0 18px rgba(0,255,200,.65)}
+h1 .v4{color:#00ffc8;font-size:15px;vertical-align:super}
+.sub{font-size:12.5px;opacity:.85;margin:8px 0 14px;line-height:1.55}
+.btn{display:block;width:100%;max-width:320px;margin:6px auto;padding:14px 16px;border:0;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;background:linear-gradient(90deg,#00ffc8,#3dff9e);color:#03231b;box-shadow:0 4px 18px rgba(0,255,200,.35)}
+.btn:active{transform:scale(.97)}
+.btn.alt{background:rgba(0,255,200,.12);color:#d9fff4;border:1px solid rgba(0,255,200,.45);box-shadow:none}
+.btn.small{font-size:12.5px;padding:9px 12px}
+.btn:disabled{opacity:.38}
+.row{display:flex;gap:8px;width:100%;max-width:320px;margin:6px auto}.row .btn{margin:0}
+.card{display:block;width:100%;max-width:340px;margin:7px auto;padding:13px 15px;text-align:left;border-radius:14px;cursor:pointer;color:#eafff8;background:linear-gradient(135deg,rgba(0,255,200,.14),rgba(10,38,55,.92));border:1.5px solid rgba(0,255,200,.55);box-shadow:0 0 14px rgba(0,255,200,.14);font-family:inherit}
+.card:active{transform:scale(.98)}
+.card:disabled{opacity:.4}
+.card b{font-size:16px}.card .d{display:block;font-size:12.5px;opacity:.88;margin-top:4px;line-height:1.5}
+.card .cost{float:right;color:#ffe27a;font-weight:800;font-size:13px}
+.card.rare{border-color:#ffe27a;box-shadow:0 0 18px rgba(255,226,122,.35)}
+.card.danger{border-color:#ff4d6d;background:linear-gradient(135deg,rgba(255,77,109,.18),rgba(10,38,55,.92))}
+.ledger{width:100%;max-width:340px;margin:8px auto;padding:12px 15px;border-radius:14px;background:rgba(10,38,55,.88);border:1px solid rgba(0,255,200,.35);font-size:13px;line-height:1.75;text-align:left}
+.ledger .warn{color:#ff8fa5;font-weight:800}.ledger .good{color:#3dff9e;font-weight:800}
+#hud{position:absolute;left:0;right:0;top:0;padding:9px 12px;z-index:3;pointer-events:none;font-size:12px;font-weight:700;text-shadow:0 1px 3px #000}
+#hudTop{display:flex;justify-content:space-between;gap:6px}
+.pill{background:rgba(3,19,31,.78);border:1px solid rgba(0,255,200,.4);border-radius:999px;padding:4px 9px;white-space:nowrap}
+.pill.warn{border-color:#ff4d6d;color:#ffb3c2;animation:blink 1s infinite}
+@keyframes blink{50%{background:rgba(255,77,109,.35)}}
+#coreBars{margin-top:7px}
+.coreRow{display:flex;align-items:center;gap:7px;margin-top:4px;font-size:11px}
+.coreRow .bar{flex:1;height:9px;background:rgba(255,255,255,.15);border-radius:5px;overflow:hidden}
+.coreRow .bar i{display:block;height:100%;transition:width .18s}
+#myCoreBar{background:linear-gradient(90deg,#00ffc8,#3dff9e)}#foeCoreBar{background:linear-gradient(90deg,#ff4d6d,#ff9e57)}
+#stance{position:absolute;left:10px;right:10px;bottom:12px;z-index:4;display:flex;gap:8px}
+#stance button{flex:1;padding:14px 4px;border-radius:13px;border:1.5px solid rgba(0,255,200,.5);background:rgba(3,19,31,.86);color:#d9fff4;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit}
+#stance button.on{background:#00ffc8;color:#03231b;box-shadow:0 0 16px rgba(0,255,200,.6)}
+#stance button.ult{border-color:#ffe27a;color:#ffe27a}
+#stance button.ult.ready{background:linear-gradient(90deg,#ffe27a,#ffb347);color:#3a2400;animation:blink .6s infinite}
+#stance button:disabled{opacity:.45}
+#banner{position:absolute;left:0;right:0;top:150px;z-index:4;text-align:center;font-size:26px;font-weight:900;pointer-events:none;text-shadow:0 0 16px rgba(0,255,200,.8),0 2px 4px #000;opacity:0;transition:opacity .18s}
+#devbtn{position:absolute;right:10px;bottom:78px;z-index:6;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:15px;cursor:pointer}
+#dev{position:absolute;inset:0;z-index:9;background:rgba(0,0,0,.94);padding:16px;overflow:auto;text-align:left;font-size:12.5px}
+#dev h2{font-size:14px;margin:10px 0 6px}
+#dev .g{display:flex;flex-wrap:wrap;gap:6px}
+#dev .g button{padding:8px 10px;border-radius:8px;border:0;background:#2a2a35;color:#fff;font-size:12px;cursor:pointer}
+#dev .g button.on{background:#00ffc8;color:#03231b}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="frame">
+<canvas id="cv"></canvas>
+<div id="hud" class="hidden">
+  <div id="hudTop"><span class="pill" id="hudFunds"></span><span class="pill" id="hudMatch"></span><span class="pill" id="hudRent"></span></div>
+  <div id="coreBars">
+    <div class="coreRow"><span>우리 코어</span><div class="bar"><i id="myCoreBar"></i></div><span id="myCoreNum"></span></div>
+    <div class="coreRow"><span id="foeName">상대 코어</span><div class="bar"><i id="foeCoreBar"></i></div><span id="foeCoreNum"></span></div>
+  </div>
+</div>
+<div id="banner"></div>
+<div id="stance" class="hidden">
+  <button data-st="atk">🔥 공격</button><button data-st="bal">⚖️ 균형</button><button data-st="def">🛡️ 수비</button><button data-st="ult" class="ult" id="ultBtn">⚡ 궁극기</button>
+</div>
+<div id="menu" class="ov"></div>
+<div id="dev" class="hidden"></div>
+<button id="devbtn">🛠️</button>
+</div></div>
+<script>
+/* ===== POINT STUDIO 070 e스포츠 감독 v4 — 생존 경영 × 팀 드래프트 운영 =====
+   메인: 임대료·스폰서 계약·파산을 버티는 시즌 생존 경영
+   하위: 선수/전술 드래프트 + 실시간 5v5 지령 타이밍 운영 */
+(function(){
+'use strict';
+var CFG={"no":"070","slug":"esports-coach","title":"e스포츠 감독","tagline":"임대료를 버티며 우승까지 — 생존 경영 × 팀 드래프트","art":"홀로그램 UI","pal":["#03131f","#00ffc8","#ff4d6d","#0a2637","#3dff9e"],"bgm":{"bpm":138,"scale":"min","lead":"square","bass":"square","perc":"hat","mel":[0,2,5,3,4,1,2,0]},"control":"드래프트로 팀을 짜고, 경기 중 지령 노드를 링이 겹칠 때 탭! 공격/균형/수비 전환과 궁극기로 코어를 부수세요","loopText":"시즌 8경기 · 3경기마다 임대료 · 스폰서 계약 · 이적 드래프트 · 이벤트 2택 · 결승 라이벌전","codex":["신입 감독","전술가","리그 코치","월드 코치","명감독","전설"],"story":[["첫 리그","감독석에 앉다"],["새벽 연습","전술이 맞아 떨어지고"],["플레이오프","선수들이 부딪히고"],["결승전","한 명이 남았다"],["월드 챔피언","마지막 지령"]],"relics":[{"n":"공격의 표식","d":"공격력 +18%","e":{"p":0.18}},{"n":"빠른 발","d":"속도 +15%","e":{"s":0.15}},{"n":"단단한 보호구","d":"체력 +25%","e":{"h":0.25}},{"n":"큰 시야","d":"범위 +25%","e":{"m":0.25}},{"n":"동전 주머니","d":"코인 +20%","e":{"g":0.2}},{"n":"균형의 표식","d":"공격력 +10%, 체력 +10%","e":{"p":0.1,"h":0.1}}]};
+var W=390,H=800,PAL=CFG.pal;
+var cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+var frame=document.getElementById('frame'),menu=document.getElementById('menu'),hud=document.getElementById('hud');
+var dpr=Math.min(window.devicePixelRatio||1,2);
+cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+function layout(){var s=Math.min(window.innerWidth/W,window.innerHeight/H);frame.style.transform='scale('+s+')';}
+window.addEventListener('resize',layout);layout();
+function el(id){return document.getElementById(id);}
+function rnd(a,b){return a+Math.random()*(b-a);}
+function ri(a,b){return Math.floor(rnd(a,b+1));}
+function pick(a){return a[(Math.random()*a.length)|0];}
+function clamp(v,a,b){return v<a?a:(v>b?b:v);}
+function dist(x1,y1,x2,y2){var dx=x1-x2,dy=y1-y2;return Math.sqrt(dx*dx+dy*dy);}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=(Math.random()*(i+1))|0,t=a[i];a[i]=a[j];a[j]=t;}return a;}
+
+/* ---------- 저장 (기존 키 유지 + v4 필드 확장) ---------- */
+var SKEY='point.'+CFG.no+'.'+CFG.slug+'.v1';
+var ROLES=['⚔️딜러','🛡️탱커','💚힐러','🎯원딜','🧠서포터'];
+var NAMES=['하루','민준','서연','도윤','지아','태오','유나','건우','채린','시우','라온','다온','해린','준서','소율','이안'];
+function defaultRoster(){return ROLES.map(function(r,i){return{name:NAMES[i],role:r,lv:1,cond:85};});}
+var save={stage:1,coins:0,upg:{p:0,s:0,h:0,m:0,g:0},codex:[],relics:[],best:0,bgm:1,
+  season:1,fans:120,trophies:0,totalWins:0,roster:defaultRoster(),v4init:0};
+try{var raw=localStorage.getItem(SKEY);if(raw){var o=JSON.parse(raw);if(o&&typeof o==='object'){
+  save.stage=o.stage||1;save.coins=o.coins||0;save.upg=Object.assign(save.upg,o.upg||{});
+  save.codex=o.codex||[];save.relics=o.relics||[];save.best=o.best||0;
+  if(o.season)save.season=o.season;if(typeof o.fans==='number')save.fans=o.fans;
+  if(o.trophies)save.trophies=o.trophies;if(o.totalWins)save.totalWins=o.totalWins;
+  if(o.roster&&o.roster.length===5)save.roster=o.roster;if(o.v4init)save.v4init=o.v4init;
+}}}catch(e){}
+if(!save.v4init){save.v4init=1;if(save.coins<180)save.coins=180;persist();}
+function persist(){try{localStorage.setItem(SKEY,JSON.stringify(save));}catch(e){}}
+function relicSum(k){var t=0;(save.relics||[]).forEach(function(i){var r=CFG.relics[i];if(r&&r.e[k])t+=r.e[k];});return t;}
+
+/* ---------- 사운드: 레이어 BGM(138BPM) + 지령 피치 래더 ---------- */
+var GameSFX=(function(){
+  var ac=null,master=null,bgmTimer=null,step=0,on=true,intensity=0;
+  function ensure(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=0.22;
+    var comp=ac.createDynamicsCompressor();master.connect(comp);comp.connect(ac.destination);}catch(e){}}
+    if(ac&&ac.state==='suspended')ac.resume();return ac;}
+  function tone(f,d,type,vol,slide,delay){var a=ensure();if(!a||!on)return;var t0=a.currentTime+(delay||0);
+    var o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t0);
+    if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,slide),t0+d);
+    g.gain.setValueAtTime(vol||0.2,t0);g.gain.exponentialRampToValueAtTime(0.001,t0+d);
+    o.connect(g);g.connect(master);o.start(t0);o.stop(t0+d+0.03);}
+  function noise(d,vol,fc){var a=ensure();if(!a||!on)return;var n=a.createBufferSource();
+    var buf=a.createBuffer(1,Math.max(1,a.sampleRate*d),a.sampleRate),dd=buf.getChannelData(0);
+    for(var i=0;i<dd.length;i++)dd[i]=(Math.random()*2-1)*(1-i/dd.length);n.buffer=buf;
+    var g=a.createGain();g.gain.value=vol||0.15;var f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=fc||3000;
+    n.connect(f);f.connect(g);g.connect(master);n.start();}
+  var SCALE=[0,2,3,5,7,8,10],CHORDS=[[0,3,7],[ -4,0,3],[-2,2,5],[-5,-1,2]];
+  var BASS=[0,-1,0,-1,0,-1,3,-1,0,-1,0,-1,5,-1,3,2];
+  function bgmStart(){var a=ensure();if(!a||!on)return;if(bgmTimer)clearInterval(bgmTimer);
+    var spb=60/CFG.bgm.bpm/2;step=0;
+    bgmTimer=setInterval(function(){if(!on)return;var s=step++,bar=(s>>4)%4,st=s%16;
+      var chord=CHORDS[bar],root=110*Math.pow(2,chord[0]/12);
+      if(st%4===0)tone(root/2,spb*3.4,'sine',0.10);                       // 킥/루트
+      if(BASS[st]>=0)tone(root*Math.pow(2,SCALE[BASS[st]%7]/12),spb*0.9,'square',0.055); // 베이스라인
+      if(st%2===1)noise(0.03,0.035,7000);                                  // 햇
+      if(st===4||st===12)noise(0.09,0.07,1800);                            // 스네어
+      if(intensity>=1){var mel=CFG.bgm.mel,deg=SCALE[Math.abs(mel[s%mel.length])%7]+12;
+        tone(220*Math.pow(2,deg/12),spb*0.95,'square',0.06);}              // 리드
+      if(intensity>=2&&st%2===0){var arp=chord[(s>>1)%3]+24;
+        tone(110*Math.pow(2,arp/12),spb*0.8,'triangle',0.05);}             // 아르페지오
+      if(intensity>=1&&st===0)chord.forEach(function(n){tone(220*Math.pow(2,n/12),spb*14,'triangle',0.022);}); // 패드
+    },spb*1000);}
+  function bgmStop(){if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null;}}
+  return{
+    unlock:function(){ensure();},
+    setIntensity:function(n){intensity=n;},
+    draft:function(){[660,880,1320].forEach(function(f,i){tone(f,0.12,'triangle',0.12,null,i*0.06);});},
+    perfect:function(combo){var f=740*Math.pow(2,Math.min(combo,12)/12);tone(f,0.14,'square',0.13,f*1.5);noise(0.05,0.05,6000);},
+    good:function(){tone(620,0.1,'triangle',0.11,840);},
+    miss:function(){tone(220,0.18,'sawtooth',0.1,130);},
+    hit:function(){noise(0.05,0.08,2400);tone(420,0.06,'square',0.07,220);},
+    kill:function(){tone(980,0.12,'square',0.1,1500);setTimeout(function(){tone(1470,0.14,'square',0.09);},70);},
+    ult:function(){tone(180,0.5,'sawtooth',0.16,1400);noise(0.4,0.14,900);[523,659,784,1046].forEach(function(f,i){tone(f,0.3,'square',0.1,null,0.12+i*0.07);});},
+    alarm:function(){[0,1,2].forEach(function(i){tone(880,0.14,'square',0.12,660,i*0.18);});},
+    coin:function(){tone(1180,0.07,'sine',0.12,1560);tone(1560,0.12,'sine',0.1,null,0.06);},
+    hurt:function(){tone(160,0.2,'sawtooth',0.14,70);noise(0.15,0.1,700);},
+    whistle:function(){tone(2300,0.16,'square',0.07);tone(2300,0.22,'square',0.07,null,0.2);},
+    crowd:function(){noise(0.9,0.1,1200);noise(0.7,0.07,2000);},
+    clear:function(){[523,659,784,1046,1318].forEach(function(f,i){tone(f,0.24,'triangle',0.14,null,i*0.1);});},
+    lose:function(){[392,330,262,196].forEach(function(f,i){tone(f,0.3,'triangle',0.12,null,i*0.16);});},
+    click:function(){tone(840,0.05,'triangle',0.07);},
+    bgmStart:bgmStart,bgmStop:bgmStop,
+    toggle:function(){on=!on;if(!on)bgmStop();else bgmStart();return on;},
+    isOn:function(){return on;}
+  };
+})();
+window.GameSFX=GameSFX;
+
+/* ---------- 이펙트 ---------- */
+var GameFX={parts:[],rings:[],floats:[],
+  burst:function(x,y,color,n,sp){for(var i=0;i<(n||12);i++){var a=Math.random()*6.283,s=rnd(40,sp||230);
+    this.parts.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-40,life:rnd(.3,.75),t:0,c:color,r:rnd(2,4.5)});}},
+  ring:function(x,y,color,maxR){this.rings.push({x:x,y:y,c:color,r:8,max:maxR||70,t:0,life:.45});},
+  float:function(x,y,txt,color,big){this.floats.push({x:x,y:y,txt:txt,c:color||'#fff',t:0,life:big?1.25:.9,big:!!big});},
+  update:function(dt){var i,p;
+    for(i=this.parts.length-1;i>=0;i--){p=this.parts[i];p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=300*dt;if(p.t>=p.life)this.parts.splice(i,1);}
+    for(i=this.rings.length-1;i>=0;i--){p=this.rings[i];p.t+=dt;p.r+=(p.max-p.r)*dt*9;if(p.t>=p.life)this.rings.splice(i,1);}
+    for(i=this.floats.length-1;i>=0;i--){p=this.floats[i];p.t+=dt;p.y-=42*dt;if(p.t>=p.life)this.floats.splice(i,1);}},
+  draw:function(c){var i,p,k;
+    for(i=0;i<this.rings.length;i++){p=this.rings[i];k=1-p.t/p.life;c.globalAlpha=k*.9;c.strokeStyle=p.c;c.lineWidth=3;
+      c.beginPath();c.arc(p.x,p.y,p.r,0,6.283);c.stroke();}
+    for(i=0;i<this.parts.length;i++){p=this.parts[i];k=1-p.t/p.life;c.globalAlpha=k;c.fillStyle=p.c;
+      c.beginPath();c.arc(p.x,p.y,p.r*k+0.5,0,6.283);c.fill();}
+    c.globalAlpha=1;c.textAlign='center';
+    for(i=0;i<this.floats.length;i++){p=this.floats[i];k=1-p.t/p.life;c.globalAlpha=Math.min(1,k*2);
+      c.font='900 '+(p.big?24:15)+'px sans-serif';c.fillStyle=p.c;c.shadowColor=p.c;c.shadowBlur=10;
+      c.fillText(p.txt,p.x,p.y);c.shadowBlur=0;}
+    c.globalAlpha=1;},
+  clear:function(){this.parts.length=this.rings.length=this.floats.length=0;}
+};
+window.GameFX=GameFX;
+
+/* ---------- 아트 (GameSprites): 홀로그램 아레나 ---------- */
+var GameSprites=(function(){
+  function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+  function bg(c,t,heat){
+    var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#02101b');g.addColorStop(.45,PAL[3]);g.addColorStop(1,PAL[0]);
+    c.fillStyle=g;c.fillRect(0,0,W,H);
+    // 관중석 LED 도트
+    for(var i=0;i<70;i++){var x=(i*53)%W,y=86+((i*29)%34);
+      c.globalAlpha=.35+.35*Math.sin(t*3+i);c.fillStyle=i%5?PAL[1]:PAL[2];c.fillRect(x,y,3,3);}
+    c.globalAlpha=1;
+    // 아레나 바닥 (원근 그리드)
+    c.save();c.beginPath();c.moveTo(28,150);c.lineTo(W-28,150);c.lineTo(W-8,690);c.lineTo(8,690);c.closePath();c.clip();
+    var fg=c.createLinearGradient(0,150,0,690);fg.addColorStop(0,'rgba(0,255,200,.05)');fg.addColorStop(.5,'rgba(0,255,200,.13)');fg.addColorStop(1,'rgba(61,255,158,.06)');
+    c.fillStyle=fg;c.fillRect(0,150,W,540);
+    c.strokeStyle='rgba(0,255,200,.20)';c.lineWidth=1;
+    for(var v=-4;v<=4;v++){c.beginPath();c.moveTo(W/2+v*34,150);c.lineTo(W/2+v*62,690);c.stroke();}
+    for(var h=0;h<11;h++){var yy=150+Math.pow(h/10,1.6)*540;c.beginPath();c.moveTo(0,yy);c.lineTo(W,yy);c.stroke();}
+    // 중앙 서클 + 라인
+    c.strokeStyle='rgba(0,255,200,.55)';c.lineWidth=2;
+    c.beginPath();c.ellipse(W/2,420,86,40,0,0,6.283);c.stroke();
+    c.beginPath();c.moveTo(14,420);c.lineTo(W-14,420);c.stroke();
+    // 스캔라인
+    var sy=150+((t*90)%540);c.fillStyle='rgba(0,255,200,.10)';c.fillRect(0,sy,W,16);
+    c.restore();
+    c.strokeStyle=PAL[1];c.lineWidth=2;c.shadowColor=PAL[1];c.shadowBlur=12;
+    c.beginPath();c.moveTo(28,150);c.lineTo(W-28,150);c.lineTo(W-8,690);c.lineTo(8,690);c.closePath();c.stroke();c.shadowBlur=0;
+    if(heat>0){c.globalAlpha=Math.min(.22,heat*.12);c.fillStyle=PAL[2];c.fillRect(0,0,W,H);c.globalAlpha=1;}
+  }
+  function core(c,x,y,r,col,t,hpK,boss){
+    c.save();c.translate(x,y);var bob=Math.sin(t*2.4)*4;c.translate(0,bob);
+    c.globalAlpha=.25;c.fillStyle=col;c.beginPath();c.ellipse(0,r+16-bob,r*1.15,r*.3,0,0,6.283);c.fill();c.globalAlpha=1;
+    c.shadowColor=col;c.shadowBlur=22;
+    var g=c.createLinearGradient(0,-r,0,r);g.addColorStop(0,'#ffffff');g.addColorStop(.45,col);g.addColorStop(1,'#062a33');
+    c.fillStyle=g;c.beginPath();
+    c.moveTo(0,-r);c.lineTo(r*.72,-r*.25);c.lineTo(r*.45,r*.8);c.lineTo(0,r);c.lineTo(-r*.45,r*.8);c.lineTo(-r*.72,-r*.25);c.closePath();c.fill();
+    c.shadowBlur=0;c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=1.5;c.stroke();
+    c.fillStyle='rgba(255,255,255,.9)';c.beginPath();c.arc(0,-r*.1,r*.22+Math.sin(t*5)*2,0,6.283);c.fill();
+    // 궤도 링
+    c.strokeStyle=col;c.lineWidth=2;c.globalAlpha=.8;
+    c.beginPath();c.ellipse(0,0,r*1.25,r*.38,Math.sin(t*1.4)*.35,0,6.283);c.stroke();c.globalAlpha=1;
+    if(boss){c.font='20px sans-serif';c.textAlign='center';c.fillText('👑',0,-r-12);}
+    c.restore();
+  }
+  function unit(c,u,t){
+    var col=u.team===0?PAL[1]:PAL[2],r=u.r,bob=Math.sin(t*7+u.seed)*2;
+    c.save();c.translate(u.x,u.y+bob);
+    c.globalAlpha=.3;c.fillStyle='#000';c.beginPath();c.ellipse(0,r+3-bob,r*.95,r*.3,0,0,6.283);c.fill();c.globalAlpha=1;
+    // 저지 몸통
+    c.shadowColor=col;c.shadowBlur=u.flash>0?24:10;
+    var g=c.createRadialGradient(-r*.3,-r*.4,r*.2,0,0,r*1.15);
+    g.addColorStop(0,'#ffffff');g.addColorStop(.35,col);g.addColorStop(1,u.team===0?'#04503f':'#5c1226');
+    c.fillStyle=g;c.beginPath();c.arc(0,0,r,0,6.283);c.fill();c.shadowBlur=0;
+    c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=1.6;c.stroke();
+    // 헤드셋
+    c.strokeStyle='#0b1c26';c.lineWidth=3;c.beginPath();c.arc(0,-r*.08,r*.72,Math.PI*1.05,Math.PI*1.95);c.stroke();
+    c.fillStyle='#0b1c26';rr(c,-r*.86,-r*.34,r*.3,r*.5,3);c.fill();rr(c,r*.56,-r*.34,r*.3,r*.5,3);c.fill();
+    // 눈 (집중)
+    c.fillStyle='#0b1c26';
+    c.beginPath();c.arc(-r*.3,-r*.05,r*.11,0,6.283);c.fill();
+    c.beginPath();c.arc(r*.3,-r*.05,r*.11,0,6.283);c.fill();
+    c.strokeStyle='#0b1c26';c.lineWidth=2;c.beginPath();c.arc(0,r*.42,r*.3,Math.PI*1.15,Math.PI*1.85);c.stroke();
+    c.font='11px sans-serif';c.textAlign='center';c.fillText(u.icon,0,r+13);
+    c.restore();
+    // HP 바
+    var k=clamp(u.hp/u.mhp,0,1);
+    c.fillStyle='rgba(0,0,0,.55)';rr(c,u.x-17,u.y-r-13,34,5,2);c.fill();
+    c.fillStyle=k>.35?col:'#ffb347';rr(c,u.x-16,u.y-r-12,32*k,3,1.5);c.fill();
+  }
+  function node(c,n,t){
+    var k=n.t/n.life,rr2=44-(44-24)*k; // 링이 안쪽 원으로 수렴 = 퍼펙트 타이밍
+    c.save();c.translate(n.x,n.y);
+    c.shadowColor=n.col;c.shadowBlur=16;
+    c.strokeStyle=n.col;c.lineWidth=2.5;c.strokeRect(-24,-24,48,48);
+    c.beginPath();c.arc(0,0,rr2,0,6.283);c.stroke();
+    c.globalAlpha=.16+.1*Math.sin(t*8);c.fillStyle=n.col;c.fillRect(-24,-24,48,48);c.globalAlpha=1;
+    c.shadowBlur=0;c.font='24px sans-serif';c.textAlign='center';c.textBaseline='middle';
+    c.fillText(n.icon,0,1);c.textBaseline='alphabetic';
+    c.font='800 10px sans-serif';c.fillStyle='#eafff8';c.fillText(n.label,0,38);
+    c.restore();
+  }
+  function coach(c,x,y,s,t,mood){
+    c.save();c.translate(x,y+Math.sin(t*2)*3);c.scale(s,s);
+    c.shadowColor=PAL[1];c.shadowBlur=18;
+    var g=c.createRadialGradient(-8,-14,6,0,0,44);g.addColorStop(0,'#d9fff4');g.addColorStop(.5,PAL[1]);g.addColorStop(1,'#04503f');
+    c.fillStyle=g;c.beginPath();c.arc(0,0,40,0,6.283);c.fill();c.shadowBlur=0;
+    c.strokeStyle='#fff';c.lineWidth=2;c.stroke();
+    c.strokeStyle='#0b1c26';c.lineWidth=5;c.beginPath();c.arc(0,-4,30,Math.PI*1.02,Math.PI*1.98);c.stroke();
+    c.fillStyle='#0b1c26';rr(c,-37,-16,11,22,4);c.fill();rr(c,26,-16,11,22,4);c.fill();
+    c.strokeStyle='#0b1c26';c.lineWidth=3;c.beginPath();c.moveTo(31,6);c.quadraticCurveTo(24,20,12,21);c.stroke();
+    c.fillStyle=PAL[2];c.beginPath();c.arc(11,21,4,0,6.283);c.fill();
+    c.fillStyle='#0b1c26';
+    c.beginPath();c.arc(-13,-2,4,0,6.283);c.fill();c.beginPath();c.arc(13,-2,4,0,6.283);c.fill();
+    c.lineWidth=3;c.beginPath();
+    if(mood==='win')c.arc(0,8,13,Math.PI*.15,Math.PI*.85);
+    else if(mood==='lose')c.arc(0,24,11,Math.PI*1.15,Math.PI*1.85);
+    else{c.moveTo(-9,15);c.lineTo(9,15);}
+    c.stroke();
+    c.font='17px sans-serif';c.textAlign='center';c.fillText('📋',34,38);
+    c.restore();
+  }
+  function boss(c,b,t){core(c,b.x,b.y,b.r,PAL[2],t,1,true);}
+  return{bg:bg,core:core,unit:unit,node:node,coach:coach,boss:boss};
+})();
+window.GameSprites=GameSprites;
+
+/* ---------- 데이터 ---------- */
+var TEAMS=['새벽유나이티드','네온타이거즈','픽셀레인저스','고스트라인','터보캣츠','아이언울프','루나틱스','데이터드래곤'];
+var RIVAL='👑 크림슨 제국';
+var UPGS=[
+ {k:'p',icon:'🏋️',n:'훈련장',d:'팀 공격력 +10%/레벨',cost:70},
+ {k:'s',icon:'🔍',n:'분석실',d:'지령 퍼펙트 판정·궁극기 충전 +12%/레벨',cost:60},
+ {k:'h',icon:'🏠',n:'숙소',d:'경기 후 컨디션 회복 +8/레벨, 코어 체력 +6%',cost:60},
+ {k:'m',icon:'🎧',n:'장비',d:'선수 체력 +10%/레벨',cost:65},
+ {k:'g',icon:'📺',n:'팬샵·방송',d:'팬·상금 수입 +15%/레벨',cost:55}];
+var NODE_TYPES=[
+ {id:'atk',icon:'🔥',label:'집중공격',col:'#ff9e57'},
+ {id:'heal',icon:'💚',label:'재정비',col:'#3dff9e'},
+ {id:'vision',icon:'👁️',label:'약점포착',col:'#00ffc8'},
+ {id:'show',icon:'📺',label:'방송각',col:'#ffe27a'}];
+var EVENTS=[
+ {icon:'🤕',t:'주전 선수의 손목 통증',d:'결승을 앞두고 무리하면 악화될 수 있어요.',
+  a:{t:'병원·물리치료 (-40💰)',fn:function(){spend(40);healCond(14);return'컨디션 +14, 치료비 -40💰';}},
+  b:{t:'테이프 감고 강행',fn:function(){hurtCond(12);G.morale+=6;return'컨디션 -12, 투지(사기) +6';}}},
+ {icon:'🔧',t:'패치로 메타가 뒤집혔다!',d:'주력 전술이 너프됐어요. 밤새 연구할까요?',
+  a:{t:'밤샘 분석 (-30💰)',fn:function(){spend(30);G.metaBuff=1.15;hurtCond(5);return'다음 경기 공격 +15%, 컨디션 -5';}},
+  b:{t:'기존 전술 고수',fn:function(){G.metaBuff=0.92;return'다음 경기 공격 -8% (적응 실패)';}}},
+ {icon:'🎉',t:'팬미팅 요청 폭주',d:'팬들이 선수들을 보고 싶어 해요.',
+  a:{t:'팬미팅 개최',fn:function(){addFans(180);hurtCond(6);return'팬 +180, 컨디션 -6';}},
+  b:{t:'훈련에 집중',fn:function(){healCond(6);addFans(-40);return'컨디션 +6, 팬 -40';}}},
+ {icon:'💻',t:'연습 PC가 고장났다',d:'스크림을 못 하면 감이 떨어져요.',
+  a:{t:'새 장비 구매 (-55💰)',fn:function(){spend(55);G.metaBuff=1.08;return'다음 경기 공격 +8%';}},
+  b:{t:'PC방에서 연습 (-15💰)',fn:function(){spend(15);hurtCond(4);return'컨디션 -4';}}},
+ {icon:'😈',t:'라이벌 감독의 도발',d:'"그 팀은 임대료나 낼 수 있나?" 인터뷰가 화제예요.',
+  a:{t:'맞불 인터뷰',fn:function(){addFans(120);G.morale+=8;return'팬 +120, 사기 +8';}},
+  b:{t:'침묵으로 대응',fn:function(){healCond(4);return'컨디션 +4';}}},
+ {icon:'📈',t:'스트리밍이 대박났다',d:'선수 개인 방송 시청자가 폭증했어요.',
+  a:{t:'광고 계약 (+70💰)',fn:function(){earn(70);hurtCond(5);return'자금 +70💰, 컨디션 -5';}},
+  b:{t:'휴식 보장',fn:function(){healCond(12);addFans(60);return'컨디션 +12, 팬 +60';}}},
+ {icon:'🍗',t:'스폰서의 회식 초대',d:'고기파티! 하지만 내일도 경기예요.',
+  a:{t:'신나게 먹기',fn:function(){G.morale+=12;hurtCond(5);return'사기 +12, 컨디션 -5';}},
+  b:{t:'도시락으로 대체 (+스폰서 호감)',fn:function(){earn(35);return'자금 +35💰 (격려금)';}}},
+ {icon:'🌧️',t:'폭우로 원정 버스 지연',d:'경기장에 늦게 도착할 위기예요.',
+  a:{t:'택시 대절 (-35💰)',fn:function(){spend(35);return'무사 도착!';}},
+  b:{t:'버스로 버티기',fn:function(){hurtCond(9);return'컨디션 -9';}}}];
+var DRAFT_TACTICS=[
+ {icon:'⚡',n:'속공 전술',d:'이번 시즌 팀 공격 +12%',fn:function(){G.seasonAtk+=0.12;}},
+ {icon:'🧱',n:'철벽 전술',d:'이번 시즌 코어 체력 +20%',fn:function(){G.seasonCore+=0.20;}},
+ {icon:'🎭',n:'기만 전술',d:'지령 퍼펙트 시 궁극기 충전 2배',fn:function(){G.seasonUlt=2;}},
+ {icon:'💰',n:'스폰서 선계약',d:'즉시 자금 +90💰, 팬 +100',fn:function(){earn(90);addFans(100);}},
+ {icon:'🌿',n:'컨디션 관리',d:'전원 컨디션 100, 사기 +15',fn:function(){save.roster.forEach(function(p){p.cond=100;});G.morale+=15;}}];
+
+/* ---------- 시즌 상태 ---------- */
+var G={screen:'title',t:0,last:0,state:'menu',speed:1,god:false,shake:0,hitstop:0,
+  match:1,wins:0,losses:0,morale:70,loans:0,seasonAtk:0,seasonCore:0,seasonUlt:1,metaBuff:1,
+  sponsorDone:{},lastResult:'',pendingEvent:false,
+  // 경기
+  units:[],projs:[],nodes:[],myCore:100,foeCore:100,myCoreMax:100,foeCoreMax:100,
+  timer:40,combo:0,bestCombo:0,ult:0,stance:'bal',stanceCd:0,nodeT:0,buffT:0,visionT:0,
+  foeStance:'bal',foeT:6,foeUltT:-1,kills:0,deaths:0,foeName:'',bossMatch:false,over:false,heat:0};
+function teamPower(){var s=0;save.roster.forEach(function(p){s+=p.lv*10*(0.6+p.cond/250);});return Math.round(s);}
+function avgCond(){var s=0;save.roster.forEach(function(p){s+=p.cond;});return Math.round(s/5);}
+function rentAmt(){return 90+(save.season-1)*45+G.loans*60;}
+function rentIn(){var m=G.match;return m<=3?3-m+1:(m<=6?6-m+1:99);} // 경기 종료 기준 D-day
+function earn(n){save.coins+=Math.round(n*(1+save.upg.g*0.15+relicSum('g')));persist();}
+function spend(n){save.coins-=n;persist();}
+function addFans(n){save.fans=Math.max(0,save.fans+Math.round(n*(1+save.upg.g*0.1)));persist();}
+function healCond(n){save.roster.forEach(function(p){p.cond=clamp(p.cond+n,5,100);});persist();}
+function hurtCond(n){save.roster.forEach(function(p){p.cond=clamp(p.cond-n,5,100);});persist();}
+function banner(txt,col){var b=el('banner');b.textContent=txt;b.style.color=col||'#eafff8';b.style.opacity=1;
+  clearTimeout(banner._t);banner._t=setTimeout(function(){b.style.opacity=0;},1300);}
+function ledgerHTML(){
+  var r=rentIn();
+  return '<div class="ledger">💰 자금 <b>'+save.coins+'</b> · 👥 팬 <b>'+save.fans+'</b> · 🏆 우승 '+save.trophies+'회<br>'+
+  '📅 시즌 '+save.season+' · '+G.match+'/8경기 · '+G.wins+'승 '+G.losses+'패<br>'+
+  '💪 팀 전력 '+teamPower()+' · 컨디션 '+avgCond()+' · 사기 '+Math.round(G.morale)+'<br>'+
+  (r<=3?'<span class="'+(r<=1?'warn':'')+'">🏠 임대료 '+rentAmt()+'💰 — '+(r===1?'이번 경기 후 납부!':'D-'+(r-1)+'경기')+'</span><br>':'')+
+  '🤝 스폰서 계약: 4경기까지 2승 / 8경기까지 5승 시 보너스 120💰</div>';
+}
+function rosterHTML(){
+  return '<div class="ledger">'+save.roster.map(function(p){
+    return p.role+' <b>'+p.name+'</b> Lv.'+p.lv+' <span style="opacity:.8">컨디션 '+Math.round(p.cond)+'</span>';}).join('<br>')+'</div>';
+}
+function showMenu(html){menu.classList.remove('hidden');menu.innerHTML=html;hud.classList.add('hidden');el('stance').classList.add('hidden');G.state='menu';}
+function hideMenu(){menu.classList.add('hidden');}
+
+/* ---------- 화면 흐름 ---------- */
+function screenTitle(){
+  G.screen='title';GameSFX.bgmStop();GameSFX.setIntensity(0);
+  var grade=CFG.codex[clamp(save.trophies+(save.totalWins>=20?1:0),0,5)];
+  showMenu('<div style="height:120px"></div><h1>🎮 e스포츠 감독 <span class="v4">v4.0</span></h1>'+
+    '<div class="sub">'+CFG.tagline+'<br>드래프트로 팀을 짜고, 임대료·스폰서·파산을 버텨<br>8경기 시즌 우승까지 살아남으세요!</div>'+
+    ledgerHTML()+
+    '<button class="btn" data-act="season">▶ 시즌 '+(G.match>1||G.wins||G.losses?'이어서':'시작')+' — '+(G.match===1?'드래프트부터!':G.match+'경기')+'</button>'+
+    '<div class="row"><button class="btn alt small" data-act="shop">🏢 시설 강화</button>'+
+    '<button class="btn alt small" data-act="codex">📖 감독 도감</button>'+
+    '<button class="btn alt small" data-act="help">🎮 조작법</button></div>'+
+    '<div class="sub">현재 등급: '+grade+' · 통산 '+save.totalWins+'승 · 최고 콤보 '+save.best+'</div>');
+}
+function screenHelp(){
+  showMenu('<h1 style="font-size:24px">🎮 조작법</h1><div class="sub" style="text-align:left;max-width:340px">'+
+  '① <b>드래프트</b>: 선수·전술 카드 3장 중 1장을 골라 팀을 만드세요.<br><br>'+
+  '② <b>경기(40초)</b>: 5v5 자동 전투 중 <b>지령 노드</b>가 떠요. 수렴하는 링이 안쪽 사각형과 겹칠 때 탭하면 <b>PERFECT</b> — 콤보가 쌓이고 궁극기가 차요. 놓치면 상대가 강해져요.<br><br>'+
+  '③ <b>전술 전환</b>: 🔥공격/⚖️균형/🛡️수비. 상대가 "올인 준비!"를 외치면 수비로 막으세요.<br><br>'+
+  '④ <b>생존 경영</b>: 3·6경기 후 <b>임대료</b>를 내야 해요. 자금이 마이너스면 대출/선수 매각 위기! 스폰서 계약(4경기 2승·8경기 5승) 보너스를 노리세요.<br><br>'+
+  '⑤ 경기 사이 <b>경영 선택</b>으로 훈련·휴식·이적·방송 중 골라 팀을 키우세요. 8경기째는 라이벌 결승전!</div>'+
+  '<button class="btn" data-act="title">뒤로</button>');
+}
+function screenCodex(){
+  var got=clamp(save.trophies+(save.totalWins>=20?1:0)+1,1,6);
+  save.codex=[];for(var i=0;i<got;i++)save.codex.push(i);persist();
+  showMenu('<h1 style="font-size:24px">📖 감독 도감</h1><div class="sub">'+got+' / 6 등급 해금 (우승·통산승으로 상승)</div>'+
+    CFG.codex.map(function(n,i){return '<div class="ledger" style="'+(i<got?'':'opacity:.4')+'">'+(i<got?'🏅':'🔒')+' <b>'+n+'</b>'+(i===got-1?' ← 현재':'')+'</div>';}).join('')+
+    '<button class="btn" data-act="title">뒤로</button>');
+}
+function screenShop(back){
+  G.shopBack=back||'title';
+  showMenu('<h1 style="font-size:24px">🏢 시설 강화</h1><div class="sub">보유 자금 '+save.coins+'💰 · 강화는 시즌이 바뀌어도 유지돼요</div>'+
+    UPGS.map(function(u){var lv=save.upg[u.k],cost=u.cost*(lv+1);
+      return '<button class="card" data-act="upg:'+u.k+'" '+(save.coins<cost?'disabled':'')+'><span class="cost">'+cost+'💰</span><b>'+u.icon+' '+u.n+' Lv.'+lv+'</b><span class="d">'+u.d+'</span></button>';}).join('')+
+    '<button class="btn alt" data-act="shopback">뒤로</button>');
+}
+/* 시즌 시작 드래프트: 선수 1 + 전술 2 중 택1 */
+function screenDraft(){
+  G.screen='draft';GameSFX.setIntensity(1);
+  var cand=makePlayer(2),tactics=shuffle(DRAFT_TACTICS).slice(0,2);
+  G.draftCards=[
+    {icon:'🃏',title:cand.role+' '+cand.name+' Lv.'+cand.lv,desc:'영입하면 가장 약한 선수와 교체돼요. (컨디션 '+cand.cond+')',rare:cand.lv>=3,
+     fn:function(){var wi=0;save.roster.forEach(function(p,i){if(p.lv<save.roster[wi].lv)wi=i;});
+       var old=save.roster[wi];save.roster[wi]=cand;persist();return old.name+' → '+cand.name+' 영입 완료!';}},
+    {icon:tactics[0].icon,title:tactics[0].n,desc:tactics[0].d,fn:function(){tactics[0].fn();return tactics[0].n+' 채택!';}},
+    {icon:tactics[1].icon,title:tactics[1].n,desc:tactics[1].d,fn:function(){tactics[1].fn();return tactics[1].n+' 채택!';}}];
+  showMenu('<h1 style="font-size:25px">🃏 시즌 드래프트</h1><div class="sub">시즌 '+save.season+' 개막! 카드 1장을 골라 팀의 방향을 정하세요.<br>고르면 바로 1경기가 시작돼요.</div>'+
+    ledgerHTML()+rosterHTML()+
+    G.draftCards.map(function(c,i){return '<button class="card'+(c.rare?' rare':'')+'" data-act="draft:'+i+'"><b>'+c.icon+' '+c.title+'</b><span class="d">'+c.desc+'</span></button>';}).join(''));
+}
+function makePlayer(minLv){
+  var lv=clamp(ri(minLv,minLv+2)+(Math.random()<0.18?1:0),1,9);
+  return{name:pick(NAMES.filter(function(n){return !save.roster.some(function(p){return p.name===n;});}))||pick(NAMES),
+    role:pick(ROLES),lv:lv,cond:ri(78,98)};
+}
+/* 경기 사이 경영 선택 3택 */
+function screenManage(msg){
+  G.screen='manage';GameSFX.setIntensity(0);
+  var pool=[
+    {icon:'🏋️',title:'집중 훈련',desc:'전원 Lv 성장 게이지↑ (랜덤 2명 Lv+1), 컨디션 -10',cost:0,
+     fn:function(){var ps=shuffle(save.roster).slice(0,2);ps.forEach(function(p){p.lv=Math.min(9,p.lv+1);});hurtCond(10);persist();
+       return ps.map(function(p){return p.name;}).join('·')+' Lv+1! 컨디션 -10';}},
+    {icon:'🌿',title:'완전 휴식',desc:'컨디션 +26, 사기 +6',cost:20,
+     fn:function(){healCond(26);G.morale=clamp(G.morale+6,0,100);return'컨디션 +26, 사기 +6';}},
+    {icon:'📺',title:'스폰서 촬영·방송',desc:'자금 +65💰, 팬 +90, 컨디션 -7',cost:0,
+     fn:function(){earn(65);addFans(90);hurtCond(7);return'자금 +65💰, 팬 +90, 컨디션 -7';}},
+    {icon:'🔍',title:'상대 분석',desc:'다음 경기 공격 +12%, 약점포착 지속 2배',cost:30,
+     fn:function(){G.metaBuff=1.12;G.visionLong=true;return'다음 경기 공격 +12%';}},
+    {icon:'🍖',title:'팀 회식',desc:'사기 +16, 컨디션 +8',cost:35,
+     fn:function(){G.morale=clamp(G.morale+16,0,100);healCond(8);return'사기 +16, 컨디션 +8';}}];
+  var cards=shuffle(pool).slice(0,2);
+  // 세 번째 칸: 이적 드래프트 (자금이 있으면) 또는 유물
+  var cand=makePlayer(2),price=45+cand.lv*22;
+  cards.push({icon:'🃏',title:'이적 시장: '+cand.role+' '+cand.name+' Lv.'+cand.lv,
+    desc:'가장 약한 선수와 교체 (컨디션 '+cand.cond+')',cost:price,rare:cand.lv>=4,
+    fn:function(){var wi=0;save.roster.forEach(function(p,i){if(p.lv<save.roster[wi].lv)wi=i;});
+      var old=save.roster[wi];save.roster[wi]=cand;persist();return old.name+' → '+cand.name+' 영입!';}});
+  G.manageCards=shuffle(cards);
+  showMenu('<h1 style="font-size:24px">🧭 경영 회의</h1>'+
+    (msg?'<div class="sub">'+msg+'</div>':'')+ledgerHTML()+
+    '<div class="sub">다음 경기 전, 하나를 선택하세요.</div>'+
+    G.manageCards.map(function(c,i){return '<button class="card'+(c.rare?' rare':'')+'" data-act="manage:'+i+'" '+(save.coins<c.cost?'disabled':'')+'>'+
+      (c.cost?'<span class="cost">-'+c.cost+'💰</span>':'')+'<b>'+c.icon+' '+c.title+'</b><span class="d">'+c.desc+'</span></button>';}).join('')+
+    '<button class="btn alt small" data-act="shop2">🏢 시설 강화 (자금 '+save.coins+'💰)</button>');
+}
+function screenEvent(){
+  G.screen='event';var ev=pick(EVENTS);G.event=ev;GameSFX.alarm();
+  showMenu('<div style="height:60px"></div><h1 style="font-size:25px">'+ev.icon+' '+ev.t+'</h1>'+
+    '<div class="sub">'+ev.d+'</div>'+ledgerHTML()+
+    '<button class="card" data-act="event:a"><b>'+ev.a.t+'</b></button>'+
+    '<button class="card danger" data-act="event:b"><b>'+ev.b.t+'</b></button>');
+}
+function screenCrisis(){
+  G.screen='crisis';GameSFX.alarm();
+  showMenu('<div style="height:50px"></div><h1 style="font-size:26px;color:#ff8fa5">🚨 파산 위기!</h1>'+
+    '<div class="sub">임대료를 내고 나니 자금이 '+save.coins+'💰예요.<br>구단을 살릴 방법을 고르세요. (대출 '+G.loans+'/2회 사용)</div>'+ledgerHTML()+
+    '<button class="card" data-act="crisis:loan" '+(G.loans>=2?'disabled':'')+'><b>🏦 긴급 대출 +170💰</b><span class="d">다음 임대료 +60💰 이자, 팬 -60</span></button>'+
+    '<button class="card danger" data-act="crisis:sell"><b>💸 에이스 매각 +130💰</b><span class="d">가장 강한 선수가 떠나고 신인이 와요. 사기 -15</span></button>'+
+    (G.loans>=2?'<div class="sub" style="color:#ff8fa5">대출 한도 소진 — 매각으로도 못 버티면 해고예요!</div>':''));
+}
+function seasonEnd(champion){
+  if(champion){save.trophies++;earn(220);addFans(600);GameSFX.clear();GameSFX.crowd();}
+  else GameSFX.lose();
+  if(G.bestCombo>save.best)save.best=G.bestCombo;
+  save.stage=Math.max(save.stage,save.season+1);persist();
+  var story=CFG.story[clamp(save.season-1,0,4)];
+  showMenu('<div style="height:40px"></div><h1 style="font-size:27px">'+(champion?'🏆 시즌 우승!':'📋 시즌 종료')+'</h1>'+
+    '<div class="sub">'+story[0]+' — '+story[1]+'<br>'+G.wins+'승 '+G.losses+'패 · 최고 콤보 '+G.bestCombo+
+    (champion?'<br>우승 상금 +220💰, 팬 +600!':'<br>결승 문턱에서 멈췄어요. 다음 시즌에 다시!')+'</div>'+ledgerHTML()+rosterHTML()+
+    '<button class="btn" data-act="nextseason">▶ 시즌 '+(save.season+1)+' 시작 (상대 강화·임대료 인상)</button>'+
+    '<button class="btn alt" data-act="title">타이틀로</button>');
+  G.screen='seasonend';
+}
+function fired(){
+  GameSFX.lose();
+  showMenu('<div style="height:60px"></div><h1 style="font-size:27px;color:#ff8fa5">📦 해고 통보</h1>'+
+    '<div class="sub">자금난을 버티지 못해 구단에서 물러났어요…<br>하지만 시설 강화·도감·우승 기록은 남아요.<br>새 구단에서 자금 180💰로 재도전!</div>'+ledgerHTML()+
+    '<button class="btn" data-act="restart">▶ 새 구단에서 재시작</button>');
+  G.screen='fired';
+}
+function resetSeason(keepFunds){
+  G.match=1;G.wins=0;G.losses=0;G.loans=0;G.morale=70;G.seasonAtk=0;G.seasonCore=0;G.seasonUlt=1;
+  G.metaBuff=1;G.sponsorDone={};G.bestCombo=0;
+  if(!keepFunds)save.coins=Math.max(save.coins,180);
+  save.roster.forEach(function(p){p.cond=Math.max(p.cond,75);});persist();
+}
+
+/* ---------- 경기 시뮬레이션 ---------- */
+function foePower(){return 34+(save.season-1)*16+G.match*5+(G.match===8?22:0);}
+function startMatch(){
+  G.screen='match';G.state='play';G.over=false;G.timer=40;G.combo=0;G.ult=Math.min(G.ult||0,30);
+  G.stance='bal';G.stanceCd=0;G.nodeT=0.7;G.buffT=0;G.visionT=0;G.kills=0;G.deaths=0;G.heat=0;
+  G.bossMatch=(G.match===8);
+  G.foeName=G.bossMatch?RIVAL:TEAMS[(G.match+save.season)%TEAMS.length];
+  G.myCoreMax=Math.round(100*(1+G.seasonCore+save.upg.h*0.06+relicSum('h')));
+  G.foeCoreMax=Math.round(80+foePower()*0.45);
+  G.myCore=G.myCoreMax;G.foeCore=G.foeCoreMax;
+  G.foeStance='bal';G.foeT=7;G.foeUltT=-1;G.foeUltDone=false;
+  spawnUnits();G.nodes=[];G.projs=[];GameFX.clear();
+  hideMenu();hud.classList.remove('hidden');el('stance').classList.remove('hidden');
+  el('foeName').textContent=G.foeName;
+  updateStanceBtns();hudDraw();
+  banner((G.bossMatch?'👑 결승전 — ':'⚔️ ')+G.match+'경기 vs '+G.foeName,G.bossMatch?'#ffe27a':'#eafff8');
+  GameSFX.whistle();GameSFX.setIntensity(1);GameSFX.bgmStart();
+}
+function spawnUnits(){
+  G.units=[];
+  var lanes=[150,195,240];
+  save.roster.forEach(function(p,i){
+    var hp=(62+p.lv*13)*(1+save.upg.m*0.10)*(0.75+p.cond/400);
+    G.units.push({team:0,x:70+i*62,y:600-(i%2)*46,homeX:70+i*62,homeY:600-(i%2)*46,r:17,
+      hp:hp,mhp:hp,dmg:(8.2+p.lv*2.6)*(1+save.upg.p*0.10+G.seasonAtk)*(0.8+G.morale/250)*G.metaBuff*(1+relicSum('p')),
+      icon:p.role.slice(0,2),seed:rnd(0,9),atkT:rnd(0,.6),flash:0,dead:0,lane:lanes[i%3]});
+  });
+  var fp=foePower();
+  for(var i=0;i<5;i++){
+    var hp2=46+fp*0.95+rnd(-6,10);
+    G.units.push({team:1,x:70+i*62,y:225+(i%2)*46,homeX:70+i*62,homeY:225+(i%2)*46,r:17,
+      hp:hp2,mhp:hp2,dmg:5.2+fp*0.11+rnd(0,2),icon:pick(['⚔️','🛡️','🎯','🧠','💚']),
+      seed:rnd(0,9),atkT:rnd(0,.6),flash:0,dead:0,lane:lanes[i%3]});
+  }
+}
+function stanceMul(team){
+  var s=team===0?G.stance:G.foeStance;
+  if(s==='atk')return{dmg:1.35,def:0.78};
+  if(s==='def')return{dmg:0.78,def:1.45};
+  return{dmg:1,def:1};
+}
+function alive(team){return G.units.filter(function(u){return u.team===team&&u.dead<=0;});}
+function updateMatch(dt){
+  if(G.over)return;
+  G.timer-=dt;G.stanceCd=Math.max(0,G.stanceCd-dt);
+  G.buffT=Math.max(0,G.buffT-dt);G.visionT=Math.max(0,G.visionT-dt);
+  G.heat=Math.max(0,G.heat-dt*0.5);
+  GameSFX.setIntensity(G.timer<12||G.bossMatch?2:1);
+  // 상대 AI 전술 전환 + 올인 궁극기 예고
+  G.foeT-=dt;
+  if(G.foeT<=0){G.foeT=rnd(6,9);G.foeStance=pick(['atk','bal','def']);
+    if(G.foeStance==='atk')banner('⚠️ 상대 공격 전환!','#ff8fa5');}
+  if(!G.foeUltDone&&G.timer<24&&G.timer>20&&G.foeUltT<0){
+    G.foeUltT=3;banner('🚨 상대 올인 궁극기 준비! 🛡️수비로 막아라','#ff4d6d');GameSFX.alarm();}
+  if(G.foeUltT>=0){G.foeUltT-=dt;
+    if(G.foeUltT<0){G.foeUltDone=true;
+      if(G.stance==='def'){banner('🛡️ 완벽한 수비! 궁극기 무효','#3dff9e');GameSFX.crowd();
+        G.ult=clamp(G.ult+35,0,100);GameFX.ring(W/2,560,'#3dff9e',150);}
+      else{var dmg=G.god?0:16;G.myCore-=dmg;G.shake=13;G.heat=1.6;GameSFX.hurt();GameSFX.crowd();
+        banner('💥 궁극기 직격! 코어 -'+dmg,'#ff4d6d');GameFX.burst(W/2,640,'#ff4d6d',34,320);}}}
+  // 인원 우위 = 라인 푸시로 코어 압박
+  var adv=alive(0).length-alive(1).length;
+  if(adv>0)damageFoeCore(adv*dt*0.85);else if(adv<0&&!G.god)G.myCore+=adv*dt*0.7;
+  // 수비 자세 코어 재생
+  if(G.stance==='def')G.myCore=Math.min(G.myCoreMax,G.myCore+dt*0.55);
+  // 유닛 전투
+  G.units.forEach(function(u){
+    u.flash=Math.max(0,u.flash-dt*4);
+    if(u.dead>0){u.dead-=dt;if(u.dead<=0){u.hp=u.mhp;u.x=u.homeX;u.y=u.homeY;
+      GameFX.ring(u.x,u.y,u.team===0?PAL[1]:PAL[2],44);}return;}
+    var foes=alive(1-u.team),target=null,bd=1e9;
+    foes.forEach(function(f){var d=dist(u.x,u.y,f.x,f.y);if(d<bd){bd=d;target=f;}});
+    var dir=u.team===0?-1:1;
+    if(target){
+      var want=118;
+      if(bd>want){u.x+=(target.x-u.x)/bd*52*dt;u.y+=(target.y-u.y)/bd*52*dt;}
+      else{u.y+=Math.sin(G.t*2+u.seed)*9*dt;
+        u.atkT-=dt;
+        if(u.atkT<=0){u.atkT=rnd(.75,1.15);
+          G.projs.push({x:u.x,y:u.y-8,tx:target,team:u.team,dmg:u.dmg,sp:340,
+            col:u.team===0?PAL[1]:PAL[2]});}}
+    }else{ // 상대 전멸 → 코어 공성
+      var cy=u.team===0?205:640;
+      u.y+=clamp(cy-u.y,-1,1)*46*dt;u.x+=(W/2-u.x)*dt*0.7;
+      u.atkT-=dt;
+      if(Math.abs(u.y-cy)<66&&u.atkT<=0){u.atkT=1;
+        if(u.team===0)damageFoeCore(u.dmg*0.32);else if(!G.god)G.myCore-=u.dmg*0.30;
+        GameFX.burst(W/2,cy,u.team===0?PAL[1]:PAL[2],8,150);GameSFX.hit();G.shake=Math.max(G.shake,3);}
+    }
+    u.x=clamp(u.x,34,W-34);u.y=clamp(u.y,185,665);
+  });
+  // 투사체
+  for(var i=G.projs.length-1;i>=0;i--){var p=G.projs[i];
+    if(!p.tx||p.tx.dead>0){G.projs.splice(i,1);continue;}
+    var d=dist(p.x,p.y,p.tx.x,p.tx.y);
+    if(d<16){G.projs.splice(i,1);hitUnit(p.tx,p.dmg,p.team);}
+    else{p.x+=(p.tx.x-p.x)/d*p.sp*dt;p.y+=(p.tx.y-p.y)/d*p.sp*dt;}}
+  // 지령 노드 스폰/만료
+  G.nodeT-=dt;
+  if(G.nodeT<=0&&G.nodes.length<2){G.nodeT=Math.max(1.15,2.1-G.match*0.09);
+    var nt=pick(NODE_TYPES);
+    G.nodes.push({x:rnd(62,W-62),y:rnd(270,560),t:0,life:Math.max(1.25,1.8-G.match*0.05),
+      id:nt.id,icon:nt.icon,label:nt.label,col:nt.col});}
+  for(var j=G.nodes.length-1;j>=0;j--){var n=G.nodes[j];n.t+=dt;
+    if(n.t>=n.life){G.nodes.splice(j,1);G.combo=0;G.heat=Math.min(1.4,G.heat+0.5);
+      GameFX.float(n.x,n.y,'지령 놓침!','#ff8fa5');GameSFX.miss();
+      alive(1).forEach(function(u){u.hp=Math.min(u.mhp,u.hp+7);});}}
+  if(G.foeCore<=0)return endMatch(true);
+  if(G.myCore<=0)return endMatch(false);
+  if(G.timer<=0)return endMatch(G.myCore/G.myCoreMax>=G.foeCore/G.foeCoreMax);
+  hudDraw();
+}
+function hitUnit(u,raw,fromTeam){
+  var mul=stanceMul(fromTeam),def=stanceMul(u.team).def;
+  var dmg=raw*mul.dmg/def;
+  if(fromTeam===0&&G.buffT>0)dmg*=1.55;
+  if(fromTeam===0&&G.visionT>0)dmg*=1.3;
+  u.hp-=dmg;u.flash=1;
+  GameFX.burst(u.x,u.y,fromTeam===0?PAL[1]:PAL[2],4,130);
+  if(u.hp<=0&&u.dead<=0){u.dead=3.2;u.hp=0;
+    GameFX.burst(u.x,u.y,u.team===0?PAL[2]:PAL[1],22,260);GameFX.ring(u.x,u.y,'#ffffff',52);
+    if(u.team===1){G.kills++;damageFoeCore(2.4);GameSFX.kill();G.ult=clamp(G.ult+9,0,100);
+      GameFX.float(u.x,u.y-26,'킬! +팬','#3dff9e');addFans(14);}
+    else{G.deaths++;if(!G.god)G.myCore-=1.7;GameSFX.hurt();GameFX.float(u.x,u.y-26,'아군 다운','#ff8fa5');G.shake=Math.max(G.shake,5);}}
+}
+function damageFoeCore(d){G.foeCore-=d;if(G.foeCore<=0)G.foeCore=0;}
+function tapNode(x,y){
+  for(var i=G.nodes.length-1;i>=0;i--){var n=G.nodes[i];
+    if(dist(x,y,n.x,n.y)<52){
+      var k=n.t/n.life,perfect=k>0.72&&k<1.0;
+      G.nodes.splice(i,1);
+      G.combo++;G.bestCombo=Math.max(G.bestCombo,G.combo);
+      var power=perfect?1.7:1;
+      G.ult=clamp(G.ult+(perfect?16*(1+save.upg.s*0.12)*G.seasonUlt:8),0,100);
+      if(perfect){GameSFX.perfect(G.combo);G.hitstop=0.045;GameFX.ring(n.x,n.y,'#ffe27a',86);
+        GameFX.float(n.x,n.y-40,'PERFECT ×'+G.combo,'#ffe27a',true);}
+      else{GameSFX.good();GameFX.float(n.x,n.y-40,'지령 성공 ×'+G.combo,'#d9fff4');}
+      GameFX.burst(n.x,n.y,n.col,perfect?26:14,260);
+      applyNode(n.id,power);
+      updateStanceBtns();return true;}}
+  return false;
+}
+function applyNode(id,power){
+  if(id==='atk'){G.buffT=4*power;banner('🔥 집중공격! 팀 화력 폭발','#ff9e57');
+    alive(1).forEach(function(u){hitUnit(u,9*power,0);});hurtCond(1);}
+  else if(id==='heal'){alive(0).forEach(function(u){u.hp=Math.min(u.mhp,u.hp+u.mhp*0.26*power);
+      GameFX.burst(u.x,u.y,'#3dff9e',8,120);});
+    G.myCore=Math.min(G.myCoreMax,G.myCore+3*power);banner('💚 재정비 완료','#3dff9e');}
+  else if(id==='vision'){G.visionT=(G.visionLong?9:5)*power;G.visionLong=false;
+    banner('👁️ 약점 포착! 피해 +30%','#00ffc8');
+    alive(1).forEach(function(u){GameFX.ring(u.x,u.y,'#00ffc8',40);});}
+  else{addFans(Math.round(45*power));earn(9*power);G.ult=clamp(G.ult+10*power,0,100);
+    banner('📺 방송각! 팬·자금·궁극기↑','#ffe27a');GameSFX.coin();GameSFX.crowd();}
+}
+function useUlt(){
+  if(G.ult<100||G.state!=='play'||G.over)return;
+  G.ult=0;G.shake=15;G.hitstop=0.09;GameSFX.ult();
+  banner('⚡ 팀 궁극기 — 전원 돌격!','#ffe27a');
+  alive(1).forEach(function(u){hitUnit(u,34+G.match*3,0);GameFX.burst(u.x,u.y,'#ffe27a',18,300);});
+  damageFoeCore(11);GameFX.ring(W/2,225,'#ffe27a',170);updateStanceBtns();
+}
+function endMatch(win){
+  if(G.over)return;G.over=true;G.state='menu';G.metaBuff=1;
+  el('stance').classList.add('hidden');hud.classList.add('hidden');
+  var prize=win?Math.round((64+G.match*11)*(1+relicSum('g'))):24;
+  earn(prize);addFans(win?130+G.match*22:-35);
+  hurtCond(win?7:11);healCond(save.upg.h*4);
+  if(win){G.wins++;save.totalWins++;G.morale=clamp(G.morale+7,0,100);GameSFX.clear();GameSFX.crowd();}
+  else{G.losses++;G.morale=clamp(G.morale-9,0,100);GameSFX.lose();}
+  if(G.bestCombo>save.best)save.best=G.bestCombo;
+  persist();GameSFX.setIntensity(0);
+  var lines=['⚔️ '+G.match+'경기 '+(win?'승리! 🎉':'패배…')+' vs '+G.foeName,
+    '💰 상금 +'+prize+' · 👥 팬 '+(win?'+':'')+(win?130+G.match*22:-35),
+    '🎯 킬 '+G.kills+' · 데스 '+G.deaths+' · 최고 콤보 '+G.bestCombo];
+  // 스폰서 계약 판정
+  if(G.match===4&&!G.sponsorDone[4]){G.sponsorDone[4]=1;
+    if(G.wins>=2){earn(120);lines.push('🤝 스폰서 계약 달성! 보너스 +120💰');}
+    else{addFans(-80);lines.push('🤝 스폰서 계약 실패… 팬 -80');}}
+  if(G.match===8&&!G.sponsorDone[8]){G.sponsorDone[8]=1;
+    if(G.wins>=5){earn(120);lines.push('🤝 최종 스폰서 계약 달성! +120💰');}}
+  var finishedMatch=G.match;
+  G.match++;
+  // 임대료 납부 (3·6경기 후)
+  var rentLine='';
+  if(finishedMatch===3||finishedMatch===6){
+    var rent=rentAmt();save.coins-=rent;persist();
+    rentLine='<br><span class="'+(save.coins<0?'warn':'')+'">🏠 임대료 -'+rent+'💰 납부 → 자금 '+save.coins+'💰</span>';
+    if(save.coins>=0)GameSFX.coin();
+  }
+  G.afterMatch=function(){
+    if(save.coins<0)return screenCrisis();
+    if(finishedMatch===8)return seasonEnd(win);
+    if(finishedMatch===2||finishedMatch===5||Math.random()<0.35)return screenEvent();
+    screenManage();
+  };
+  showMenu('<div style="height:70px"></div><h1 style="font-size:28px">'+(win?'🎉 승리!':'😖 패배')+'</h1>'+
+    '<div class="ledger">'+lines.join('<br>')+rentLine+'</div>'+ledgerHTML()+
+    '<button class="btn" data-act="after">계속 ▶</button>');
+}
+function hudDraw(){
+  el('hudFunds').textContent='💰 '+save.coins+' · 👥 '+save.fans;
+  el('hudMatch').textContent='시즌'+save.season+' '+G.match+'/8 · ⏱'+Math.max(0,Math.ceil(G.timer))+' · 🔥×'+G.combo;
+  var r=rentIn(),rentEl=el('hudRent');
+  rentEl.textContent=r<=3?'🏠 임대료 '+rentAmt()+(r===1?' 이번 경기 후!':' D-'+(r-1)):'🤝 스폰서 '+(G.match<=4?'4경기 2승':'8경기 5승');
+  rentEl.className='pill'+(r===1?' warn':'');
+  el('myCoreBar').style.width=clamp(G.myCore/G.myCoreMax*100,0,100)+'%';
+  el('foeCoreBar').style.width=clamp(G.foeCore/G.foeCoreMax*100,0,100)+'%';
+  el('myCoreNum').textContent=Math.ceil(Math.max(0,G.myCore));
+  el('foeCoreNum').textContent=Math.ceil(Math.max(0,G.foeCore));
+  var ub=el('ultBtn');
+  ub.textContent='⚡ 궁극기 '+Math.floor(G.ult)+'%';
+  ub.className='ult'+(G.ult>=100?' ready':'');ub.disabled=G.ult<100;
+}
+function updateStanceBtns(){
+  var btns=el('stance').querySelectorAll('button');
+  btns.forEach(function(b){var st=b.getAttribute('data-st');
+    if(st!=='ult')b.className=(G.stance===st?'on':'');});
+  hudDraw();
+}
+el('stance').addEventListener('click',function(e){
+  var b=e.target.closest('[data-st]');if(!b||G.state!=='play')return;
+  var st=b.getAttribute('data-st');GameSFX.unlock();
+  if(st==='ult'){useUlt();return;}
+  if(G.stanceCd>0||G.stance===st)return;
+  G.stance=st;G.stanceCd=1.6;GameSFX.click();
+  banner(st==='atk'?'🔥 공격 전술':st==='def'?'🛡️ 수비 전술 (코어 재생)':'⚖️ 균형 전술');
+  updateStanceBtns();
+});
+function toLocal(e){var r=cv.getBoundingClientRect();
+  return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H};}
+cv.addEventListener('pointerdown',function(e){
+  GameSFX.unlock();
+  if(G.state!=='play')return;
+  e.preventDefault();var p=toLocal(e);
+  if(!tapNode(p.x,p.y)){GameFX.ring(p.x,p.y,'rgba(255,255,255,.6)',34);}
+});
+
+/* ---------- 메뉴 액션 ---------- */
+function act(a){
+  GameSFX.unlock();GameSFX.click();
+  if(a==='title')return screenTitle();
+  if(a==='help')return screenHelp();
+  if(a==='codex')return screenCodex();
+  if(a==='shop')return screenShop('title');
+  if(a==='shop2')return screenShop('manage');
+  if(a==='shopback')return G.shopBack==='manage'?screenManage():screenTitle();
+  if(a.indexOf('upg:')===0){var k=a.slice(4),u=UPGS.filter(function(x){return x.k===k;})[0];
+    var cost=u.cost*(save.upg[k]+1);
+    if(save.coins>=cost){save.coins-=cost;save.upg[k]++;persist();GameSFX.coin();
+      banner(u.icon+' '+u.n+' Lv.'+save.upg[k]+'!','#3dff9e');}
+    return screenShop(G.shopBack);}
+  if(a==='season'){if(G.match===1&&!G.wins&&!G.losses)return screenDraft();return startMatch();}
+  if(a.indexOf('draft:')===0){var c=G.draftCards[+a.slice(6)];var msg=c.fn();persist();
+    GameSFX.draft();banner('🃏 '+msg,'#ffe27a');return startMatch();}
+  if(a.indexOf('manage:')===0){var m=G.manageCards[+a.slice(7)];
+    if(save.coins<m.cost)return;
+    if(m.cost)spend(m.cost);
+    var r=m.fn();persist();GameSFX.draft();banner(r,'#3dff9e');return startMatch();}
+  if(a==='after'){var f=G.afterMatch;G.afterMatch=null;if(f)return f();return screenManage();}
+  if(a.indexOf('event:')===0){var ev=G.event,choice=a.slice(6)==='a'?ev.a:ev.b;
+    var res=choice.fn();persist();banner(ev.icon+' '+res,'#d9fff4');return screenManage(ev.icon+' '+res);}
+  if(a==='crisis:loan'){G.loans++;save.coins+=170;addFans(-60);persist();
+    banner('🏦 대출 +170💰 (이자 주의)','#ffe27a');return afterCrisis();}
+  if(a==='crisis:sell'){var wi=0;save.roster.forEach(function(p,i){if(p.lv>save.roster[wi].lv)wi=i;});
+    var old=save.roster[wi];save.roster[wi]={name:pick(NAMES),role:old.role,lv:1,cond:85};
+    save.coins+=130;G.morale=clamp(G.morale-15,0,100);persist();
+    banner('💸 '+old.name+' 매각 +130💰','#ff8fa5');return afterCrisis();}
+  if(a==='nextseason'){save.season++;resetSeason(true);persist();return screenDraft();}
+  if(a==='restart'){save.season++;resetSeason(false);save.coins=180;persist();return screenDraft();}
+}
+function afterCrisis(){
+  if(save.coins<0)return fired();
+  if(G.match>8)return seasonEnd(false);
+  screenManage('🚨 위기를 넘겼어요. 다음 경기 준비!');
+}
+menu.addEventListener('click',function(e){
+  var b=e.target.closest('[data-act]');if(!b||b.disabled)return;
+  act(b.getAttribute('data-act'));
+});
+window.addEventListener('keydown',function(e){
+  if(G.state!=='play')return;
+  if(e.key==='1')el('stance').querySelector('[data-st="atk"]').click();
+  if(e.key==='2')el('stance').querySelector('[data-st="bal"]').click();
+  if(e.key==='3')el('stance').querySelector('[data-st="def"]').click();
+  if(e.key===' ')useUlt();
+});
+
+/* ---------- 개발자 패널 ---------- */
+function devOn(){
+  var d=el('dev');d.classList.toggle('hidden');
+  if(d.classList.contains('hidden'))return;
+  d.innerHTML='<h2>🛠 개발자 패널 — 070 e스포츠 감독 v4</h2>'+
+  '<h2>경기 점프</h2><div class="g">'+[1,3,4,6,8].map(function(n){
+    return '<button data-d="match:'+n+'">'+n+'경기'+(n===8?' (결승)':'')+'</button>';}).join('')+'</div>'+
+  '<h2>배속</h2><div class="g">'+[0.5,1,2].map(function(s){
+    return '<button class="'+(G.speed===s?'on':'')+'" data-d="speed:'+s+'">'+s+'×</button>';}).join('')+'</div>'+
+  '<h2>치트</h2><div class="g">'+
+  '<button data-d="god">무적 '+(G.god?'ON':'OFF')+'</button>'+
+  '<button data-d="coins">+1000 자금</button>'+
+  '<button data-d="ult">궁극기 충전</button>'+
+  '<button data-d="win">경기 즉시 승리</button>'+
+  '<button data-d="event">이벤트 강제</button>'+
+  '<button data-d="crisis">파산 위기 강제</button>'+
+  '<button data-d="codex">도감 전체 해금</button>'+
+  '<button data-d="reset">저장 초기화</button></div>'+
+  '<h2>정보</h2><div class="sub" style="text-align:left">시즌 '+save.season+' · '+G.match+'/8경기 · 자금 '+save.coins+
+  ' · 전력 '+teamPower()+' · 임대료 '+rentAmt()+' · BGM 138BPM 레이어</div>'+
+  '<button class="btn small" data-d="close" style="margin-top:14px">닫기</button>';
+}
+el('dev').addEventListener('click',function(e){
+  var b=e.target.closest('[data-d]');if(!b)return;
+  var v=b.getAttribute('data-d');
+  if(v==='close'){el('dev').classList.add('hidden');return;}
+  if(v==='god')G.god=!G.god;
+  if(v==='coins'){save.coins+=1000;persist();}
+  if(v==='ult'){G.ult=100;updateStanceBtns();}
+  if(v==='win'&&G.state==='play'){G.foeCore=0;endMatch(true);}
+  if(v==='event'){el('dev').classList.add('hidden');screenEvent();return;}
+  if(v==='crisis'){el('dev').classList.add('hidden');save.coins=-10;persist();screenCrisis();return;}
+  if(v==='codex'){save.trophies=Math.max(save.trophies,5);persist();}
+  if(v==='reset'){try{localStorage.removeItem(SKEY);}catch(e2){}
+    save={stage:1,coins:180,upg:{p:0,s:0,h:0,m:0,g:0},codex:[],relics:[],best:0,bgm:1,
+      season:1,fans:120,trophies:0,totalWins:0,roster:defaultRoster(),v4init:1};
+    resetSeason(false);persist();screenTitle();}
+  if(v.indexOf('speed:')===0)G.speed=parseFloat(v.slice(6));
+  if(v.indexOf('match:')===0){G.match=+v.slice(6);el('dev').classList.add('hidden');startMatch();return;}
+  devOn();devOn();
+});
+el('devbtn').addEventListener('click',devOn);
+if(location.search.indexOf('dev=1')>=0)setTimeout(devOn,100);
+
+/* ---------- 에셋 교체 훅 ---------- */
+var PAL0=CFG.pal.slice();
+window.__assetHooks={
+  apply:function(ov){ov=ov||{};
+    if(ov.pal&&ov.pal.length>=3){PAL=ov.pal;CFG.pal=ov.pal;}
+    if(ov.bg)PAL[0]=ov.bg;
+    if(ov.sprites)Object.assign(GameSprites,ov.sprites);
+    if(ov.sfx)Object.assign(GameSFX,ov.sfx);},
+  reset:function(){PAL=PAL0.slice();CFG.pal=PAL;},
+  summary:function(){return['palette('+PAL.length+')','sprites('+Object.keys(GameSprites).join(',')+')','sfx'];}
+};
+window.addEventListener('message',function(e){
+  if(e.data&&e.data.type==='POINT_ASSET_SWAP')window.__assetHooks.apply(e.data.overrides||{});
+});
+
+/* ---------- 그리기 ---------- */
+function draw(c){
+  GameSprites.bg(c,G.t,G.heat);
+  // 코어
+  GameSprites.core(c,W/2,205,34,PAL[2],G.t,G.foeCore/G.foeCoreMax,G.bossMatch);
+  GameSprites.core(c,W/2,640,34,PAL[1],G.t,G.myCore/G.myCoreMax,false);
+  if(G.state==='play'||G.screen==='match'){
+    // 투사체
+    G.projs.forEach(function(p){c.fillStyle=p.col;c.shadowColor=p.col;c.shadowBlur=10;
+      c.beginPath();c.arc(p.x,p.y,4,0,6.283);c.fill();c.shadowBlur=0;});
+    G.units.slice().sort(function(a,b){return a.y-b.y;}).forEach(function(u){
+      if(u.dead>0){c.globalAlpha=.35;c.font='18px sans-serif';c.textAlign='center';
+        c.fillText('💀',u.homeX,u.homeY);c.globalAlpha=1;return;}
+      GameSprites.unit(c,u,G.t);});
+    G.nodes.forEach(function(n){GameSprites.node(c,n,G.t);});
+    if(G.foeUltT>=0){c.fillStyle='rgba(255,77,109,'+(0.12+0.1*Math.sin(G.t*14))+')';
+      c.fillRect(0,150,W,540);
+      c.font='900 17px sans-serif';c.textAlign='center';c.fillStyle='#ffb3c2';
+      c.fillText('🚨 올인 궁극기까지 '+G.foeUltT.toFixed(1)+'초 — 🛡️수비!',W/2,168);}
+    if(G.buffT>0){c.font='800 12px sans-serif';c.textAlign='left';c.fillStyle='#ff9e57';
+      c.fillText('🔥 집중공격 '+G.buffT.toFixed(1)+'s',16,712);}
+    if(G.visionT>0){c.font='800 12px sans-serif';c.textAlign='right';c.fillStyle=PAL[1];
+      c.fillText('👁️ 약점포착 '+G.visionT.toFixed(1)+'s',W-16,712);}
+  }else{
+    // 메뉴 배경: 감독 + 팀 실루엣
+    GameSprites.coach(c,W/2,150,1.15,G.t,G.screen==='seasonend'?'win':'idle');
+    save.roster.forEach(function(p,i){
+      GameSprites.unit(c,{x:62+i*67,y:668+Math.sin(G.t*3+i)*4,r:19,team:0,
+        hp:p.cond,mhp:100,icon:p.role.slice(0,2),seed:i*1.7,flash:0},G.t);});
+  }
+  GameFX.draw(c);
+}
+/* ---------- 메인 루프 ---------- */
+function loop(ts){
+  requestAnimationFrame(loop);
+  if(!G.last)G.last=ts;
+  var dt=Math.min(0.05,(ts-G.last)/1000);G.last=ts;
+  if(G.hitstop>0){G.hitstop-=dt;dt*=0.12;}
+  G.t+=dt;
+  if(G.state==='play')updateMatch(dt*G.speed);
+  GameFX.update(dt);
+  ctx.save();
+  if(G.shake>0){ctx.translate(rnd(-G.shake,G.shake),rnd(-G.shake,G.shake));G.shake*=0.88;if(G.shake<0.4)G.shake=0;}
+  draw(ctx);
+  ctx.restore();
+}
+/* ---------- 부트 ---------- */
+window.POINT_GAME={state:G,CFG:CFG,save:save,start:startMatch,act:act,
+  input:function(t,x,y){if(t==='down'&&G.state==='play')tapNode(x,y);}};
+screenTitle();
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
