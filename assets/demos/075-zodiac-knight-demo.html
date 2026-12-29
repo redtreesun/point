@@ -1,38 +1,51 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><title>075 별자리 기사 — 에셋 데모</title>
+<html lang="ko"><head><meta charset="utf-8"><title>075 별자리 기사 v4 — 에셋 데모</title>
 <style>
- body{margin:0;background:#101014;color:#eee;font-family:sans-serif;display:flex;gap:20px;justify-content:center;padding:16px;flex-wrap:wrap}
- canvas{background:#000;border-radius:8px;width:390px;height:800px}
- .p{max-width:380px} h1{font-size:18px} code{background:#222;padding:2px 5px;border-radius:4px}
- button{margin:4px 4px 0 0;padding:8px 12px;border-radius:6px;border:0;background:#3b82f6;color:#fff;font-size:13px}
+ body{margin:0;background:#06081c;color:#f6f1d1;font-family:sans-serif;display:flex;gap:20px;justify-content:center;padding:16px;flex-wrap:wrap}
+ canvas{background:#000;border-radius:10px;width:390px;height:800px;box-shadow:0 0 0 1px rgba(255,209,102,.4)}
+ .p{max-width:380px} h1{font-size:19px} code{background:#1b2450;padding:2px 5px;border-radius:4px}
+ button{margin:4px 4px 0 0;padding:8px 12px;border-radius:7px;border:0;background:#ffd166;color:#241a02;font-weight:700;font-size:13px;cursor:pointer}
+ button.alt{background:#1b2450;color:#f6f1d1}
 </style></head><body>
 <canvas id="cv" width="390" height="800"></canvas>
 <div class="p">
-<h1>075 별자리 기사</h1>
-<p>빛나는 별을 순서대로 이어 그어 별자리를 완성하는 기사</p>
+<h1>⭐ 075 별자리 기사 v4 — 황도 12궁 레이드</h1>
+<p>별을 이어 그리고, 예고 공격은 수호별로 패링하는 기사단 RPG</p>
 <p>화풍 <b>별자리 선화</b> · 팔레트 <code>#06081c #f6f1d1 #ffd166 #1b2450 #8ecae6</code></p>
-<p>스프라이트 키: <code>bg, boss</code></p>
-<p><button onclick="POINT_SFX.bgmStart()">BGM 재생</button><button onclick="POINT_SFX.bgmStop()">정지</button></p>
-<p><button onclick="POINT_SFX.hit()">hit</button><button onclick="POINT_SFX.shoot()">shoot</button><button onclick="POINT_SFX.coin()">coin</button><button onclick="POINT_SFX.hurt()">hurt</button><button onclick="POINT_SFX.clear()">clear</button></p>
-<p style="opacity:.7;font-size:12px">이 페이지는 v3 게임에서 뽑아낸 스프라이트·사운드 코드만으로 그려집니다.</p>
+<p>스프라이트 키: <code>bg, wheel, boss, knight, starNode</code> · 보스 13종 순환 표시</p>
+<p><button onclick="POINT_SFX.setIntensity(0);POINT_SFX.bgmStart()">BGM 메뉴</button>
+<button onclick="POINT_SFX.setIntensity(1);POINT_SFX.bgmStart()">BGM 레이드</button>
+<button onclick="POINT_SFX.setIntensity(3);POINT_SFX.bgmStart()">BGM 격노</button>
+<button class="alt" onclick="POINT_SFX.bgmStop()">정지</button></p>
+<p><button onclick="POINT_SFX.node(2,true)">별 PERFECT</button>
+<button onclick="POINT_SFX.parry()">패링</button>
+<button onclick="POINT_SFX.breakSfx()">브레이크</button>
+<button onclick="POINT_SFX.ult()">황도검</button>
+<button onclick="POINT_SFX.warn()">예고</button>
+<button onclick="POINT_SFX.clear()">토벌</button></p>
+<p style="opacity:.75;font-size:12px">이 페이지는 v4 게임에서 추출한 스프라이트·사운드 코드만으로 그려집니다. 게임: <code>games/075-zodiac-knight-ultra-v4.html</code></p>
 </div>
 <script src="../code/075-zodiac-knight-sprites.js"></script>
 <script src="../code/075-zodiac-knight-sfx.js"></script>
 <script>
-var cv=document.getElementById('cv'), c=cv.getContext('2d');
-var S=window.POINT_SPRITES||{}, keys=["bg", "boss"];
+var cv=document.getElementById('cv'),c=cv.getContext('2d');
+var S=window.GameSprites,Z=window.POINT_ZODIAC;
+var KN=[['#ffd166','#ff5a6e'],['#8ecae6','#6fe7c8'],['#c3a6ff','#ffd166']];
 var t0=performance.now();
-function draw(t){
-  c.clearRect(0,0,390,800);
-  if(S.bg){ try{ S.bg(c,t); }catch(e){ c.fillStyle='#222'; c.fillRect(0,0,390,800); } }
-  var n=0;
-  for(var i=0;i<keys.length;i++){
-    var k=keys[i]; if(k==='bg'||!S[k]) continue;
-    var x=80+(n%2)*230, y=220+Math.floor(n/2)*140; n++;
-    try{ S[k](c,x,y,34,t); }catch(e){}
-    try{ S[k](c,{x:x,y:y,r:34,kind:1,hp:10,weak:true},t); }catch(e){}
-  }
-  requestAnimationFrame(function(){ draw((performance.now()-t0)/1000); });
+function draw(now){
+ var t=(now-t0)/1000,zi=Math.floor(t/3)%13,z=Z[zi];
+ c.clearRect(0,0,390,800);
+ S.bg(c,t,zi+1);
+ S.wheel(c,195,215,138,t,zi%12);
+ S.boss(c,z,195,215,66,t,1+(Math.floor(t/3)%3),0,false);
+ c.fillStyle='#fff';c.font='800 17px sans-serif';c.textAlign='center';
+ c.fillText(z.g+' '+z.n+' · '+z.el+' 속성',195,96);
+ var pts=z.shape.map(function(p){return{x:60+p[0]*270,y:400+p[1]*190};});
+ c.strokeStyle='rgba(255,209,102,.8)';c.lineWidth=2.4;c.beginPath();
+ pts.forEach(function(p,i){if(i===0)c.moveTo(p.x,p.y);else c.lineTo(p.x,p.y);});c.stroke();
+ pts.forEach(function(p,i){S.starNode(c,p.x,p.y,i===2?17:12,i===2?'#ffd166':z.col,t,i===2,false);});
+ KN.forEach(function(k,i){S.knight(c,95+i*100,700,1.22,k[0],k[1],t,Math.max(0,Math.sin(t*2+i*2)),0);});
+ requestAnimationFrame(draw);
 }
-draw(0);
+requestAnimationFrame(draw);
 </script></body></html>
