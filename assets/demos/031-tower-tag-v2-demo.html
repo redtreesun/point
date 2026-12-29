@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>타워 태그 ULTRA v2.0 — 코드 아트 쇼케이스 (에셋 데모)</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;min-height:100%;background:radial-gradient(ellipse at 50% 10%,#241a3e 0%,#120e22 48%,#06050c 100%);color:#f5f1e8;font-family:system-ui,-apple-system,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",sans-serif}
+.wrap{max-width:560px;margin:0 auto;padding:12px 10px 28px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.badge{font-size:9.5px;font-weight:900;letter-spacing:1.1px;white-space:nowrap;color:#ffd76a;border:1px solid rgba(255,215,106,.45);border-radius:99px;padding:3px 11px}
+h1{margin:2px 0 0;font-size:19px;line-height:1.15;letter-spacing:-.6px;text-align:center;text-shadow:0 2px 0 #3a2a58}
+h1 small{font-size:11px;vertical-align:middle;margin-left:6px;padding:2px 7px;border-radius:6px;white-space:nowrap;display:inline-block;background:#ffe6a8;color:#2a2038;text-shadow:none;letter-spacing:.4px}
+.sub{margin:0;font-size:11.5px;opacity:.82;text-align:center;line-height:1.5}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.tabs button{font:inherit;font-weight:800;font-size:12px;border:1.5px solid rgba(255,255,255,.28);background:rgba(255,255,255,.07);color:#f0ece2;border-radius:10px;padding:6px 10px;cursor:pointer}
+.tabs button.on{background:#f4c15a;border-color:#ffe9a8;color:#2a2038}
+.stage{position:relative;width:min(92vw,390px)}
+@media (min-width:900px){.stage{width:min(390px,calc((100vh - 200px) * 390 / 800))}}
+canvas{width:100%;height:auto;display:block;border-radius:14px;border:1.5px solid rgba(244,193,90,.55);background:#120e22;touch-action:none;box-shadow:0 14px 40px rgba(0,0,0,.6)}
+.cap{position:absolute;left:8px;right:8px;bottom:8px;text-align:center;font-size:11px;font-weight:800;color:#fff8e8;text-shadow:0 1px 0 #000,0 0 8px #000;pointer-events:none;line-height:1.35}
+.filters{width:min(96vw,420px);display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin-top:2px}
+.filters button{font:inherit;font-weight:800;font-size:11.5px;border:1.5px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:#e9e4d8;border-radius:9px;padding:5px 8px;cursor:pointer;display:flex;align-items:center;gap:5px}
+.filters button i{display:inline-block;width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,var(--a),var(--b));box-shadow:0 0 0 1px rgba(255,255,255,.25)}
+.filters button.on{background:rgba(244,193,90,.26);border-color:#f4c15a;color:#fff}
+.panel{width:min(96vw,420px);display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.row{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
+.row button{font:inherit;font-weight:800;font-size:11.5px;border:1.5px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#ece6da;border-radius:9px;padding:5px 8px;cursor:pointer}
+.row button.on{background:rgba(244,193,90,.3);border-color:#f4c15a;color:#fff}
+.row button.act{background:#e08a3a;border-color:#ffcf8a}
+.note{font-size:11px;line-height:1.55;opacity:.75;text-align:center;max-width:420px;margin:4px 0 0}
+.foot{font-size:10px;letter-spacing:.4px;opacity:.5;text-align:center;line-height:1.6;word-break:break-all;margin:4px 0 0}
+</style></head><body>
+<div class="wrap">
+ <span class="badge">POINT STUDIO · 타워 태그 #031 · CODE ART v2.0</span>
+ <h1>타워 태그 ULTRA v2.0<small>에셋 데모</small></h1>
+ <p class="sub">초상화 5인×감정 7종 · 루나·카이 · 적 3종 · 보스 3인 · 5개 배경 · GameFX를 바로 구경하는 라이브 쇼케이스 — <b>031-tower-tag-sprites.v2.js</b></p>
+ <div class="tabs" id="tabs">
+  <button data-tab="portrait" class="on">🎭 초상화</button>
+  <button data-tab="sprite">⚔️ 주인공·적·보스</button>
+  <button data-tab="bg">🏰 배경 구역</button>
+  <button data-tab="fx">✨ 필살·카드 FX</button>
+ </div>
+ <div class="stage"><canvas id="cv"></canvas><div class="cap" id="cap"></div></div>
+ <div class="filters" id="filters"></div>
+ <div class="panel" id="panel"></div>
+ <p class="note" id="note"></p>
+ <p class="foot">assets/code/031-tower-tag-sprites.v2.js · window.TowerTagArtV2 · PaletteFX<br>원본: games/031-tower-tag-v2.html · v1.0 모듈(031-tower-tag-sprites.js)·데모 보존</p>
+</div>
+<script src="../code/031-tower-tag-sprites.v2.js"></script>
+<script>
+(function(){
+'use strict';
+var A=window.TowerTagArtV2;
+var noteEl=document.getElementById('note');
+if(!A){ noteEl.textContent='모듈 로드 실패: ../code/031-tower-tag-sprites.v2.js 경로를 확인하세요.'; return; }
+var LW=390, LH=800;
+var cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+var capEl=document.getElementById('cap'), panel=document.getElementById('panel');
+var filtersEl=document.getElementById('filters');
+var DPR=1;
+function fit(){ DPR=Math.min(2,window.devicePixelRatio||1); cv.width=Math.round(LW*DPR); cv.height=Math.round(LH*DPR); A.setSize(LW,LH,DPR); }
+fit();
+window.addEventListener('resize',function(){ var d=Math.min(2,window.devicePixelRatio||1); if(d!==DPR){ DPR=d; cv.width=Math.round(LW*DPR); cv.height=Math.round(LH*DPR); A.setSize(LW,LH,DPR); } });
+
+var S={ tab:'portrait', who:'luna', emo:'normal', autoEmo:false, emoT:0, filter:'none',
+  sub:'hero', hero:'luna', enemy:'imp', ch:0, boss:'mor', enraged:false, bg:0, card:'shield', fxIdx:0, fxT:0 };
+window.__demoState=S; window.__demoFrames=0; window.__demoFits=0;
+var t=0, last=performance.now(), frames=0;
+var WHO_LABEL={luna:'루나 · 빛의 창과 방패',kai:'카이 · 화염 도끼와 결계',mor:'숲의 수호수 · 모르',nibel:'얼음 호수의 여왕 · 니벨',kargon:'용의 성 문지기 · 카르곤'};
+var ENEMY_LABEL={imp:'도깨비',wolf:'늑대',armor:'갑옷 기사'};
+var BOSS_CH={mor:0,nibel:1,kargon:2};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+
+/* ---------- 필터 버튼 ---------- */
+function buildFilters(){
+ filtersEl.innerHTML='';
+ A.FILTERS.forEach(function(f){
+  var m=A.FILTER_META[f];
+  var b=document.createElement('button'); b.dataset.filter=f;
+  b.innerHTML='<i style="--a:'+m.sw[0]+';--b:'+m.sw[2]+'"></i>'+esc(m.label);
+  if(S.filter===f) b.className='on';
+  b.onclick=function(){ S.filter=f; A.setFilter(f); buildFilters(); };
+  filtersEl.appendChild(b);
+ });
+}
+function row(items,onClick,isOn,cls){
+ var r=document.createElement('div'); r.className='row';
+ items.forEach(function(it){
+  var b=document.createElement('button'); b.textContent=it.label;
+  if(it.k!==undefined) b.dataset.k=it.k;
+  if(isOn&&isOn(it)) b.className=(cls||'')+' on';
+  b.onclick=function(){ onClick(it); };
+  r.appendChild(b);
+ });
+ panel.appendChild(r); return r;
+}
+
+/* ---------- 패널 ---------- */
+function buildPanel(){
+ panel.innerHTML='';
+ if(S.tab==='portrait'){
+  row(A.PORTRAIT_LIST.map(function(k){return {k:k,label:WHO_LABEL[k].split(' · ')[0]};}),function(it){S.who=it.k;S.emo='normal';S.autoEmo=false;buildPanel();},function(it){return it.k===S.who;});
+  row(A.EMOS.map(function(e){return {e:e,label:A.EMO_NAME[e]};}),function(it){S.emo=it.e;S.autoEmo=false;buildPanel();},function(it){return !S.autoEmo&&it.e===S.emo;});
+  row([{k:'auto',label:'▶ 감정 자동 순환 '+(S.autoEmo?'ON':'OFF')}],function(){S.autoEmo=!S.autoEmo;S.emoT=0;buildPanel();},function(){return S.autoEmo;},'act');
+  noteEl.textContent='초상화 5인(루나·카이·모르·니벨·카르곤) × 감정 7종(normal·smile·angry·shock·sad·deter·smug) — 눈·눈썹·입·눈물·감정표식이 감정별로 바뀌고, 뒤 배경은 drawBG(챕터별 패럴랙스)+storyFrame.';
+ } else if(S.tab==='sprite'){
+  row([{k:'hero',label:'🛡 루나·카이'},{k:'enemy',label:'👾 적 3종'},{k:'boss',label:'👑 보스 3인'},{k:'props',label:'🗼 탑·화살탑·카드'}],function(it){S.sub=it.k;buildPanel();},function(it){return it.k===S.sub;});
+  if(S.sub==='enemy'){
+   row(A.ENEMY_KEYS.map(function(k){return {k:k,label:ENEMY_LABEL[k]};}),function(it){S.enemy=it.k;buildPanel();},function(it){return it.k===S.enemy;});
+   row([0,1,2].map(function(c){return {k:c,label:['1장 숲','2장 호수','3장 성'][c]};}),function(it){S.ch=it.k;buildPanel();},function(it){return it.k===S.ch;});
+   noteEl.textContent='적 3종(가시 도깨비·이끼 늑대·껍질 기사)은 챕터별 색 변형(ENEMY_PAL 3벌)이 있습니다. 챕터를 바꿔 색 변형을 확인해 보세요.';
+  } else if(S.sub==='boss'){
+   row(A.BOSS_KEYS.map(function(k){return {k:k,label:A.CHARS[k].name.split(' · ')[1]||k};}),function(it){S.boss=it.k;buildPanel();},function(it){return it.k===S.boss;});
+   row([{k:'rage',label:S.enraged?'🔥 격노 ON':'😠 격노 OFF'}],function(){S.enraged=!S.enraged;buildPanel();},function(){return S.enraged;});
+   noteEl.textContent='보스 3인(모르·니벨·카르곤)은 초상화 엔진을 0.46배로 줄여 필드 보스로 씁니다. HP가 절반 아래면 angry, 격노하면 smug 표정이 됩니다.';
+  } else if(S.sub==='props'){
+   row(A.CARD_KEYS.map(function(k){return {k:k,label:A.CARD[k].n};}),function(it){S.card=it.k;buildPanel();},function(it){return it.k===S.card;});
+   row([0,1,2].map(function(c){return {k:c,label:['1장','2장','3장'][c]};}),function(it){S.ch=it.k;buildPanel();},function(it){return it.k===S.ch;});
+   noteEl.textContent='별빛 화살탑(레벨 3단) · 등대 탑문(챕터별 3색) · 투사체(화염 도끼·별빛 볼트) · 카드 아이콘 6종(방패·화살탑·폭탄·수리·서리·나팔).';
+  } else {
+   row([{k:'luna',label:'루나'},{k:'kai',label:'카이'},{k:'both',label:'둘 다'}],function(it){S.hero=it.k;buildPanel();},function(it){return it.k===S.hero;});
+   noteEl.textContent='주인공 루나(빛의 창과 방패)·카이(화염 도끼와 결계)의 필드 스프라이트 — 걷기 바운스·망토 흔들림·무기 글로우가 프레임마다 살아 움직입니다.';
+  }
+ } else if(S.tab==='bg'){
+  row(A.BACKGROUNDS.map(function(b){return {k:b.id,label:b.short};}),function(it){S.bg=it.k;buildPanel();},function(it){return it.k===S.bg;});
+  noteEl.textContent='배경 5종 — 1장 숲의 입구 · 2장 얼어붙은 호수 · 3장 용의 성 계단 · 프롤로그 꺼진 등대의 밤 · 엔딩 다시 켜진 새벽. 각각 far/mid/ground 레이어와 라이브 효과(빛내림·오로라·불티·꽃잎)가 있습니다.';
+ } else {
+  row([{k:'tag',label:'💫 태그 섬광'},{k:'cross',label:'⚔️ 십자 참격'},{k:'burst',label:'✨ 별가루'},{k:'cards',label:'🃏 카드 아이콘'}],function(it){S.fxIdx=it.k;triggerFx();buildPanel();},function(it){return it.k===S.fxIdx;});
+  noteEl.textContent='GameFX — 두 기사가 태그할 때 터지는 십자 빛줄기(tagFlash), 협동 필살 컷인(cutin/crossSlash), 별가루·불티·링. 카드 아이콘 6종은 벡터로 그립니다.';
+ }
+}
+
+/* ---------- 그리기 ---------- */
+function bgForWho(who){ return who==='nibel'?1: who==='kargon'?2: 0; }
+function drawPortraitTab(){
+ if(S.autoEmo){ S.emoT+=1/60; if(S.emoT>1.4){ S.emoT=0; var i=A.EMOS.indexOf(S.emo); S.emo=A.EMOS[(i+1)%A.EMOS.length]; } }
+ var ch=bgForWho(S.who);
+ A.GameSprites.bg(ctx,t,ch,{ground:true,vig:true});
+ A.storyFrame(ctx,A.CHAPS[ch].accent||'#f6c15a');
+ ctx.save(); ctx.globalCompositeOperation='lighter';
+ var g=ctx.createRadialGradient(195,400,20,195,400,330); g.addColorStop(0,'rgba(255,244,210,.28)'); g.addColorStop(1,'rgba(255,244,210,0)'); ctx.fillStyle=g; ctx.fillRect(0,0,LW,LH); ctx.restore();
+ A.Portraits.draw(ctx,S.who,S.emo,195,418,1.2,t);
+ var col=A.CHARS[S.who].color;
+ capEl.innerHTML='<b>'+esc(WHO_LABEL[S.who])+'</b> — <span style="color:'+col+'">'+esc(A.EMO_NAME[S.emo])+' ('+S.emo+')</span>';
+}
+function drawSpriteTab(){
+ if(S.sub==='hero'){
+  A.GameSprites.bg(ctx,t,0,{ground:true,vig:true});
+  A.GameSprites.towerGate(ctx,t,0.86,0,0);
+  A.GameSprites.luna(ctx,{x:S.hero==='kai'?110:140,y:540,moving:true,inv:0,hitFlash:false},t);
+  A.GameSprites.kai(ctx,{x:S.hero==='luna'?110:250,y:540,moving:true,inv:0,hitFlash:false},t);
+  A.GameSprites.tower(ctx,58,470,t,1); A.GameSprites.tower(ctx,332,470,t,2);
+  capEl.innerHTML='주인공 — <b>'+esc(S.hero==='kai'?'카이 · 화염 도끼와 결계':S.hero==='luna'?'루나 · 빛의 창과 방패':'루나 + 카이')+'</b> (탑문·화살탑 포함)';
+ } else if(S.sub==='enemy'){
+  A.GameSprites.bg(ctx,t,S.ch,{ground:true,vig:true});
+  A.GameSprites.towerGate(ctx,t,0.8,0,S.ch);
+  A.GameSprites.enemy(ctx,'imp',96,330,t+0.3,S.ch,false);
+  A.GameSprites.enemy(ctx,'wolf',192,392,t+0.6,S.ch,false);
+  A.GameSprites.enemy(ctx,'armor',292,470,t+0.9,S.ch,false);
+  var sel={imp:[96,330],wolf:[192,392],armor:[292,470]}[S.enemy];
+  ctx.save(); ctx.strokeStyle='#ffe9a0'; ctx.lineWidth=2.4; ctx.setLineDash([6,5]); ctx.lineDashOffset=-t*24; ctx.beginPath(); ctx.ellipse(sel[0],sel[1]+14,26,10,0,0,Math.PI*2); ctx.stroke(); ctx.restore();
+  capEl.innerHTML='적 · <b>'+esc(A.ENEMY_INFO[S.enemy].n[S.ch])+'</b> ('+S.enemy+' · 챕터 '+(S.ch+1)+')';
+ } else if(S.sub==='boss'){
+  var ci=BOSS_CH[S.boss];
+  A.GameSprites.bg(ctx,t,ci,{ground:true,vig:true});
+  A.GameSprites.boss(ctx,{chIdx:ci,x:195,y:470,hp:S.enraged?60:200,max:220,enraged:S.enraged,hit:0},t);
+  capEl.innerHTML='보스 · <b>'+esc(A.CHARS[S.boss].name)+'</b>'+(S.enraged?' — 🔥 격노':' — HP 90%');
+ } else {
+  A.GameSprites.bg(ctx,t,S.ch,{ground:true,vig:true});
+  A.GameSprites.tower(ctx,70,470,t,1); A.GameSprites.tower(ctx,195,470,t,2); A.GameSprites.tower(ctx,320,470,t,3);
+  A.GameSprites.towerGate(ctx,t,0.9,0,S.ch);
+  A.GameSprites.shot(ctx,{type:'axe',x:112,y:640,rot:0.2+t*0.2},t);
+  A.GameSprites.shot(ctx,{type:'bolt',x:280,y:640,rot:0},t);
+  for(var i=0;i<A.CARD_KEYS.length;i++){
+   var kid=A.CARD_KEYS[i], bx=35+i*64, by=716;
+   ctx.save(); ctx.fillStyle='rgba(255,249,236,.92)'; ctx.strokeStyle=i===A.CARD_KEYS.indexOf(S.card)?'#e08a3a':'rgba(60,44,80,.5)'; ctx.lineWidth=i===A.CARD_KEYS.indexOf(S.card)?3:1.5;
+   ctx.beginPath(); ctx.roundRect(bx-27,by-27,54,54,10); ctx.fill(); ctx.stroke(); ctx.restore();
+   A.GameSprites.cardIcon(ctx,kid,bx,by,1.15,t);
+  }
+  capEl.innerHTML='소품 — 화살탑 Lv.1~3 · 탑문 · 투사체 · 카드 아이콘 (선택: <b>'+esc(A.CARD[S.card].n)+'</b>)';
+ }
+}
+function drawBgTab(){
+ A.GameSprites.bg(ctx,t,S.bg,{ground:true,vig:true});
+ var b=A.BACKGROUNDS[S.bg];
+ if(typeof S.bg==='number') A.GameSprites.towerGate(ctx,t,0.9,0,S.bg);
+ capEl.innerHTML=esc(b.name);
+}
+var fxList=['tag','cross','burst','cards'];
+function triggerFx(){
+ S.fxFlash=1.6;
+ if(S.fxIdx==='tag'){ A.GameFX.tagFlash(130,600,260,600,'#ffe9a0','#ff8a4a'); }
+ else if(S.fxIdx==='cross'){ A.GameFX.crossSlash(195,430,'#fff6d8',0.6); A.GameFX.burst(195,430,'#ffe9a0',26,420,'star'); }
+ else if(S.fxIdx==='burst'){ A.GameFX.confetti(195,360,26); A.GameFX.embers(195,420,'#ff9a4a',18); A.GameFX.petals(195,420,'#9fd58a',16); A.GameFX.text(195,360,'TAG!','#ffe08a',22,0.9,-40); }
+}
+function drawFxTab(dt){
+ A.GameSprites.bg(ctx,t,0,{ground:true,vig:true});
+ A.GameSprites.towerGate(ctx,t,0.9,0,0);
+ A.GameSprites.luna(ctx,{x:130,y:600,moving:false,inv:0},t);
+ A.GameSprites.kai(ctx,{x:260,y:600,moving:false,inv:0},t);
+ S.fxT+=dt;
+ if(S.fxFlash>0) S.fxFlash-=dt;
+ if(S.fxIdx!=='cards' && S.fxFlash<=0){ triggerFx(); }
+ A.GameFX.update(dt);
+ A.GameFX.draw(ctx);
+ if(S.fxIdx==='cards'){
+  for(var i=0;i<A.CARD_KEYS.length;i++){
+   var kid=A.CARD_KEYS[i], bx=80+(i%3)*115, by=250+Math.floor(i/3)*120;
+   ctx.save(); ctx.fillStyle='rgba(255,249,236,.94)'; ctx.strokeStyle='rgba(60,44,80,.55)'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.roundRect(bx-42,by-42,84,84,12); ctx.fill(); ctx.stroke(); ctx.restore();
+   A.GameSprites.cardIcon(ctx,kid,bx,by,2.0,t);
+  }
+  capEl.innerHTML='카드 아이콘 6종 — '+A.CARD_KEYS.map(function(k){return A.CARD[k].n;}).join(' · ');
+ } else {
+  capEl.innerHTML='GameFX · <b>'+({tag:'태그 섬광 (tagFlash)',cross:'협동 십자 참격 (crossSlash)',burst:'별가루·불티·꽃잎·링 (burst/embers/petals)'}[S.fxIdx])+'</b>';
+ }
+}
+
+/* ---------- 메인 루프 ---------- */
+function frame(now){
+ requestAnimationFrame(frame);
+ var dt=Math.min(0.05,(now-last)/1000); last=now; t+=dt; frames++; window.__demoFrames=frames;
+ ctx.setTransform(DPR,0,0,DPR,0,0); ctx.globalCompositeOperation='source-over'; ctx.globalAlpha=1;
+ if(S.tab==='portrait') drawPortraitTab();
+ else if(S.tab==='sprite') drawSpriteTab();
+ else if(S.tab==='bg') drawBgTab();
+ else drawFxTab(dt);
+}
+document.getElementById('tabs').onclick=function(e){ var b=e.target.closest('button'); if(!b) return;
+ S.tab=b.dataset.tab; [].forEach.call(document.querySelectorAll('#tabs button'),function(x){x.classList.toggle('on',x===b);});
+ if(S.tab==='fx'){ S.fxFlash=0; } buildPanel(); };
+buildFilters(); buildPanel(); requestAnimationFrame(frame);
+})();
+</script>
+</body></html>

@@ -12,7 +12,7 @@
 ## 파일/에셋 경로
 - **v2.0 본체**: `games/078-ghost-tale-hunter-v2.html` (단일 오프라인 HTML · Canvas 2D · Web Audio 절차 생성, 외부 요청 0)
 - v1.0 보존본: `games/078-ghost-tale-hunter-ultra.html` (덮어쓰지 않음 — v1.0 파일·기록 그대로 보존)
-- 썸네일: `assets/images/ultra-078-v2.png` (1280×720, 16:9 프로모 카드) · 기존 `muse-078.png`는 v1 기록용으로 보존
+- 썸네일: `assets/images/ultra-078-v2.webp` (1280×720, 16:9 프로모 카드) · 기존 `muse-078.png`는 v1 기록용으로 보존
 - **v2.0 코드 아트 모듈**: `assets/code/078-ghost-tale-hunter-sprites.v2.js` (81.9 KB, `window.GameArtV2` — 초상화 10인+테이프-0·원혼 6종·보스 7종·주인공 서우·7개 장소 배경 레이어·`FlashlightFX` 레이캐스트 조명·`PostFX` / v1 모듈 파일은 덮어쓰지 않고 보존, assets.json 엔트리 `078-ghost-tale-hunter-sprites-v2` + changelog[v2.0, v1.0])
 - **v2.0 라이브 쇼케이스 데모**: `assets/demos/078-ghost-tale-hunter-v2-demo.html` (탭 4개: 🎭 초상화 감정 11종 · 👻 원혼 6종/보스 7종 빛 안·밖 · 🗺️ 7개 장소 드래그 레이캐스트 손전등 · 🔦 손전등 FX 집중도·글리치·플래시 / 폰·PC 모두 동작, 외부 요청 0)
 - 공용 모듈(v1 보존): `assets/code/078-ghost-tale-hunter-sprites.js` (`window.GameSprites` + `window.GameFX`), `assets/code/078-ghost-tale-hunter-sfx.js` (`window.GameSFX`), 데모 `assets/demos/078-ghost-tale-hunter-demo.html`

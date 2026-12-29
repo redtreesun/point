@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>음악 악단 ULTRA v2.0 — 코드 아트 쇼케이스 (에셋 데모)</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;min-height:100%;background:radial-gradient(ellipse at 50% 10%,#2a1826 0%,#150e18 48%,#08060a 100%);color:#f7f1e6;font-family:system-ui,-apple-system,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",sans-serif}
+.wrap{max-width:560px;margin:0 auto;padding:12px 10px 28px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.badge{font-size:10px;font-weight:900;letter-spacing:1.3px;color:#f4b942;border:1px solid rgba(244,185,66,.45);border-radius:99px;padding:3px 11px}
+h1{margin:2px 0 0;font-size:21px;line-height:1.15;letter-spacing:-.6px;text-align:center;text-shadow:0 2px 0 #3a1428}
+h1 small{font-size:11px;vertical-align:middle;margin-left:6px;padding:2px 7px;border-radius:6px;background:#f4b942;color:#2a1418;text-shadow:none;letter-spacing:.4px;white-space:nowrap;display:inline-block}
+.sub{margin:0;font-size:11.5px;opacity:.82;text-align:center;line-height:1.5}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.tabs button{font:inherit;font-weight:800;font-size:12px;border:1.5px solid rgba(255,255,255,.28);background:rgba(255,255,255,.07);color:#f7f1e6;border-radius:10px;padding:6px 10px;cursor:pointer}
+.tabs button.on{background:#f4b942;border-color:#ffe7a8;color:#2a1418}
+.stage{position:relative;width:min(92vw,390px)}
+@media (min-width:900px){.stage{width:min(390px,calc((100vh - 210px) * 390 / 600))}}
+canvas{width:100%;height:auto;display:block;border-radius:14px;border:1.5px solid rgba(244,185,66,.5);background:#0d0912;touch-action:none;box-shadow:0 14px 40px rgba(0,0,0,.6)}
+.cap{position:absolute;left:8px;right:8px;bottom:8px;text-align:center;font-size:11px;font-weight:800;color:#fff6e6;text-shadow:0 1px 0 #000,0 0 8px #000;pointer-events:none;line-height:1.35}
+.filters{width:min(96vw,420px);display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin-top:2px}
+.filters button{font:inherit;font-weight:800;font-size:11.5px;border:1.5px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:#f3ebde;border-radius:9px;padding:5px 8px;cursor:pointer;display:flex;align-items:center;gap:5px}
+.filters button i{display:inline-block;width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,var(--a),var(--b));box-shadow:0 0 0 1px rgba(255,255,255,.25)}
+.filters button.on{background:rgba(244,185,66,.26);border-color:#f4b942;color:#fff}
+.panel{width:min(96vw,420px);display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.row{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
+.row button{font:inherit;font-weight:800;font-size:11.5px;border:1.5px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#f3ebde;border-radius:9px;padding:5px 8px;cursor:pointer}
+.row button.on{background:rgba(244,185,66,.3);border-color:#f4b942;color:#fff}
+.row button.act{background:#c8403a;border-color:#ff9a8a}
+.note{font-size:11px;line-height:1.55;opacity:.76;text-align:center;max-width:420px;margin:4px 0 0}
+.foot{font-size:10px;letter-spacing:.4px;opacity:.5;text-align:center;line-height:1.6;word-break:break-all;margin:4px 0 0}
+</style></head><body>
+<div class="wrap">
+ <span class="badge">POINT STUDIO · 음악 악단 #077 · CODE ART v2.0</span>
+ <h1>음악 악단 ULTRA v2.0<small>에셋 데모</small></h1>
+ <p class="sub">초상화 8인×감정 10종 · 공연장 6곳 · 16정령 오케스트라 · 악기 정령 16종 · 스토리 컷을 바로 구경하는 라이브 쇼케이스 — <b>077-rhythm-orchestra-sprites.v2.js</b></p>
+ <div class="tabs" id="tabs">
+  <button data-tab="portrait" class="on">🎭 초상화</button>
+  <button data-tab="venue">🎪 공연장 6곳</button>
+  <button data-tab="spirit">🎻 악기 정령 16종</button>
+  <button data-tab="story">📖 스토리 컷 10</button>
+ </div>
+ <div class="stage"><canvas id="cv"></canvas><div class="cap" id="cap"></div></div>
+ <div class="filters" id="filters"></div>
+ <div class="panel" id="panel"></div>
+ <p class="note" id="note"></p>
+ <p class="foot">assets/code/077-rhythm-orchestra-sprites.v2.js · window.RhythmOrchestraArtV2 · PaletteFX<br>원본: games/077-rhythm-orchestra-v2.html · v1.0 모듈(077-rhythm-orchestra-sprites.js)·데모 보존</p>
+</div>
+<script src="../code/077-rhythm-orchestra-sprites.v2.js"></script>
+<script>
+(function(){
+'use strict';
+var A=window.RhythmOrchestraArtV2;
+var noteEl=document.getElementById('note');
+if(!A){ noteEl.textContent='모듈 로드 실패: ../code/077-rhythm-orchestra-sprites.v2.js 경로를 확인하세요.'; return; }
+var LW=390, LH=600;
+var cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+var capEl=document.getElementById('cap'), panel=document.getElementById('panel'), filtersEl=document.getElementById('filters');
+var DPR=1;
+function fit(){ DPR=Math.min(2,window.devicePixelRatio||1); cv.width=Math.round(LW*DPR); cv.height=Math.round(LH*DPR); A.setSize(LW,LH,DPR); }
+fit();
+window.addEventListener('resize',function(){ var d=Math.min(2,window.devicePixelRatio||1); if(d!==DPR){ DPR=d; cv.width=Math.round(LW*DPR); cv.height=Math.round(LH*DPR); A.setSize(LW,LH,DPR); } });
+
+var S={ tab:'portrait', who:'sea', emo:'calm', autoEmo:false, emoT:0, filter:'none',
+ venue:0, orch:true, spirit:0, scene:'v0' };
+window.__demoState=S; window.__demoFrames=0;
+var t=0, last=performance.now(), frames=0;
+var WHO_SHORT={sea:'세아',bass:'바스',detune:'디튠',prima:'프리마',glass:'글라스',mute:'뮤트',requie:'레퀴',zero:'제로'};
+var BG_OF={sea:'v0',bass:'v0',detune:'v0',prima:'v1',glass:'v2',mute:'v3',requie:'v4',zero:'v5'};
+var STORY_KEY={v0:'ch0_in',v1:'ch1_in',v2:'ch2_in',v3:'ch3_in',v4:'ch4_in',v5:'ch5_in',prologue:'prologue',ending:'ending',true:'trueEnding',epilogue:'epilogue'};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+
+function buildFilters(){
+ filtersEl.innerHTML='';
+ A.FILTERS.forEach(function(f){
+  var m=A.FILTER_META[f]; var b=document.createElement('button'); b.dataset.filter=f;
+  b.innerHTML='<i style="--a:'+m.sw[0]+';--b:'+m.sw[2]+'"></i>'+esc(m.label);
+  if(S.filter===f) b.className='on';
+  b.onclick=function(){ S.filter=f; A.setFilter(f); buildFilters(); };
+  filtersEl.appendChild(b);
+ });
+}
+function row(items,onClick,isOn,cls){
+ var r=document.createElement('div'); r.className='row';
+ items.forEach(function(it){
+  var b=document.createElement('button'); b.textContent=it.label;
+  if(it.k!==undefined) b.dataset.k=it.k;
+  if(isOn&&isOn(it)) b.className=(cls||'')+' on';
+  b.onclick=function(){ onClick(it); };
+  r.appendChild(b);
+ });
+ panel.appendChild(r); return r;
+}
+function buildPanel(){
+ panel.innerHTML='';
+ if(S.tab==='portrait'){
+  row(A.PORTRAIT_LIST.map(function(k){return {k:k,label:WHO_SHORT[k]};}),function(it){S.who=it.k;S.emo='calm';S.autoEmo=false;buildPanel();},function(it){return it.k===S.who;});
+  row(A.EMOS.map(function(e){return {e:e,label:A.EMO_LABELS[e]};}),function(it){S.emo=it.e;S.autoEmo=false;buildPanel();},function(it){return !S.autoEmo&&it.e===S.emo;});
+  row([{k:'auto',label:'▶ 감정 자동 순환 '+(S.autoEmo?'ON':'OFF')}],function(){S.autoEmo=!S.autoEmo;S.emoT=0;buildPanel();},function(){return S.autoEmo;},'act');
+  noteEl.textContent='초상화 8인(세아·바스·디튠·프리마·글라스·뮤트·레퀴·제로) × 감정 10종(calm·resolve·smile·happy·shock·sad·cry·angry·corrupt·smug) — 그래픽노블 하프톤 위에 그려집니다.';
+ } else if(S.tab==='venue'){
+  row(A.VENUES.map(function(v,i){return {k:i,label:v.name};}),function(it){S.venue=it.k;buildPanel();},function(it){return it.k===S.venue;});
+  row([{k:'orch',label:'🎼 오케스트라·지휘자 '+(S.orch?'ON':'OFF')}],function(){S.orch=!S.orch;buildPanel();},function(){return S.orch;},'act');
+  noteEl.textContent='공연장 6곳(지하 재즈 바·버려진 오페라·유리 온실 홀·옥상 브라스 클럽·대성당 파이프·달빛 원형극장) — 정적 아키텍처 캐시 + 공연장별 동적 FX, 그 위에 16정령 오케스트라와 지휘자 세아.';
+ } else if(S.tab==='spirit'){
+  row(A.SPIRITS.map(function(s,i){return {k:i,label:(i+1)+' '+s.icon};}),function(it){S.spirit=it.k;buildPanel();},function(it){return it.k===S.spirit;});
+  noteEl.textContent='악기 정령 16종 고유 벡터 심볼(spiritGlyph) — 트럼펫·색소폰·콘트라베이스·드럼·피아노·바이올린·첼로·플루트·클라리넷·트롬본·하프·기타·오르간·마림바·호른·지휘봉.';
+ } else {
+  row(A.STORY_BGS.map(function(b){return {k:b.id,label:b.name.split(' · ')[0]};}),function(it){S.scene=it.id;buildPanel();},function(it){return it.k===S.scene;});
+  noteEl.textContent='스토리 컷신 10장면 — drawStoryFrame 이 배경(v0~v5 공연장 또는 prologue·ending·true·epilogue 도시) + 초상화 + 하프톤 + 비네트를 한 번에 그립니다.';
+ }
+}
+function cutFor(bgId){
+ var arr=A.STORY[STORY_KEY[bgId]]||A.STORY.prologue;
+ var pc=arr.filter(function(c){return c.who!=='narrator';});
+ if(!pc.length) pc=arr;
+ return pc[Math.min(pc.length-1,1)];
+}
+function drawPortraitTab(){
+ if(S.autoEmo){ S.emoT+=1/60; if(S.emoT>1.4){ S.emoT=0; var i=A.EMOS.indexOf(S.emo); S.emo=A.EMOS[(i+1)%A.EMOS.length]; } }
+ A.GameArt.drawStoryFrame(ctx,LW,LH,{bg:BG_OF[S.who],who:S.who,emo:S.emo,text:''},t,999);
+ capEl.innerHTML='<b>'+esc(WHO_SHORT[S.who])+'</b> — '+esc(A.EMO_LABELS[S.emo])+' ('+S.emo+')';
+}
+function drawVenueTab(){
+ var beat=0.5+0.5*Math.sin(t*3.2);
+ A.GameArt.drawVenue(ctx,S.venue,t,beat);
+ if(S.orch){ A.GameArt.drawOrchestra(ctx,t,beat,16,S.venue); }
+ var v=A.VENUES[S.venue];
+ capEl.innerHTML='<b>'+esc(v.name)+'</b> · '+esc(v.sub)+' — 보스 '+esc(v.boss.name)+(S.orch?' · 오케스트라 16정령+지휘자':'' );
+}
+function drawSpiritTab(){
+ var g=ctx.createLinearGradient(0,0,0,LH); g.addColorStop(0,'#120c1c'); g.addColorStop(1,'#07050c'); ctx.fillStyle=g; ctx.fillRect(0,0,LW,LH);
+ A.GameArt.halftone(ctx,0,0,LW,LH,'#f4b942',9,.5,.05);
+ for(var i=0;i<16;i++){
+  var col=i%4, rw=Math.floor(i/4), x=60+col*90, y=90+rw*104;
+  var it=A.SPIRITS[i], sel=i===S.spirit;
+  if(sel) A.GameArt.addGlow(ctx,x,y,54,it.col||'#f4b942',.6+.15*Math.sin(t*4));
+  ctx.save(); if(!sel) ctx.globalAlpha=.72;
+  A.GameArt.spiritGlyph(ctx,i,x,y,sel?30:22,it.col||'#f4b942',it.col2||'#fff');
+  ctx.restore();
+  ctx.save(); ctx.font='900 '+(sel?12:10)+'px system-ui,sans-serif'; ctx.textAlign='center'; ctx.lineWidth=3; ctx.strokeStyle='rgba(8,5,12,.9)';
+  ctx.strokeText(it.name,x,y+46); ctx.fillStyle=sel?'#ffe7a8':'rgba(245,235,220,.72)'; ctx.fillText(it.name,x,y+46); ctx.restore();
+ }
+ var sp=A.SPIRITS[S.spirit];
+ capEl.innerHTML='<b>'+esc(sp.name)+' '+esc(sp.icon)+'</b> — '+esc(sp.desc);
+}
+function drawStoryTab(){
+ var cut=cutFor(S.scene);
+ A.GameArt.drawStoryFrame(ctx,LW,LH,{bg:S.scene,who:cut.who,emo:cut.emo,text:cut.text},t,999);
+ capEl.innerHTML='<b>'+esc(A.STORY_META[STORY_KEY[S.scene]].label)+'</b> — '+esc((A.WHO[cut.who]&&A.WHO[cut.who].name)||cut.who)+' ('+cut.emo+')';
+}
+function frame(now){
+ requestAnimationFrame(frame);
+ var dt=Math.min(0.05,(now-last)/1000); last=now; t+=dt; frames++; window.__demoFrames=frames;
+ ctx.setTransform(DPR,0,0,DPR,0,0); ctx.globalCompositeOperation='source-over'; ctx.globalAlpha=1;
+ if(S.tab==='portrait') drawPortraitTab();
+ else if(S.tab==='venue') drawVenueTab();
+ else if(S.tab==='spirit') drawSpiritTab();
+ else drawStoryTab();
+}
+document.getElementById('tabs').onclick=function(e){ var b=e.target.closest('button'); if(!b) return;
+ S.tab=b.dataset.tab; [].forEach.call(document.querySelectorAll('#tabs button'),function(x){x.classList.toggle('on',x===b);}); buildPanel(); };
+buildFilters(); buildPanel(); requestAnimationFrame(frame);
+})();
+</script>
+</body></html>

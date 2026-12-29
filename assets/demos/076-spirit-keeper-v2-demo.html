@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>정령 사육사 ULTRA v2.0 — 코드 아트 쇼케이스 (에셋 데모)</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;min-height:100%;background:radial-gradient(ellipse at 50% 10%,#2a1a3a 0%,#140e22 48%,#07050c 100%);color:#f6f0e6;font-family:system-ui,-apple-system,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",sans-serif}
+.wrap{max-width:560px;margin:0 auto;padding:12px 10px 28px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.badge{font-size:10px;font-weight:900;letter-spacing:1.3px;color:#ffb347;border:1px solid rgba(255,179,71,.45);border-radius:99px;padding:3px 11px}
+h1{margin:2px 0 0;font-size:21px;line-height:1.15;letter-spacing:-.6px;text-align:center;text-shadow:0 2px 0 #3a1a44}
+h1 small{font-size:11px;vertical-align:middle;margin-left:6px;padding:2px 7px;border-radius:6px;background:#ffb347;color:#2a1430;text-shadow:none;letter-spacing:.4px;white-space:nowrap;display:inline-block}
+.sub{margin:0;font-size:11.5px;opacity:.82;text-align:center;line-height:1.5}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.tabs button{font:inherit;font-weight:800;font-size:12px;border:1.5px solid rgba(255,255,255,.28);background:rgba(255,255,255,.07);color:#f6f0e6;border-radius:10px;padding:6px 10px;cursor:pointer}
+.tabs button.on{background:#ffb347;border-color:#ffe0a8;color:#2a1430}
+.stage{position:relative;width:min(92vw,390px)}
+@media (min-width:900px){.stage{width:min(390px,calc((100vh - 210px) * 390 / 600))}}
+canvas{width:100%;height:auto;display:block;border-radius:14px;border:1.5px solid rgba(255,179,71,.5);background:#0d0a1a;touch-action:none;box-shadow:0 14px 40px rgba(0,0,0,.6)}
+.cap{position:absolute;left:8px;right:8px;bottom:8px;text-align:center;font-size:11px;font-weight:800;color:#fff6e6;text-shadow:0 1px 0 #000,0 0 8px #000;pointer-events:none;line-height:1.35}
+.filters{width:min(96vw,420px);display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin-top:2px}
+.filters button{font:inherit;font-weight:800;font-size:11.5px;border:1.5px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:#f0e8dc;border-radius:9px;padding:5px 8px;cursor:pointer;display:flex;align-items:center;gap:5px}
+.filters button i{display:inline-block;width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,var(--a),var(--b));box-shadow:0 0 0 1px rgba(255,255,255,.25)}
+.filters button.on{background:rgba(255,179,71,.26);border-color:#ffb347;color:#fff}
+.panel{width:min(96vw,420px);display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.row{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
+.row button{font:inherit;font-weight:800;font-size:11.5px;border:1.5px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#f0e8dc;border-radius:9px;padding:5px 8px;cursor:pointer}
+.row button.on{background:rgba(255,179,71,.3);border-color:#ffb347;color:#fff}
+.row button.act{background:#c8641e;border-color:#ffb347}
+.note{font-size:11px;line-height:1.55;opacity:.76;text-align:center;max-width:420px;margin:4px 0 0}
+.foot{font-size:10px;letter-spacing:.4px;opacity:.5;text-align:center;line-height:1.6;word-break:break-all;margin:4px 0 0}
+</style></head><body>
+<div class="wrap">
+ <span class="badge">POINT STUDIO · 정령 사육사 #076 · CODE ART v2.0</span>
+ <h1>정령 사육사 ULTRA v2.0<small>에셋 데모</small></h1>
+ <p class="sub">초상화 9인×감정 10종 · 윤슬·호롱 · 정령 12종×3단 진화 · 보스 5인 · 5개 구역 배경 · 스토리 컷을 바로 구경하는 라이브 쇼케이스 — <b>076-spirit-keeper-sprites.v2.js</b></p>
+ <div class="tabs" id="tabs">
+  <button data-tab="portrait" class="on">🎭 초상화</button>
+  <button data-tab="sprite">⚔️ 윤슬·정령·보스</button>
+  <button data-tab="story">📖 스토리 컷 8</button>
+  <button data-tab="bg">🗺️ 배경 5구역</button>
+ </div>
+ <div class="stage"><canvas id="cv"></canvas><div class="cap" id="cap"></div></div>
+ <div class="filters" id="filters"></div>
+ <div class="panel" id="panel"></div>
+ <p class="note" id="note"></p>
+ <p class="foot">assets/code/076-spirit-keeper-sprites.v2.js · window.SpiritKeeperArtV2 · PaletteFX<br>원본: games/076-spirit-keeper-v2.html · v1.0 모듈(076-spirit-keeper-sprites.js)·데모 보존</p>
+</div>
+<script src="../code/076-spirit-keeper-sprites.v2.js"></script>
+<script>
+(function(){
+'use strict';
+var A=window.SpiritKeeperArtV2;
+var noteEl=document.getElementById('note');
+if(!A){ noteEl.textContent='모듈 로드 실패: ../code/076-spirit-keeper-sprites.v2.js 경로를 확인하세요.'; return; }
+var LW=390, LH=600;
+var cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+var capEl=document.getElementById('cap'), panel=document.getElementById('panel'), filtersEl=document.getElementById('filters');
+var DPR=1;
+function fit(){ DPR=Math.min(2,window.devicePixelRatio||1); cv.width=Math.round(LW*DPR); cv.height=Math.round(LH*DPR); A.setSize(LW,LH,DPR); }
+fit();
+window.addEventListener('resize',function(){ var d=Math.min(2,window.devicePixelRatio||1); if(d!==DPR){ DPR=d; cv.width=Math.round(LW*DPR); cv.height=Math.round(LH*DPR); A.setSize(LW,LH,DPR); } });
+
+var S={ tab:'portrait', who:'yunseul', emo:'calm', autoEmo:false, emoT:0, filter:'none',
+ sub:'hero', spirit:0, stage:1, boss:0, phase:1, scene:'shrine', zone:0, camX:195 };
+window.__demoState=S; window.__demoFrames=0;
+var t=0, last=performance.now(), frames=0;
+var WHO_SHORT={yunseul:'윤슬',horyong:'호롱',yeoul:'여울',mukrye:'묵례',mulan:'물안개',honggat:'홍갓',tao:'타오',muji:'무지',narrator:'나레이터(등불)'};
+var BG_OF={yunseul:'shrine',horyong:'shrine',yeoul:'shrine',narrator:'shrine',mukrye:'ch0',mulan:'ch1',honggat:'ch2',tao:'ch3',muji:'ch4'};
+var STORY_KEY={shrine:'prologue',ch0:'ch0_in',ch1:'ch1_in',ch2:'ch2_in',ch3:'ch3_in',ch4:'ch4_in',ending:'ending',epilogue:'epilogue'};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+
+function buildFilters(){
+ filtersEl.innerHTML='';
+ A.FILTERS.forEach(function(f){
+  var m=A.FILTER_META[f]; var b=document.createElement('button'); b.dataset.filter=f;
+  b.innerHTML='<i style="--a:'+m.sw[0]+';--b:'+m.sw[2]+'"></i>'+esc(m.label);
+  if(S.filter===f) b.className='on';
+  b.onclick=function(){ S.filter=f; A.setFilter(f); buildFilters(); };
+  filtersEl.appendChild(b);
+ });
+}
+function row(items,onClick,isOn,cls){
+ var r=document.createElement('div'); r.className='row';
+ items.forEach(function(it){
+  var b=document.createElement('button'); b.textContent=it.label;
+  if(it.k!==undefined) b.dataset.k=it.k;
+  if(isOn&&isOn(it)) b.className=(cls||'')+' on';
+  b.onclick=function(){ onClick(it); };
+  r.appendChild(b);
+ });
+ panel.appendChild(r); return r;
+}
+function buildPanel(){
+ panel.innerHTML='';
+ if(S.tab==='portrait'){
+  row(A.PORTRAIT_LIST.map(function(k){return {k:k,label:WHO_SHORT[k]};}),function(it){S.who=it.k;S.emo='calm';S.autoEmo=false;buildPanel();},function(it){return it.k===S.who;});
+  row(A.EMOS.map(function(e){return {e:e,label:A.EMO_LABELS[e]};}),function(it){S.emo=it.e;S.autoEmo=false;buildPanel();},function(it){return !S.autoEmo&&it.e===S.emo;});
+  row([{k:'auto',label:'▶ 감정 자동 순환 '+(S.autoEmo?'ON':'OFF')}],function(){S.autoEmo=!S.autoEmo;S.emoT=0;buildPanel();},function(){return S.autoEmo;},'act');
+  noteEl.textContent='초상화 9인(윤슬·호롱·여울·묵례·물안개·홍갓·타오·무지·나레이터 등불) × 감정 10종(calm·smile·happy·sad·cry·shock·resolve·mischief·corrupt·angry). 수채 먹번짐 배경 위에 그려집니다.';
+ } else if(S.tab==='sprite'){
+  row([{k:'hero',label:'🦊 윤슬·호롱'},{k:'spirit',label:'✨ 정령 12종'},{k:'boss',label:'👑 보스 5인'}],function(it){S.sub=it.k;buildPanel();},function(it){return it.k===S.sub;});
+  if(S.sub==='spirit'){
+   row(A.SPIRITS.map(function(s,i){return {k:i,label:(i+1)+'. '+s.name};}),function(it){S.spirit=it.k;buildPanel();},function(it){return it.k===S.spirit;});
+   row([1,2,3].map(function(s){return {k:s,label:['1단','2단 진화','3단 진화'][s-1]};}),function(it){S.stage=it.k;buildPanel();},function(it){return it.k===S.stage;});
+   noteEl.textContent='정령 12종(CFG.collect) × 3단 진화 — 위 버튼으로 정령을 고르면 1·2·3단을 나란히 보여 줍니다. 궤도 점·리본 수·글로우가 단계마다 늘어납니다.';
+  } else if(S.sub==='boss'){
+   row(A.BOSSES.map(function(c,i){return {k:i,label:c.boss.split(' · ')[0]};}),function(it){S.boss=it.k;buildPanel();},function(it){return it.k===S.boss;});
+   row([1,2,3].map(function(p){return {k:p,label:'페이즈 '+p};}),function(it){S.phase=it.k;buildPanel();},function(it){return it.k===S.phase;});
+   noteEl.textContent='보스 5인(묵례·물안개·홍갓·타오·무지) — 지면 룬 결계(runeCircle)·오라·왕관·페이즈 균열이 겹쳐 그려집니다.';
+  } else {
+   row([{k:'walk',label:'걷기'},{k:'idle',label:'대기'}],function(it){S.heroMove=it.k==='walk';buildPanel();},function(it){return (S.heroMove!==false)===(it.k==='walk');});
+   noteEl.textContent='사당지기 윤슬(hero)과 황혼 여우 호롱(fox — 꼬리 끝 등불)이 황혼 사당 배경 위에 서 있는 장면.';
+  }
+ } else if(S.tab==='story'){
+  row(A.STORY_BGS.map(function(b){return {k:b.id,label:b.name.split(' · ')[0]};}),function(it){S.scene=it.id;buildPanel();},function(it){return it.k===S.scene;});
+  noteEl.textContent='스토리 컷신 8장면 — drawStoryFrame 이 배경(drawStoryBG) + 초상화 + 무대 조명 + 비네트를 한 번에 그립니다. 장면을 고르면 실제 대본 STORY 의 컷이 표시됩니다.';
+ } else {
+  row(A.ZONES.map(function(z,i){return {k:i,label:A.CFG.chapters[i].name};}),function(it){S.zone=it.k;buildPanel();},function(it){return it.k===S.zone;});
+  noteEl.textContent='구역 배경 5종(이끼 둥지·안개 연못·버섯 회랑·고목 심장·달빛 둥지) — far/mid/ground 3레이어 캐시 + 도리이·석등·반딧불·꽃잎·한지 질감(finish).';
+ }
+}
+function cutFor(bgId){
+ var key=STORY_KEY[bgId]; var arr=A.STORY[key]||A.STORY.prologue;
+ var pickC=arr.filter(function(c){return c.who!=='narrator';});
+ if(!pickC.length) pickC=arr;
+ return pickC[Math.min(pickC.length-1,1)];
+}
+function drawPortraitTab(){
+ if(S.autoEmo){ S.emoT+=1/60; if(S.emoT>1.4){ S.emoT=0; var i=A.EMOS.indexOf(S.emo); S.emo=A.EMOS[(i+1)%A.EMOS.length]; } }
+ A.setStoryTime(999);
+ A.drawStoryFrame(ctx,LW,LH,{bg:BG_OF[S.who],who:S.who,emo:S.emo,text:''},t);
+ capEl.innerHTML='<b>'+esc(WHO_SHORT[S.who])+'</b> — '+esc(A.EMO_LABELS[S.emo])+' ('+S.emo+')';
+}
+function drawSpriteTab(){
+ var z=0, cam=S.camX;
+ if(S.sub==='hero'){
+  A.setTime(t);
+  A.GameSprites.background(ctx,0,195,t); A.GameSprites.finish(ctx);
+  A.GameSprites.spirit(ctx,132,392,{idx:0,stage:2,r:15,t:t});
+  A.GameSprites.spirit(ctx,252,430,{idx:1,stage:1,r:13,t:t});
+  A.GameSprites.fox(ctx,272,470,1.05,1,t);
+  A.GameSprites.shadow(ctx,168,500,24,.3);
+  A.GameSprites.hero(ctx,168,500,{r:22,face:1,moving:S.heroMove!==false,walk:t*8,cloth:'#26325e',cloth2:'#e85d75'});
+  capEl.innerHTML='윤슬 & 호롱 — 사당지기와 황혼 여우 (정령 동행 포함)';
+ } else if(S.sub==='spirit'){
+  z=S.spirit%5;
+  A.setTime(t); A.GameSprites.background(ctx,z,195,t); A.GameSprites.finish(ctx);
+  var it=A.SPIRITS[S.spirit];
+  var stg=S.stage;
+  for(var i=0;i<3;i++){
+   var st=i+1, x=95+i*100, y=330, r=24;
+   var act=st===stg;
+   ctx.save(); if(!act) ctx.globalAlpha=0.42;
+   A.GameSprites.spirit(ctx,x,y,{idx:S.spirit,stage:st,r:act?28:22,t:t,glow:true});
+   ctx.restore();
+   ctx.save(); ctx.font='900 '+(act?12:10)+'px system-ui,sans-serif'; ctx.textAlign='center'; ctx.lineWidth=3; ctx.strokeStyle='rgba(8,5,18,.85)';
+   var nm=st===1?it.name:it.evo[st-2].name;
+   ctx.strokeText(st+'단 '+nm,x,y+62); ctx.fillStyle=act?'#ffe0a0':'rgba(255,240,220,.6)'; ctx.fillText(st+'단 '+nm,x,y+62); ctx.restore();
+  }
+  capEl.innerHTML='정령 · <b>'+esc(it.name)+'</b> '+esc(it.icon)+' — '+esc(it.desc)+((stg>1)?' → '+esc(it.evo[stg-2].name):'');
+ } else {
+  z=S.boss;
+  A.setTime(t); A.GameSprites.background(ctx,z,195,t); A.GameSprites.finish(ctx);
+  A.GameSprites.boss(ctx,195,330,{r:52,bossKind:S.boss,phase:S.phase,face:1});
+  capEl.innerHTML='보스 · <b>'+esc(A.BOSSES[S.boss].boss)+'</b> — 페이즈 '+S.phase;
+ }
+}
+function drawStoryTab(){
+ A.setStoryTime(999);
+ var cut=cutFor(S.scene);
+ var c2={bg:S.scene,who:cut.who,emo:cut.emo,text:cut.text};
+ A.drawStoryFrame(ctx,LW,LH,c2,t);
+ capEl.innerHTML='<b>'+esc(A.STORY_META[STORY_KEY[S.scene]].label)+'</b> — '+esc(WHO_SHORT[cut.who]||cut.who)+' ('+cut.emo+')';
+}
+function drawBgTab(){
+ A.setTime(t);
+ var cam=S.camX+Math.sin(t*0.5)*60;
+ A.GameSprites.background(ctx,S.zone,cam,t);
+ A.GameSprites.finish(ctx);
+ capEl.innerHTML='구역 · <b>'+esc(A.CFG.chapters[S.zone].name)+'</b> — '+esc(A.CFG.chapters[S.zone].sub);
+}
+function frame(now){
+ requestAnimationFrame(frame);
+ var dt=Math.min(0.05,(now-last)/1000); last=now; t+=dt; frames++; window.__demoFrames=frames;
+ ctx.setTransform(DPR,0,0,DPR,0,0); ctx.globalCompositeOperation='source-over'; ctx.globalAlpha=1;
+ if(S.tab==='portrait') drawPortraitTab();
+ else if(S.tab==='sprite') drawSpriteTab();
+ else if(S.tab==='story') drawStoryTab();
+ else drawBgTab();
+}
+document.getElementById('tabs').onclick=function(e){ var b=e.target.closest('button'); if(!b) return;
+ S.tab=b.dataset.tab; [].forEach.call(document.querySelectorAll('#tabs button'),function(x){x.classList.toggle('on',x===b);}); buildPanel(); };
+buildFilters(); buildPanel(); requestAnimationFrame(frame);
+})();
+</script>
+</body></html>
