@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>073 마법 소녀 연대 ULTRA v4 — 카드수집 × 변신 스쿼드</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#0c0518;overflow:hidden;font-family:-apple-system,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#fff}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 30%,#2a1052,#0c0518 70%)}
+#frame{position:relative;width:390px;height:800px;overflow:hidden;background:#1a0b2e;box-shadow:0 0 60px rgba(255,119,225,.35);touch-action:manipulation;transform-origin:center center;border-radius:6px}
+canvas#cv,canvas#fx{position:absolute;inset:0;width:100%;height:100%;display:block}
+canvas#fx{pointer-events:none;z-index:8}
+.ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:22px 18px;background:rgba(16,5,34,.72);z-index:5;text-align:center;overflow-y:auto}
+.hidden{display:none!important}
+h1{font-size:30px;letter-spacing:-.5px;line-height:1.15;text-shadow:0 0 18px rgba(255,119,225,.8)}
+h1 .v4{font-size:13px;background:linear-gradient(90deg,#ff77e1,#fff176);color:#3a0a4a;padding:2px 9px;border-radius:20px;vertical-align:middle}
+.sub{font-size:12.5px;opacity:.85;margin:8px 0 14px;line-height:1.55}
+.btn{display:block;width:100%;max-width:310px;margin:5px auto;padding:13px 16px;border:0;border-radius:14px;font-size:15px;font-weight:800;cursor:pointer;background:linear-gradient(135deg,#ff77e1,#b537f2);color:#fff;box-shadow:0 4px 16px rgba(255,119,225,.45)}
+.btn:active{transform:scale(.97)}
+.btn.alt{background:rgba(255,255,255,.13);box-shadow:none}
+.btn.gold{background:linear-gradient(135deg,#ffd93d,#ff9f1c);color:#4a2a00;box-shadow:0 4px 16px rgba(255,217,61,.5)}
+.btn.small{font-size:12.5px;padding:9px 12px}
+.btn:disabled{opacity:.4}
+.row{display:flex;gap:8px;width:100%;max-width:310px;margin:5px auto}
+.row .btn{margin:0;flex:1}
+.pill{display:inline-block;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:3px 11px;font-size:12px;margin:2px}
+#hud{position:absolute;left:0;right:0;top:0;padding:10px 12px;display:flex;justify-content:space-between;font-size:12px;z-index:3;pointer-events:none;text-shadow:0 1px 3px #000;font-weight:700}
+#battle{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;padding:38px 10px 8px}
+#enemies{display:flex;justify-content:center;gap:10px;min-height:168px;align-items:flex-start}
+.enemy{width:104px;text-align:center;cursor:pointer;position:relative;transition:transform .15s}
+.enemy.boss{width:150px}
+.enemy.sel{filter:drop-shadow(0 0 10px #fff176)}
+.enemy .intent{font-size:11px;font-weight:800;background:rgba(0,0,0,.55);border-radius:12px;padding:2px 7px;display:inline-block;margin-bottom:2px}
+.enemy .nm{font-size:12px;font-weight:800;text-shadow:0 1px 3px #000}
+.hpbar{height:8px;background:rgba(0,0,0,.55);border-radius:5px;overflow:hidden;margin:3px 4px;border:1px solid rgba(255,255,255,.35)}
+.hpbar i{display:block;height:100%;background:linear-gradient(90deg,#ff5a6e,#ff9f1c);transition:width .3s}
+.hpbar.blue i{background:linear-gradient(90deg,#4cc9f0,#7bffcb)}
+.hptxt{font-size:10.5px;font-weight:700;text-shadow:0 1px 2px #000}
+#midbar{display:flex;align-items:center;gap:8px;margin:2px 2px 6px}
+#gaugeWrap{flex:1}
+#gaugeWrap .lab{font-size:10.5px;font-weight:800;color:#fff176;text-shadow:0 1px 2px #000}
+#gauge{height:13px;background:rgba(0,0,0,.55);border:1px solid #fff176;border-radius:8px;overflow:hidden}
+#gauge i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff77e1,#fff176,#7bffcb);transition:width .25s}
+#gauge.full{animation:pulse .5s infinite alternate}
+@keyframes pulse{from{box-shadow:0 0 4px #fff176}to{box-shadow:0 0 18px #fff176}}
+#hearts{font-size:17px;letter-spacing:1px;min-width:78px;text-align:right}
+#hint{font-size:11.5px;text-align:center;color:#ffe6fb;text-shadow:0 1px 3px #000;min-height:16px;font-weight:700}
+#squad{display:flex;justify-content:center;gap:10px;margin:4px 0}
+.girl{width:104px;text-align:center;position:relative}
+.girl.down{opacity:.35;filter:grayscale(1)}
+.girl .nm{font-size:12px;font-weight:800;text-shadow:0 1px 3px #000}
+.girl.trans .nm{color:#fff176}
+.badge{position:absolute;top:0;right:2px;font-size:10px;font-weight:900;padding:1px 6px;border-radius:9px;background:#7b2cbf;z-index:2}
+#hand{display:flex;justify-content:center;gap:6px;margin-top:auto;padding-bottom:2px;min-height:150px;align-items:flex-end}
+.card{width:68px;height:118px;border-radius:10px;border:2px solid rgba(255,255,255,.7);padding:5px 4px;cursor:pointer;position:relative;text-align:center;color:#fff;transition:transform .13s;flex:none;box-shadow:0 5px 12px rgba(0,0,0,.5)}
+.card:hover{transform:translateY(-8px)}
+.card:active{transform:translateY(-14px) scale(1.05)}
+.card.no{opacity:.45;filter:grayscale(.6)}
+.card .cost{position:absolute;top:-7px;left:-5px;width:22px;height:22px;border-radius:50%;background:#ff2e88;border:2px solid #fff;font-size:12px;font-weight:900;line-height:19px}
+.card .cn{font-size:10.5px;font-weight:900;line-height:1.15;margin-top:1px;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.card .cd{font-size:9.5px;line-height:1.3;margin-top:2px;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+.card canvas{width:40px;height:40px}
+.card.ult{border-color:#fff176;animation:pulse .45s infinite alternate}
+#endturn{align-self:center;margin:6px 0 0;padding:10px 34px;border:0;border-radius:22px;font-size:14px;font-weight:900;background:linear-gradient(135deg,#4cc9f0,#4361ee);color:#fff;cursor:pointer;box-shadow:0 4px 14px rgba(76,201,240,.5)}
+#endturn:active{transform:scale(.96)}
+.float{position:absolute;z-index:9;font-weight:900;font-size:21px;pointer-events:none;text-shadow:0 2px 4px #000;animation:floatUp 1s forwards}
+@keyframes floatUp{to{transform:translateY(-56px) scale(1.15);opacity:0}}
+#cutin{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(255,241,118,.35),rgba(26,11,46,.92) 65%);pointer-events:none}
+#cutin .big{font-size:34px;font-weight:900;text-shadow:0 0 24px #ff77e1;animation:zoomIn .45s}
+#cutin .sm{font-size:15px;font-weight:800;color:#fff176;margin-top:6px}
+@keyframes zoomIn{from{transform:scale(.4) rotate(-6deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;width:100%;margin:8px 0}
+.gcard{border-radius:13px;padding:8px 4px 7px;border:2px solid rgba(255,255,255,.35);cursor:pointer;position:relative;color:#fff}
+.gcard canvas{width:62px;height:62px}
+.gcard .nm{font-size:12.5px;font-weight:900}
+.gcard .meta{font-size:10px;opacity:.9;line-height:1.35}
+.gcard.lock{opacity:.38;filter:grayscale(.9)}
+.gcard.inSquad{border-color:#fff176;box-shadow:0 0 14px rgba(255,241,118,.7)}
+.rar{font-size:10px;font-weight:900;padding:1px 7px;border-radius:9px}
+.rUR{background:linear-gradient(90deg,#ffd93d,#ff77e1);color:#4a0a3a}.rSR{background:#b537f2}.rR{background:#4361ee}.rN{background:#6c757d}
+.stars{color:#fff176;font-size:11px;letter-spacing:1px}
+.flip{animation:flipIn .55s both}
+@keyframes flipIn{from{transform:rotateY(90deg) scale(.7);opacity:0}to{transform:rotateY(0) scale(1);opacity:1}}
+.shake{animation:shk .35s}
+@keyframes shk{0%,100%{transform:translate(0)}25%{transform:translate(-7px,3px)}50%{transform:translate(6px,-3px)}75%{transform:translate(-4px,-2px)}}
+#devbtn{position:absolute;right:10px;bottom:10px;z-index:12;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:15px;cursor:pointer}
+#dev{position:absolute;inset:0;z-index:13;background:rgba(0,0,0,.94);padding:16px;overflow:auto;text-align:left;font-size:12.5px}
+#dev h2{font-size:14px;margin:10px 0 6px}
+#dev .g{display:flex;flex-wrap:wrap;gap:6px}
+#dev .g button{padding:8px 10px;border-radius:8px;border:0;background:#2a2a35;color:#fff;font-size:12px;cursor:pointer}
+#dev .g button.on{background:#ff77e1}
+.toast{position:absolute;left:50%;top:86px;transform:translateX(-50%);z-index:11;background:rgba(0,0,0,.78);border:1px solid #ff77e1;color:#fff;font-size:13px;font-weight:800;padding:8px 16px;border-radius:20px;pointer-events:none;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="frame">
+<canvas id="cv"></canvas>
+<div id="hud" class="hidden"><span id="hudL"></span><span id="hudR"></span></div>
+<div id="battle" class="hidden"></div>
+<div id="menu" class="ov"></div>
+<canvas id="fx"></canvas>
+<div id="cutin" class="hidden"></div>
+<div id="dev" class="hidden"></div>
+<button id="devbtn">🛠️</button>
+</div></div>
+<script>
+/* ===== POINT STUDIO 073 v4 — 카드수집형 × 마법소녀 변신 스쿼드 카드 =====
+   핵심 재미: 카드를 뽑아 내 소녀 3명을 모으고, 손패를 굴려 변신 게이지를 채워
+   컷인 변신+필살기로 그림자 보스의 예고 공격을 받아치는 덱 빌딩 턴제 배틀. */
+(function(){
+'use strict';
+var CFG={"no":"073","slug":"magical-squad","title":"마법 소녀 연대","tagline":"카드를 뽑아 소녀를 모으고, 변신 게이지를 채워 필살기로 보스를 꺾는 변신 스쿼드 카드 배틀","art":"마법진","pal":["#1a0b2e","#ff77e1","#fff176","#7b2cbf","#4cc9f0"],"bgm":{"bpm":152,"scale":"major","lead":"square","bass":"triangle","perc":"hat","mel":[0,2,4,7,4,2,4,5,4,2,0,2,4,7,9,7]},"control":"손패 카드를 탭해 공격·스킬 사용 · 적을 탭해 타깃 지정 · 게이지가 차면 변신 카드 등장","loopText":"소환(가챠)·덱 빌딩·변신 필살기·보스 예고 패턴·무한 밤","codex":["달빛 변신","별빛 변신","꽃잎 변신","눈꽃 변신","무지개 변신","프리즘 변신"],"story":[["첫 밤","수첩이 빛난다 — 첫 소환의 밤"],["달빛 광장","변신한 소녀들이 모이고"],["별의 탑","어둠이 몰려온다"],["유성","별이 떨어진다"],["마지막 변신","연대의 힘으로"]],"relics":[{"n":"공격의 표식","d":"공격력 +18%","e":{"p":0.18}},{"n":"빠른 발","d":"속도 +15% (게이지 충전 +15%)","e":{"s":0.15}},{"n":"단단한 보호구","d":"체력 +25%","e":{"h":0.25}},{"n":"큰 시야","d":"범위 +25% (전체공격 +25%)","e":{"m":0.25}},{"n":"동전 주머니","d":"코인 +20%","e":{"g":0.2}},{"n":"균형의 표식","d":"공격력 +10%, 체력 +10%","e":{"p":0.1,"h":0.1}}],"tints":["#ffe6fb","#e6f0ff","#fff7cc","#f0e6ff","#e6ffe9"],"mode":"card-squad"};
+var W=390,H=800;
+var cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+var fxc=document.getElementById('fx'),fx=fxc.getContext('2d');
+var frame=document.getElementById('frame'),menu=document.getElementById('menu'),hud=document.getElementById('hud'),battleEl=document.getElementById('battle');
+var dpr=Math.min(window.devicePixelRatio||1,2);
+[cv,fxc].forEach(function(c){c.width=W*dpr;c.height=H*dpr;});
+ctx.setTransform(dpr,0,0,dpr,0,0);fx.setTransform(dpr,0,0,dpr,0,0);
+function layout(){var s=Math.min(window.innerWidth/W,window.innerHeight/H);frame.style.transform='scale('+s+')';}
+window.addEventListener('resize',layout);layout();
+function el(id){return document.getElementById(id);}
+function rnd(a,b){return a+Math.random()*(b-a);}
+function ri(a,b){return Math.floor(rnd(a,b+1));}
+function pick(a){return a[(Math.random()*a.length)|0];}
+function clamp(v,a,b){return v<a?a:(v>b?b:v);}
+var PAL=CFG.pal.slice();
+
+/* ---------- 소녀 카드 도감 (12종) ---------- */
+var GIRLS=[
+{id:'luna', nm:'루나', form:'달빛 변신', el:'달', rar:'SR', hair:'#cdb4ff', dress:'#7b2cbf', acc:'#fff176', hp:64, atk:13, skill:'문라이트 빔', sk:'dmg2', skd:'적 1명에게 공격력×2.2 피해'},
+{id:'stella',nm:'스텔라',form:'별빛 변신',el:'별', rar:'SR', hair:'#ffd93d', dress:'#ff9f1c', acc:'#fff', hp:56, atk:15, skill:'메테오 샤워', sk:'aoe', skd:'모든 적에게 공격력×1.1 피해'},
+{id:'flora', nm:'플로라',form:'꽃잎 변신',el:'꽃', rar:'R', hair:'#ff9ecb', dress:'#ff5a8a', acc:'#7bffcb', hp:60, atk:11, skill:'블룸 힐링', sk:'heal', skd:'아군 전체 체력 22 회복'},
+{id:'yuki',  nm:'유키',  form:'눈꽃 변신',el:'눈', rar:'R', hair:'#dff6ff', dress:'#4cc9f0', acc:'#fff', hp:58, atk:12, skill:'프리즈 실드', sk:'shield', skd:'아군 전체 보호막 16 + 적 공격력↓'},
+{id:'iris',  nm:'아이리스',form:'무지개 변신',el:'무지개',rar:'UR',hair:'#ff77e1',dress:'#b537f2',acc:'#fff176',hp:72,atk:17,skill:'레인보우 버스트',sk:'aoe2',skd:'모든 적에게 공격력×1.5 피해'},
+{id:'prism', nm:'프리즘',form:'프리즘 변신',el:'프리즘',rar:'UR',hair:'#a0f0ff',dress:'#4361ee',acc:'#ff77e1',hp:68,atk:16,skill:'프리즘 리플렉트',sk:'reflect',skd:'보호막 24 + 게이지 +30'},
+{id:'momo',  nm:'모모',  form:'벚꽃 변신',el:'꽃', rar:'N', hair:'#ffb3c6', dress:'#ff8fab', acc:'#fff', hp:52, atk:10, skill:'벚꽃 바람', sk:'draw', skd:'카드 2장 드로우 + 게이지 +10'},
+{id:'sora',  nm:'소라',  form:'하늘 변신',el:'하늘',rar:'N', hair:'#90e0ff', dress:'#00b4d8', acc:'#fff176',hp:50,atk:11,skill:'스카이 다이브',sk:'dmg',skd:'적 1명에게 공격력×1.7 피해'},
+{id:'hina',  nm:'히나',  form:'햇살 변신',el:'햇살',rar:'R', hair:'#ffcf56', dress:'#ff7b00', acc:'#fff', hp:57, atk:13, skill:'선샤인 차지', sk:'buff', skd:'아군 전체 공격력 +25% (이번 전투)'},
+{id:'nene',  nm:'네네',  form:'꿈결 변신',el:'꿈', rar:'R', hair:'#b8a9ff', dress:'#5a189a', acc:'#ff9ecb', hp:55, atk:12, skill:'드림 슬립', sk:'sleep', skd:'적 1명 1턴 행동 불가'},
+{id:'coco',  nm:'코코',  form:'초코 변신',el:'초코',rar:'N', hair:'#8a5a3b', dress:'#c97b4a', acc:'#ff9ecb', hp:62, atk:9, skill:'스위트 힐링', sk:'heal1', skd:'가장 다친 아군 30 회복'},
+{id:'aria',  nm:'아리아',form:'노래 변신',el:'노래',rar:'SR',hair:'#7bffcb', dress:'#06d6a0', acc:'#fff176',hp:58,atk:14,skill:'하모니 코러스',sk:'energy',skd:'하트 +2 + 게이지 +20'}
+];
+function girlById(id){for(var i=0;i<GIRLS.length;i++)if(GIRLS[i].id===id)return GIRLS[i];return GIRLS[0];}
+var BOSSES=[{nm:'그림자 고양이 네로',col:'#3a2a5a'},{nm:'달을 삼킨 박쥐',col:'#2a3a6a'},{nm:'별탑의 파수꾼',col:'#4a1a5a'},{nm:'유성 사냥꾼',col:'#5a1a3a'},{nm:'그림자 여왕 모르가나',col:'#1a0b2e'}];
+var SHADOWS=[{nm:'그림자 슬라임',col:'#4a3a7a'},{nm:'어둠 요정',col:'#5a2a6a'},{nm:'밤의 박쥐',col:'#2a4a7a'},{nm:'그림자 인형',col:'#6a2a4a'}];
+
+/* ---------- 저장 (기존 키 유지) ---------- */
+var SKEY='point.'+CFG.no+'.'+CFG.slug+'.v1';
+var save={stage:1,coins:0,upg:{p:0,s:0,h:0,m:0},codex:[],relics:[],best:0,bgm:1,cards:{},squad:[],pity:0,free10:0,wins:0,pulls:0};
+try{var raw=localStorage.getItem(SKEY);if(raw){var o=JSON.parse(raw);if(o&&typeof o==='object'){for(var k in save){if(o[k]!==undefined)save[k]=o[k];}}}}catch(e){}
+if(!save.upg)save.upg={p:0,s:0,h:0,m:0};
+['luna','momo','sora'].forEach(function(id){if(!save.cards[id])save.cards[id]={n:1,star:0};});
+if(!save.squad||save.squad.length!==3)save.squad=['luna','momo','sora'];
+save.squad=save.squad.filter(function(id){return save.cards[id];});
+while(save.squad.length<3){var cand=GIRLS.filter(function(g){return save.cards[g.id]&&save.squad.indexOf(g.id)<0;})[0];if(!cand)break;save.squad.push(cand.id);}
+function persist(){try{localStorage.setItem(SKEY,JSON.stringify(save));}catch(e){}}
+persist();
+function starOf(id){return save.cards[id]?save.cards[id].star:0;}
+function ownedCount(){return Object.keys(save.cards).length;}
+function relicSum(k){var t=0;(save.relics||[]).forEach(function(ri2){var r=CFG.relics[ri2];if(r&&r.e&&r.e[k])t+=r.e[k];});return t;}
+function upgBonus(){return{p:(1+save.upg.p*0.18)*(1+relicSum('p')),s:1+relicSum('s'),h:(1+save.upg.h*0.2)*(1+relicSum('h')),m:1+save.upg.m*0.25+relicSum('m'),g:1+relicSum('g')};}
+function synergy(){var els=save.squad.map(function(id){return girlById(id).el;});var uniq={};els.forEach(function(e){uniq[e]=1;});var n=Object.keys(uniq).length;
+ if(n===3)return{nm:'무지개 연대',d:'서로 다른 속성 3명 · 공격력 +12%',p:1.12};
+ if(n===1)return{nm:'원소 결속',d:'같은 속성 3명 · 체력 +20%',h:1.2};
+ return{nm:'트윈 하트',d:'같은 속성 2명 · 게이지 충전 +20%',s:1.2};}
+
+/* ---------- 사운드: 레이어드 BGM + 카드/변신 SFX ---------- */
+var GameSFX=(function(){
+ var ac=null,master=null,bgmTimer=null,step=0,on=true,intensity=0; /* 0 메뉴 1 전투 2 보스/변신 */
+ function ensure(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=0.2;
+   var comp=ac.createDynamicsCompressor();master.connect(comp);comp.connect(ac.destination);}catch(e){}}
+  if(ac&&ac.state==='suspended')ac.resume();return ac;}
+ function tone(f,d,type,vol,slide,delay){var a=ensure();if(!a||!on)return;var t0=a.currentTime+(delay||0);
+  var o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t0);
+  if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,slide),t0+d);
+  g.gain.setValueAtTime(vol||0.15,t0);g.gain.exponentialRampToValueAtTime(0.001,t0+d);
+  o.connect(g);g.connect(master);o.start(t0);o.stop(t0+d+0.03);}
+ function noise(d,vol,fc){var a=ensure();if(!a||!on)return;var n=a.createBufferSource();var buf=a.createBuffer(1,a.sampleRate*d,a.sampleRate);
+  var dd=buf.getChannelData(0);for(var i=0;i<dd.length;i++)dd[i]=(Math.random()*2-1)*(1-i/dd.length);n.buffer=buf;
+  var f=a.createBiquadFilter();f.type='highpass';f.frequency.value=fc||3000;var g=a.createGain();g.gain.value=vol||0.1;
+  n.connect(f);f.connect(g);g.connect(master);n.start();}
+ var CHORDS=[[0,4,7],[5,9,12],[7,11,14],[4,7,11]]; /* C F G Em 반짝 진행 */
+ var MEL=[7,9,12,9,7,4,7,9,12,14,12,9,7,9,4,2];
+ function bgmStart(){var a=ensure();if(!a||!on)return;if(bgmTimer)clearInterval(bgmTimer);
+  var bpm=intensity>=2?164:152,spb=60/bpm/2;step=0;
+  bgmTimer=setInterval(function(){if(!on)return;var s=step++,bar=Math.floor(s/8)%4,ch=CHORDS[bar];
+   var base=intensity>=2?196:261.63;
+   if(s%8===0)ch.forEach(function(n){tone(base*Math.pow(2,n/12),spb*7,'triangle',0.045);});
+   tone(base/2*Math.pow(2,ch[0]/12),spb*1.8,'triangle',0.1);
+   if(intensity>=1){var mel=MEL[s%16];tone(base*2*Math.pow(2,mel/12),spb*0.92,'square',0.05);
+     tone(base*4*Math.pow(2,ch[s%3]/12),spb*0.5,'sine',0.028); /* 아르페지오 반짝이 */
+     if(s%4===0)tone(120,0.12,'sine',0.16,45); /* 킥 */
+     if(s%4===2)noise(0.07,0.07,1800); /* 스네어 */
+     if(s%2===1)noise(0.025,0.035,6000); /* 햇 */}
+   else if(s%2===0){var m2=MEL[(s/2)%16];tone(base*2*Math.pow(2,m2/12),spb*1.6,'sine',0.05);}
+  },spb*1000);}
+ function bgmStop(){if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null;}}
+ function arp(notes,gap,type,vol){notes.forEach(function(f,i){tone(f,0.32,type||'sine',vol||0.13,null,i*gap);});}
+ return{
+  ensure:ensure,
+  setIntensity:function(v){if(intensity!==v){intensity=v;if(bgmTimer)bgmStart();}},
+  card:function(){noise(0.06,0.06,4000);tone(740,0.09,'triangle',0.1,1180);},
+  draw:function(){noise(0.05,0.05,5000);},
+  hit:function(big){tone(big?220:440,0.14,'square',0.14,big?70:180);noise(0.08,0.09,1200);},
+  hurt:function(){tone(180,0.2,'sawtooth',0.13,80);},
+  heal:function(){arp([659,784,988,1319],0.07,'sine',0.1);},
+  shield:function(){tone(523,0.25,'triangle',0.12,784);},
+  coin:function(){tone(1180,0.08,'sine',0.12,1560);tone(1560,0.14,'sine',0.1,null,0.06);},
+  gacha:function(rar){if(rar==='UR')arp([523,659,784,1046,1319,1568,2093],0.09,'square',0.11);
+    else if(rar==='SR')arp([523,659,784,1046,1319],0.09,'triangle',0.12);
+    else if(rar==='R')arp([659,784,1046],0.08,'sine',0.11);else tone(880,0.15,'sine',0.09,1175);},
+  transform:function(){arp([392,523,659,784,1046,1319],0.1,'triangle',0.14);arp([784,1046,1319,1568],0.12,'sine',0.08);
+    noise(0.5,0.05,7000);tone(1046,0.9,'sine',0.1,2093,0.15);},
+  ult:function(){tone(150,0.5,'sawtooth',0.16,900);noise(0.4,0.13,900);arp([1046,1319,1568,2093],0.08,'square',0.1);},
+  boss:function(){arp([196,185,175,147],0.22,'sawtooth',0.12);},
+  clear:function(){arp([523,659,784,1046,784,1046,1319],0.11,'triangle',0.13);},
+  lose:function(){arp([392,370,349,262],0.24,'triangle',0.11);},
+  click:function(){tone(900,0.05,'sine',0.07,1200);},
+  bgmStart:bgmStart,bgmStop:bgmStop,
+  toggle:function(){on=!on;if(!on)bgmStop();else bgmStart();return on;},
+  isOn:function(){return on;}
+ };
+})();
+window.GameSFX=GameSFX;
+
+/* ---------- 이펙트 ---------- */
+var GameFX={parts:[],rings:[],
+ burst:function(x,y,color,n,sp){for(var i=0;i<(n||14);i++){var a=Math.random()*6.283,s=rnd(30,sp||240);
+  this.parts.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-40,life:rnd(.35,.85),t:0,c:color||PAL[2],r:rnd(1.8,4.2),star:Math.random()<.4});}},
+ ring:function(x,y,color){this.rings.push({x:x,y:y,r:8,t:0,c:color||PAL[1]});},
+ update:function(dt){for(var i=this.parts.length-1;i>=0;i--){var p=this.parts[i];p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=190*dt;if(p.t>=p.life)this.parts.splice(i,1);}
+  for(var j=this.rings.length-1;j>=0;j--){var r=this.rings[j];r.t+=dt;r.r+=340*dt;if(r.t>0.55)this.rings.splice(j,1);}},
+ draw:function(c){this.parts.forEach(function(p){var k=1-p.t/p.life;c.globalAlpha=k;c.fillStyle=p.c;
+   if(p.star){starPath(c,p.x,p.y,p.r*2.2*k+1);c.fill();}else{c.beginPath();c.arc(p.x,p.y,p.r*k,0,6.283);c.fill();}});
+  this.rings.forEach(function(r){c.globalAlpha=1-r.t/0.55;c.strokeStyle=r.c;c.lineWidth=3;c.beginPath();c.arc(r.x,r.y,r.r,0,6.283);c.stroke();});
+  c.globalAlpha=1;},
+ clear:function(){this.parts.length=0;this.rings.length=0;}
+};
+window.GameFX=GameFX;
+function starPath(c,x,y,r){c.beginPath();for(var i=0;i<10;i++){var a=i/10*6.283-1.571,rr=i%2?r*.45:r;
+ var px=x+Math.cos(a)*rr,py=y+Math.sin(a)*rr;if(i===0)c.moveTo(px,py);else c.lineTo(px,py);}c.closePath();}
+
+/* ---------- 아트 (GameSprites): 밤하늘·마법진·소녀·그림자 ---------- */
+var STARS=[];for(var si=0;si<110;si++)STARS.push({x:Math.random()*W,y:Math.random()*H*.75,r:rnd(.6,2.2),p:rnd(0,6.28)});
+var GameSprites={
+ bg:function(c,t,stage){
+  var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#12062b');g.addColorStop(.55,PAL[0]);g.addColorStop(1,'#3a1160');
+  c.fillStyle=g;c.fillRect(0,0,W,H);
+  var mg=c.createRadialGradient(318,92,6,318,92,120);mg.addColorStop(0,'rgba(255,246,200,.85)');mg.addColorStop(.25,'rgba(255,241,118,.28)');mg.addColorStop(1,'rgba(255,241,118,0)');
+  c.fillStyle=mg;c.fillRect(180,0,210,240);
+  c.fillStyle='#fff6c9';c.beginPath();c.arc(318,92,30,0,6.283);c.fill();
+  c.fillStyle='#2a1052';c.beginPath();c.arc(306,84,26,0,6.283);c.fill();
+  STARS.forEach(function(s){c.globalAlpha=.45+.55*Math.abs(Math.sin(t*1.4+s.p));c.fillStyle='#fff';
+   starPath(c,s.x,s.y,s.r*2.4);c.fill();});c.globalAlpha=1;
+  /* 회전 마법진 2겹 */
+  [[W/2,430,168,t*.12,PAL[1]],[W/2,430,128,-t*.18,PAL[4]],[W/2,430,86,t*.3,PAL[2]]].forEach(function(m){
+   c.save();c.translate(m[0],m[1]);c.rotate(m[3]);c.strokeStyle=m[4];c.globalAlpha=.34;c.lineWidth=2;
+   c.beginPath();c.arc(0,0,m[2],0,6.283);c.stroke();
+   c.beginPath();for(var i=0;i<5;i++){var a=i/5*6.283-1.571;var px=Math.cos(a)*m[2],py=Math.sin(a)*m[2];if(i===0)c.moveTo(px,py);else c.lineTo(px,py);}c.closePath();c.stroke();
+   for(var k=0;k<12;k++){var a2=k/12*6.283;c.fillStyle=m[4];starPath(c,Math.cos(a2)*m[2],Math.sin(a2)*m[2],5);c.fill();}
+   c.restore();});c.globalAlpha=1;
+  /* 도시 실루엣 + 창불 */
+  c.fillStyle='rgba(10,4,26,.9)';
+  for(var b=0;b<9;b++){var bw=48,bh=70+((b*53)%90);c.fillRect(b*45-6,H-bh,bw,bh);
+   c.fillStyle='rgba(255,217,61,.75)';
+   for(var wy=0;wy<4;wy++)for(var wx=0;wx<3;wx++){if((b*7+wy*3+wx)%3)c.fillRect(b*45+4+wx*13,H-bh+12+wy*20,5,7);}
+   c.fillStyle='rgba(10,4,26,.9)';}
+  /* 꽃잎 */
+  c.fillStyle='rgba(255,158,203,.7)';
+  for(var p=0;p<14;p++){var px=(p*61+t*22)% (W+30)-15,py=(p*97+t*34)%H;c.save();c.translate(px,py);c.rotate(t+p);
+   c.beginPath();c.ellipse(0,0,5,3,0,0,6.283);c.fill();c.restore();}
+ },
+ girl:function(c,g,x,y,r,t,trans){ /* 치비 마법소녀: 머리·리본·드레스·요술봉 */
+  c.save();c.translate(x,y+Math.sin(t*2.4+x)*2.5);
+  if(trans){var gl=c.createRadialGradient(0,0,r*.3,0,0,r*1.9);gl.addColorStop(0,'rgba(255,241,118,.75)');gl.addColorStop(1,'rgba(255,241,118,0)');
+   c.fillStyle=gl;c.beginPath();c.arc(0,0,r*1.9,0,6.283);c.fill();
+   c.strokeStyle=PAL[2];c.lineWidth=2;c.globalAlpha=.8;c.beginPath();c.arc(0,r*.95,r*1.05,0,6.283);c.stroke();c.globalAlpha=1;
+   c.fillStyle='rgba(255,255,255,.9)';[-1,1].forEach(function(s){c.beginPath();c.ellipse(s*r*.85,-r*.25,r*.62,r*.3,s*-.7,0,6.283);c.fill();});}
+  /* 뒷머리 */
+  c.fillStyle=g.hair;c.beginPath();c.ellipse(0,r*.08,r*.82,r*1.02,0,0,6.283);c.fill();
+  /* 드레스 */
+  c.fillStyle=g.dress;c.beginPath();c.moveTo(-r*.34,r*.18);c.lineTo(r*.34,r*.18);c.lineTo(r*.72,r*1.05);c.quadraticCurveTo(0,r*1.22,-r*.72,r*1.05);c.closePath();c.fill();
+  c.fillStyle='rgba(255,255,255,.85)';c.beginPath();c.ellipse(0,r*1.06,r*.7,r*.13,0,0,6.283);c.fill();
+  c.fillStyle=g.acc;c.beginPath();c.arc(0,r*.3,r*.16,0,6.283);c.fill();starPath(c,0,r*.3,r*.13);c.fillStyle='#fff';c.fill();
+  /* 얼굴 */
+  c.fillStyle='#ffe3d3';c.beginPath();c.arc(0,-r*.34,r*.56,0,6.283);c.fill();
+  /* 앞머리 */
+  c.fillStyle=g.hair;c.beginPath();c.arc(0,-r*.46,r*.58,Math.PI,6.283);c.fill();
+  [-0.42,-0.14,0.14,0.42].forEach(function(o){c.beginPath();c.ellipse(o*r,-r*.42,r*.17,r*.3,0,0,6.283);c.fill();});
+  /* 트윈테일 */
+  [-1,1].forEach(function(s){c.beginPath();c.ellipse(s*r*.72,r*.28,r*.24,r*.72,s*.18,0,6.283);c.fill();});
+  /* 리본 */
+  c.fillStyle=g.acc;[-1,1].forEach(function(s){c.beginPath();c.ellipse(s*r*.34,-r*.92,r*.3,r*.17,s*.5,0,6.283);c.fill();});
+  c.beginPath();c.arc(0,-r*.92,r*.14,0,6.283);c.fill();
+  /* 눈·볼·입 */
+  [-1,1].forEach(function(s){c.fillStyle='#2a1245';c.beginPath();c.ellipse(s*r*.22,-r*.3,r*.09,r*.15,0,0,6.283);c.fill();
+   c.fillStyle='#fff';c.beginPath();c.arc(s*r*.22-r*.03,-r*.37,r*.035,0,6.283);c.fill();
+   c.fillStyle='rgba(255,119,170,.55)';c.beginPath();c.ellipse(s*r*.4,-r*.12,r*.12,r*.07,0,0,6.283);c.fill();});
+  c.strokeStyle='#c94f7c';c.lineWidth=Math.max(1.4,r*.045);c.beginPath();c.arc(0,-r*.16,r*.1,.25,Math.PI-.25);c.stroke();
+  /* 요술봉 */
+  c.save();c.translate(r*.62,r*.34);c.rotate(-.5+Math.sin(t*3+x)*.12);
+  c.strokeStyle='#ffd93d';c.lineWidth=Math.max(2,r*.07);c.beginPath();c.moveTo(0,r*.34);c.lineTo(0,-r*.3);c.stroke();
+  c.fillStyle=g.acc;starPath(c,0,-r*.48,r*.3);c.fill();c.strokeStyle='#fff';c.lineWidth=1.4;c.stroke();c.restore();
+  c.restore();
+ },
+ shadow:function(c,e,x,y,r,t){ /* 그림자 적: 뿔·발톱·빛나는 눈 */
+  c.save();c.translate(x,y+Math.sin(t*2.8+x)*3);
+  var g=c.createRadialGradient(-r*.3,-r*.4,r*.2,0,0,r*1.25);g.addColorStop(0,e.col);g.addColorStop(1,'#0a0418');
+  c.fillStyle=g;c.beginPath();
+  c.moveTo(-r,r*.75);
+  for(var i=0;i<=6;i++){var px=-r+i*(2*r/6);c.lineTo(px,r*.75-(i%2?r*.28:0));}
+  c.lineTo(r,-r*.15);c.quadraticCurveTo(r,-r*1.05,0,-r*1.05);c.quadraticCurveTo(-r,-r*1.05,-r,-r*.15);c.closePath();c.fill();
+  c.strokeStyle='rgba(183,55,242,.65)';c.lineWidth=2;c.stroke();
+  /* 뿔 */
+  c.fillStyle='#1a0b2e';[-1,1].forEach(function(s){c.beginPath();c.moveTo(s*r*.55,-r*.85);c.quadraticCurveTo(s*r*1.05,-r*1.5,s*r*.82,-r*1.62);
+   c.quadraticCurveTo(s*r*.72,-r*1.15,s*r*.3,-r*.95);c.closePath();c.fill();c.stroke();});
+  /* 눈 */
+  var ec=e.boss?'#ff2e55':'#fff176';
+  [-1,1].forEach(function(s){c.fillStyle=ec;c.shadowColor=ec;c.shadowBlur=12;
+   c.beginPath();c.ellipse(s*r*.34,-r*.32,r*.13,r*.2,s*.25,0,6.283);c.fill();c.shadowBlur=0;});
+  /* 입 */
+  c.strokeStyle=ec;c.lineWidth=Math.max(2,r*.05);c.beginPath();c.arc(0,r*.05,r*.34,.3,Math.PI-.3);c.stroke();
+  c.fillStyle='#fff';[-0.2,0,0.2].forEach(function(o){c.beginPath();c.moveTo(o*r-r*.07,r*.3);c.lineTo(o*r+r*.07,r*.3);c.lineTo(o*r,r*.52);c.closePath();c.fill();});
+  if(e.shield>0){c.strokeStyle='rgba(76,201,240,.9)';c.lineWidth=3;c.beginPath();c.arc(0,0,r*1.22,0,6.283);c.stroke();}
+  c.restore();
+ },
+ boss:function(c,b,t){GameSprites.shadow(c,b,b.x||W/2,b.y||210,b.r||64,t);}
+};
+window.GameSprites=GameSprites;
+function portrait(cvEl,g,trans){var c=cvEl.getContext('2d');var s=cvEl.width;c.clearRect(0,0,s,s);
+ GameSprites.girl(c,g,s/2,s*.46,s*.36,performance.now()/1000,trans);}
+function enemyPortrait(cvEl,e){var c=cvEl.getContext('2d');var s=cvEl.width;c.clearRect(0,0,s,s);
+ GameSprites.shadow(c,e,s/2,s*.52,s*.34,performance.now()/1000);}
+
+/* ---------- 게임 상태 ---------- */
+var G={screen:'title',t:0,last:0,stage:save.stage||1,god:false,speed:1,state:'idle',shake:0,hitstop:0,
+ squad:[],enemies:[],deck:[],hand:[],discard:[],energy:3,maxEnergy:3,gauge:60,turn:1,wave:1,chain:0,
+ target:0,buffP:1,busy:false,over:false,prog:0,quota:2,coins:0,combo:0,maxCombo:0,hint:''};
+function showMenu(html){menu.classList.remove('hidden');menu.innerHTML=html;hud.classList.add('hidden');battleEl.classList.add('hidden');
+ menu.querySelectorAll('canvas[data-girl]').forEach(function(c){portrait(c,girlById(c.getAttribute('data-girl')),c.getAttribute('data-trans')==='1');});}
+function toast(msg){var d=document.createElement('div');d.className='toast';d.textContent=msg;frame.appendChild(d);
+ setTimeout(function(){d.remove();},1900);}
+function rarClass(r){return 'rar r'+r;}
+function girlCardHTML(g,opts){opts=opts||{};var own=save.cards[g.id];
+ return '<div class="gcard'+(own?'':' lock')+(opts.inSquad?' inSquad':'')+'" '+(opts.act?'data-act="'+opts.act+'"':'')+
+  ' style="background:linear-gradient(165deg,'+g.dress+','+PAL[0]+')">'+
+  '<canvas width="124" height="124" data-girl="'+g.id+'"'+(opts.trans?' data-trans="1"':'')+'></canvas>'+
+  '<div class="nm">'+(own?g.nm:'???')+'</div><span class="'+rarClass(g.rar)+'">'+g.rar+'</span> '+
+  '<span class="meta">'+g.el+' 속성</span>'+
+  (own?'<div class="stars">'+'★'.repeat(own.star)+'☆'.repeat(5-own.star)+'</div><div class="meta">보유 '+own.n+'장 · HP '+g.hp+' · 공격 '+g.atk+'</div>'
+       :'<div class="meta">'+g.form+'<br>소환으로 획득</div>')+
+  (opts.extra||'')+'</div>';}
+
+/* ---------- 화면 ---------- */
+function screenTitle(){G.screen='title';G.state='idle';GameSFX.setIntensity(0);
+ var st=CFG.story[(Math.min(save.stage,5)-1)];
+ showMenu('<div style="margin-top:34px"><span class="pill">POINT STUDIO · No.073</span></div>'+
+  '<h1 style="margin-top:8px">마법 소녀 연대 <span class="v4">ULTRA v4</span></h1>'+
+  '<div class="sub">카드를 뽑아 소녀를 모으고, 손패를 굴려 <b style="color:#fff176">변신 게이지</b>를 채우세요.<br>게이지가 차면 컷인 변신 + 필살기! 보스의 예고 공격은 보호막 카드로 받아치세요.</div>'+
+  '<div><span class="pill">🪙 '+save.coins+'</span><span class="pill">🎴 수집 '+ownedCount()+'/12</span><span class="pill">🌙 챕터 '+save.stage+(save.stage>5?' (무한 밤)':'')+'</span><span class="pill">🏆 승리 '+save.wins+'</span></div>'+
+  '<div class="sub" style="margin:10px 0 4px">'+st[0]+' — '+st[1]+'</div>'+
+  (save.free10? '' : '<button class="btn gold" data-act="free10">🎁 무료 10연차 소환 받기!</button>')+
+  '<button class="btn" data-act="play">▶ 챕터 '+save.stage+' 전투 시작</button>'+
+  '<div class="row"><button class="btn gold" data-act="gacha">✨ 소환 (가챠)</button><button class="btn alt" data-act="squad">🎴 내 스쿼드</button></div>'+
+  '<div class="row"><button class="btn alt" data-act="codex">📖 도감 '+ownedCount()+'/12</button><button class="btn alt" data-act="upgrade">⬆ 강화</button></div>'+
+  '<button class="btn alt small" data-act="help">🎮 조작법 · 시너지: '+synergy().nm+'</button>'+
+  '<div class="sub" style="font-size:11px">스쿼드: '+save.squad.map(function(id){return girlById(id).nm;}).join(' · ')+' — '+synergy().d+'</div>');
+}
+function screenHelp(){showMenu('<h1 style="font-size:23px;margin-top:26px">조작법</h1><div class="sub" style="text-align:left;max-width:320px">'+
+ '🃏 <b>손패 카드 탭</b> = 사용 (하트 비용). 적을 탭하면 타깃 지정.<br>'+
+ '💗 하트는 매 턴 3개 회복, 카드를 쓰면 <b>변신 게이지</b>가 차요.<br>'+
+ '✨ 게이지 100% → <b>변신 카드</b> 등장! 컷인과 함께 3턴간 공격력 1.8배 + 전체 필살기.<br>'+
+ '🔥 한 턴에 카드 3장 이상 = <b>연대 체인</b> 피해 +20%.<br>'+
+ '👁 적 머리 위 예고(공격/충전/보호막/소환)를 보고 보호막·수면 카드로 대응하세요. 보스는 체력 절반에서 분노합니다.<br>'+
+ '🎴 소환으로 소녀 12명을 모으고, 중복 카드는 <b>별 승급</b>(능력 +15%/★)이 됩니다. 30회 천장으로 SR 이상 확정!<br>'+
+ '🌙 챕터 5 클리어 후에는 끝없이 강해지는 <b>무한 밤</b>이 열립니다.</div>'+
+ '<button class="btn" data-act="title">뒤로</button>');}
+function screenCodex(){var s='<h1 style="font-size:23px;margin-top:14px">📖 마법소녀 도감</h1><div class="sub">'+ownedCount()+' / 12 수집 · 변신 폼 도감 '+save.codex.length+'/6</div><div class="grid">';
+ GIRLS.forEach(function(g){s+=girlCardHTML(g,{});});
+ s+='</div><button class="btn" data-act="title">뒤로</button>';showMenu(s);}
+function screenSquad(){var s='<h1 style="font-size:23px;margin-top:14px">🎴 스쿼드 편성</h1><div class="sub">보유 소녀를 탭해 3명을 고르세요 (선택 '+save.squad.length+'/3)<br>시너지: <b style="color:#fff176">'+synergy().nm+'</b> — '+synergy().d+'</div><div class="grid">';
+ GIRLS.forEach(function(g){if(save.cards[g.id])s+=girlCardHTML(g,{act:'squad:'+g.id,inSquad:save.squad.indexOf(g.id)>=0,
+   extra:'<div class="meta" style="color:#fff176">'+g.skill+'</div>'});});
+ s+='</div><button class="btn" data-act="title">확정하고 돌아가기</button>';showMenu(s);}
+function upCost(k){return 40+save.upg[k]*30;}
+function screenUpgrade(){var u=save.upg;
+ showMenu('<h1 style="font-size:23px;margin-top:26px">⬆ 강화</h1><div class="sub">코인 '+save.coins+' · 유물 '+(save.relics||[]).length+'/6</div>'+
+ '<button class="btn" data-act="up:p">⚔ 공격력 Lv.'+u.p+' <small>('+upCost('p')+'코인)</small></button>'+
+ '<button class="btn" data-act="up:h">❤ 체력 Lv.'+u.h+' <small>('+upCost('h')+'코인)</small></button>'+
+ '<button class="btn" data-act="up:m">💥 전체공격 Lv.'+u.m+' <small>('+upCost('m')+'코인)</small></button>'+
+ '<button class="btn alt" data-act="play">▶ 전투로</button><button class="btn alt small" data-act="title">타이틀로</button>');}
+function screenGacha(results){var s='<h1 style="font-size:23px;margin-top:14px">✨ 별빛 소환</h1>'+
+ '<div class="sub">🪙 '+save.coins+' · 천장까지 '+(30-save.pity)+'회 (SR 이상 확정)<br>확률 UR 3% · SR 12% · R 35% · N 50% · 중복 = 별 승급</div>';
+ if(results){s+='<div class="grid">';results.forEach(function(r,i){var g=girlById(r.id);
+   s+='<div class="flip" style="animation-delay:'+(i*0.09)+'s">'+girlCardHTML(g,{trans:r.rar==='UR'||r.rar==='SR',
+     extra:'<div class="meta" style="color:#fff176;font-weight:900">'+(r.isNew?'NEW! ✨':'중복 → ★ 승급')+'</div>'})+'</div>';});
+  s+='</div>';}
+ else s+='<div class="sub" style="font-size:44px;margin:26px 0">🪄✨</div>';
+ s+='<div class="row"><button class="btn gold" data-act="pull:1" '+(save.coins<100?'disabled':'')+'>1회 소환<br><small>100코인</small></button>'+
+ '<button class="btn gold" data-act="pull:10" '+(save.coins<900?'disabled':'')+'>10연차<br><small>900코인 · R 이상 1장 확정</small></button></div>'+
+ '<button class="btn alt small" data-act="title">뒤로</button>';showMenu(s);}
+
+/* ---------- 소환 ---------- */
+function pullOne(forceR){save.pity++;save.pulls++;
+ var rar,roll=Math.random()*100;
+ if(save.pity>=30){rar=Math.random()<0.2?'UR':'SR';}
+ else if(roll<3)rar='UR';else if(roll<15)rar='SR';else if(roll<50)rar='R';else rar='N';
+ if(forceR&&rar==='N')rar='R';
+ if(rar==='UR'||rar==='SR')save.pity=0;
+ var pool=GIRLS.filter(function(g){return g.rar===rar;});var g=pick(pool);
+ var isNew=!save.cards[g.id];
+ if(isNew)save.cards[g.id]={n:1,star:0};
+ else{save.cards[g.id].n++;if(save.cards[g.id].star<5)save.cards[g.id].star++;}
+ var ci=CFG.codex.indexOf(g.form);if(ci>=0&&save.codex.indexOf(ci)<0)save.codex.push(ci);
+ return{id:g.id,rar:rar,isNew:isNew};}
+function doPull(n,free){if(!free){var cost=n===10?900:100;if(save.coins<cost)return;save.coins-=cost;}
+ var res=[];for(var i=0;i<n;i++)res.push(pullOne(n===10&&i===n-1));
+ persist();screenGacha(res);
+ var best=res.some(function(r){return r.rar==='UR';})?'UR':res.some(function(r){return r.rar==='SR';})?'SR':res.some(function(r){return r.rar==='R';})?'R':'N';
+ GameSFX.ensure();GameSFX.gacha(best);
+ for(var k=0;k<5;k++)GameFX.burst(rnd(40,W-40),rnd(180,520),pick([PAL[1],PAL[2],PAL[4],'#ffffff']),16,200);
+ if(best==='UR'){G.shake=7;toast('🌈 UR 등장!!');}}
+
+/* ---------- 전투 ---------- */
+function girlStats(id){var g=girlById(id),st=starOf(id),b=upgBonus(),syn=synergy();
+ return{hp:Math.round(g.hp*(1+st*0.15)*b.h*(syn.h||1)),atk:g.atk*(1+st*0.15)*b.p*(syn.p||1)};}
+function buildDeck(){var d=[];
+ G.squad.forEach(function(sq){if(sq.hp<=0)return;
+  d.push({gid:sq.id,kind:'atk',cost:1});d.push({gid:sq.id,kind:'atk',cost:1});
+  d.push({gid:sq.id,kind:'skill',cost:2});d.push({gid:sq.id,kind:'cheer',cost:0});});
+ return shuffle(d);}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=(Math.random()*(i+1))|0;var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function startStage(n){G.stage=n;G.wave=1;G.turn=1;G.gauge=60;G.buffP=1;G.over=false;G.busy=false;G.coins=0;G.combo=0;G.maxCombo=0;
+ G.squad=save.squad.map(function(id){var s=girlStats(id);return{id:id,hp:s.hp,maxhp:s.hp,atk:s.atk,shield:0,trans:0};});
+ G.deck=buildDeck();G.hand=[];G.discard=[];G.energy=G.maxEnergy=3;G.chain=0;
+ menu.classList.add('hidden');hud.classList.remove('hidden');battleEl.classList.remove('hidden');
+ G.state='play';G.screen='battle';spawnWave();drawCards(5);
+ G.hint='카드를 탭해 공격! 게이지가 차면 변신 카드가 나와요 ✨';
+ GameSFX.ensure();GameSFX.setIntensity(1);GameSFX.bgmStart();renderBattle();}
+function spawnWave(){var stage=G.stage,scale=1+(stage-1)*0.32+(G.wave-1)*0.25;
+ if(G.wave>=2){var b=BOSSES[(stage-1)%5];var hp=Math.round((150+stage*46)* (stage>5?1+(stage-5)*0.3:1));
+  G.enemies=[{nm:b.nm,col:b.col,boss:true,hp:hp,mhp:hp,atk:Math.round((11+stage*2.2)),shield:0,sleep:0,weak:0,intent:'atk',phase:1,r:64}];
+  GameSFX.setIntensity(2);GameSFX.boss();toast('👑 보스 등장 — '+b.nm);}
+ else{var cnt=stage===1?2:3;G.enemies=[];
+  for(var i=0;i<cnt;i++){var s=pick(SHADOWS);var hp2=Math.round(rnd(34,46)*scale);
+   G.enemies.push({nm:s.nm,col:s.col,boss:false,hp:hp2,mhp:hp2,atk:Math.round(rnd(6,9)*scale),shield:0,sleep:0,weak:0,intent:'atk',r:44});}}
+ G.target=0;rollIntents();}
+function rollIntents(){G.enemies.forEach(function(e){if(e.hp<=0)return;
+ if(e.sleep>0){e.intent='sleep';return;}
+ var r=Math.random();
+ if(e.boss){var enraged=e.hp<=e.mhp/2;
+   if(e.phase===1&&enraged){e.phase=2;e.atk=Math.round(e.atk*1.35);toast('🔥 보스 분노! 공격력 상승');GameSFX.boss();G.shake=8;}
+   e.intent=r<0.42?'atk':r<0.62?'charge':r<0.8?'shield':'summon';
+   if(e.intent==='summon'&&G.enemies.filter(function(x){return x.hp>0;}).length>=3)e.intent='atk';}
+ else e.intent=r<0.68?'atk':r<0.85?'charge':'shield';});}
+function intentText(e){if(e.sleep>0)return'💤 수면 중';
+ if(e.intent==='atk')return'⚔ 공격 '+e.atk;
+ if(e.intent==='charge')return'💢 충전 중! 다음 턴 강공격';
+ if(e.intent==='charged')return'💥 강공격 '+Math.round(e.atk*1.9)+' 예고!';
+ if(e.intent==='shield')return'🛡 보호막 전개 예고';
+ if(e.intent==='summon')return'🌑 그림자 소환 예고';return'';}
+function drawCards(n){for(var i=0;i<n;i++){if(G.hand.length>=8)break;
+ if(!G.deck.length){G.deck=shuffle(G.discard);G.discard=[];if(!G.deck.length)break;}
+ G.hand.push(G.deck.pop());}GameSFX.draw();}
+function addGauge(n){var syn=synergy();G.gauge=clamp(G.gauge+n*upgBonus().s*(syn.s||1),0,100);
+ if(G.gauge>=100&&!G.hand.some(function(c){return c.kind==='ult';})){
+  var cand=G.squad.filter(function(s){return s.hp>0&&s.trans<=0;});
+  if(cand.length){var sq=cand.sort(function(a,b){return b.atk-a.atk;})[0];
+   G.hand.push({gid:sq.id,kind:'ult',cost:0});toast('✨ 변신 게이지 MAX! '+girlById(sq.id).nm+' 변신 카드 등장');GameSFX.transform();}}}
+function floatText(x,y,txt,color){var d=document.createElement('div');d.className='float';d.textContent=txt;
+ d.style.left=x+'px';d.style.top=y+'px';d.style.color=color||'#fff';frame.appendChild(d);
+ setTimeout(function(){d.remove();},1000);}
+function enemyPos(i){var alive=G.enemies;var n=alive.length;
+ var total=n===1?0:(n-1)*114;return{x:W/2-total/2+i*114,y:150};}
+function girlPos(i){return{x:W/2-114+i*114,y:492};}
+function hurtEnemy(e,dmg,aoe){if(e.hp<=0)return 0;
+ var d=Math.round(dmg*(aoe?upgBonus().m:1)*(e.weak>0?1.25:1));
+ if(e.shield>0){var absorbed=Math.min(e.shield,d);e.shield-=absorbed;d-=absorbed;}
+ e.hp-=d;var idx=G.enemies.indexOf(e),p=enemyPos(idx);
+ floatText(p.x-14,p.y-70,'-'+d,d>26?'#fff176':'#ffffff');
+ GameFX.burst(p.x,p.y,PAL[1],d>26?26:14,260);GameFX.ring(p.x,p.y,PAL[2]);
+ if(e.hp<=0){e.hp=0;GameFX.burst(p.x,p.y,'#b537f2',38,320);GameSFX.coin();
+  G.coins+=ri(14,24);addGauge(10);floatText(p.x-20,p.y-100,'격파! +🪙','#ffd93d');}
+ return d;}
+function hurtGirl(sq,dmg){if(sq.hp<=0||G.god)return;
+ var d=dmg;if(sq.shield>0){var ab=Math.min(sq.shield,d);sq.shield-=ab;d-=ab;
+  floatText(girlPos(G.squad.indexOf(sq)).x-24,430,'🛡 막음','#4cc9f0');}
+ if(d>0){sq.hp-=d;var p=girlPos(G.squad.indexOf(sq));
+  floatText(p.x-14,428,'-'+d,'#ff5a6e');GameFX.burst(p.x,p.y,'#ff5a6e',12,200);G.shake=Math.max(G.shake,5);addGauge(7);}
+ if(sq.hp<=0){sq.hp=0;toast('💔 '+girlById(sq.id).nm+' 쓰러졌어요…');}}
+function checkWaveEnd(){if(G.enemies.every(function(e){return e.hp<=0;})){
+  if(G.wave===1){G.wave=2;G.hint='보스 등장! 예고를 보고 보호막·수면으로 대응하세요';
+   G.discard=G.discard.concat(G.hand);G.hand=[];G.energy=G.maxEnergy;G.chain=0;spawnWave();drawCards(5);renderBattle();return true;}
+  endStage(true);return true;}
+ if(G.squad.every(function(s){return s.hp<=0;})){endStage(false);return true;}
+ return false;}
+function playCard(idx){if(G.busy||G.over)return;var card=G.hand[idx];if(!card)return;
+ var sq=G.squad.filter(function(s){return s.id===card.gid;})[0];
+ if(!sq||sq.hp<=0){toast('쓰러진 소녀의 카드는 쓸 수 없어요');return;}
+ if(G.energy<card.cost){toast('💗 하트가 부족해요');GameSFX.hurt();return;}
+ G.energy-=card.cost;G.hand.splice(idx,1);if(card.kind!=='ult')G.discard.push(card);
+ G.chain++;G.combo++;if(G.combo>G.maxCombo)G.maxCombo=G.combo;
+ var chainMul=G.chain>=3?1.2:1;if(G.chain===3){toast('🔥 연대 체인! 피해 +20%');}
+ var atk=sq.atk*G.buffP*(sq.trans>0?1.8:1)*chainMul;
+ var target=G.enemies[G.target]&&G.enemies[G.target].hp>0?G.enemies[G.target]:G.enemies.filter(function(e){return e.hp>0;})[0];
+ GameSFX.card();
+ if(card.kind==='atk'){hurtEnemy(target,atk*rnd(.92,1.12));GameSFX.hit(false);addGauge(12);}
+ else if(card.kind==='cheer'){drawCards(1);addGauge(14);floatText(W/2-30,380,'응원! 게이지↑','#7bffcb');}
+ else if(card.kind==='ult'){doTransform(sq,atk);return;}
+ else{var g=girlById(sq.id);
+  if(g.sk==='dmg2')hurtEnemy(target,atk*2.2);
+  else if(g.sk==='dmg')hurtEnemy(target,atk*1.7);
+  else if(g.sk==='aoe')G.enemies.forEach(function(e){hurtEnemy(e,atk*1.1,true);});
+  else if(g.sk==='aoe2')G.enemies.forEach(function(e){hurtEnemy(e,atk*1.5,true);});
+  else if(g.sk==='heal'){G.squad.forEach(function(s){if(s.hp>0)s.hp=Math.min(s.maxhp,s.hp+22);});GameSFX.heal();floatText(W/2-40,420,'💚 전체 회복 +22','#7bffcb');}
+  else if(g.sk==='heal1'){var low=G.squad.filter(function(s){return s.hp>0;}).sort(function(a,b){return a.hp/a.maxhp-b.hp/b.maxhp;})[0];
+   if(low)low.hp=Math.min(low.maxhp,low.hp+30);GameSFX.heal();}
+  else if(g.sk==='shield'){G.squad.forEach(function(s){if(s.hp>0)s.shield+=16;});if(target)target.weak=2;GameSFX.shield();floatText(W/2-50,420,'🛡 전체 보호막 +16','#4cc9f0');}
+  else if(g.sk==='reflect'){G.squad.forEach(function(s){if(s.hp>0)s.shield+=24;});addGauge(30);GameSFX.shield();}
+  else if(g.sk==='draw'){drawCards(2);addGauge(10);}
+  else if(g.sk==='buff'){G.buffP*=1.25;floatText(W/2-60,420,'⚔ 전체 공격력 +25%','#ffd93d');GameSFX.heal();}
+  else if(g.sk==='sleep'){if(target){target.sleep=1;target.intent='sleep';floatText(enemyPos(G.enemies.indexOf(target)).x-20,80,'💤 수면','#b8a9ff');}GameSFX.heal();}
+  else if(g.sk==='energy'){G.energy+=2;addGauge(20);floatText(W/2-30,420,'💗 하트 +2','#ff9ecb');}
+  GameSFX.hit(true);addGauge(12);}
+ G.hitstop=0.05;
+ if(!checkWaveEnd())renderBattle();}
+function doTransform(sq,atk){G.gauge=0;sq.trans=3;sq.hp=Math.min(sq.maxhp,sq.hp+Math.round(sq.maxhp*0.3));
+ var g=girlById(sq.id);G.busy=true;GameSFX.setIntensity(2);GameSFX.transform();
+ var ci=el('cutin');ci.classList.remove('hidden');
+ ci.innerHTML='<canvas width="220" height="220" id="cutCv"></canvas><div class="big">'+g.form+'!</div><div class="sm">'+g.nm+' 변신 — 공격력 1.8배 · 필살기 발동</div>';
+ portrait(el('cutCv'),g,true);
+ for(var k=0;k<6;k++)GameFX.burst(W/2+rnd(-120,120),rnd(220,560),pick([PAL[1],PAL[2],PAL[4],'#fff']),22,300);
+ GameFX.ring(W/2,400,PAL[2]);renderBattle();
+ setTimeout(function(){ci.classList.add('hidden');GameSFX.ult();G.shake=10;
+  G.enemies.forEach(function(e){hurtEnemy(e,atk*2.1,true);});
+  G.busy=false;if(!checkWaveEnd())renderBattle();},1150);}
+function endTurn(){if(G.busy||G.over)return;G.busy=true;renderBattle();
+ var queue=G.enemies.filter(function(e){return e.hp>0;});var i=0;
+ function stepEnemy(){if(i>=queue.length){finishTurn();return;}
+  var e=queue[i++];if(e.hp<=0){stepEnemy();return;}
+  if(e.sleep>0){e.sleep--;floatText(enemyPos(G.enemies.indexOf(e)).x-16,84,'💤','#b8a9ff');setTimeout(stepEnemy,420);return;}
+  if(e.intent==='shield'){e.shield+=Math.round(e.mhp*0.16)+8;floatText(enemyPos(G.enemies.indexOf(e)).x-30,84,'🛡 보호막','#4cc9f0');GameSFX.shield();}
+  else if(e.intent==='charge'){e.intent='charged';floatText(enemyPos(G.enemies.indexOf(e)).x-30,84,'💢 충전 완료!','#ff9f1c');GameSFX.boss();}
+  else if(e.intent==='summon'){var s=pick(SHADOWS);var hp=Math.round(rnd(30,42)*(1+(G.stage-1)*0.3));
+   G.enemies.push({nm:s.nm,col:s.col,boss:false,hp:hp,mhp:hp,atk:Math.round(7+G.stage),shield:0,sleep:0,weak:0,intent:'atk',r:44});
+   toast('🌑 그림자가 소환됐어요!');GameSFX.boss();}
+  else{var dmg=e.intent==='charged'?Math.round(e.atk*1.9):e.atk;
+   var alive=G.squad.filter(function(s){return s.hp>0;});
+   var victim=pick(alive);hurtGirl(victim,dmg);GameSFX.hurt();
+   if(e.intent==='charged')e.intent='atk';}
+  renderBattle();
+  if(G.squad.every(function(s){return s.hp<=0;})){G.busy=false;endStage(false);return;}
+  setTimeout(stepEnemy,520);}
+ stepEnemy();
+ function finishTurn(){G.turn++;G.chain=0;G.energy=G.maxEnergy+(G.squad.some(function(s){return s.trans>0&&s.hp>0;})?1:0);
+  G.squad.forEach(function(s){if(s.trans>0)s.trans--;});
+  G.enemies.forEach(function(e){if(e.weak>0)e.weak--;});
+  G.discard=G.discard.concat(G.hand);G.hand=[];drawCards(5);
+  /* 충전 완료 상태는 유지, 나머지는 새 예고 */
+  var charged=G.enemies.filter(function(e){return e.intent==='charged';});
+  rollIntents();charged.forEach(function(e){if(e.hp>0&&e.sleep<=0)e.intent='charged';});
+  G.busy=false;G.hint='턴 '+G.turn+' — 적 예고를 확인하고 카드를 고르세요';
+  renderBattle();}}
+function endStage(clear){if(G.over)return;G.over=true;G.state='result';GameSFX.setIntensity(0);GameSFX.bgmStop();
+ if(clear){var reward=Math.round((70+G.stage*26+G.coins)*upgBonus().g);
+  save.coins+=reward;save.wins++;
+  if(G.stage>=save.stage)save.stage=G.stage+1;
+  if(G.stage>save.best)save.best=G.stage;persist();GameSFX.clear();
+  var pool=CFG.relics.map(function(_,i){return i;}).filter(function(i){return (save.relics||[]).indexOf(i)<0;});
+  var opts=shuffle(pool.slice()).slice(0,3);G.relicOpts=opts;
+  showMenu('<div style="margin-top:40px;font-size:52px">🌈✨</div><h1 style="font-size:25px">챕터 '+G.stage+' 클리어!</h1>'+
+   '<div class="sub">보상 🪙 +'+reward+' · 최대 체인 '+G.maxCombo+'장 · 수집 '+ownedCount()+'/12</div>'+
+   (opts.length?'<div class="sub">유물을 하나 고르세요</div>'+opts.map(function(ri2){var r=CFG.relics[ri2];
+     return '<button class="btn" data-act="relic:'+ri2+'">💎 '+r.n+'<br><small>'+r.d+'</small></button>';}).join('')
+    :'<button class="btn gold" data-act="gacha">✨ 소환하러 가기</button>')+
+   '<div class="row"><button class="btn" data-act="play">▶ 다음 챕터 '+(G.stage+1)+'</button><button class="btn alt" data-act="title">타이틀</button></div>');
+ }else{var cons=Math.round(G.coins*0.5);save.coins+=cons;persist();GameSFX.lose();
+  showMenu('<div style="margin-top:50px;font-size:52px">🌑</div><h1 style="font-size:25px">밤에 삼켜졌어요…</h1>'+
+   '<div class="sub">챕터 '+G.stage+' · 웨이브 '+G.wave+'에서 패배 · 위로 코인 🪙 +'+cons+'<br>소환으로 새 소녀를 얻거나, 보호막 카드를 아껴 보스의 강공격 예고에 맞춰 써 보세요.</div>'+
+   '<button class="btn" data-act="retry">↻ 다시 도전</button>'+
+   '<div class="row"><button class="btn gold" data-act="gacha">✨ 소환</button><button class="btn alt" data-act="squad">🎴 편성 변경</button></div>'+
+   '<button class="btn alt small" data-act="title">타이틀로</button>');}}
+
+/* ---------- 전투 렌더 ---------- */
+function cardHTML(card,i){var g=girlById(card.gid);var sq=G.squad.filter(function(s){return s.id===card.gid;})[0];
+ var nm,desc,bg;
+ if(card.kind==='atk'){nm=g.nm+'의 공격';desc='피해 '+Math.round(sq.atk*G.buffP*(sq.trans>0?1.8:1))+'<br>게이지 +12';bg='linear-gradient(165deg,'+g.dress+',#2a0a4a)';}
+ else if(card.kind==='skill'){nm=g.skill;desc=g.skd;bg='linear-gradient(165deg,'+g.acc+','+g.dress+' 70%)';}
+ else if(card.kind==='cheer'){nm='응원해!';desc='카드 1장 드로우<br>게이지 +14';bg='linear-gradient(165deg,#06d6a0,#0a4a3a)';}
+ else{nm='✨ '+g.form;desc='변신! 공격 1.8배<br>전체 필살기';bg='linear-gradient(165deg,#ffd93d,#ff77e1)';}
+ var no=G.energy<card.cost||sq.hp<=0;
+ return '<div class="card'+(no?' no':'')+(card.kind==='ult'?' ult':'')+'" data-card="'+i+'" style="background:'+bg+'">'+
+  '<div class="cost">'+card.cost+'</div><canvas width="80" height="80" data-girl="'+g.id+'"'+(sq.trans>0||card.kind==='ult'?' data-trans="1"':'')+'></canvas>'+
+  '<div class="cn">'+nm+'</div><div class="cd">'+desc+'</div></div>';}
+function renderBattle(){if(G.state!=='play')return;
+ el('hudL').textContent='🌙 챕터 '+G.stage+' · '+(G.wave===1?'그림자 무리':'👑 보스전')+' · 턴 '+G.turn;
+ el('hudR').textContent='🪙 '+(save.coins+G.coins)+' · 덱 '+G.deck.length;
+ var eh=G.enemies.map(function(e,i){
+  return '<div class="enemy'+(e.boss?' boss':'')+(G.target===i&&e.hp>0?' sel':'')+'" data-enemy="'+i+'" style="'+(e.hp<=0?'opacity:.18;filter:grayscale(1)':'')+'">'+
+   '<div class="intent">'+(e.hp<=0?'격파!':intentText(e))+'</div><br>'+
+   '<canvas width="'+(e.boss?190:128)+'" height="'+(e.boss?190:128)+'" data-enemy-cv="'+i+'" style="width:'+(e.boss?118:84)+'px;height:'+(e.boss?118:84)+'px"></canvas>'+
+   '<div class="nm">'+e.nm+(e.shield>0?' 🛡'+e.shield:'')+'</div>'+
+   '<div class="hpbar"><i style="width:'+clamp(e.hp/e.mhp*100,0,100)+'%"></i></div>'+
+   '<div class="hptxt">'+Math.max(0,e.hp)+' / '+e.mhp+'</div></div>';}).join('');
+ var sh=G.squad.map(function(s){var g=girlById(s.id);
+  return '<div class="girl'+(s.hp<=0?' down':'')+(s.trans>0?' trans':'')+'">'+
+   (s.trans>0?'<span class="badge">변신 '+s.trans+'턴</span>':'')+
+   '<canvas width="128" height="128" data-girl="'+g.id+'"'+(s.trans>0?' data-trans="1"':'')+' style="width:82px;height:82px"></canvas>'+
+   '<div class="nm">'+g.nm+' <span class="'+rarClass(g.rar)+'">'+g.rar+'</span>'+(s.shield>0?' 🛡'+s.shield:'')+'</div>'+
+   '<div class="hpbar blue"><i style="width:'+clamp(s.hp/s.maxhp*100,0,100)+'%"></i></div>'+
+   '<div class="hptxt">'+Math.max(0,s.hp)+' / '+s.maxhp+' · ⚔'+Math.round(s.atk*G.buffP*(s.trans>0?1.8:1))+'</div></div>';}).join('');
+ var hearts='';for(var h=0;h<Math.max(G.maxEnergy,G.energy);h++)hearts+=(h<G.energy?'💗':'🤍');
+ battleEl.innerHTML='<div id="enemies">'+eh+'</div>'+
+  '<div id="hint">'+(G.chain>=2?'🔥 체인 '+G.chain+'장'+(G.chain>=3?' (피해 +20%)':' — 1장 더 쓰면 체인 보너스!')+' · ':'')+G.hint+'</div>'+
+  '<div id="midbar"><div id="gaugeWrap"><div class="lab">✨ 변신 게이지 '+Math.floor(G.gauge)+'%</div>'+
+  '<div id="gauge" class="'+(G.gauge>=100?'full':'')+'"><i style="width:'+G.gauge+'%"></i></div></div>'+
+  '<div id="hearts">'+hearts+'</div></div>'+
+  '<div id="squad">'+sh+'</div>'+
+  '<div id="hand">'+G.hand.map(cardHTML).join('')+'</div>'+
+  '<button id="endturn" data-act="endturn" '+(G.busy?'disabled style="opacity:.5"':'')+'>턴 종료 ▶</button>';
+ battleEl.querySelectorAll('canvas[data-girl]').forEach(function(c){portrait(c,girlById(c.getAttribute('data-girl')),c.getAttribute('data-trans')==='1');});
+ battleEl.querySelectorAll('canvas[data-enemy-cv]').forEach(function(c){enemyPortrait(c,G.enemies[+c.getAttribute('data-enemy-cv')]);});
+ battleEl.querySelectorAll('[data-card]').forEach(function(c){c.addEventListener('click',function(){playCard(+c.getAttribute('data-card'));});});
+ battleEl.querySelectorAll('[data-enemy]').forEach(function(c){c.addEventListener('click',function(){
+  var i=+c.getAttribute('data-enemy');if(G.enemies[i].hp>0){G.target=i;GameSFX.click();renderBattle();}});});}
+
+/* ---------- 액션 ---------- */
+function act(a){
+ if(a==='play'){GameSFX.ensure();startStage(save.stage);return;}
+ if(a==='retry'){startStage(G.stage);return;}
+ if(a==='title'){screenTitle();return;}
+ if(a==='help'){screenHelp();return;}
+ if(a==='codex'){screenCodex();return;}
+ if(a==='squad'){screenSquad();return;}
+ if(a==='upgrade'){screenUpgrade();return;}
+ if(a==='gacha'){screenGacha(null);return;}
+ if(a==='free10'){if(!save.free10){save.free10=1;persist();doPull(10,true);}return;}
+ if(a.indexOf('pull:')===0){doPull(+a.slice(5),false);return;}
+ if(a==='endturn'){endTurn();return;}
+ if(a.indexOf('squad:')===0){var id=a.slice(6);var ix=save.squad.indexOf(id);
+  if(ix>=0){if(save.squad.length>1)save.squad.splice(ix,1);}
+  else{if(save.squad.length>=3)save.squad.shift();save.squad.push(id);}
+  persist();GameSFX.click();screenSquad();return;}
+ if(a.indexOf('relic:')===0){var ri2=+a.slice(6);if(save.relics.indexOf(ri2)<0)save.relics.push(ri2);persist();
+  toast('💎 '+CFG.relics[ri2].n+' 획득!');screenUpgrade();return;}
+ if(a.indexOf('up:')===0){var k=a.slice(3),cost=upCost(k);
+  if(save.coins>=cost){save.coins-=cost;save.upg[k]++;persist();GameSFX.coin();}else toast('🪙 코인이 부족해요');
+  screenUpgrade();return;}
+}
+document.addEventListener('click',function(e){var b=e.target.closest?e.target.closest('[data-act]'):null;
+ if(b){GameSFX.ensure();act(b.getAttribute('data-act'));}});
+document.addEventListener('keydown',function(e){if(G.state!=='play')return;
+ if(e.key>='1'&&e.key<='8')playCard(+e.key-1);
+ if(e.key===' '||e.key==='Enter'){e.preventDefault();endTurn();}});
+
+/* ---------- 개발자 패널 ---------- */
+function devOn(){var d=el('dev');d.classList.toggle('hidden');if(d.classList.contains('hidden'))return;
+ var speeds=[0.5,1,2].map(function(s){return '<button class="'+(G.speed===s?'on':'')+'" data-d="speed:'+s+'">'+s+'×</button>';}).join('');
+ var st=[1,2,3,4,5,6,8,10].map(function(n){return '<button data-d="stage:'+n+'">챕터 '+n+'</button>';}).join('');
+ d.innerHTML='<h2>🛠 개발자 패널 — 073 마법 소녀 연대 v4</h2>'+
+ '<h2>챕터 점프</h2><div class="g">'+st+'</div>'+
+ '<h2>배속</h2><div class="g">'+speeds+'</div>'+
+ '<h2>치트</h2><div class="g">'+
+ '<button data-d="god">무적 '+(G.god?'ON':'OFF')+'</button>'+
+ '<button data-d="coins">+5000 코인</button>'+
+ '<button data-d="allgirls">소녀 12명 전체 해금</button>'+
+ '<button data-d="gauge">변신 게이지 MAX</button>'+
+ '<button data-d="pity">천장 직전으로</button>'+
+ '<button data-d="clear">전투 즉시 승리</button>'+
+ '<button data-d="reset">저장 초기화</button></div>'+
+ '<h2>정보</h2><div class="sub" style="text-align:left">mode=card-squad · 수집 '+ownedCount()+'/12 · 소환 '+save.pulls+'회 · 천장 '+save.pity+'/30 · bgm=152bpm major 레이어드</div>'+
+ '<button class="btn small" data-d="close" style="margin-top:14px">닫기</button>';}
+el('dev').addEventListener('click',function(e){var b=e.target.closest('[data-d]');if(!b)return;var v=b.getAttribute('data-d');
+ if(v==='close'){el('dev').classList.add('hidden');return;}
+ if(v==='god')G.god=!G.god;
+ if(v==='coins'){save.coins+=5000;persist();}
+ if(v==='allgirls'){GIRLS.forEach(function(g){if(!save.cards[g.id])save.cards[g.id]={n:1,star:0};});
+  save.codex=CFG.codex.map(function(_,i){return i;});persist();}
+ if(v==='gauge'&&G.state==='play'){addGauge(100);renderBattle();}
+ if(v==='pity'){save.pity=29;persist();}
+ if(v==='clear'&&G.state==='play'){G.enemies.forEach(function(en){en.hp=0;});G.wave=2;checkWaveEnd();}
+ if(v==='reset'){try{localStorage.removeItem(SKEY);}catch(e2){}
+  save={stage:1,coins:0,upg:{p:0,s:0,h:0,m:0},codex:[],relics:[],best:0,bgm:1,cards:{luna:{n:1,star:0},momo:{n:1,star:0},sora:{n:1,star:0}},squad:['luna','momo','sora'],pity:0,free10:0,wins:0,pulls:0};persist();}
+ if(v.indexOf('speed:')===0)G.speed=parseFloat(v.slice(6));
+ if(v.indexOf('stage:')===0){el('dev').classList.add('hidden');startStage(+v.slice(6));return;}
+ devOn();devOn();});
+el('devbtn').addEventListener('click',devOn);
+if(location.search.indexOf('dev=1')>=0)setTimeout(devOn,100);
+
+/* ---------- 에셋 교체 훅 ---------- */
+var PAL0=CFG.pal.slice();
+window.__assetHooks={
+ apply:function(ov){ov=ov||{};if(ov.pal&&ov.pal.length>=3)PAL=ov.pal;if(ov.bg)PAL[0]=ov.bg;},
+ reset:function(){PAL=PAL0.slice();},
+ summary:function(){return['palette('+PAL.length+')','girls('+GIRLS.length+')','sprites(bg,girl,shadow,boss)'];}
+};
+window.addEventListener('message',function(e){if(e.data&&e.data.type==='POINT_ASSET_SWAP')window.__assetHooks.apply(e.data.overrides||{});});
+
+/* ---------- 메인 루프 (배경 + FX) ---------- */
+function loop(ts){requestAnimationFrame(loop);
+ if(!G.last)G.last=ts;var dt=Math.min(0.05,(ts-G.last)/1000);G.last=ts;
+ if(G.hitstop>0){G.hitstop-=dt;dt*=0.25;}
+ G.t+=dt*G.speed;
+ ctx.save();
+ if(G.shake>0){ctx.translate(rnd(-G.shake,G.shake),rnd(-G.shake,G.shake));G.shake*=0.86;if(G.shake<0.4)G.shake=0;}
+ GameSprites.bg(ctx,G.t,G.stage);
+ if(CFG.tints){ctx.globalAlpha=.07;ctx.fillStyle=CFG.tints[(G.stage-1)%CFG.tints.length];ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;}
+ ctx.restore();
+ fx.clearRect(0,0,W,H);GameFX.update(dt*G.speed);GameFX.draw(fx);}
+window.POINT_GAME={state:G,CFG:CFG,GIRLS:GIRLS,start:startStage,act:act,save:save,
+ pull:doPull,playCard:playCard,endTurn:endTurn,
+ input:function(t,x,y){if(t==='down'&&G.state==='play'&&G.hand.length)playCard(0);}};
+screenTitle();
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
