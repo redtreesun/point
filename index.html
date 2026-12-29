@@ -1966,7 +1966,7 @@ html[data-theme="light"] .swap-dock{ box-shadow: 0 -8px 20px rgba(30,40,90,.08);
     for (var i = 0; i < v.length; i++) {
       var c = v[i];
       if (!c || typeof c !== 'object') continue;
-      var item = { version: str(c.version), date: str(c.date), note: str(c.note), url: str(c.url) };
+      var item = { version: str(c.version), date: str(c.date), note: str(c.note), url: str(c.url), demoUrl: str(c.demoUrl) };
       if (item.version || item.date || item.note) out.push(item);
     }
     return out;
@@ -2151,7 +2151,12 @@ html[data-theme="light"] .swap-dock{ box-shadow: 0 -8px 20px rgba(30,40,90,.08);
         tags: arr(g.tags),
         usedIn: usedIn,
         date: str(g.date),
-        order: i
+        order: i,
+        // 버전 보존/롤백 메타 (에셋도 게임처럼 버전 히스토리를 가질 수 있다)
+        version: str(g.version),
+        name: str(g.name),
+        url: str(g.url) || apath,
+        changelog: normalizeChangelog(g.changelog)
       };
     }
 
@@ -2353,9 +2358,14 @@ html[data-theme="light"] .swap-dock{ box-shadow: 0 -8px 20px rgba(30,40,90,.08);
       return;
     }
     if (dec.indexOf('#changelog=') === 0) {
+      var chgId = dec.slice(11);
+      var chg = findById(DATA.games, chgId);
+      if (!chg) {
+        var chgAsset = findById(DATA.assets, chgId);
+        if (chgAsset) { resetOverlayState(); switchTab('assets'); openChangelog(chgAsset, { fromHash: true }); return; }
+      }
       resetOverlayState();
       switchTab('games');
-      var chg = findById(DATA.games, dec.slice(11));
       if (chg) openChangelog(chg, { fromHash: true });
       return;
     }
@@ -2464,7 +2474,7 @@ html[data-theme="light"] .swap-dock{ box-shadow: 0 -8px 20px rgba(30,40,90,.08);
      ========================================================= */
   function haystack(kind, it) {
     if (kind === 'games') return (it.title + ' ' + it.description + ' ' + it.tags.join(' ') + ' ' + it.owner + ' ' + it.repo + ' ' + it.changelog.map(function (c) { return c.version + ' ' + c.note; }).join(' ')).toLowerCase();
-    if (kind === 'assets') return (it.title + ' ' + it.description + ' ' + it.tags.join(' ') + ' ' + it.type + ' ' + assetType(it.type).label + ' ' + it.usedIn.map(function (u) { return u.id + ' ' + u.title; }).join(' ')).toLowerCase();
+    if (kind === 'assets') return (it.title + ' ' + it.description + ' ' + it.tags.join(' ') + ' ' + it.type + ' ' + assetType(it.type).label + ' ' + it.usedIn.map(function (u) { return u.id + ' ' + u.title; }).join(' ') + ' ' + (it.version || '') + ' ' + (it.changelog || []).map(function (c) { return c.version + ' ' + c.note; }).join(' ')).toLowerCase();
     return (it.title + ' ' + it.summary + ' ' + it.tags.join(' ') + ' ' + it.status + ' ' + docStatus(it.status).label + ' ' + it.gameId + ' ' + it.gameTitle).toLowerCase();
   }
 
@@ -2965,6 +2975,15 @@ html[data-theme="light"] .swap-dock{ box-shadow: 0 -8px 20px rgba(30,40,90,.08);
     var foot = el('div', 'card-foot');
     var meta = el('div', 'card-meta');
     if (a.date) meta.appendChild(el('span', '', '📅 ' + fmtDate(a.date) + ' 추가'));
+    if (a.version) meta.appendChild(el('span', '', '🏷️ ' + a.version));
+    if (a.changelog && a.changelog.length) {
+      var assetHistBtn = el('button', 'link-chip history', '📜 히스토리 ' + a.changelog.length);
+      assetHistBtn.type = 'button';
+      assetHistBtn.title = '이 에셋의 버전 히스토리 보기 (롤백할 이전 버전 확인)';
+      assetHistBtn.setAttribute('aria-label', a.title + ' 버전 히스토리 ' + a.changelog.length + '개 보기');
+      assetHistBtn.addEventListener('click', function () { openChangelog(a); });
+      meta.appendChild(assetHistBtn);
+    }
 
     // 사용 게임 점프 칩
     if (a.usedIn.length) {
@@ -3314,7 +3333,7 @@ html[data-theme="light"] .swap-dock{ box-shadow: 0 -8px 20px rgba(30,40,90,.08);
         lead.appendChild(document.createTextNode(' · '));
       }
       if (items[0].date) lead.appendChild(document.createTextNode(items[0].date));
-      lead.appendChild(document.createTextNode(' · 이전 버전은 “▶ 이 버전 열기”로 바로 플레이할 수 있어요.'));
+      lead.appendChild(document.createTextNode(' · 이전 버전은 “▶ 이 버전 ' + (game.type ? '파일 열기' : '열기') + '”로 바로 ' + (game.type ? '확인' : '플레이') + '할 수 있어요.'));
       body.appendChild(lead);
 
       var list = el('ol', 'cl-list');
@@ -3326,14 +3345,26 @@ html[data-theme="light"] .swap-dock{ box-shadow: 0 -8px 20px rgba(30,40,90,.08);
         if (c.date) head.appendChild(el('span', 'cl-date', '🕒 ' + c.date));
         li.appendChild(head);
         if (c.note) li.appendChild(el('p', 'cl-note', c.note));
-        if (c.url && normChangelogUrl(c.url) !== normChangelogUrl(game.url)) {
+        var showFile = c.url && (normChangelogUrl(c.url) !== normChangelogUrl(game.url) || !!game.type);
+        var showDemo = c.demoUrl && normChangelogUrl(c.demoUrl) !== normChangelogUrl(game.demoUrl || '');
+        if (showFile || showDemo) {
           var row = el('div', 'cl-actions');
-          var openA = el('a', 'cl-open', '▶ 이 버전 열기');
-          openA.href = c.url;
-          openA.target = '_blank';
-          openA.rel = 'noopener';
-          openA.setAttribute('aria-label', game.title + ' ' + (c.version || '이전 버전') + ' 열기');
-          row.appendChild(openA);
+          if (showFile) {
+            var openA = el('a', 'cl-open', game.type ? '▶ 이 버전 파일 열기' : '▶ 이 버전 열기');
+            openA.href = c.url;
+            openA.target = '_blank';
+            openA.rel = 'noopener';
+            openA.setAttribute('aria-label', game.title + ' ' + (c.version || '이전 버전') + (game.type ? ' 파일 열기' : ' 열기'));
+            row.appendChild(openA);
+          }
+          if (showDemo) {
+            var demoA = el('a', 'cl-open', '▶ 이 버전 데모');
+            demoA.href = c.demoUrl;
+            demoA.target = '_blank';
+            demoA.rel = 'noopener';
+            demoA.setAttribute('aria-label', game.title + ' ' + (c.version || '이전 버전') + ' 데모 열기');
+            row.appendChild(demoA);
+          }
           li.appendChild(row);
         }
         list.appendChild(li);
@@ -3463,6 +3494,21 @@ html[data-theme="light"] .swap-dock{ box-shadow: 0 -8px 20px rgba(30,40,90,.08);
     /* --- 정보 --- */
     info.appendChild(el('h3', '', a.title));
     if (a.description) info.appendChild(el('p', 'asset-desc', a.description));
+
+    if (a.version || (a.changelog && a.changelog.length)) {
+      var fVer = el('div', 'asset-field');
+      fVer.appendChild(el('span', 'asset-field-label', '버전'));
+      var verRow = el('div', 'asset-path-row');
+      verRow.appendChild(el('code', '', a.version || '—'));
+      if (a.changelog && a.changelog.length) {
+        var histViewBtn = el('button', 'link-chip history', '📜 버전 히스토리 ' + a.changelog.length);
+        histViewBtn.type = 'button';
+        histViewBtn.addEventListener('click', function () { openChangelog(a); });
+        verRow.appendChild(histViewBtn);
+      }
+      fVer.appendChild(verRow);
+      info.appendChild(fVer);
+    }
 
     if (a.tags.length) {
       var f1 = el('div', 'asset-field');

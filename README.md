@@ -164,6 +164,9 @@
 | `snippet` | ✅* | 인라인 코드 (필터/효과/코드). `path` 대신 또는 함께 사용 |
 | `tags` |  | 태그 배열 (종류 칩은 자동 생성) |
 | `usedIn` |  | 이 에셋을 쓰는 게임들. `{ "id", "title", "repo", "url" }` 객체 배열 (문자열 게임 ID 배열도 호환) — 카드/뷰어에서 **사용 게임 클릭 시 해당 게임으로 점프** |
+| `demoUrl` |  | 라이브 데모 HTML 경로 — 카드의 `▶ 실시간 테스트` 버튼 |
+| `version` |  | 버전 라벨 (예: `v1.0`). 공용 코드 에셋도 버전 히스토리·롤백 대상 — 카드 `🏷️ 버전` 칩 |
+| `changelog` |  | 버전 이력 배열(최신순) `[{ "version", "date", "note", "url", "demoUrl" }]` — 카드/뷰어 `📜 히스토리` 모달에서 `▶ 이 버전 파일 열기`·`▶ 이 버전 데모` 링크 |
 | `date` |  | 등록일 `YYYY-MM-DD` |
 
 ```json
@@ -189,6 +192,14 @@
 - **image** → 카드/뷰어에서 이미지 미리보기, `🔗 URL 복사`(절대 URL)
 - **audio** → 카드에서 `▶ 재생` 미리 듣기, 뷰어에서 `<audio controls>` 재생
 - **filter / effect / code** → `📋 코드 복사` 원클릭 복사(스니펫이 없으면 `path` 파일 내용 또는 경로 복사), 뷰어에서 코드 미리보기
+- **버전 고정·롤백**: 공용 코드 에셋은 파일명에 버전을 박어 덮어쓰지 않는 것이 원칙. 예: `assets/code/ultra-sound-engine.v1.js`는 영구 보존, 차기 버전은 `ultra-sound-engine.v2.js`로 추가만 하고 `changelog` 맨 앞에 항목을 더한다.
+
+### 🎵 공용 사운드 엔진 `UltraSoundEngine v1.0`
+
+모든 게임이 공유하는 프리미엄 Web Audio 신스 엔진입니다. 연결법·API·프리셋 6종·악기 8종·SFX 12종·**버전 고정과 롤백 규칙**은 [`docs/ultra-sound-engine-guide.md`](docs/ultra-sound-engine-guide.md)를 보세요.
+
+- 엔진: `assets/code/ultra-sound-engine.v1.js` (29.8 KB · 외부 의존 0 · `window.UltraSoundEngine.version === '1.0.0'`)
+- 라이브 데모(소리 랩): `assets/demos/ultra-sound-engine-v1-demo.html` — BGM 6종 · 악기 패드 8종 · SFX 12종 · 믹서 · 오실로스코프/스펙트럼 · A/B 비교
 
 ---
 
