@@ -1,38 +1,77 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><title>059 고양이 밥 배달 — 에셋 데모</title>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>059 고양이 밥 배달 v4 — 에셋 데모</title>
 <style>
- body{margin:0;background:#101014;color:#eee;font-family:sans-serif;display:flex;gap:20px;justify-content:center;padding:16px;flex-wrap:wrap}
- canvas{background:#000;border-radius:8px;width:390px;height:800px}
- .p{max-width:380px} h1{font-size:18px} code{background:#222;padding:2px 5px;border-radius:4px}
- button{margin:4px 4px 0 0;padding:8px 12px;border-radius:6px;border:0;background:#3b82f6;color:#fff;font-size:13px}
+ body{margin:0;background:#17121f;color:#fdf0d5;font-family:-apple-system,'Malgun Gothic',sans-serif;
+  display:flex;gap:22px;justify-content:center;padding:18px;flex-wrap:wrap}
+ canvas{background:#23203d;border-radius:18px;width:min(390px,92vw);aspect-ratio:390/800}
+ .p{max-width:400px}h1{font-size:21px;margin:4px 0}
+ code{background:#2c2547;padding:2px 6px;border-radius:5px;font-size:12.5px}
+ button{margin:4px 4px 0 0;padding:9px 13px;border-radius:9px;border:0;background:#e07a5f;color:#fff;
+  font-size:13.5px;font-weight:700;cursor:pointer}
+ button.sub{background:#3d405b}
+ p{line-height:1.6;font-size:14px}
 </style></head><body>
 <canvas id="cv" width="390" height="800"></canvas>
 <div class="p">
-<h1>059 고양이 밥 배달</h1>
-<p>나타난 고양이를 탭해 밥 주는 픽셀 표적 슈팅</p>
-<p>화풍 <b>픽셀아트</b> · 팔레트 <code>#fdf0d5 #e07a5f #3d405b #f2cc8f #81b29a</code></p>
-<p>스프라이트 키: <code>bg, cat, boss</code></p>
-<p><button onclick="POINT_SFX.bgmStart()">BGM 재생</button><button onclick="POINT_SFX.bgmStop()">정지</button></p>
-<p><button onclick="POINT_SFX.hit()">hit</button><button onclick="POINT_SFX.shoot()">shoot</button><button onclick="POINT_SFX.coin()">coin</button><button onclick="POINT_SFX.hurt()">hurt</button><button onclick="POINT_SFX.clear()">clear</button></p>
-<p style="opacity:.7;font-size:12px">이 페이지는 v3 게임에서 뽑아낸 스프라이트·사운드 코드만으로 그려집니다.</p>
+<h1>🐱 059 고양이 밥 배달 v4.0</h1>
+<p><b>생존 경영 × 길고양이 배달 루트 경영</b><br>
+밤 골목 밥자리 5~7곳의 허기 게이지를 보고 배달 순서를 짜는 루트 경영 게임의 에셋 데모입니다.</p>
+<p>스프라이트 키: <code>bg</code> <code>cat</code> <code>bowl</code> <code>courier</code> <code>base</code> <code>dog</code><br>
+고양이 6종: 치즈냥·까망냥·삼색냥·턱시도냥·고등어냥·대장냥(왕관)</p>
+<p>
+<button onclick="POINT_SFX.bgmStart()">🎵 BGM 재생 (92BPM 레이어)</button>
+<button class="sub" onclick="POINT_SFX.bgmStop()">정지</button>
+<button class="sub" onclick="POINT_SFX.setUrgent(true)">위기 레이어 ON</button>
+<button class="sub" onclick="POINT_SFX.setUrgent(false)">OFF</button>
+</p>
+<p>
+<button onclick="POINT_SFX.meow(1)">meow</button>
+<button onclick="POINT_SFX.meow(0.65)">대장냥 meow</button>
+<button onclick="POINT_SFX.bark()">bark</button>
+<button onclick="POINT_SFX.thunder()">thunder</button>
+<button onclick="POINT_SFX.golden()">golden</button>
+<button onclick="POINT_SFX.munch()">munch</button>
+<button onclick="POINT_SFX.coin()">coin</button>
+<button onclick="POINT_SFX.clear()">clear</button>
+</p>
+<p style="opacity:.72;font-size:12.5px">이 페이지는 v4 게임에서 뽑아낸 스프라이트·사운드 코드만으로 그려집니다.
+실제 게임: <code>games/059-cat-feeding-ultra-v4.html</code></p>
 </div>
 <script src="../code/059-cat-feeding-sprites.js"></script>
 <script src="../code/059-cat-feeding-sfx.js"></script>
 <script>
-var cv=document.getElementById('cv'), c=cv.getContext('2d');
-var S=window.POINT_SPRITES||{}, keys=["bg", "cat", "boss"];
-var t0=performance.now();
-function draw(t){
-  c.clearRect(0,0,390,800);
-  if(S.bg){ try{ S.bg(c,t); }catch(e){ c.fillStyle='#222'; c.fillRect(0,0,390,800); } }
-  var n=0;
-  for(var i=0;i<keys.length;i++){
-    var k=keys[i]; if(k==='bg'||!S[k]) continue;
-    var x=80+(n%2)*230, y=220+Math.floor(n/2)*140; n++;
-    try{ S[k](c,x,y,34,t); }catch(e){}
-    try{ S[k](c,{x:x,y:y,r:34,kind:1,hp:10,weak:true},t); }catch(e){}
-  }
-  requestAnimationFrame(function(){ draw((performance.now()-t0)/1000); });
+var cv=document.getElementById('cv'),c=cv.getContext('2d');
+var S=window.POINT_SPRITES,t0=performance.now();
+var spots=[[70,190,0],[320,180,1],[105,330,2],[290,340,3],[75,485,4],[195,255,5]];
+function draw(now){
+ var t=(now-t0)/1000;
+ c.clearRect(0,0,390,800);
+ S.bg(c,t,0,false);
+ S.base(c,195,648,t);
+ /* 루트 점선 */
+ c.strokeStyle='rgba(242,204,143,.95)';c.lineWidth=3.4;c.setLineDash([8,7]);
+ c.lineDashOffset=-t*26;c.beginPath();c.moveTo(195,632);
+ spots.slice(0,4).forEach(function(s){c.lineTo(s[0],s[1]+18);});
+ c.stroke();c.setLineDash([]);
+ spots.forEach(function(s,i){
+  S.cat(c,s[0],s[1],s[2]===5?1.28:1,s[2],t,i%3===0?'happy':'');
+  S.bowl(c,s[0]+32,s[1]+16,i%2,t);
+  c.font='800 11.5px sans-serif';c.textAlign='center';
+  c.lineWidth=3.5;c.strokeStyle='rgba(20,16,38,.85)';
+  var label=window.POINT_CATS[s[2]].n;
+  c.strokeText(label,s[0],s[1]-54);c.fillStyle='#fdf0d5';c.fillText(label,s[0],s[1]-54);
+  if(i<4){c.fillStyle='#e07a5f';c.beginPath();c.arc(s[0]-34,s[1]-40,13,0,6.29);c.fill();
+   c.strokeStyle='#fff8ea';c.lineWidth=2.4;c.stroke();
+   c.fillStyle='#fff';c.font='900 14px sans-serif';c.fillText(String(i+1),s[0]-34,s[1]-35);}
+ });
+ var px=195+Math.sin(t*0.55)*105,py=560+Math.cos(t*0.55)*46;
+ S.courier(c,px,py,t,true,4,6);
+ S.dog(c,330,545,t);
+ if(window.POINT_FX){window.POINT_FX.update(0.016);window.POINT_FX.draw(c);
+  if(Math.random()<0.05)window.POINT_FX.hearts(spots[0][0],spots[0][1]-30,2);}
+ requestAnimationFrame(draw);
 }
-draw(0);
+requestAnimationFrame(draw);
 </script></body></html>
