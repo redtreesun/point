@@ -1,147 +1,59 @@
-<!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>협동 탈출 방 ULTRA — 에셋 데모</title>
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>100 협동 탈출 방 v2 — 에셋 데모</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#14101c;color:#fff;font-family:system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif;text-align:center}
-h1{font-size:20px;margin:14px 8px 4px}p{margin:4px 12px 10px;opacity:.85;font-size:14px;line-height:1.5}
-canvas{display:block;margin:0 auto;background:#222;border:2px solid rgba(255,255,255,.25);border-radius:12px;max-width:96vw;touch-action:none}
-.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px}
-button{font:inherit;font-weight:800;border:2px solid rgba(255,255,255,.4);background:#ffd166;color:#14101c;border-radius:12px;padding:10px 16px;cursor:pointer}
-button:active{transform:translateY(2px)}
-#log{font-size:13px;opacity:.8;min-height:20px;margin-bottom:18px}
+ body{margin:0;background:#05090f;color:#d9ecff;font-family:sans-serif;display:flex;gap:20px;justify-content:center;padding:16px;flex-wrap:wrap}
+ canvas{background:#000;border-radius:12px;width:390px;height:800px;box-shadow:0 0 0 1px rgba(130,195,255,.4)}
+ .p{max-width:380px} h1{font-size:19px} code{background:#16283e;padding:2px 5px;border-radius:4px}
+ button{margin:4px 4px 0 0;padding:8px 12px;border-radius:7px;border:0;background:#ffc93d;color:#241a02;font-weight:700;font-size:13px;cursor:pointer}
+ button.alt{background:#1d3a58;color:#d9ecff}
 </style></head><body>
-<h1>협동 탈출 방 ULTRA — 에셋 데모</h1>
-<p>스프라이트/배경/FX 미리보기 · 캔버스를 클릭하면 FX와 효과음, 키보드 아무 키나 누르면 효과음이 재생됩니다.</p>
-<canvas id="cv" width="390" height="600"></canvas>
-<div class="row">
-<button id="btnBgm">🎵 BGM 켜기/끄기</button>
-<button id="btnSfx">🔊 효과음 테스트</button>
-<button id="btnFx">✨ FX 터뜨리기</button>
+<canvas id="cv" width="390" height="800"></canvas>
+<div class="p">
+<h1>🗝️ 100 협동 탈출 방 v2 — 코드 그림 최대 퀄리티</h1>
+<p>지하 실험실 원근 룸 · 조명 원뿔 · 반사 · 안개 · 질감. 두 명 교체 협동 탈출.</p>
+<p>스프라이트 키: <code>room, obstacle, exitGate, switchPad, key, character, visionCone</code></p>
+<p><button onclick="GameSFX.unlock();GameSFX.setIntensity(1);GameSFX.bgmStart()">BGM 잠입</button>
+<button onclick="GameSFX.unlock();GameSFX.setIntensity(2);GameSFX.bgmStart()">BGM 추격</button>
+<button class="alt" onclick="GameSFX.bgmStop()">정지</button></p>
+<p><button onclick="GameSFX.key()">열쇠</button>
+<button onclick="GameSFX.pad(true)">스위치</button>
+<button onclick="GameSFX.gate()">EXIT 개방</button>
+<button onclick="GameSFX.stun()">스턴</button>
+<button onclick="GameSFX.alarm()">경보</button>
+<button onclick="GameSFX.clear()">탈출</button></p>
+<p style="opacity:.75;font-size:12px">이 페이지는 v2 게임에서 추출한 스프라이트·사운드 코드만으로 그려집니다. 게임: <code>games/100-coop-escape-ultra-v2.html</code></p>
 </div>
-<div id="log"></div>
-<script>
-var cv=document.getElementById('cv'),ctx=cv.getContext('2d');
-window.__pointCtx=ctx;window.__pointW=390;window.__pointH=600;
-window.G={time:0,state:'play',mode:'play',chapter:0,zone:0,combo:0,score:0};
-window.save={muted:false};
-</script>
+<script>window.__pointCtx=document.getElementById('cv').getContext('2d');</script>
 <script src="../code/100-coop-escape-sprites.js"></script>
 <script src="../code/100-coop-escape-sfx.js"></script>
 <script>
-(function(){
-'use strict';
-var W=390,H=600,t=0,last=performance.now(),bgmOn=false;
-var logEl=document.getElementById('log');
-function log(m){logEl.textContent=m;}
-var S=window.GameSprites||{},FX=window.GameFX||{},SFX=window.GameSFX||{};
-var cfg=S.__cfg||SFX.__cfg||{};
-var pal=cfg.palette||cfg.pal||(cfg.meta&&cfg.meta.palette)||{};
-function tryCall(fn,args){try{return fn.apply(null,args);}catch(e){return undefined;}}
-function bgFn(){var names=['background','bg','drawBG','drawBg','scene','stage','sky','backdrop'];
-  for(var i=0;i<names.length;i++)if(typeof S[names[i]]==='function')return S[names[i]];return null;}
-var BG=bgFn();
-var spriteNames=Object.keys(S).filter(function(k){return typeof S[k]==='function'&&S[k]!==BG&&!/^(pal|getTint|setTint|shadow|hpBar)$/.test(k);});
-function drawBg(){
-  var g=ctx.createLinearGradient(0,0,0,H);
-  g.addColorStop(0,pal.bg1||pal.a||'#3a4a7a');g.addColorStop(1,pal.bg2||pal.b||'#14101c');
-  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-  if(BG){ctx.save();
-    var zone=(cfg.zones&&cfg.zones[0])||(cfg.chapters&&cfg.chapters[0])||{};
-    var bgVariants=BG.length>=6?[[ctx,W,H,zone,t,0],[ctx,W,H,t]]
-      :BG.length===5?[[ctx,cfg.theme||'forest',0,0,0],[ctx,W,H,zone,t]]
-      :BG.length===3?[[0,t,0],[ctx,W,H]]
-      :[[ctx,W,H,t],[ctx,W,H,zone,t,0],[0,t,0]];
-    for(var bv=0;bv<bgVariants.length;bv++){try{BG.apply(S,bgVariants[bv]);break;}catch(e){}}
-    ctx.restore();}
-  ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,H-70,W,70);
-}
-function drawSprites(){
-  var cols=3,cellW=W/cols,cellH=118,top=54;
-  ctx.textAlign='center';
-  spriteNames.slice(0,12).forEach(function(name,i){
-    var cx=cellW*(i%cols)+cellW/2,cy=top+cellH*Math.floor(i/cols)+52;
-    ctx.save();ctx.translate(cx,cy);
-    var heroLook=(cfg.hero&&typeof cfg.hero==='object')?cfg.hero:{};
-    var opts=Object.assign({},heroLook,{r:26,face:1,t:t,time:t,walk:Math.sin(t*6),atk:0,skin:'#f2c79b',shirt:pal.accent||'#e63946',pants:'#1d3557',hair:'#33241a',top:pal.accent||'#ff5964',bot:'#33224d',hp:80,maxhp:100,col:pal.accent||'#ffd166',cloth:pal.hero||pal.accent||'#4aa8d8',hat:'cap',weapon:cfg.weapon||'wand',flash:0,scale:1});
-    var palObj={skin:'#f2c79b',cloth:pal.hero||'#4aa8d8',clothHex:'#4aa8d8',pants:'#1d3557',pantsHex:'#1d3557',trim:pal.accent||'#ffd166',trimHex:'#ffd166',hair:'#33241a'};
-    var drawn=false;
-    var variants=[[ctx,0,0,opts],[0,0,1,opts],[ctx,0,0,1,palObj,opts],[ctx,0,0,1,opts],[ctx,'player',1,0,0],[ctx,0,0,26,t],[ctx,0,0],[ctx,opts]];
-    for(var v=0;v<variants.length&&!drawn;v++){
-      ctx.save();
-      try{S[name].apply(S,variants[v]);drawn=true;}catch(e){}
-      ctx.restore();
-    }
-    ctx.restore();
-    ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(cx-52,cy+34,104,18);
-    ctx.fillStyle='#fff';ctx.font='700 12px system-ui,sans-serif';
-    ctx.fillText(name,cx,cy+47);
-  });
-  ctx.fillStyle='#fff';ctx.font='900 17px system-ui,sans-serif';
-  ctx.fillText('협동 탈출 방 ULTRA',W/2,30);
-}
-function frame(now){
-  var dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;window.G.time=t;
-  ctx.clearRect(0,0,W,H);
-  drawBg();drawSprites();
-  if(FX.update)tryCall(FX.update,[dt]);
-  if(FX.draw)tryCall(FX.draw,[ctx]);
-  requestAnimationFrame(frame);
-}
+var ctx=window.__pointCtx;
+var st={name:'지하 실험실',hue:210};
+var A={name:'A · 준',x:150,y:585,face:1,moving:true,walkPhase:0,hasKey:true,scared:false,stunT:0,scale:1,seed:1.3,
+ coat:'#2e5f8a',coatLight:'#4a86b8',coatDark:'#1b3c5c',skin:'#f2c49b',skinLight:'#ffd9b8',skinDark:'#d69a6e',
+ cap:true,cap:'#2e6db0',capLight:'#4f97d8',capText:'LAB',vest:false};
+var B={name:'B · 미나',x:248,y:560,face:-1,moving:false,walkPhase:0,hasKey:false,scared:false,stunT:0,scale:1,seed:4.1,
+ coat:'#8a6a2e',coatLight:'#b8934a',coatDark:'#5c451b',skin:'#c98a5e',skinLight:'#e8b088',skinDark:'#a66a42',
+ cap:false,vest:true};
+var G1={name:'경비',x:205,y:425,face:1,moving:true,walkPhase:0,hasKey:false,scared:false,stunT:0,scale:1.04,seed:0,
+ angle:1.2,range:128,state:'patrol',detect:.4,
+ coat:'#26344a',coatLight:'#3a4f6e',coatDark:'#141f30',skin:'#e8b088',skinLight:'#ffd0aa',skinDark:'#c98a5e',
+ cap:true,cap:'#1d2c44',capLight:'#33486b',capText:'SEC',vest:false};
+function frame(now){var t=now/1000;
+ A.walkPhase=t*11;G1.walkPhase=t*9.5;G1.x=205+Math.sin(t*.5)*70;G1.face=Math.cos(t*.5)>0?1:-1;
+ G1.angle=G1.face>0?.5:Math.PI-.5;
+ ctx.fillStyle='#05090f';ctx.fillRect(0,0,390,800);
+ GameSprites.room(st,t,true);
+ GameSprites.visionCone(G1,t);
+ GameSprites.switchPad(74,540,true,t,'스위치');
+ GameSprites.switchPad(316,540,false,t,'스위치');
+ GameSprites.key(66,352,t,false);GameSprites.key(324,352,t,false);
+ GameSprites.exitGate(195,340,false,1,2,t);
+ GameSprites.obstacle({kind:'crate',x:86,y:430,w:44,h:30,tag:'03'},t);
+ GameSprites.obstacle({kind:'console',x:168,y:478,w:54,h:26},t);
+ GameSprites.character(G1,t,false);
+ GameSprites.character(B,t,false);
+ GameSprites.character(A,t,true);
+ requestAnimationFrame(frame);}
 requestAnimationFrame(frame);
-var SOUNDS=['hit','pickup','coin','jump','shoot','boom','power','levelup','clear','ui','click','slash','dash','summon','crit'];
-var sfxIdx=0;
-function ensureAudio(){
-  try{
-    if(SFX.unlock)SFX.unlock();
-    if(SFX.ensure)SFX.ensure();
-    if(SFX.init&&!SFX.ac){var m=(cfg.meta&&cfg.meta.bgm)||cfg.bgm||cfg;SFX.init(m);}
-    if(SFX.resume)SFX.resume();
-    if(SFX.ac&&SFX.ac.state==='suspended')SFX.ac.resume();
-  }catch(e){}
-}
-function playSfx(){
-  ensureAudio();
-  var name=SOUNDS[sfxIdx++%SOUNDS.length];
-  try{
-    if(SFX.play)SFX.play(name);
-    else if(SFX.sfx)SFX.sfx(name);
-    log('효과음: '+name);
-  }catch(e){log('효과음 재생 실패: '+name);}
-}
-function burstFx(x,y){
-  var col=pal.accent||'#ffd166';
-  try{if(FX.burst){if(typeof FX.text==='function')FX.burst(x,y,26,col,260,.7,5);else FX.burst(x,y,col,26,260,.7,5);}}catch(e){}
-  try{if(FX.ring)FX.ring(x,y,pal.accent2||'#fff',70,.45);}catch(e){}
-  try{if(FX.floater)FX.floater(x,y-20,'FX!',col,20);}catch(e){}
-  try{if(FX.float)FX.float(x,y-20,'FX!',col);}catch(e){}
-  try{if(FX.text)FX.text(x,y-20,'FX!',col,20);}catch(e){}
-  try{if(FX.confetti)FX.confetti(x,y,24);}catch(e){}
-}
-cv.addEventListener('pointerdown',function(e){
-  var r=cv.getBoundingClientRect();
-  var x=(e.clientX-r.left)*(W/r.width),y=(e.clientY-r.top)*(H/r.height);
-  burstFx(x,y);playSfx();
-});
-window.addEventListener('keydown',function(){burstFx(W/2,H/2);playSfx();});
-document.getElementById('btnSfx').addEventListener('click',playSfx);
-document.getElementById('btnFx').addEventListener('click',function(){burstFx(W/2,H/2);});
-document.getElementById('btnBgm').addEventListener('click',function(){
-  ensureAudio();
-  try{
-    if(!bgmOn){
-      if(SFX.startBGM)SFX.startBGM();
-      else if(SFX.bgm)SFX.bgm(true);
-      else if(SFX.playBGM)SFX.playBGM();
-      bgmOn=true;log('BGM 재생 중');
-    }else{
-      if(SFX.stopBGM)SFX.stopBGM();
-      else if(SFX.bgm)SFX.bgm(false);
-      bgmOn=false;log('BGM 정지');
-    }
-  }catch(e){log('BGM 재생 실패');}
-});
-log('스프라이트 함수 '+spriteNames.length+'종 로드됨');
-})();
-</script>
-</body></html>
+</script></body></html>
