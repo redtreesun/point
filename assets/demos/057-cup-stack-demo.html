@@ -1,38 +1,77 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><title>057 컵 탑 수호자 — 에셋 데모</title>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>057 컵 탑 수호자 v4.0 — 에셋 데모</title>
 <style>
- body{margin:0;background:#101014;color:#eee;font-family:sans-serif;display:flex;gap:20px;justify-content:center;padding:16px;flex-wrap:wrap}
- canvas{background:#000;border-radius:8px;width:390px;height:800px}
- .p{max-width:380px} h1{font-size:18px} code{background:#222;padding:2px 5px;border-radius:4px}
- button{margin:4px 4px 0 0;padding:8px 12px;border-radius:6px;border:0;background:#3b82f6;color:#fff;font-size:13px}
+ body{margin:0;background:#171008;color:#f5e8d5;font-family:-apple-system,"Malgun Gothic",sans-serif;display:flex;gap:22px;justify-content:center;padding:18px;flex-wrap:wrap}
+ canvas{background:#fff7e6;border-radius:14px;width:390px;height:800px;max-width:94vw;box-shadow:0 18px 50px rgba(0,0,0,.6)}
+ .p{max-width:400px} h1{font-size:21px;margin:4px 0} h2{font-size:14px;color:#f4a259;margin:18px 0 6px}
+ code{background:#2c1c0c;padding:2px 6px;border-radius:4px;color:#ffd9a0}
+ button{margin:4px 4px 0 0;padding:9px 13px;border-radius:9px;border:0;background:#f08a3c;color:#fff;font-size:13px;font-weight:700;cursor:pointer}
+ button.alt{background:#487a63} button.boss{background:#bc4b51}
+ p{line-height:1.6;font-size:13.5px}
 </style></head><body>
 <canvas id="cv" width="390" height="800"></canvas>
 <div class="p">
-<h1>057 컵 탑 수호자</h1>
-<p>타이밍에 맞춰 컵을 쌓는 크레용 스택 액션</p>
-<p>화풍 <b>크레용</b> · 팔레트 <code>#fff7e6 #f4a259 #5b8e7d #f7d6a0 #bc4b51</code></p>
-<p>스프라이트 키: <code>bg, boss</code></p>
-<p><button onclick="POINT_SFX.bgmStart()">BGM 재생</button><button onclick="POINT_SFX.bgmStop()">정지</button></p>
-<p><button onclick="POINT_SFX.hit()">hit</button><button onclick="POINT_SFX.shoot()">shoot</button><button onclick="POINT_SFX.coin()">coin</button><button onclick="POINT_SFX.hurt()">hurt</button><button onclick="POINT_SFX.clear()">clear</button></p>
-<p style="opacity:.7;font-size:12px">이 페이지는 v3 게임에서 뽑아낸 스프라이트·사운드 코드만으로 그려집니다.</p>
+<h1>🥤 057 컵 탑 수호자 <span style="color:#f4a259">v4.0</span></h1>
+<p><b>탑 디펜스 × 균형 쌓기.</b> 전장 탭으로 차탄을 쏘아 설거지 군단을 막고,
+흔들리는 컵을 탑 중심에 맞춰 쌓을수록 화력·보호막·스팀이 차오른다.</p>
+<p>화풍 <b>크레용</b> · 팔레트 <code>#fff7e6 #f4a259 #5b8e7d #f7d6a0 #bc4b51</code><br>
+스프라이트 키: <code>bg shelf cup guardian crane enemy boss plate shot coin</code></p>
+<h2>🎵 BGM (112BPM · 레이어드)</h2>
+<p><button onclick="POINT_SFX.setIntensity(0,false);POINT_SFX.bgmStart()">평온</button>
+<button onclick="POINT_SFX.setIntensity(1,false);POINT_SFX.bgmStart()">전투</button>
+<button class="boss" onclick="POINT_SFX.setIntensity(2,true);POINT_SFX.bgmStart()">보스 (단조)</button>
+<button class="alt" onclick="POINT_SFX.bgmStop()">정지</button></p>
+<h2>🔔 효과음</h2>
+<p><button onclick="POINT_SFX.shoot()">차탄</button>
+<button onclick="POINT_SFX.pop()">격파</button>
+<button onclick="stackDemo()">쌓기 음계 ↑</button>
+<button onclick="POINT_SFX.stackNote(8,true)">PERFECT</button>
+<button onclick="POINT_SFX.miss()">MISS</button>
+<button onclick="POINT_SFX.steam()">스팀 파도</button>
+<button onclick="POINT_SFX.glue()">꿀 고정</button>
+<button onclick="POINT_SFX.warn()">경고</button>
+<button class="boss" onclick="POINT_SFX.boss()">주전자 대왕</button>
+<button onclick="POINT_SFX.clear()">클리어</button></p>
+<h2>🎮 장면</h2>
+<p><button onclick="stage=(stage%5)+1">선반 배경 바꾸기 (현재 <span id="stg">1</span>)</button>
+<button class="alt" onclick="bossOn=!bossOn">보스 토글</button></p>
+<p style="opacity:.72;font-size:12px">이 페이지는 v4 게임에서 추출한 스프라이트·사운드 코드만으로 그려집니다.
+컵 6종(종이·유리·도자기·구리·은·별), 적 6종(먼지뭉치·숟가락 도둑·비눗방울·얼음조각·고양이·폭죽쥐),
+주전자 대왕(방패 상태)을 한 화면에서 확인할 수 있습니다.</p>
 </div>
 <script src="../code/057-cup-stack-sprites.js"></script>
 <script src="../code/057-cup-stack-sfx.js"></script>
 <script>
-var cv=document.getElementById('cv'), c=cv.getContext('2d');
-var S=window.POINT_SPRITES||{}, keys=["bg", "boss"];
-var t0=performance.now();
-function draw(t){
-  c.clearRect(0,0,390,800);
-  if(S.bg){ try{ S.bg(c,t); }catch(e){ c.fillStyle='#222'; c.fillRect(0,0,390,800); } }
-  var n=0;
-  for(var i=0;i<keys.length;i++){
-    var k=keys[i]; if(k==='bg'||!S[k]) continue;
-    var x=80+(n%2)*230, y=220+Math.floor(n/2)*140; n++;
-    try{ S[k](c,x,y,34,t); }catch(e){}
-    try{ S[k](c,{x:x,y:y,r:34,kind:1,hp:10,weak:true},t); }catch(e){}
-  }
-  requestAnimationFrame(function(){ draw((performance.now()-t0)/1000); });
+var cv=document.getElementById('cv'),c=cv.getContext('2d');
+var S=window.POINT_SPRITES,stage=1,bossOn=true,combo=0,t0=performance.now();
+function stackDemo(){POINT_SFX.stackNote(combo%10,combo%10>=7);combo++;}
+var foes=[['dust',52,648,1],['spoon',112,648,1],['ice',318,648,-1],['cat',262,648,-1],['mouse',150,648,1],['bubble',66,430,1]];
+function draw(){
+  var t=(performance.now()-t0)/1000;
+  document.getElementById('stg').textContent=stage;
+  S.bg(c,t,stage);S.shelf(c,t);
+  /* 탑 6층 */
+  var types=[0,2,1,3,4,5];
+  types.forEach(function(ty,i){
+    S.cup(c,195+Math.sin(t*1.3+i)*2,648-i*26,104-i*3,33,ty,{rot:Math.sin(t*1.3)*0.02*i/6});
+  });
+  S.guardian(c,195,648-6*26-6,-0.6+Math.sin(t*1.1)*0.35,t,Math.sin(t*2)>0.92?0.2:0,2);
+  S.crane(c,195+Math.sin(t*1.15)*128,150,5,t);
+  c.save();c.strokeStyle='rgba(255,209,102,.9)';c.lineWidth=3;c.setLineDash([7,7]);
+  c.beginPath();c.moveTo(195+Math.sin(t*1.15)*128,176);c.lineTo(195+Math.sin(t*1.15)*128,486);c.stroke();c.restore();
+  foes.forEach(function(f,i){
+    S.enemy(c,{kind:f[0],x:f[1]+Math.sin(t*1.6+i*2)*7,y:f[2],dir:f[3],seed:i*3,flash:0,
+      hp:7,mhp:10,state:f[0]==='cat'?'tele':(f[0]==='mouse'?'fuse':'walk')},t);
+  });
+  if(bossOn)S.boss(c,{x:292,y:248+Math.sin(t*1.6)*8,flash:0,state:'idle',shield:true},t);
+  S.plate(c,120+Math.sin(t*2)*16,330,27,t*4);
+  S.shot(c,{x:240,y:420,vx:300,vy:120});
+  S.coin(c,90,560,t);S.coin(c,310,580,t+1);
+  c.fillStyle='rgba(74,44,16,.85)';c.font='900 15px sans-serif';c.textAlign='center';
+  c.fillText('PERFECT를 노려 쌓고, 탭으로 지켜라!',195,706);
+  requestAnimationFrame(draw);
 }
-draw(0);
+draw();
 </script></body></html>
