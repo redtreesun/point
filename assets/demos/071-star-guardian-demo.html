@@ -1,38 +1,58 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><title>071 별의 수호자 — 에셋 데모</title>
+<html lang="ko"><head><meta charset="utf-8"><title>071 별의 수호자 ULTRA v4 — 에셋 데모</title>
 <style>
- body{margin:0;background:#101014;color:#eee;font-family:sans-serif;display:flex;gap:20px;justify-content:center;padding:16px;flex-wrap:wrap}
- canvas{background:#000;border-radius:8px;width:390px;height:800px}
- .p{max-width:380px} h1{font-size:18px} code{background:#222;padding:2px 5px;border-radius:4px}
- button{margin:4px 4px 0 0;padding:8px 12px;border-radius:6px;border:0;background:#3b82f6;color:#fff;font-size:13px}
+ body{margin:0;background:#0a0624;color:#eee;font-family:sans-serif;display:flex;gap:20px;justify-content:center;padding:16px;flex-wrap:wrap}
+ canvas{background:#05061a;border-radius:10px;width:390px;height:800px;box-shadow:0 0 40px rgba(150,80,255,.35)}
+ .p{max-width:380px} h1{font-size:19px} code{background:#241243;padding:2px 5px;border-radius:4px}
+ button{margin:4px 4px 0 0;padding:8px 12px;border-radius:7px;border:0;background:#7b2cbf;color:#fff;font-size:13px;cursor:pointer}
 </style></head><body>
 <canvas id="cv" width="390" height="800"></canvas>
 <div class="p">
-<h1>071 별의 수호자</h1>
-<p>오로라를 가르며 별을 지키는 탄막 슈터</p>
+<h1>🌌 071 별의 수호자 ULTRA v4.0</h1>
+<p><b>카드수집형 × 별자리 소환 카드</b> — 별조각으로 별자리 카드 12종을 소환해 모으고, 3레인에 배치하고, 같은 카드를 겹쳐 합성 진화시켜 어둠의 침공과 보스를 막는 게임.</p>
 <p>화풍 <b>오로라</b> · 팔레트 <code>#05061a #c77dff #e0aaff #5a189a #48cae4</code></p>
-<p>스프라이트 키: <code>bg, boss</code></p>
-<p><button onclick="POINT_SFX.bgmStart()">BGM 재생</button><button onclick="POINT_SFX.bgmStop()">정지</button></p>
-<p><button onclick="POINT_SFX.hit()">hit</button><button onclick="POINT_SFX.shoot()">shoot</button><button onclick="POINT_SFX.coin()">coin</button><button onclick="POINT_SFX.hurt()">hurt</button><button onclick="POINT_SFX.clear()">clear</button></p>
-<p style="opacity:.7;font-size:12px">이 페이지는 v3 게임에서 뽑아낸 스프라이트·사운드 코드만으로 그려집니다.</p>
+<p>스프라이트 키: <code>bg, cardFace, constellation, unit, enemy, altar, aura</code><br>
+카드 데이터: <code>window.POINT_CARDS_071</code> (12종)</p>
+<p><button onclick="POINT_SFX.bgmStart()">BGM 재생 (112BPM)</button><button onclick="POINT_SFX.bgmStop()">정지</button></p>
+<p>강도:
+<button onclick="POINT_SFX.setIntensity(0)">0 메뉴</button>
+<button onclick="POINT_SFX.setIntensity(1)">1 전투</button>
+<button onclick="POINT_SFX.setIntensity(2)">2 보스</button></p>
+<p><button onclick="POINT_SFX.summon('SSR')">SSR 소환</button>
+<button onclick="POINT_SFX.summon('SR')">SR 소환</button>
+<button onclick="POINT_SFX.merge(3)">합성 진화</button>
+<button onclick="POINT_SFX.place()">배치</button>
+<button onclick="POINT_SFX.skill()">스킬</button>
+<button onclick="POINT_SFX.warn()">보스 경고</button>
+<button onclick="POINT_SFX.boom()">폭발</button>
+<button onclick="POINT_SFX.clear()">클리어</button></p>
+<p style="opacity:.7;font-size:12px">이 페이지는 v4 게임에서 뽑아낸 스프라이트·사운드 코드만으로 그려집니다. 실제 게임: <code>games/071-star-guardian-ultra-v4.html</code></p>
 </div>
 <script src="../code/071-star-guardian-sprites.js"></script>
 <script src="../code/071-star-guardian-sfx.js"></script>
 <script>
 var cv=document.getElementById('cv'), c=cv.getContext('2d');
-var S=window.POINT_SPRITES||{}, keys=["bg", "boss"];
+var S=window.POINT_SPRITES, CARDS=window.POINT_CARDS_071;
 var t0=performance.now();
-function draw(t){
+function draw(now){
+  var t=(now-t0)/1000;
   c.clearRect(0,0,390,800);
-  if(S.bg){ try{ S.bg(c,t); }catch(e){ c.fillStyle='#222'; c.fillRect(0,0,390,800); } }
-  var n=0;
-  for(var i=0;i<keys.length;i++){
-    var k=keys[i]; if(k==='bg'||!S[k]) continue;
-    var x=80+(n%2)*230, y=220+Math.floor(n/2)*140; n++;
-    try{ S[k](c,x,y,34,t); }catch(e){}
-    try{ S[k](c,{x:x,y:y,r:34,kind:1,hp:10,weak:true},t); }catch(e){}
-  }
-  requestAnimationFrame(function(){ draw((performance.now()-t0)/1000); });
+  S.bg(c,t,1);
+  CARDS.forEach(function(card,i){
+    var col=i%4, row=Math.floor(i/4);
+    S.cardFace(c,card,14+col*93,54+row*118,86,108,{t:t,rank:i%3+1});
+  });
+  c.fillStyle='#fff'; c.font='900 15px sans-serif'; c.textAlign='center';
+  c.fillText('별자리 카드 12종 (R 4 · SR 4 · SSR 4)',195,40);
+  S.unit(c,{card:CARDS[8],x:80,y:520,rank:3,skillP:.72,seed:1,pop:0,sealed:0},t);
+  S.unit(c,{card:CARDS[10],x:195,y:520,rank:2,skillP:.35,seed:3,pop:0,sealed:0},t);
+  S.enemy(c,{kind:'armor',x:315,y:500,r:27,hp:70,maxHp:112,seed:2,flash:0,slow:1,poison:1},t);
+  S.enemy(c,{kind:'boss',x:195,y:640,r:44,hp:700,maxHp:1150,seed:1,flash:0,slow:0,poison:0,shield:80,charge:1},t);
+  c.font='800 12px sans-serif'; c.fillStyle='#e0aaff';
+  c.fillText('배치 유닛 · 마법진 · 스킬 게이지',110,600);
+  c.fillText('보스 코어 충전 (연타로 차단)',195,716);
+  S.altar(c,t,.82,18);
+  requestAnimationFrame(draw);
 }
-draw(0);
+requestAnimationFrame(draw);
 </script></body></html>
