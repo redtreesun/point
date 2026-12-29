@@ -1,38 +1,49 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><title>064 빙상 점프 — 에셋 데모</title>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>064 빙상 점프 v4 — 에셋 데모</title>
 <style>
- body{margin:0;background:#101014;color:#eee;font-family:sans-serif;display:flex;gap:20px;justify-content:center;padding:16px;flex-wrap:wrap}
- canvas{background:#000;border-radius:8px;width:390px;height:800px}
- .p{max-width:380px} h1{font-size:18px} code{background:#222;padding:2px 5px;border-radius:4px}
- button{margin:4px 4px 0 0;padding:8px 12px;border-radius:6px;border:0;background:#3b82f6;color:#fff;font-size:13px}
+ body{margin:0;background:#071426;color:#eee;font-family:-apple-system,"Malgun Gothic",sans-serif;display:flex;gap:20px;justify-content:center;padding:16px;flex-wrap:wrap}
+ canvas{background:#0a1e38;border-radius:10px;width:390px;height:800px;max-width:94vw}
+ .p{max-width:380px} h1{font-size:19px} code{background:#16324f;padding:2px 6px;border-radius:4px}
+ button{margin:4px 4px 0 0;padding:9px 13px;border-radius:8px;border:0;background:#1565c0;color:#fff;font-size:13px;font-weight:700;cursor:pointer}
 </style></head><body>
 <canvas id="cv" width="390" height="800"></canvas>
 <div class="p">
-<h1>064 빙상 점프</h1>
-<p>4줄 레인 음표를 탭해 점프하는 빙결 리듬 액션</p>
-<p>화풍 <b>빙결</b> · 팔레트 <code>#eaf6ff #1565c0 #7b1fa2 #bbdefb #90caf9</code></p>
-<p>스프라이트 키: <code>bg, note, boss</code></p>
-<p><button onclick="POINT_SFX.bgmStart()">BGM 재생</button><button onclick="POINT_SFX.bgmStop()">정지</button></p>
-<p><button onclick="POINT_SFX.hit()">hit</button><button onclick="POINT_SFX.shoot()">shoot</button><button onclick="POINT_SFX.coin()">coin</button><button onclick="POINT_SFX.hurt()">hurt</button><button onclick="POINT_SFX.clear()">clear</button></p>
-<p style="opacity:.7;font-size:12px">이 페이지는 v3 게임에서 뽑아낸 스프라이트·사운드 코드만으로 그려집니다.</p>
+<h1>⛸️ 064 빙상 점프 v4 — 에셋 데모</h1>
+<p><b>카드수집형 × 피겨 루틴 카드 리듬</b><br>
+손패 4장의 기술 카드 중 하나를 골라 왈츠 박자(3박 큐)에 맞춰 연기합니다.
+탭=점프·표현, 꾹 눌렀다 떼기=스핀·리프트, 스와이프=스텝.
+스텝→점프 시너지와 자야크 룰(같은 타입 연속 감점)이 프로그램 구성의 전략입니다.</p>
+<p>스프라이트 키: <code>bg, skater, card, beatRing, note, boss</code><br>
+카드 24종 · 상대 11명 패턴 · 레이어드 왈츠 126BPM</p>
+<p><button onclick="POINT_SFX.bgmStart(126)">🎵 왈츠 BGM 재생</button><button onclick="POINT_SFX.bgmStop()">정지</button>
+<button onclick="POINT_SFX.setIntensity(3)">🔥 피버 레이어</button><button onclick="POINT_SFX.setIntensity(1)">기본 레이어</button></p>
+<p><button onclick="POINT_SFX.perfect()">✨ perfect</button><button onclick="POINT_SFX.great()">great</button>
+<button onclick="POINT_SFX.fall()">💥 fall</button><button onclick="POINT_SFX.cheer(true)">🎉 cheer</button>
+<button onclick="POINT_SFX.flip()">🃏 flip</button><button onclick="POINT_SFX.fanfare()">🏆 fanfare</button></p>
+<p style="opacity:.75;font-size:12.5px;line-height:1.6">이 페이지는 v4 게임에서 추출한 스프라이트·사운드 코드만으로 그려집니다.
+왼쪽 캔버스에서 스케이터 포즈(점프·스핀·스텝·리프트·표현)와 기술 카드, 박자 링이 순환 재생됩니다.</p>
 </div>
 <script src="../code/064-ice-skating-sprites.js"></script>
 <script src="../code/064-ice-skating-sfx.js"></script>
 <script>
-var cv=document.getElementById('cv'), c=cv.getContext('2d');
-var S=window.POINT_SPRITES||{}, keys=["bg", "note", "boss"];
-var t0=performance.now();
-function draw(t){
-  c.clearRect(0,0,390,800);
-  if(S.bg){ try{ S.bg(c,t); }catch(e){ c.fillStyle='#222'; c.fillRect(0,0,390,800); } }
-  var n=0;
-  for(var i=0;i<keys.length;i++){
-    var k=keys[i]; if(k==='bg'||!S[k]) continue;
-    var x=80+(n%2)*230, y=220+Math.floor(n/2)*140; n++;
-    try{ S[k](c,x,y,34,t); }catch(e){}
-    try{ S[k](c,{x:x,y:y,r:34,kind:1,hp:10,weak:true},t); }catch(e){}
-  }
-  requestAnimationFrame(function(){ draw((performance.now()-t0)/1000); });
+var cv=document.getElementById('cv'),c=cv.getContext('2d'),S=window.POINT_SPRITES;
+var poses=['jump','spin','step','lift','expr'],t0=performance.now();
+function draw(now){
+ var t=(now-t0)/1000;
+ S.bg(c,t,.55,1);
+ var pose=poses[((t/1.6)|0)%poses.length],ph=(t%1.6)/1.6;
+ S.beatRing(c,222,462,1-ph,ph>.92);
+ S.skater(c,66,408,.72,'#ec407a',{kind:'spin',phase:(t*.55)%1},t+2);
+ S.skater(c,222,462,1.18,'#1565c0',{kind:pose,phase:ph},t);
+ c.fillStyle='rgba(4,20,44,.8)';S.rrect(c,120,540,150,30,10);c.fill();
+ c.fillStyle='#fff';c.font='900 14px sans-serif';c.textAlign='center';
+ c.fillText('포즈: '+pose,195,560);
+ c.fillStyle='rgba(6,24,48,.92)';c.fillRect(0,606,390,194);
+ [2,6,8,14].forEach(function(id,i){
+  S.card(c,52+i*95,706,88,132,id,{rot:(i-1.5)*.045,t:t,seed:i*.37,
+   hint:['👆 탭','✊ 꾹→떼기','👉 스와이프','👆 탭'][i],glow:i===0});});
+ requestAnimationFrame(draw);
 }
-draw(0);
+requestAnimationFrame(draw);
 </script></body></html>

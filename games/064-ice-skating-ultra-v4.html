@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>064 빙상 점프 v4 — 카드수집 × 피겨 루틴 리듬 · POINT STUDIO</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#071426;overflow:hidden;font-family:-apple-system,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#fff}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 35%,#123a63,#071426 70%)}
+#frame{position:relative;width:390px;height:800px;overflow:hidden;background:#0a1e38;box-shadow:0 0 50px rgba(80,180,255,.35);touch-action:none;transform-origin:center center;border-radius:6px}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:34px 22px 22px;background:linear-gradient(180deg,rgba(6,20,40,.88),rgba(10,30,60,.94));z-index:5;text-align:center;overflow-y:auto}
+.hidden{display:none!important}
+h1{font-size:27px;letter-spacing:-.5px;margin-bottom:6px;line-height:1.2;text-shadow:0 2px 14px rgba(90,190,255,.6)}
+h2{font-size:18px;margin:4px 0 8px}
+.sub{font-size:12.5px;opacity:.85;margin-bottom:14px;line-height:1.55}
+.btn{display:block;width:100%;max-width:310px;margin:5px auto;padding:13px 16px;border:0;border-radius:13px;font-size:15px;font-weight:800;cursor:pointer;background:linear-gradient(180deg,#2f9be8,#1565c0);color:#fff;box-shadow:0 4px 14px rgba(30,140,230,.45)}
+.btn:active{transform:scale(.97)}
+.btn.alt{background:rgba(255,255,255,.13);box-shadow:none}
+.btn.small{font-size:12.5px;padding:9px 12px}
+.btn.gold{background:linear-gradient(180deg,#ffd54f,#f9a825);color:#4a2c00}
+.row{display:flex;gap:8px;width:100%;max-width:310px;margin:5px auto}
+.row .btn{margin:0;flex:1}
+.cards3{display:flex;gap:9px;width:100%;justify-content:center;margin:8px 0}
+.pick{flex:1;max-width:112px;border-radius:14px;padding:12px 7px 10px;cursor:pointer;border:2px solid rgba(255,255,255,.35);color:#fff;font-family:inherit;transition:transform .12s}
+.pick:active{transform:scale(.95) rotate(-1deg)}
+.pick .ic{font-size:34px;line-height:1.15}
+.pick .nm{font-size:13px;font-weight:900;line-height:1.25;min-height:32px}
+.pick .ds{font-size:10.5px;opacity:.9;line-height:1.4;margin-top:4px}
+.pick .st{font-size:11px;color:#ffe082;letter-spacing:1px}
+.list{width:100%;max-width:330px;text-align:left}
+.item{display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);border-radius:11px;padding:9px 12px;margin:5px 0;font-size:12.5px;line-height:1.4}
+.item button{border:0;border-radius:8px;padding:7px 11px;background:#2f9be8;color:#fff;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap}
+.item button:disabled{background:#445;opacity:.6}
+.item .dim{opacity:.45}
+.badge{display:inline-block;background:rgba(120,200,255,.22);border:1px solid rgba(150,215,255,.5);border-radius:20px;padding:3px 11px;font-size:11.5px;margin:2px}
+#hud{position:absolute;left:0;right:0;top:0;padding:9px 12px;display:flex;justify-content:space-between;font-size:12px;font-weight:700;z-index:3;pointer-events:none;text-shadow:0 1px 4px #000}
+#devbtn{position:absolute;right:10px;bottom:10px;z-index:6;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:15px;cursor:pointer}
+#dev{position:absolute;inset:0;z-index:9;background:rgba(0,0,0,.93);padding:16px;overflow:auto;text-align:left;font-size:12.5px}
+#dev h2{font-size:14px;margin:12px 0 6px}
+#dev .g{display:flex;flex-wrap:wrap;gap:6px}
+#dev .g button{padding:8px 10px;border-radius:8px;border:0;background:#2a2a35;color:#fff;font-size:12px;cursor:pointer}
+#dev .g button.on{background:#1565c0}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="frame">
+<canvas id="cv"></canvas>
+<div id="hud" class="hidden"><span id="hudL"></span><span id="hudR"></span></div>
+<div id="menu" class="ov"></div>
+<div id="dev" class="hidden"></div>
+<button id="devbtn">🛠️</button>
+</div></div>
+<script>
+/* ===== POINT STUDIO #064 빙상 점프 v4.0 =====
+   장르: 카드수집형 × 피겨 루틴 카드 리듬
+   핵심: 손패 4장의 기술 카드 중 하나를 골라 왈츠 박자(3박 큐)에 맞춰 연기한다.
+         탭=점프/표현, 꾹 눌렀다 박자에 떼기=스핀/리프트, 스와이프=스텝.
+         요소 순서 시너지(스텝→점프 등)와 자야크 룰(같은 타입 반복 감점)이
+         프로그램 구성의 전략이 되고, 승리할 때마다 카드 드래프트로 덱이 자란다. */
+(function(){
+'use strict';
+var CFG={no:'064',slug:'ice-skating',title:'빙상 점프',art:'빙결',
+ pal:['#eaf6ff','#1565c0','#7b1fa2','#bbdefb','#90caf9'],
+ bgm:{bpm:126,scale:'major'},
+ codex:['싱글 점프','더블 점프','트리플 점프','스핀','리프트','갈라쇼'],
+ story:[['첫 링크','얼음 위에 첫 발을 딛고'],['달빛 링크','음악이 빙판을 울린다'],['회전','트리플 점프가 터지고'],['밤의 갈라쇼','관중이 일어선다'],['빙상의 왕','빙결의 왕과의 승부']],
+ relics:[
+  {n:'공격의 표식',d:'표현력 +18%',e:{p:.18}},{n:'빠른 발',d:'판정 +15%',e:{s:.15}},
+  {n:'단단한 보호구',d:'체력 +25%',e:{h:.25}},{n:'큰 시야',d:'드로우·시너지 +25%',e:{m:.25}},
+  {n:'동전 주머니',d:'코인 +20%',e:{g:.2}},{n:'균형의 표식',d:'표현력·체력 +10%',e:{p:.1,h:.1}},
+  {n:'반짝이는 의상',d:'관중 게이지 +40%',e:{crowd:.4}},{n:'날카로운 블레이드',d:'퍼펙트 판정 +35%',e:{perf:.35}},
+  {n:'얼음꽃 부케',d:'표현 카드 점수 +35%',e:{expr:.35}},{n:'응원봉 물결',d:'피버 지속 +2요소',e:{fever:2}}]};
+var W=390,H=800;
+var cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+var frame=document.getElementById('frame'),menu=document.getElementById('menu'),hud=document.getElementById('hud');
+var dpr=Math.min(window.devicePixelRatio||1,2);
+cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+function layout(){var s=Math.min(window.innerWidth/W,window.innerHeight/H);frame.style.transform='scale('+s+')';}
+window.addEventListener('resize',layout);layout();
+function el(id){return document.getElementById(id);}
+function clamp(v,a,b){return v<a?a:(v>b?b:v);}
+function rnd(a,b){return a+Math.random()*(b-a);}
+function pick(a){return a[(Math.random()*a.length)|0];}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=(Math.random()*(i+1))|0,t=a[i];a[i]=a[j];a[j]=t;}return a;}
+
+/* ---------- 카드 도감 (24종) type J점프 S스핀 T스텝 L리프트 E표현 ---------- */
+var TYPE={J:{n:'점프',c:'#1565c0',c2:'#42a5f5'},S:{n:'스핀',c:'#7b1fa2',c2:'#ba68c8'},T:{n:'스텝',c:'#00838f',c2:'#4dd0e1'},L:{n:'리프트',c:'#ad1457',c2:'#f06292'},E:{n:'표현',c:'#ef6c00',c2:'#ffb74d'}};
+var SYNERGY={'T>J':1.3,'J>S':1.25,'S>E':1.25,'E>J':1.2,'L>E':1.3,'T>S':1.15,'S>J':1.15,'E>T':1.15};
+var CARDS=[
+ {n:'싱글 악셀',t:'J',ic:'⛸️',base:60,cost:8,rar:0,inp:'tap',d:'기본 점프. 안정적'},
+ {n:'더블 토룹',t:'J',ic:'🌀',base:92,cost:12,rar:0,inp:'tap',d:'두 바퀴 회전 점프'},
+ {n:'트리플 러츠',t:'J',ic:'💎',base:142,cost:20,rar:1,inp:'tap',d:'고난도. 판정 좁음',un:2},
+ {n:'쿼드 살코',t:'J',ic:'👑',base:215,cost:30,rar:3,inp:'tap',d:'네 바퀴! 판정 매우 좁음',un:8},
+ {n:'업라이트 스핀',t:'S',ic:'🌪️',base:72,cost:8,rar:0,inp:'hold',d:'꾹 눌렀다 박자에 떼기'},
+ {n:'캐멀 스핀',t:'S',ic:'🦢',base:108,cost:14,rar:1,inp:'hold',d:'길게 누를수록 회전 보너스'},
+ {n:'비엘만 스핀',t:'S',ic:'🌸',base:168,cost:22,rar:2,inp:'hold',d:'유연성의 극치',un:5},
+ {n:'스텝 시퀀스',t:'T',ic:'👣',base:66,cost:6,rar:0,inp:'swipe',d:'화살표 방향으로 스와이프'},
+ {n:'코레오 시퀀스',t:'T',ic:'🎭',base:102,cost:10,rar:1,inp:'swipe',d:'음악을 타는 스텝'},
+ {n:'이글 스텝',t:'T',ic:'🦅',base:86,cost:8,rar:0,inp:'swipe',d:'체력 +6 회복',heal:6},
+ {n:'스파이럴',t:'L',ic:'🕊️',base:82,cost:10,rar:0,inp:'hold',d:'한 다리 활공 포즈'},
+ {n:'데스 스파이럴',t:'L',ic:'💫',base:152,cost:20,rar:2,inp:'hold',d:'빙판에 닿을 듯 회전',un:4},
+ {n:'미소 표현',t:'E',ic:'😊',base:46,cost:0,rar:0,inp:'tap',d:'체력 +12 · 관중 UP',heal:12},
+ {n:'손키스',t:'E',ic:'💋',base:72,cost:0,rar:1,inp:'tap',d:'관중 게이지 크게 UP'},
+ {n:'갈라 피날레',t:'E',ic:'🎆',base:182,cost:16,rar:3,inp:'tap',d:'마지막 요소면 ×1.6',un:7,fin:1},
+ {n:'더블 악셀',t:'J',ic:'🚀',base:122,cost:16,rar:1,inp:'tap',d:'전방 도약 2.5회전'},
+ {n:'플라잉 싯 스핀',t:'S',ic:'🪑',base:126,cost:16,rar:1,inp:'hold',d:'뛰어올라 앉아 회전'},
+ {n:'트위즐',t:'T',ic:'🎡',base:96,cost:9,rar:1,inp:'swipe',d:'빠른 연속 회전 스텝'},
+ {n:'리프트 콤비',t:'L',ic:'🏋️',base:122,cost:15,rar:1,inp:'hold',d:'높이 들어올리는 리프트'},
+ {n:'호흡 고르기',t:'E',ic:'🌬️',base:32,cost:0,rar:0,inp:'tap',d:'체력 +24 회복',heal:24},
+ {n:'트리플 악셀',t:'J',ic:'⚡',base:188,cost:26,rar:2,inp:'tap',d:'3.5회전의 벽',un:6},
+ {n:'레이백 스핀',t:'S',ic:'🌙',base:92,cost:11,rar:0,inp:'hold',d:'등을 젖혀 회전'},
+ {n:'하이드로블레이딩',t:'L',ic:'🌊',base:112,cost:12,rar:1,inp:'swipe',d:'빙판에 누워 활공'},
+ {n:'앙코르 점프',t:'J',ic:'🔥',base:162,cost:18,rar:2,inp:'tap',d:'콤보 5+면 ×1.5',un:3,combo:1}
+];
+var STARTER_DECK=[0,0,1,4,4,7,7,10,12,19,9,21];
+/* ---------- 상대 래더 11명 (패턴 보유) ---------- */
+var RIVALS=[
+ {n:'새내기 유나',tt:'첫 링크의 라이벌',pat:'none',col:'#42a5f5',target:850,line:'처음이라 떨려요. 같이 즐겨요!'},
+ {n:'왈츠의 소녀 미아',tt:'달빛 왈츠',pat:'front',col:'#ab47bc',target:1050,line:'초반부터 몰아칠 거예요!'},
+ {n:'스텝 장인 렌',tt:'칼날 같은 스텝',pat:'taunt',col:'#26a69a',target:1250,line:'내 스텝에 정신이 팔릴걸? (판정 축소)'},
+ {n:'표현의 여왕 소라',tt:'관중을 홀리는 미소',pat:'crowd',col:'#ffa726',target:1480,line:'관중은 내 편이에요. (표현 카드 약화)'},
+ {n:'얼음 균열 카이',tt:'가짜 박자의 마술사',pat:'crack',col:'#5c6bc0',target:1720,line:'어느 박자가 진짜일까? (가짜 링 주의)'},
+ {n:'거울의 마녀 리라',tt:'좌우 반전의 거울',pat:'mirror',col:'#ec407a',target:3250,line:'거울 속에선 방향이 반대야. (스와이프 반전)'},
+ {n:'지구력의 벽 한나',tt:'끝나지 않는 체력',pat:'drain',col:'#66bb6a',target:2260,line:'후반에 지치는 쪽이 져요. (체력 소모 증가)'},
+ {n:'완벽주의자 엘레나',tt:'실수를 용납 않는 눈',pat:'perfect',col:'#8d6e63',target:1980,line:'당신의 실수가 곧 내 점수. (미스 시 상대 득점)'},
+ {n:'후반 역전의 아린',tt:'피날레의 반격',pat:'late',col:'#ef5350',target:2880,line:'마지막에 웃는 자가 승자! (후반 폭주)'},
+ {n:'챔피언 세레나',tt:'빙상의 여제',pat:'champ',col:'#ffd54f',target:2560,line:'여제의 자리를 넘보려면 각오해요. (후반 각성)'},
+ {n:'빙상의 왕',tt:'빙결의 왕 · 최종 보스',pat:'boss',col:'#b39ddb',target:3450,line:'내 빙판에서 춤출 수 있겠느냐. (전 패턴)'}
+];
+var APPROACH=[
+ {n:'🛡️ 안전한 프로그램',d:'판정 +35% · 점수 -10%',win:1.35,score:.9,cost:1},
+ {n:'⛸️ 정석 프로그램',d:'밸런스형 · 보너스 없음',win:1,score:1,cost:1},
+ {n:'🔥 고난도 프로그램',d:'점수 +22% · 판정 -20% · 체력 소모 +25%',win:.8,score:1.22,cost:1.25},
+ {n:'🎨 예술 프로그램',d:'표현·스텝·리프트 +45% · 점프 -10%',win:1.05,score:1,cost:1,art:1}
+];
+/* ---------- 저장 (v3 키 유지 + v4 필드 추가) ---------- */
+var SKEY='point.'+CFG.no+'.'+CFG.slug+'.v1';
+function freshSave(){var o={stage:1,coins:0,upg:{p:0,s:0,h:0,m:0},codex:[],relics:[],best:0,bgm:1,
+ owned:{},cardLv:{},deck:STARTER_DECK.slice(),season:1,wins:0,seenHelp:0};
+ STARTER_DECK.forEach(function(id){o.owned[id]=(o.owned[id]||0)+1;o.cardLv[id]=1;});return o;}
+var save=freshSave();
+try{var raw=localStorage.getItem(SKEY);if(raw){var o=JSON.parse(raw);if(o&&typeof o==='object'){
+ save.stage=o.stage||1;save.coins=o.coins||0;save.upg=o.upg||save.upg;save.codex=o.codex||[];
+ save.relics=o.relics||[];save.best=o.best||0;if(o.bgm===0)save.bgm=0;
+ if(o.owned&&o.deck&&o.deck.length>=8){save.owned=o.owned;save.cardLv=o.cardLv||{};save.deck=o.deck;}
+ save.season=o.season||1;save.wins=o.wins||0;save.seenHelp=o.seenHelp||0;
+}}}catch(e){}
+['p','s','h','m'].forEach(function(k){if(typeof save.upg[k]!=='number')save.upg[k]=0;});
+function persist(){try{localStorage.setItem(SKEY,JSON.stringify(save));}catch(e){}}
+function relicSum(k){var t=0;(save.relics||[]).forEach(function(ri){var r=CFG.relics[ri];if(r&&r.e&&r.e[k])t+=r.e[k];});return t;}
+function cardLv(id){return save.cardLv[id]||1;}
+function cardBase(id){return Math.round(CARDS[id].base*(1+(cardLv(id)-1)*.14));}
+function titleRank(){var w=save.wins+(save.season-1)*11;
+ return w>=22?'👑 전설의 갈라쇼':w>=11?'🏆 챔피언':w>=8?'🥇 금메달리스트':w>=5?'🥈 은메달리스트':w>=2?'🥉 동메달리스트':'⛸️ 새내기 스케이터';}
+
+/* ---------- 사운드: 레이어드 왈츠(3/4) Web Audio 절차 생성 ---------- */
+var GameSFX=(function(){
+ var ac=null,master=null,verb=null,on=save.bgm!==0,timer=null,step=0,nextT=0,bpm=126,intensity=1,playing=false;
+ function ensure(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)();
+   master=ac.createGain();master.gain.value=.5;
+   var comp=ac.createDynamicsCompressor();master.connect(comp);comp.connect(ac.destination);
+   verb=ac.createConvolver();var len=ac.sampleRate*1.4,buf=ac.createBuffer(2,len,ac.sampleRate);
+   for(var ch=0;ch<2;ch++){var d=buf.getChannelData(ch);for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6);}
+   verb.buffer=buf;var vg=ac.createGain();vg.gain.value=.35;verb.connect(vg);vg.connect(master);
+  }catch(e){}}if(ac&&ac.state==='suspended')ac.resume();return ac;}
+ function tone(f,dur,type,vol,slide,when,wet){var a=ensure();if(!a||!on)return;var t0=when||a.currentTime;
+  var o=a.createOscillator(),g=a.createGain(),o2=a.createOscillator(),g2=a.createGain();
+  o.type=type||'sine';o.frequency.setValueAtTime(f,t0);
+  if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,slide),t0+dur);
+  o2.type='sine';o2.frequency.setValueAtTime(f*2,t0);g2.gain.value=.25;
+  g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(vol||.15,t0+.015);
+  g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+  o.connect(g);o2.connect(g2);g2.connect(g);g.connect(master);if(wet&&verb)g.connect(verb);
+  o.start(t0);o2.start(t0);o.stop(t0+dur+.05);o2.stop(t0+dur+.05);}
+ function noise(dur,vol,freq,when,type){var a=ensure();if(!a||!on)return;var t0=when||a.currentTime;
+  var n=a.createBufferSource(),buf=a.createBuffer(1,Math.max(1,a.sampleRate*dur),a.sampleRate),d=buf.getChannelData(0);
+  for(var i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);
+  n.buffer=buf;var f=a.createBiquadFilter();f.type=type||'bandpass';f.frequency.value=freq||2000;f.Q.value=.8;
+  var g=a.createGain();g.gain.setValueAtTime(vol||.12,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+  n.connect(f);f.connect(g);g.connect(master);n.start(t0);}
+ /* 왈츠 코드 진행 I–vi–IV–V (C major), 멜로디는 마디 단위 */
+ var CHORDS=[[261.6,329.6,392],[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7],
+             [261.6,329.6,392],[220,261.6,349.2],[174.6,220,293.7],[196,293.7,392]];
+ var MEL=[523,659,784, 659,523,587, 698,659,587, 587,494,587, 523,659,1046, 880,698,659, 587,698,880, 784,659,523];
+ function schedule(){if(!ac||!playing)return;var spb=60/bpm; /* 1박 */
+  while(nextT<ac.currentTime+.18){var s=step,bar=((s/3)|0)%8,beat=s%3,ch=CHORDS[bar];
+   if(beat===0){tone(ch[0]/2,spb*1.7,'triangle',.20,null,nextT,1);noise(.05,.02,6000,nextT,'highpass');}
+   else{tone(ch[1],spb*.9,'triangle',.07,null,nextT,1);tone(ch[2],spb*.9,'triangle',.07,null,nextT,1);}
+   if(intensity>=1)tone(MEL[s%24],spb*.95,'sine',.11,null,nextT,1);
+   if(intensity>=2){tone(MEL[s%24]*2,spb*.5,'sine',.035,null,nextT+spb/2,1);
+     if(beat!==0)noise(.03,.018,8000,nextT,'highpass');}
+   if(intensity>=3){ch.forEach(function(f){tone(f*2,spb*2.6,'sawtooth',.016,null,nextT,1);});
+     if(beat===0)tone(ch[0]/4,spb*2.8,'sine',.16,null,nextT);}
+   step++;nextT+=spb;}}
+ function bgmStart(newBpm){var a=ensure();if(!a||!on)return;if(newBpm)bpm=newBpm;
+  if(playing)return;playing=true;step=0;nextT=a.currentTime+.06;
+  if(timer)clearInterval(timer);timer=setInterval(schedule,40);schedule();}
+ function bgmStop(){playing=false;if(timer){clearInterval(timer);timer=null;}}
+ return{
+  ensure:ensure,bgmStart:bgmStart,bgmStop:bgmStop,
+  setIntensity:function(v){intensity=v;},setBpm:function(v){bpm=v;},
+  isOn:function(){return on;},
+  toggle:function(){on=!on;save.bgm=on?1:0;persist();if(!on)bgmStop();return on;},
+  flip:function(){noise(.09,.10,3200);tone(880,.07,'triangle',.05,1320);},
+  draw:function(){noise(.07,.07,2600);},
+  perfect:function(){[1318,1568,2093].forEach(function(f,i){setTimeout(function(){tone(f,.22,'sine',.13,null,0,1);},i*45);});noise(.25,.05,9000,0,'highpass');},
+  great:function(){tone(1046,.16,'sine',.11,1318,0,1);},
+  good:function(){tone(784,.12,'sine',.08);},
+  miss:function(){tone(220,.3,'sawtooth',.10,110);noise(.3,.14,500,0,'lowpass');},
+  fall:function(){noise(.45,.22,700,0,'lowpass');tone(160,.4,'sine',.16,60);},
+  jump:function(){noise(.28,.07,1800);tone(520,.28,'sine',.05,980);},
+  land:function(){noise(.12,.16,900,0,'lowpass');tone(196,.18,'sine',.12,130);},
+  spin:function(){noise(.5,.06,4200);},
+  blade:function(){noise(.18,.05,5200);},
+  cheer:function(big){for(var i=0;i<(big?14:6);i++)(function(i){setTimeout(function(){noise(.35,.05,1200+Math.random()*1600);tone(700+Math.random()*700,.18,'sine',.025);},i*55);})(i);},
+  coin:function(){tone(1180,.08,'sine',.11,1560);},
+  draft:function(){[784,988,1175,1568].forEach(function(f,i){setTimeout(function(){tone(f,.25,'triangle',.12,null,0,1);},i*80);});},
+  fanfare:function(){[523,659,784,1046,784,1046].forEach(function(f,i){setTimeout(function(){tone(f,.4,'triangle',.15,null,0,1);},i*140);});},
+  hit:function(){tone(1046,.12,'sine',.1,1318);},hurt:function(){tone(160,.2,'sawtooth',.12,80);},
+  clear:function(){this.fanfare();}
+ };
+})();
+window.GameSFX=GameSFX;
+
+/* ---------- 이펙트 (GameFX) ---------- */
+var GameFX={parts:[],texts:[],rings:[],
+ burst:function(x,y,color,n,pow){for(var i=0;i<(n||14);i++){var a=Math.random()*6.283,sp=rnd(30,pow||240);
+   this.parts.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-60,life:rnd(.35,.9),t:0,c:color||'#bfe8ff',r:rnd(1.5,4),snow:Math.random()<.4});}},
+ confetti:function(x,y,n){var cols=['#ffd54f','#f06292','#4dd0e1','#ba68c8','#fff'];
+  for(var i=0;i<(n||40);i++)this.parts.push({x:x+rnd(-120,120),y:y+rnd(-30,10),vx:rnd(-40,40),vy:rnd(20,130),life:rnd(.8,1.7),t:0,c:pick(cols),r:rnd(2,4.5),conf:1,rot:rnd(0,6)});},
+ ring:function(x,y,color){this.rings.push({x:x,y:y,t:0,c:color||'#fff'});},
+ text:function(x,y,str,color,size){this.texts.push({x:x,y:y,str:str,c:color||'#fff',t:0,size:size||20});},
+ update:function(dt){var i,p;
+  for(i=this.parts.length-1;i>=0;i--){p=this.parts[i];p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
+   p.vy+=(p.conf?60:(p.snow?40:300))*dt;p.vx*=p.conf?.98:1;if(p.t>=p.life)this.parts.splice(i,1);}
+  for(i=this.texts.length-1;i>=0;i--){p=this.texts[i];p.t+=dt;p.y-=44*dt;if(p.t>1.15)this.texts.splice(i,1);}
+  for(i=this.rings.length-1;i>=0;i--){p=this.rings[i];p.t+=dt;if(p.t>.55)this.rings.splice(i,1);}},
+ draw:function(c){var i,p,k;
+  for(i=0;i<this.rings.length;i++){p=this.rings[i];k=p.t/.55;c.globalAlpha=1-k;c.strokeStyle=p.c;c.lineWidth=3*(1-k)+1;
+   c.beginPath();c.ellipse(p.x,p.y,20+k*95,(20+k*95)*.36,0,0,6.283);c.stroke();}
+  c.globalAlpha=1;
+  for(i=0;i<this.parts.length;i++){p=this.parts[i];k=1-p.t/p.life;c.globalAlpha=Math.min(1,k*1.6);c.fillStyle=p.c;
+   if(p.conf){c.save();c.translate(p.x,p.y);c.rotate(p.rot+p.t*6);c.fillRect(-p.r,-p.r*.5,p.r*2,p.r);c.restore();}
+   else{c.beginPath();c.arc(p.x,p.y,p.r,0,6.283);c.fill();}}
+  c.globalAlpha=1;c.textAlign='center';
+  for(i=0;i<this.texts.length;i++){p=this.texts[i];k=p.t/1.15;c.globalAlpha=k<.15?k/.15:1-Math.max(0,k-.6)/.4;
+   c.font='900 '+p.size+'px sans-serif';c.strokeStyle='rgba(4,20,44,.75)';c.lineWidth=4;
+   c.strokeText(p.str,p.x,p.y);c.fillStyle=p.c;c.fillText(p.str,p.x,p.y);}
+  c.globalAlpha=1;},
+ clear:function(){this.parts.length=0;this.texts.length=0;this.rings.length=0;}
+};
+window.GameFX=GameFX;
+
+/* ---------- 아트 (GameSprites): 빙상 아레나 · 분절 스케이터 · 기술 카드 ---------- */
+var GameSprites=(function(){
+ function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+ var crowdSeed=[];for(var i=0;i<260;i++)crowdSeed.push({x:Math.random(),y:Math.random(),c:pick(['#7fb6e8','#e8a0bf','#f2d492','#9fd8c9','#c3b2e8','#f0f4f8']),ph:Math.random()*6.28});
+ var snowSeed=[];for(var j=0;j<70;j++)snowSeed.push({x:Math.random(),y:Math.random(),s:rnd(.5,1.6),v:rnd(8,26)});
+ function bg(c,t,excite,stageIdx){
+  var g=c.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#081c38');g.addColorStop(.34,'#123a63');g.addColorStop(.52,'#2a5d8f');g.addColorStop(1,'#0d2a4a');
+  c.fillStyle=g;c.fillRect(0,0,W,H);
+  /* 스포트라이트 */
+  for(var s=-1;s<=1;s+=2){var sx=W/2+s*150,tx=W/2+Math.sin(t*.5+s)*90;
+   var lg=c.createLinearGradient(sx,0,tx,470);lg.addColorStop(0,'rgba(190,230,255,.20)');lg.addColorStop(1,'rgba(190,230,255,0)');
+   c.fillStyle=lg;c.beginPath();c.moveTo(sx-14,0);c.lineTo(sx+14,0);c.lineTo(tx+95,480);c.lineTo(tx-95,480);c.closePath();c.fill();}
+  /* 관중석 */
+  c.fillStyle='#0a2444';c.fillRect(0,58,W,118);
+  for(var i=0;i<crowdSeed.length;i++){var p=crowdSeed[i];
+   var bob=Math.sin(t*(3+excite*7)+p.ph)*(1+excite*3.2);
+   c.fillStyle=p.c;c.globalAlpha=.75;
+   c.beginPath();c.arc(8+p.x*(W-16),68+p.y*98+bob,3.1,0,6.283);c.fill();}
+  c.globalAlpha=1;
+  if(excite>.45){c.font='900 13px sans-serif';c.textAlign='center';
+   ['✨','💙','⛸️'].forEach(function(e,k){c.fillText(e,60+k*135,96+Math.sin(t*6+k*2)*5);});}
+  /* 전광판 */
+  c.fillStyle='rgba(4,16,34,.85)';rr(c,88,14,214,36,9);c.fill();
+  c.strokeStyle='rgba(140,210,255,.6)';c.lineWidth=1.5;rr(c,88,14,214,36,9);c.stroke();
+  c.fillStyle='#bfe8ff';c.font='900 14px sans-serif';c.textAlign='center';
+  c.fillText('❄ POINT ICE ARENA ❄',W/2,37);
+  /* 링크 보드 */
+  c.fillStyle='#eaf6ff';c.fillRect(0,176,W,20);
+  c.fillStyle='#1565c0';c.font='900 11px sans-serif';
+  c.fillText('POINT STUDIO · ICE SKATING · No.064 · POINT STUDIO',W/2,190);
+  /* 빙판 (원근 타원) */
+  var ig=c.createRadialGradient(W/2,430,40,W/2,430,330);
+  ig.addColorStop(0,'#ffffff');ig.addColorStop(.55,'#dff2ff');ig.addColorStop(1,'#a9d4f2');
+  c.fillStyle=ig;c.beginPath();c.ellipse(W/2,448,196,252,0,0,6.283);c.fill();
+  c.strokeStyle='rgba(21,101,192,.35)';c.lineWidth=2;
+  [.32,.58,.84].forEach(function(k){c.beginPath();c.ellipse(W/2,448,196*k,252*k,0,0,6.283);c.stroke();});
+  c.strokeStyle='rgba(123,31,162,.28)';c.beginPath();c.ellipse(W/2,448,64,82,0,0,6.283);c.stroke();
+  c.fillStyle='rgba(21,101,192,.16)';c.font='900 26px sans-serif';c.fillText('064',W/2,458);
+  /* 스케이트 자국 */
+  c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=1.4;
+  for(var q=0;q<9;q++){c.beginPath();c.ellipse(W/2+Math.sin(q*2.3)*70,300+q*34,44+q*7,13+q*2.4,0,.3,2.6);c.stroke();}
+  /* 내리는 눈 */
+  c.fillStyle='rgba(255,255,255,.8)';
+  for(var n=0;n<snowSeed.length;n++){var sn=snowSeed[n];
+   var yy=(sn.y*H+t*sn.v)%H,xx=(sn.x*W+Math.sin(t+sn.y*9)*9+W)%W;
+   c.globalAlpha=.35+sn.s*.3;c.beginPath();c.arc(xx,yy,sn.s,0,6.283);c.fill();}
+  c.globalAlpha=1;
+ }
+ /* 분절 스케이터: pose {kind,phase(0~1),dir} dress 색상 */
+ function skater(c,x,y,scale,dress,pose,t){
+  pose=pose||{kind:'glide',phase:0};
+  var ph=pose.phase||0,kind=pose.kind;
+  var jumpH=0,flip=1,lean=0,armUp=0,legBack=0,bow=0,spinA=0;
+  if(kind==='jump'){jumpH=Math.sin(ph*Math.PI)*86;flip=Math.cos(ph*Math.PI*4);lean=.25*(1-ph);}
+  else if(kind==='spin'){spinA=ph*Math.PI*10;flip=Math.cos(spinA);armUp=1;}
+  else if(kind==='step'){lean=Math.sin(ph*6.28)*.3;x+=Math.sin(ph*6.28)*26;}
+  else if(kind==='lift'){legBack=1;armUp=.7;lean=-.18;}
+  else if(kind==='expr'){bow=Math.sin(ph*Math.PI)*.55;armUp=Math.sin(ph*Math.PI);}
+  else if(kind==='fall'){lean=1.15*Math.min(1,ph*3);jumpH=-6*Math.min(1,ph*3);}
+  else{lean=Math.sin(t*2)*.06;armUp=.25+Math.sin(t*2)*.12;}
+  /* 그림자 + 반사 */
+  c.fillStyle='rgba(21,80,140,.28)';
+  c.beginPath();c.ellipse(x,y+4,30*scale*(1-jumpH/220),8*scale,0,0,6.283);c.fill();
+  c.save();c.translate(x,y-jumpH*scale);c.scale(scale*(flip<0?-1:1)*Math.max(.22,Math.abs(flip)),scale);
+  c.rotate(lean*.5);
+  var sw=Math.sin(t*7)*3;
+  /* 다리 */
+  c.strokeStyle='#f6c9a8';c.lineWidth=7;c.lineCap='round';
+  var tuck=kind==='jump'?Math.sin(ph*Math.PI):0;
+  c.beginPath();c.moveTo(0,-34);c.lineTo(-9-tuck*4,-16+tuck*9);c.lineTo(-13,-2+tuck*14);c.stroke();
+  if(legBack){c.beginPath();c.moveTo(0,-34);c.lineTo(30,-52);c.lineTo(48,-66);c.stroke();}
+  else{c.beginPath();c.moveTo(0,-34);c.lineTo(11+tuck*3,-17+tuck*9);c.lineTo(16+sw*.4,-2+tuck*14);c.stroke();}
+  /* 스케이트 날 */
+  c.strokeStyle='#dfe9f2';c.lineWidth=2.4;
+  c.beginPath();c.moveTo(-19,-1+tuck*14);c.lineTo(-6,-1+tuck*14);c.stroke();
+  if(!legBack){c.beginPath();c.moveTo(9,-1+tuck*14);c.lineTo(23,-1+tuck*14);c.stroke();}
+  else{c.beginPath();c.moveTo(42,-67);c.lineTo(55,-63);c.stroke();}
+  /* 드레스 (치마) */
+  var dg=c.createLinearGradient(0,-72,0,-26);dg.addColorStop(0,dress);dg.addColorStop(1,'#ffffff');
+  c.fillStyle=dg;c.beginPath();
+  c.moveTo(-9,-70);c.lineTo(9,-70);c.lineTo(24+Math.sin(t*9)*3,-30);c.quadraticCurveTo(0,-22,-24-Math.sin(t*9)*3,-30);
+  c.closePath();c.fill();
+  c.fillStyle='rgba(255,255,255,.85)';
+  for(var sp=0;sp<7;sp++){c.beginPath();c.arc(-14+sp*4.6,-36-((sp*13)%22),1.5,0,6.283);c.fill();}
+  /* 몸통 */
+  c.fillStyle=dress;rr(c,-9,-78,18,16,6);c.fill();
+  /* 팔 */
+  c.strokeStyle='#f6c9a8';c.lineWidth=6;
+  var ay=-72-armUp*26;
+  c.beginPath();c.moveTo(-7,-72);c.lineTo(-26,ay+16);c.lineTo(-34,ay+(armUp?0:8));c.stroke();
+  c.beginPath();c.moveTo(7,-72);c.lineTo(26,ay+16);c.lineTo(34,ay+(armUp?0:8));c.stroke();
+  /* 머리 + 헤어 + 티아라 */
+  c.save();c.translate(0,-86);c.rotate(bow);
+  c.fillStyle='#ffe0bd';c.beginPath();c.arc(0,0,11,0,6.283);c.fill();
+  c.fillStyle='#4a2c1a';c.beginPath();c.arc(0,-3,11.5,Math.PI,6.283);c.fill();
+  c.beginPath();c.arc(9,-11,5.5,0,6.283);c.fill(); /* 번 */
+  c.fillStyle='#263238';c.beginPath();c.arc(-4,1,1.5,0,6.283);c.fill();c.beginPath();c.arc(4,1,1.5,0,6.283);c.fill();
+  c.strokeStyle='#c2185b';c.lineWidth=1.6;c.beginPath();c.arc(0,3.4,3.6,.25,Math.PI-.25);c.stroke();
+  c.fillStyle='#ffd54f';c.beginPath();
+  c.moveTo(-7,-12);c.lineTo(-4,-18);c.lineTo(0,-12.5);c.lineTo(4,-18);c.lineTo(7,-12);c.closePath();c.fill();
+  c.restore();c.restore();
+ }
+ function card(c,x,y,w,h,id,opt){
+  opt=opt||{};var cd=CARDS[id],ty=TYPE[cd.t];
+  c.save();c.translate(x,y);if(opt.rot)c.rotate(opt.rot);
+  if(opt.glow){c.shadowColor='#ffd54f';c.shadowBlur=18;}
+  var g=c.createLinearGradient(0,-h/2,0,h/2);g.addColorStop(0,ty.c2);g.addColorStop(1,ty.c);
+  c.fillStyle=g;rr(c,-w/2,-h/2,w,h,12);c.fill();c.shadowBlur=0;
+  c.strokeStyle=cd.rar>=2?'#ffd54f':'rgba(255,255,255,.75)';c.lineWidth=cd.rar>=2?2.6:1.6;rr(c,-w/2,-h/2,w,h,12);c.stroke();
+  if(cd.rar>=1){var sh=((opt.t||0)*.7+ (opt.seed||0))%1.6-.3;
+   c.save();rr(c,-w/2,-h/2,w,h,12);c.clip();
+   var sg=c.createLinearGradient(-w/2+sh*w*1.6,0,-w/2+sh*w*1.6+34,0);
+   sg.addColorStop(0,'rgba(255,255,255,0)');sg.addColorStop(.5,'rgba(255,255,255,.4)');sg.addColorStop(1,'rgba(255,255,255,0)');
+   c.fillStyle=sg;c.fillRect(-w/2,-h/2,w,h);c.restore();}
+  c.fillStyle='rgba(255,255,255,.92)';rr(c,-w/2+5,-h/2+22,w-10,h-58,9);c.fill();
+  c.textAlign='center';c.font=(w*.42)+'px sans-serif';c.fillText(cd.ic,0,-h/2+22+(h-58)*.68);
+  c.fillStyle='#fff';c.font='900 12.5px sans-serif';
+  c.fillText(cd.n,0,-h/2+16);
+  c.font='900 15px sans-serif';c.fillText(cardBase(id),-w/2+20,h/2-10);
+  c.font='10px sans-serif';c.globalAlpha=.9;c.fillText('점',-w/2+37,h/2-10);c.globalAlpha=1;
+  /* 체력 코스트 */
+  c.fillStyle=cd.cost?'#0d47a1':'#2e7d32';c.beginPath();c.arc(w/2-15,h/2-15,11,0,6.283);c.fill();
+  c.strokeStyle='#fff';c.lineWidth=1.4;c.stroke();
+  c.fillStyle='#fff';c.font='900 11px sans-serif';c.fillText(cd.cost||'♥',w/2-15,h/2-11);
+  /* 입력 힌트 + 희귀도 */
+  c.font='900 10.5px sans-serif';
+  c.fillText(opt.hint||'',0,h/2-26);
+  c.fillStyle='#ffe082';c.font='10px sans-serif';
+  c.fillText('★'.repeat(cd.rar+1),0,-h/2+34);
+  if(cardLv(id)>1){c.fillStyle='#fff';c.font='900 10px sans-serif';c.fillText('Lv'+cardLv(id),w/2-16,-h/2+15);}
+  if(opt.dim){c.fillStyle='rgba(8,18,36,.55)';rr(c,-w/2,-h/2,w,h,12);c.fill();
+   c.fillStyle='#ffcdd2';c.font='900 11px sans-serif';c.fillText('체력 부족',0,4);}
+  c.restore();
+ }
+ function beatRing(c,x,y,k,perfect){
+  /* k: 1(멀리)→0(큐 순간). 타깃 링에 겹칠 때 연기 */
+  c.save();c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=2.5;
+  c.beginPath();c.ellipse(x,y,54,20,0,0,6.283);c.stroke();
+  var r=54+k*130;
+  c.strokeStyle=perfect?'#ffd54f':'rgba(66,165,245,.95)';c.lineWidth=perfect?5:3.5;
+  if(perfect){c.shadowColor='#ffd54f';c.shadowBlur=16;}
+  c.beginPath();c.ellipse(x,y,r,r*.37,0,0,6.283);c.stroke();c.restore();
+ }
+ function note(c,x,y){beatRing(c,x,y,.4,false);}
+ function boss(c,b,t){skater(c,b.x,b.y,1.05,'#7b1fa2',{kind:'spin',phase:(t%1)},t);}
+ return{bg:bg,skater:skater,card:card,beatRing:beatRing,note:note,boss:boss,rrect:rr};
+})();
+window.GameSprites=GameSprites;
+
+/* ---------- 게임 상태 ---------- */
+var G={screen:'title',state:'menu',t:0,last:0,stage:1,selStage:Math.min(11,save.stage),
+ rival:null,approach:APPROACH[1],approachIdx:1,score:0,rivalScore:0,rivalBonus:0,target:0,
+ element:0,total:14,cueAt:0,beat:60/126,hand:[],drawPile:[],discard:[],combo:0,maxCombo:0,
+ stam:100,maxStam:100,crowd:0,fever:0,lastType:null,anim:{kind:'glide',t:0,dur:1},
+ shake:0,god:false,speed:1,hold:null,swipe:null,wobble:{idx:-1,t:0},counts:{P:0,G:0,g:0,M:0},
+ over:false,draft:[],relicDraft:[],afterDraft:null,msg:'',msgT:0,awaken:false,trail:[],gradeFlash:null};
+function showMenu(html){menu.classList.remove('hidden');menu.innerHTML=html;hud.classList.add('hidden');G.state='menu';}
+function hideMenu(){menu.classList.add('hidden');hud.classList.remove('hidden');G.state='play';}
+function rivalOf(stage){return RIVALS[clamp(stage,1,11)-1];}
+function targetOf(stage){return Math.round(rivalOf(stage).target*Math.pow(1.18,save.season-1));}
+function patternDesc(p){return{none:'정석 연기',front:'초반 질주 — 초반 점수 폭주',taunt:'도발 — 판정 축소',
+ crowd:'관중 장악 — 표현 카드 약화',crack:'가짜 박자 링 등장',mirror:'스와이프 방향 반전',
+ drain:'체력 소모 증가',perfect:'내 미스마다 상대 득점',late:'후반 역전 폭주',
+ champ:'후반 각성 + 판정 축소',boss:'전 패턴 총동원'}[p]||p;}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+
+/* ---------- 화면들 ---------- */
+function screenTitle(){G.screen='title';GameSFX.bgmStop();
+ var st=Math.min(11,save.stage),rv=rivalOf(st);
+ showMenu('<div style="font-size:44px">⛸️❄️</div><h1>빙상 점프 <span style="color:#7fd0ff">v4</span></h1>'+
+ '<div class="sub">카드수집 × 피겨 루틴 리듬<br>기술 카드 4장 중 하나를 골라 <b>왈츠 박자</b>에 맞춰 연기하세요.<br>'+
+ '탭=점프·표현 · 꾹 눌렀다 떼기=스핀·리프트 · 스와이프=스텝</div>'+
+ '<span class="badge">'+titleRank()+'</span><span class="badge">시즌 '+save.season+'</span>'+
+ '<span class="badge">🪙 '+save.coins+'</span><span class="badge">최고 '+save.best+'점</span>'+
+ '<div class="sub" style="margin-top:10px">다음 상대 <b style="color:#ffd54f">'+rv.n+'</b> · '+rv.tt+'<br>목표 '+targetOf(st)+'점 · '+patternDesc(rv.pat)+'</div>'+
+ '<button class="btn gold" data-act="approach">▶ 바로 연기 시작</button>'+
+ '<div class="row"><button class="btn alt" data-act="ladder">🏆 상대 래더</button><button class="btn alt" data-act="deck">🃏 덱 편집 ('+save.deck.length+')</button></div>'+
+ '<div class="row"><button class="btn alt" data-act="collection">📖 카드 도감</button><button class="btn alt" data-act="upgrade">⬆️ 강화</button></div>'+
+ '<div class="row"><button class="btn alt" data-act="help">🎮 조작·시너지</button><button class="btn alt" data-act="bgm">'+(GameSFX.isOn()?'🔊 BGM 켜짐':'🔇 BGM 꺼짐')+'</button></div>'+
+ '<div class="sub" style="margin-top:10px;opacity:.65">카드 '+Object.keys(save.owned).length+'/24종 수집 · 유물 '+save.relics.length+'/10 · 승리 '+save.wins+'회</div>');}
+function screenLadder(){G.screen='ladder';
+ var s='<h2>🏆 상대 래더</h2><div class="sub">시즌 '+save.season+' · 이긴 상대는 다시 도전할 수 있어요</div><div class="list">';
+ RIVALS.forEach(function(r,i){var st=i+1,un=st<=save.stage||save.season>1;
+  s+='<div class="item"><div class="'+(un?'':'dim')+'"><b>'+(i===10?'👑':'')+r.n+'</b> · '+r.tt+'<br><span style="opacity:.8">'+patternDesc(r.pat)+' · 목표 '+targetOf(st)+'점</span></div>'+
+  (un?'<button data-act="sel:'+st+'">도전</button>':'<button disabled>🔒</button>')+'</div>';});
+ showMenu(s+'</div><button class="btn alt" data-act="title">뒤로</button>');}
+function screenApproach(){G.screen='approach';var rv=rivalOf(G.selStage);
+ var s='<div style="font-size:40px">⛸️</div><h2>'+rv.n+'</h2><div class="sub">'+rv.tt+'<br>“'+rv.line+'”<br>'+
+ '<b style="color:#ffd54f">목표 '+targetOf(G.selStage)+'점</b> · '+patternDesc(rv.pat)+' · 요소 '+(12+Math.min(4,G.selStage))+'개</div>'+
+ '<div class="sub" style="margin-bottom:6px">프로그램 접근법을 고르세요</div>';
+ APPROACH.forEach(function(a,i){s+='<button class="btn '+(i===1?'':'alt')+'" data-act="start:'+i+'">'+a.n+'<br><span style="font-size:11.5px;font-weight:600;opacity:.85">'+a.d+'</span></button>';});
+ s+='<div class="row"><button class="btn alt small" data-act="deck">🃏 덱 편집</button><button class="btn alt small" data-act="title">타이틀</button></div>';
+ showMenu(s);}
+function screenHelp(){G.screen='help';
+ showMenu('<h2>🎮 조작 · 시너지</h2><div class="sub" style="text-align:left">'+
+ '🃏 손패 4장 중 <b>하나</b>를 골라, 발밑 링이 타깃 링과 <b>겹치는 순간</b> 연기하세요. 왈츠 3박마다 큐가 옵니다.<br><br>'+
+ '👆 <b>탭</b> 점프·표현 카드<br>✊ <b>꾹 눌렀다 박자에 떼기</b> 스핀·리프트 (길게 누르면 회전 보너스)<br>'+
+ '👉 <b>화살표 방향 스와이프</b> 스텝 카드<br><br>'+
+ '✨ <b>프로그램 시너지</b>: 스텝→점프 ×1.3 · 점프→스핀 ×1.25 · 스핀→표현 ×1.25 · 리프트→표현 ×1.3 (추천 카드는 금빛으로 빛나요)<br>'+
+ '⚠️ <b>자야크 룰</b>: 같은 타입 연속은 ×0.7 감점!<br>'+
+ '💙 체력이 부족한 카드는 무리한 연기가 돼 점수가 반감돼요. 표현 카드로 회복하세요.<br>'+
+ '🎉 관중 게이지가 차면 <b>갈라 피버</b> — 점수 ×1.5!<br>'+
+ '🏆 이기면 카드 드래프트로 덱이 자라고, 중복 카드는 레벨업해요.</div>'+
+ '<button class="btn" data-act="approach">▶ 연기하러 가기</button><button class="btn alt" data-act="title">뒤로</button>');}
+function screenDeck(){G.screen='deck';
+ var inDeck={};save.deck.forEach(function(id){inDeck[id]=(inDeck[id]||0)+1;});
+ var s='<h2>🃏 덱 편집</h2><div class="sub">덱 '+save.deck.length+'장 (12~16장) · 보유 카드만 넣을 수 있어요</div><div class="list">';
+ Object.keys(save.owned).map(Number).sort(function(a,b){return CARDS[b].rar-CARDS[a].rar||a-b;}).forEach(function(id){
+  var cd=CARDS[id],n=inDeck[id]||0;
+  s+='<div class="item"><div>'+cd.ic+' <b>'+cd.n+'</b> <span style="color:#ffe082">'+'★'.repeat(cd.rar+1)+'</span> Lv'+cardLv(id)+
+   '<br><span style="opacity:.8">'+TYPE[cd.t].n+' · '+cardBase(id)+'점 · 체력 '+cd.cost+' · '+cd.d+'</span></div>'+
+   '<div style="white-space:nowrap"><button data-act="deck-:'+id+'" '+(n<=0||save.deck.length<=12?'disabled':'')+'>−</button> <b>'+n+'/'+save.owned[id]+'</b> '+
+   '<button data-act="deck+:'+id+'" '+(n>=save.owned[id]||save.deck.length>=16?'disabled':'')+'>+</button></div></div>';});
+ showMenu(s+'</div><button class="btn" data-act="approach">이 덱으로 연기</button><button class="btn alt" data-act="title">타이틀</button>');}
+function screenCollection(){G.screen='collection';
+ var s='<h2>📖 카드 도감 '+Object.keys(save.owned).length+'/24</h2><div class="sub">기술 도감: '+CFG.codex.map(function(n,i){
+  return (save.codex.indexOf(i)>=0?'✅':'⬜')+n;}).join(' · ')+'</div><div class="list">';
+ CARDS.forEach(function(cd,id){var got=save.owned[id];
+  s+='<div class="item"><div class="'+(got?'':'dim')+'">'+(got?cd.ic:'❓')+' <b>'+(got?cd.n:'???')+'</b> <span style="color:#ffe082">'+'★'.repeat(cd.rar+1)+'</span>'+
+  (got?' Lv'+cardLv(id)+' ×'+save.owned[id]:' · 상대 '+(cd.un||1)+'부터 등장')+
+  '<br><span style="opacity:.8">'+TYPE[cd.t].n+' · '+cardBase(id)+'점 · 체력 '+cd.cost+(got?' · '+cd.d:'')+'</span></div></div>';});
+ s+='</div><div class="sub" style="margin-top:10px">유물: '+(save.relics.length?save.relics.map(function(i){return CFG.relics[i].n;}).join(' · '):'없음')+'</div>'+
+ '<button class="btn alt" data-act="title">뒤로</button>';
+ showMenu(s);}
+var UPGDEF=[['p','💪 표현력','점수 +12%/레벨'],['s','🎯 판정','판정 창 +10%/레벨'],['h','💙 체력','최대 체력 +14/레벨'],['m','🃏 구성력','시너지 보너스 강화/레벨']];
+function upCost(k){return 50+save.upg[k]*45;}
+function screenUpgrade(){G.screen='upgrade';
+ var s='<h2>⬆️ 강화</h2><div class="sub">보유 코인 🪙 '+save.coins+'</div><div class="list">';
+ UPGDEF.forEach(function(u){var k=u[0],lv=save.upg[k],cost=upCost(k);
+  s+='<div class="item"><div><b>'+u[1]+'</b> Lv'+lv+'<br><span style="opacity:.8">'+u[2]+'</span></div>'+
+  '<button data-act="upg:'+k+'" '+(save.coins<cost||lv>=10?'disabled':'')+'>'+(lv>=10?'MAX':'🪙 '+cost)+'</button></div>';});
+ showMenu(s+'</div><button class="btn gold" data-act="approach">▶ 연기하러 가기</button><button class="btn alt" data-act="title">뒤로</button>');}
+
+/* ---------- 연기 시작 ---------- */
+function startPerf(stage,approachIdx){
+ G.stage=stage;G.selStage=stage;G.rival=rivalOf(stage);G.approachIdx=approachIdx;G.approach=APPROACH[approachIdx];
+ var bpm=126+Math.min(14,(stage-1)*1.4)+(save.season-1)*2;
+ G.beat=60/bpm;G.total=12+Math.min(4,stage);G.element=0;G.t=0;
+ G.cueAt=G.beat*3;G.score=0;G.rivalScore=0;G.rivalBonus=0;G.target=targetOf(stage);
+ G.combo=0;G.maxCombo=0;G.crowd=0;G.fever=0;G.lastType=null;G.over=false;G.awaken=false;
+ G.counts={P:0,G:0,g:0,M:0};G.hold=null;G.swipe=null;G.gradeFlash=null;
+ G.maxStam=Math.round((112+save.upg.h*14)*(1+relicSum('h')));G.stam=G.maxStam;
+ G.drawPile=shuffle(save.deck.slice());G.discard=[];G.hand=[];
+ for(var i=0;i<4;i++)drawCard(true);
+ G.anim={kind:'glide',t:0,dur:1};GameFX.clear();
+ hideMenu();G.screen='play';
+ GameSFX.ensure();GameSFX.setIntensity(1);GameSFX.bgmStart(bpm);
+ GameSFX.cheer(false);banner(G.rival.n+' 대결! 스핀 카드는 미리 꾹 눌렀다 링에 맞춰 떼세요');
+}
+function drawCard(silent){
+ if(!G.drawPile.length){G.drawPile=shuffle(G.discard);G.discard=[];}
+ if(!G.drawPile.length)return;
+ var id=G.drawPile.pop();
+ G.hand.push({id:id,dir:Math.random()<.5?-1:1,born:G.t});
+ if(!silent)GameSFX.draw();
+}
+function banner(s){G.msg=s;G.msgT=2.6;}
+function winMul(){
+ var m=G.approach.win*(1+save.upg.s*.10)*(1+relicSum('s'));
+ var p=G.rival.pat;
+ if(p==='taunt'||p==='champ'||p==='boss')m*=.82;
+ if(G.stage===1&&save.wins===0)m*=1.35; /* 첫 연기 튜토리얼 보정 */
+ return m;
+}
+function synergyMul(type){
+ if(!G.lastType)return 1;
+ if(type===G.lastType)return .7; /* 자야크 룰 */
+ var base=SYNERGY[G.lastType+'>'+type]||1;
+ if(base>1)base=1+(base-1)*(1+save.upg.m*.18+relicSum('m'));
+ return base;
+}
+function isRecommended(id){return G.lastType&&CARDS[id].t!==G.lastType&&(SYNERGY[G.lastType+'>'+CARDS[id].t]||0)>1;}
+function hintOf(entry){
+ var cd=CARDS[entry.id];
+ if(cd.inp==='tap')return '👆 탭';
+ if(cd.inp==='hold')return '✊ 꾹→떼기';
+ var dir=entry.dir;if(G.rival&&(G.rival.pat==='mirror'||G.rival.pat==='boss'))dir=-dir;
+ return dir<0?'👈 스와이프':'👉 스와이프';
+}
+
+/* ---------- 카드 연기 판정 ---------- */
+function playCard(idx,opts){
+ opts=opts||{};
+ if(G.state!=='play'||G.over||!G.hand[idx])return false;
+ var entry=G.hand[idx],cd=CARDS[entry.id];
+ var dt=G.t-G.cueAt,wm=winMul();
+ var wP=.078*wm*(1+relicSum('perf')),wG=.155*wm,wg=.245*wm;
+ if(cd.rar>=2){wP*=.8;wG*=.85;wg*=.9;} /* 고난도 카드는 판정 좁음 */
+ if(dt<-wg-.14){ /* 너무 이름: 소모 없이 흔들림으로 가르침 */
+  G.wobble={idx:idx,t:.35};banner('⏳ 아직 일러요! 링이 겹칠 때 연기하세요');GameSFX.blade();return false;}
+ var adt=Math.abs(dt),grade,mult;
+ if(adt<=wP){grade='P';mult=1.45;}else if(adt<=wG){grade='G';mult=1.22;}
+ else if(adt<=wg){grade='g';mult=.82;}else{grade='M';mult=.22;}
+ /* 스와이프 방향 */
+ if(cd.inp==='swipe'&&opts.dir){
+  var need=entry.dir;if(G.rival.pat==='mirror'||G.rival.pat==='boss')need=-need;
+  if(opts.dir!==need){grade=grade==='P'?'G':grade==='G'?'g':'M';mult*=.62;banner('↔️ 방향이 반대예요!');}}
+ /* 홀드 회전 보너스 */
+ var holdBonus=1;
+ if(cd.inp==='hold'&&opts.holdDur){var revs=opts.holdDur/G.beat;
+  if(revs>=.75){holdBonus=1.18;GameFX.text(215,300,'회전 보너스 +18%','#ba68c8',16);
+   if(grade==='M'&&dt>0&&dt<wg+.3){grade='g';mult=.82;}
+   else if(grade==='g'){grade='G';mult=1.22;}}}
+ var cost=Math.round(cd.cost*G.approach.cost*((G.rival.pat==='drain'||G.rival.pat==='boss')?1.3:1));
+ var strained=!G.god&&G.stam<cost;
+ if(!G.god)G.stam=Math.max(0,G.stam-cost);
+ var syn=synergyMul(cd.t);
+ var pts=cardBase(entry.id)*mult*syn*holdBonus*G.approach.score*(1+save.upg.p*.12+relicSum('p'));
+ if(G.approach.art)pts*=(cd.t==='J'?.9:1.45);
+ if(cd.t==='E')pts*=1+relicSum('expr');
+ if(cd.t==='E'&&(G.rival.pat==='crowd'||G.rival.pat==='boss'))pts*=.6;
+ if(cd.fin&&G.element===G.total-1)pts*=1.6;
+ if(cd.combo&&G.combo>=5)pts*=1.5;
+ if(G.fever>0)pts*=1.5;
+ if(strained)pts*=.45;
+ pts=Math.round(pts);
+ G.score+=pts;G.counts[grade]++;
+ /* 콤보·관중·피버 */
+ if(grade==='P'||grade==='G'){G.combo++;G.maxCombo=Math.max(G.maxCombo,G.combo);}
+ else if(grade==='M')G.combo=0;
+ var crowdGain=(grade==='P'?15:grade==='G'?9:grade==='g'?4:-8)+(cd.t==='E'?15:0)+(entry.id===13?12:0);
+ G.crowd=clamp(G.crowd+crowdGain*(1+relicSum('crowd')),0,100);
+ if(G.crowd>=100&&G.fever<=0){G.fever=3+relicSum('fever');G.crowd=0;
+  banner('🎉 갈라 피버! 점수 ×1.5');GameSFX.cheer(true);GameFX.confetti(195,240,46);}
+ if(cd.heal&&grade!=='M'){G.stam=Math.min(G.maxStam,G.stam+cd.heal);
+  GameFX.text(215,340,'💙 +'+cd.heal,'#81d4fa',16);}
+ /* 애니메이션·사운드·juice */
+ var kind={J:'jump',S:'spin',T:'step',L:'lift',E:'expr'}[cd.t];
+ if(grade==='M')kind='fall';
+ G.anim={kind:kind,t:0,dur:kind==='spin'||kind==='lift'?1.05:.85};
+ G.gradeFlash={grade:grade,t:.9,pts:pts};
+ var label={P:'✨ PERFECT!',G:'GREAT',g:'GOOD',M:'💥 넘어졌어요'}[grade];
+ var col={P:'#ffd54f',G:'#81d4fa',g:'#c8e6c9',M:'#ef9a9a'}[grade];
+ GameFX.text(215,238,label,col,grade==='P'?30:24);
+ GameFX.text(215,272,'+'+pts+'점'+(syn>1?'  시너지 ×'+syn.toFixed(2):syn<1?'  자야크 ×0.7':''),'#fff',17);
+ if(grade==='P'){GameSFX.perfect();GameFX.burst(215,430,'#ffd54f',26,300);GameFX.ring(215,455,'#ffd54f');G.shake=Math.max(G.shake,3);}
+ else if(grade==='G'){GameSFX.great();GameFX.burst(215,430,'#bfe8ff',16,220);}
+ else if(grade==='g'){GameSFX.good();GameFX.burst(215,450,'#eaf6ff',8,140);}
+ else{GameSFX.fall();G.shake=9;GameFX.burst(215,455,'#ffffff',22,260);
+  if(G.rival.pat==='perfect'||G.rival.pat==='boss'){G.rivalBonus+=65;banner('완벽주의자: 상대 +65점');}}
+ if(cd.t==='J'&&grade!=='M'){GameSFX.jump();setTimeout(function(){GameSFX.land();},430);}
+ if(cd.t==='S')GameSFX.spin();
+ if(cd.t==='E'&&(grade==='P'||grade==='G'))GameSFX.cheer(false);
+ if(strained)banner('😖 체력 부족! 무리한 연기 — 점수 반감');
+ /* 도감 해금 */
+ var codexIdx={J:2,S:3,L:4,E:5,T:0}[cd.t];
+ if(cd.t==='J'&&cd.base<100)codexIdx=cd.base<75?0:1;
+ if(save.codex.indexOf(codexIdx)<0){save.codex.push(codexIdx);persist();}
+ G.lastType=cd.t;
+ G.discard.push(entry.id);G.hand.splice(idx,1);drawCard();
+ advanceElement();
+ return true;
+}
+function skipElement(){
+ G.counts.M++;G.combo=0;G.crowd=clamp(G.crowd-10,0,100);
+ G.anim={kind:'fall',t:0,dur:.9};G.gradeFlash={grade:'M',t:.9,pts:0};
+ GameFX.text(215,238,'⏰ 박자를 놓쳤어요','#ef9a9a',23);GameSFX.miss();G.shake=6;
+ if(G.rival.pat==='perfect'||G.rival.pat==='boss')G.rivalBonus+=65;
+ G.lastType=null;advanceElement();
+}
+function rivalCurve(k){
+ var p=G.rival.pat;
+ if(p==='front')return Math.sqrt(k);
+ if(p==='late'||p==='champ'||p==='boss')return Math.pow(k,1.65);
+ return k;
+}
+function advanceElement(){
+ G.element++;
+ if(G.fever>0)G.fever--;
+ var k=clamp(G.element/G.total,0,1);
+ G.rivalScore=Math.round(G.target*rivalCurve(k))+G.rivalBonus;
+ if((G.rival.pat==='champ'||G.rival.pat==='boss')&&k>=.68&&!G.awaken){
+  G.awaken=true;banner('👑 '+G.rival.n+' 각성! 후반 폭주');GameSFX.cheer(true);G.shake=7;}
+ if(G.element>=G.total){endPerf();return;}
+ G.cueAt=G.t+G.beat*3;
+ var remain=G.total-G.element;
+ GameSFX.setIntensity(G.fever>0||remain<=3?3:G.combo>=4?2:1);
+ if(G.stage===1&&save.wins===0){
+  if(G.element===1)banner('✨ 시너지: 스텝→점프처럼 이어가면 보너스!');
+  if(G.element===2)banner('💙 체력이 닳으면 표현 카드로 회복하세요');}
+}
+function endPerf(){
+ G.over=true;G.rivalScore=G.target+G.rivalBonus;
+ var win=G.score>=G.rivalScore;
+ var coins=Math.round((win?70+G.stage*14:26+G.stage*4)*(1+relicSum('g')));
+ save.coins+=coins;
+ if(G.score>save.best)save.best=G.score;
+ if(win){save.wins++;
+  if(G.stage>=save.stage){if(G.stage>=11){save.season++;save.stage=1;}else save.stage=G.stage+1;}
+  if(save.codex.indexOf(5)<0)save.codex.push(5);}
+ persist();
+ GameSFX.bgmStop();
+ if(win){GameSFX.fanfare();GameSFX.cheer(true);}else GameSFX.miss();
+ G.pendingResult={win:win,coins:coins};
+ setTimeout(function(){if(win)screenDraft();else screenResult();},650);
+}
+function draftPool(){
+ var pool=CARDS.map(function(cd,id){return id;}).filter(function(id){
+  return (CARDS[id].un||1)<=Math.max(G.stage,save.stage);});
+ var picks=[],guard=0;
+ while(picks.length<3&&guard++<80){
+  var id=pick(pool),r=Math.random(),rar=CARDS[id].rar;
+  var w=[1,.62,.34,.16][rar]*(1+G.stage*.03);
+  if(r<w&&picks.indexOf(id)<0)picks.push(id);}
+ while(picks.length<3){var id2=pick(pool);if(picks.indexOf(id2)<0)picks.push(id2);}
+ return picks;
+}
+function cardPickHTML(id,act){
+ var cd=CARDS[id],ty=TYPE[cd.t],dup=save.owned[id];
+ return '<button class="pick" data-act="'+act+'" style="background:linear-gradient(180deg,'+ty.c2+','+ty.c+')">'+
+ '<div class="st">'+'★'.repeat(cd.rar+1)+'</div><div class="ic">'+cd.ic+'</div><div class="nm">'+cd.n+'</div>'+
+ '<div class="ds">'+TYPE[cd.t].n+' · '+cardBase(id)+'점 · 체력 '+cd.cost+'<br>'+cd.d+'<br><b>'+
+ (dup?(cardLv(id)>=5?'중복 → 🪙 60':'중복 → Lv'+(cardLv(id)+1)+' 강화'):'✨ 새 카드!')+'</b></div></button>';
+}
+function screenDraft(){G.screen='draft';G.draft=draftPool();
+ showMenu('<div style="font-size:38px">🏆🎉</div><h2>승리! '+G.score+'점</h2>'+
+ '<div class="sub">'+G.rival.n+' '+G.rivalScore+'점을 넘었어요 · 🪙 +'+G.pendingResult.coins+'<br>'+
+ 'PERFECT '+G.counts.P+' · GREAT '+G.counts.G+' · 최대 콤보 '+G.maxCombo+'<br><b style="color:#ffd54f">카드 1장을 골라 덱을 키우세요</b></div>'+
+ '<div class="cards3">'+G.draft.map(function(id,i){return cardPickHTML(id,'draft:'+i);}).join('')+'</div>'+
+ '<button class="btn alt small" data-act="draftSkip">건너뛰고 🪙 40 받기</button>');
+ GameSFX.draft();}
+function applyDraft(id){
+ var msg;
+ if(save.owned[id]){save.owned[id]++;
+  if(cardLv(id)<5){save.cardLv[id]=cardLv(id)+1;msg='⬆️ '+CARDS[id].n+' Lv'+save.cardLv[id]+' 강화!';}
+  else{save.coins+=60;msg='🪙 중복 카드 → 코인 60';}}
+ else{save.owned[id]=1;save.cardLv[id]=1;
+  if(save.deck.length<16){save.deck.push(id);msg='✨ 새 카드 '+CARDS[id].n+' 덱에 추가!';}
+  else msg='✨ 새 카드 '+CARDS[id].n+' 수집! (덱 편집에서 교체)';}
+ persist();return msg;
+}
+function maybeRelicDraft(nextMsg){
+ var due=(G.stage%3===0||G.stage===11)&&save.relics.length<CFG.relics.length;
+ if(!due){screenResult(nextMsg);return;}
+ var pool=CFG.relics.map(function(r,i){return i;}).filter(function(i){return save.relics.indexOf(i)<0;});
+ shuffle(pool);G.relicDraft=pool.slice(0,Math.min(3,pool.length));G.afterDraft=nextMsg;
+ G.screen='relic';
+ showMenu('<div style="font-size:38px">🎁</div><h2>유물 선택</h2><div class="sub">'+esc(nextMsg)+'<br>빙상의 보물 하나를 고르세요</div>'+
+ '<div class="list">'+G.relicDraft.map(function(i,k){
+  return '<div class="item"><div><b>'+CFG.relics[i].n+'</b><br><span style="opacity:.85">'+CFG.relics[i].d+'</span></div>'+
+  '<button data-act="relic:'+k+'">선택</button></div>';}).join('')+'</div>');
+}
+function screenResult(extra){G.screen='result';var r=G.pendingResult||{win:false,coins:0};
+ var nextStage=Math.min(11,save.stage);G.selStage=r.win?nextStage:G.stage;
+ showMenu('<div style="font-size:42px">'+(r.win?'🏆':'💧')+'</div><h2>'+(r.win?'승리!':'아쉬운 패배')+'</h2>'+
+ '<div class="sub">내 점수 <b style="font-size:20px;color:#ffd54f">'+G.score+'</b> vs '+G.rival.n+' '+G.rivalScore+'<br>'+
+ 'PERFECT '+G.counts.P+' · GREAT '+G.counts.G+' · GOOD '+G.counts.g+' · 미스 '+G.counts.M+' · 최대 콤보 '+G.maxCombo+'<br>'+
+ '🪙 +'+r.coins+(extra?'<br><b style="color:#a5d6a7">'+esc(extra)+'</b>':'')+
+ (r.win&&G.stage===11?'<br>👑 챔피언 등극! 시즌 '+save.season+' 개막':'')+'</div>'+
+ (r.win?'<button class="btn gold" data-act="approach">▶ 다음 상대: '+rivalOf(nextStage).n+'</button>'
+       :'<button class="btn gold" data-act="approach">↻ 접근법 바꿔 재도전</button>')+
+ '<div class="row"><button class="btn alt" data-act="deck">🃏 덱 편집</button><button class="btn alt" data-act="upgrade">⬆️ 강화</button></div>'+
+ '<button class="btn alt" data-act="title">타이틀</button>');}
+
+/* ---------- 그리기 ---------- */
+function handRect(i){var w=88,h=132;return{x:52+i*95,y:706,w:w,h:h};}
+function drawPlay(c){
+ var excite=G.fever>0?1:clamp(G.crowd/100+G.combo*.05,0,1);
+ GameSprites.bg(c,G.t,excite,G.stage);
+ /* 상대 스케이터 (왼쪽) */
+ var rKind=['step','spin','jump','expr'][(G.element+(G.t>.5?1:0))%4];
+ GameSprites.skater(c,66,408,.72,G.rival.col,{kind:rKind,phase:(G.t*.55)%1},G.t+2);
+ c.fillStyle='rgba(4,20,44,.72)';GameSprites.rrect(c,14,416,104,22,8);c.fill();
+ c.fillStyle='#fff';c.font='900 11px sans-serif';c.textAlign='center';
+ c.fillText(G.rival.n,66,431);
+ /* 박자 링 */
+ var remain=G.cueAt-G.t,interval=G.beat*3,k=clamp(remain/interval,0,1);
+ var near=Math.abs(remain)<=.078*winMul();
+ if(!G.over)GameSprites.beatRing(c,222,462,k,near);
+ if((G.rival.pat==='crack'||G.rival.pat==='boss')&&!G.over){
+  var fk=((G.t/G.beat*.5)%1);
+  c.save();c.globalAlpha=.4;c.strokeStyle='#ef5350';c.lineWidth=2;c.setLineDash([6,6]);
+  c.beginPath();c.ellipse(222,462,54+fk*90,(54+fk*90)*.37,0,0,6.283);c.stroke();c.restore();}
+ /* 주인공 */
+ var ph=G.anim.dur?clamp(G.anim.t/G.anim.dur,0,1):0;
+ var glideX=222+Math.sin(G.t*1.1)*16;
+ GameSprites.skater(c,glideX,462,1.18,G.fever>0?'#f9a825':'#1565c0',
+  {kind:G.anim.kind,phase:ph},G.t);
+ if(G.fever>0){c.font='900 17px sans-serif';c.fillStyle='#ffd54f';c.textAlign='center';
+  c.fillText('🎉 갈라 피버 ×1.5 ('+G.fever+')',195,212);}
+ /* 점수 레이스 바 */
+ function race(y,label,score,col){
+  c.fillStyle='rgba(4,20,44,.66)';GameSprites.rrect(c,16,y,358,24,9);c.fill();
+  var w=clamp(score/Math.max(G.target,G.score,1),0,1)*250;
+  c.fillStyle=col;GameSprites.rrect(c,86,y+5,Math.max(8,w),14,7);c.fill();
+  c.fillStyle='#fff';c.font='900 11.5px sans-serif';c.textAlign='left';c.fillText(label,24,y+16);
+  c.textAlign='right';c.fillText(score+'점',366,y+16);}
+ race(56,'나',G.score,'#42a5f5');race(84,'상대',G.rivalScore,G.rival.col);
+ /* 요소 핍 + 콤보 */
+ c.textAlign='center';
+ for(var i=0;i<G.total;i++){c.fillStyle=i<G.element?'#ffd54f':i===G.element?'#fff':'rgba(255,255,255,.35)';
+  c.beginPath();c.arc(195-(G.total-1)*9+i*18,126,i===G.element?5.5:4,0,6.283);c.fill();}
+ if(G.combo>=2){c.font='900 21px sans-serif';c.fillStyle='#ffd54f';
+  c.fillText('🔥 '+G.combo+' 콤보',195,156);}
+ /* 체력·관중 게이지 */
+ function gauge(x,y,w,label,v,mx,col){c.fillStyle='rgba(4,20,44,.66)';GameSprites.rrect(c,x,y,w,20,8);c.fill();
+  c.fillStyle=col;GameSprites.rrect(c,x+52,y+4,Math.max(4,(w-58)*clamp(v/mx,0,1)),12,6);c.fill();
+  c.fillStyle='#fff';c.font='900 11px sans-serif';c.textAlign='left';c.fillText(label,x+8,y+14);}
+ gauge(16,540,172,'💙 체력',G.stam,G.maxStam,G.stam<G.maxStam*.25?'#ef5350':'#42a5f5');
+ gauge(202,540,172,'🎉 관중',G.fever>0?100:G.crowd,100,'#ffb74d');
+ /* 안내 배너 */
+ if(G.msgT>0){c.save();c.globalAlpha=clamp(G.msgT,0,1);
+  c.fillStyle='rgba(4,20,44,.8)';GameSprites.rrect(c,24,568,342,30,10);c.fill();
+  c.fillStyle='#eaf6ff';c.font='800 12.5px sans-serif';c.textAlign='center';
+  c.fillText(G.msg,195,588);c.restore();}
+ else{c.fillStyle='rgba(4,20,44,.55)';c.font='800 12px sans-serif';c.textAlign='center';
+  c.fillText('링이 겹칠 때 카드 1장 연기! '+(G.lastType?'이전: '+TYPE[G.lastType].n+' (같은 타입 ×0.7)':''),195,588);}
+ /* 손패 */
+ c.fillStyle='rgba(6,24,48,.88)';c.fillRect(0,606,W,194);
+ c.fillStyle='#bfe8ff';c.font='800 11px sans-serif';c.textAlign='left';
+ c.fillText('🃏 덱 '+G.drawPile.length+' · 버림 '+G.discard.length,14,624);
+ c.textAlign='right';c.fillText('요소 '+(Math.min(G.element+1,G.total))+'/'+G.total+' · 목표 '+G.target,376,624);
+ G.hand.forEach(function(entry,i){
+  var r=handRect(i),cd=CARDS[entry.id];
+  var lift=(G.hold&&G.hold.idx===i)?-16:0;
+  var wob=(G.wobble.idx===i&&G.wobble.t>0)?Math.sin(G.t*60)*4:0;
+  var age=clamp((G.t-entry.born)*4,0,1);
+  GameSprites.card(c,r.x+wob,r.y+lift+(1-age)*46,r.w,r.h,entry.id,{
+   rot:(i-1.5)*.045,t:G.t,seed:i*.37,hint:hintOf(entry),
+   glow:isRecommended(entry.id),dim:!G.god&&G.stam<cd.cost*G.approach.cost});
+  c.fillStyle='rgba(255,255,255,.75)';c.font='900 10px sans-serif';c.textAlign='center';
+  c.fillText(String(i+1),r.x,r.y+r.h/2+16);});
+ GameFX.draw(c);
+ el('hudL').textContent='⛸️ '+G.rival.n;
+ el('hudR').textContent=G.score+'점 · 콤보 '+G.combo;
+}
+function update(dt){
+ if(G.state!=='play')return;
+ G.t+=dt;G.anim.t+=dt;
+ if(G.anim.t>G.anim.dur&&G.anim.kind!=='glide')G.anim={kind:'glide',t:0,dur:1};
+ if(G.msgT>0)G.msgT-=dt;
+ if(G.wobble.t>0)G.wobble.t-=dt;
+ if(G.gradeFlash)G.gradeFlash.t-=dt;
+ GameFX.update(dt);
+ if(!G.over&&G.t>G.cueAt+.245*winMul()+.14)skipElement();
+}
+/* ---------- 입력 ---------- */
+function toLocal(e){var r=frame.getBoundingClientRect();
+ return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H};}
+function cardAt(p){for(var i=G.hand.length-1;i>=0;i--){var r=handRect(i);
+ if(Math.abs(p.x-r.x)<=r.w/2+4&&Math.abs(p.y-r.y)<=r.h/2+8)return i;}return -1;}
+function pressDown(idx,x,y){
+ if(idx<0||G.state!=='play')return;
+ var cd=CARDS[G.hand[idx].id];
+ if(cd.inp==='tap')playCard(idx,{});
+ else if(cd.inp==='hold'){G.hold={idx:idx,start:G.t};G.anim={kind:cd.t==='S'?'spin':'lift',t:0,dur:2.4};GameSFX.blade();}
+ else G.swipe={idx:idx,x:x,y:y,done:false};
+}
+function pressUp(){
+ if(G.hold){var h=G.hold;G.hold=null;
+  if(G.hand[h.idx])playCard(h.idx,{holdDur:G.t-h.start});}
+ G.swipe=null;
+}
+cv.addEventListener('pointerdown',function(e){e.preventDefault();GameSFX.ensure();
+ var p=toLocal(e);pressDown(cardAt(p),p.x,p.y);});
+cv.addEventListener('pointermove',function(e){
+ if(!G.swipe||G.swipe.done)return;var p=toLocal(e),dx=p.x-G.swipe.x;
+ if(Math.abs(dx)>40){G.swipe.done=true;var idx=G.swipe.idx;G.swipe=null;
+  playCard(idx,{dir:dx>0?1:-1});}});
+cv.addEventListener('pointerup',function(e){e.preventDefault();pressUp();});
+cv.addEventListener('pointercancel',pressUp);
+window.addEventListener('keydown',function(e){
+ if(G.state!=='play')return;
+ if(e.key>='1'&&e.key<='4'&&!e.repeat){var i=+e.key-1;
+  if(G.hand[i]){var cd=CARDS[G.hand[i].id];
+   if(cd.inp==='swipe')playCard(i,{dir:(G.rival.pat==='mirror'||G.rival.pat==='boss')?-G.hand[i].dir:G.hand[i].dir});
+   else pressDown(i,0,0);}}
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+  for(var j=0;j<G.hand.length;j++)if(CARDS[G.hand[j].id].inp==='swipe'){
+   playCard(j,{dir:e.key==='ArrowLeft'?-1:1});break;}}});
+window.addEventListener('keyup',function(e){if(e.key>='1'&&e.key<='4')pressUp();});
+
+/* ---------- 메뉴 액션 ---------- */
+function act(a){
+ GameSFX.ensure();
+ if(a==='title')screenTitle();
+ else if(a==='approach')screenApproach();
+ else if(a==='ladder')screenLadder();
+ else if(a==='deck')screenDeck();
+ else if(a==='collection')screenCollection();
+ else if(a==='upgrade')screenUpgrade();
+ else if(a==='help')screenHelp();
+ else if(a==='bgm'){GameSFX.toggle();screenTitle();}
+ else if(a.indexOf('sel:')===0){G.selStage=+a.slice(4);screenApproach();}
+ else if(a.indexOf('start:')===0)startPerf(G.selStage,+a.slice(6));
+ else if(a.indexOf('draft:')===0){var id=G.draft[+a.slice(6)];var m=applyDraft(id);GameSFX.coin();maybeRelicDraft(m);}
+ else if(a==='draftSkip'){save.coins+=40;persist();maybeRelicDraft('🪙 코인 40 획득');}
+ else if(a.indexOf('relic:')===0){var ri=G.relicDraft[+a.slice(6)];save.relics.push(ri);persist();
+  screenResult(G.afterDraft+' · 유물 「'+CFG.relics[ri].n+'」 획득!');}
+ else if(a.indexOf('deck+:')===0){var id2=+a.slice(6);
+  if(save.deck.length<16){save.deck.push(id2);persist();}screenDeck();}
+ else if(a.indexOf('deck-:')===0){var id3=+a.slice(6),ix=save.deck.indexOf(id3);
+  if(ix>=0&&save.deck.length>12){save.deck.splice(ix,1);persist();}screenDeck();}
+ else if(a.indexOf('upg:')===0){var k=a.slice(4),cost=upCost(k);
+  if(save.coins>=cost&&save.upg[k]<10){save.coins-=cost;save.upg[k]++;persist();GameSFX.coin();}screenUpgrade();}
+}
+menu.addEventListener('click',function(e){
+ var b=e.target.closest('[data-act]');if(!b||b.disabled)return;act(b.getAttribute('data-act'));});
+
+/* ---------- 개발자 패널 ---------- */
+function devOn(){
+ var d=el('dev');d.classList.toggle('hidden');if(d.classList.contains('hidden'))return;
+ var st=RIVALS.map(function(r,i){return '<button data-d="stage:'+(i+1)+'">상대 '+(i+1)+'</button>';}).join('');
+ var sp=[.5,1,2].map(function(s){return '<button class="'+(G.speed===s?'on':'')+'" data-d="speed:'+s+'">'+s+'×</button>';}).join('');
+ d.innerHTML='<h2>🛠 개발자 패널 — 064 빙상 점프 v4</h2>'+
+ '<h2>상대 점프 (정석 프로그램)</h2><div class="g">'+st+'</div>'+
+ '<h2>배속</h2><div class="g">'+sp+'</div>'+
+ '<h2>치트</h2><div class="g">'+
+ '<button data-d="god">무한 체력 '+(G.god?'ON':'OFF')+'</button>'+
+ '<button data-d="coins">+1000 코인</button>'+
+ '<button data-d="cards">카드 전체 해금</button>'+
+ '<button data-d="codex">도감 전체 해금</button>'+
+ '<button data-d="win">즉시 승리</button>'+
+ '<button data-d="reset">저장 초기화</button></div>'+
+ '<h2>정보</h2><div class="sub" style="text-align:left">장르 카드수집×피겨 루틴 리듬 · 왈츠 3/4 126BPM+ · 카드 24종 · 상대 11명<br>'+
+ '저장키 '+SKEY+' · 시즌 '+save.season+' · 스테이지 '+save.stage+' · 덱 '+save.deck.length+'장</div>'+
+ '<button class="btn small" data-d="close">닫기</button>';
+}
+el('dev').addEventListener('click',function(e){
+ var b=e.target.closest('[data-d]');if(!b)return;var v=b.getAttribute('data-d');
+ if(v==='close'){el('dev').classList.add('hidden');return;}
+ if(v==='god')G.god=!G.god;
+ if(v==='coins'){save.coins+=1000;persist();}
+ if(v==='cards'){CARDS.forEach(function(cd,id){if(!save.owned[id]){save.owned[id]=1;save.cardLv[id]=1;}});persist();}
+ if(v==='codex'){save.codex=CFG.codex.map(function(_,i){return i;});persist();}
+ if(v==='win'&&G.state==='play'&&!G.over){G.score=G.target+500;G.element=G.total;endPerf();}
+ if(v==='reset'){try{localStorage.removeItem(SKEY);}catch(e2){}save=freshSave();persist();G.selStage=1;screenTitle();}
+ if(v.indexOf('speed:')===0)G.speed=parseFloat(v.slice(6));
+ if(v.indexOf('stage:')===0){el('dev').classList.add('hidden');startPerf(+v.slice(6),1);return;}
+ devOn();devOn();
+});
+el('devbtn').addEventListener('click',devOn);
+if(location.search.indexOf('dev=1')>=0)setTimeout(devOn,100);
+
+/* ---------- 에셋 교체 훅 ---------- */
+window.__assetHooks={
+ apply:function(ov){ov=ov||{};
+  if(ov.sprites)Object.keys(ov.sprites).forEach(function(k){GameSprites[k]=ov.sprites[k];});
+  if(ov.sfx)Object.keys(ov.sfx).forEach(function(k){GameSFX[k]=ov.sfx[k];});
+  if(ov.fx)Object.keys(ov.fx).forEach(function(k){GameFX[k]=ov.fx[k];});
+  if(ov.pal&&ov.pal.length>=3)CFG.pal=ov.pal;},
+ reset:function(){},
+ summary:function(){return['sprites('+Object.keys(GameSprites).join(',')+')',
+  'sfx('+Object.keys(GameSFX).length+')','fx('+Object.keys(GameFX).length+')','palette('+CFG.pal.length+')'];}
+};
+window.addEventListener('message',function(e){
+ if(e.data&&e.data.type==='POINT_ASSET_SWAP')window.__assetHooks.apply(e.data.overrides||{});});
+
+/* ---------- 메인 루프 ---------- */
+function loop(ts){
+ requestAnimationFrame(loop);
+ if(!G.last)G.last=ts;
+ var dt=Math.min(.05,(ts-G.last)/1000);G.last=ts;
+ if(G.state==='play'){
+  update(dt*G.speed);
+  ctx.save();
+  if(G.shake>0){ctx.translate(rnd(-G.shake,G.shake),rnd(-G.shake,G.shake));G.shake*=.86;if(G.shake<.4)G.shake=0;}
+  drawPlay(ctx);ctx.restore();
+ }else{
+  /* 메뉴 뒤 배경 연기 장면 */
+  G.t+=dt;
+  GameSprites.bg(ctx,G.t,.35,1);
+  GameSprites.skater(ctx,195+Math.sin(G.t*.8)*40,470,1.25,'#1565c0',
+   {kind:['spin','jump','step','lift'][((G.t/2.2)|0)%4],phase:(G.t%2.2)/2.2},G.t);
+  GameFX.update(dt);GameFX.draw(ctx);
+ }
+}
+window.POINT_GAME={state:G,save:save,CFG:CFG,CARDS:CARDS,RIVALS:RIVALS,act:act,
+ start:startPerf,playCard:playCard,pressDown:pressDown,pressUp:pressUp,
+ sprites:GameSprites,sfx:GameSFX,fx:GameFX};
+screenTitle();
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
