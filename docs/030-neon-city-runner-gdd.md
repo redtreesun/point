@@ -1,7 +1,7 @@
 # 030 네온 시티 러너 ULTRA v2.0 「새벽 4시의 네온 배달부 — 0번 신호」 · 게임 기획서 (GDD)
 
 > v2.0 ULTRA 갱신 (2026-12-30) — 서사 심화 + 코드 그래픽 최상위 업그레이드.
-> v1.0 파일(`games/030-neon-city-runner-ultra.html`)과 썸네일(`assets/images/bui-030.png`)은 **보존**하고, 새 파일 `games/030-neon-city-runner-v2.html` · `assets/images/ultra-030-v2.png` 로 제작했다. 조작·시스템은 v1.0 원문(맨 아래 부록)을 계승·확장한다.
+> v1.0 파일(`games/030-neon-city-runner-ultra.html`)과 썸네일(`assets/images/bui-030.webp`)은 **보존**하고, 새 파일 `games/030-neon-city-runner-v2.html` · `assets/images/ultra-030-v2.webp` 로 제작했다. 조작·시스템은 v1.0 원문(맨 아래 부록)을 계승·확장한다.
 
 ---
 
@@ -12,7 +12,7 @@
 | 제목 | 네온 시티 러너 ULTRA v2.0 「새벽 4시의 네온 배달부 — 0번 신호」 (#030) |
 | 장르 | 파쿠르 레이싱 · 슬라이드·월런·와이어 그래플 액션 RPG |
 | 파일 | `games/030-neon-city-runner-v2.html` (단일 오프라인 HTML, 외부 이미지·스크립트·폰트 0건, ~159 KB) |
-| 썸네일 | `assets/images/ultra-030-v2.png` (1280×720, 16:9 프로모 카드) |
+| 썸네일 | `assets/images/ultra-030-v2.webp` (1280×720, 16:9 프로모 카드) |
 | 저장 | `localStorage` 키 `point.030.neon-city-runner.v2` (v1 키와 분리 — v1 기록 보존) |
 | 화면 | Canvas 2D 390×800 논리 좌표 · DPR 2배 스케일(최대 780×1600 백킹 스토어) · 데스크톱 1280×800 중앙 배치 |
 | 음악 | Web Audio 절차 생성 — 신스웨이브 112 BPM, 모드 3종(calm / story / boss) |
@@ -166,7 +166,7 @@
   - 모바일 터치: 점프/슬라이드/와이어 버튼, 화면 탭 점프
 - **자연 진행 확인**: 1구역 자동 스폰 상태로 구간 0→1→2→3→`boss_wait`→`ch1boss` 스토리 전환, 보스 자연 격파(카일 16HP · 2페이즈 · 격파 후 컷, 약 20초).
 - **기타**: `?dev=1` 패널 자동 열림, DPR 2배 백킹 스토어(780×1600), 헤드리스 FPS ~42.
-- **라이브 검증 11/11** — `https://redtreesun.github.io/point/games/030-neon-city-runner-v2.html` HTTP 200 · 타이틀·훅·프롤로그 스토리·건너뛰기→메뉴·1장 진입·플레이·터치 점프·오류 0, 허브(`/point/`) 카드가 `ultra-030-v2.png` 썸네일로 교체(구 `bui-030` 제거)·허브 오류 0, 라이브 `games.json` 100개 유지(029·076 등 기존 항목 보존)·030 `v2.0 ULTRA` 항목 반영, `assets/images/ultra-030-v2.png` 200 (694,588 B).
+- **라이브 검증 11/11** — `https://redtreesun.github.io/point/games/030-neon-city-runner-v2.html` HTTP 200 · 타이틀·훅·프롤로그 스토리·건너뛰기→메뉴·1장 진입·플레이·터치 점프·오류 0, 허브(`/point/`) 카드가 `ultra-030-v2.png` 썸네일로 교체(구 `bui-030` 제거)·허브 오류 0, 라이브 `games.json` 100개 유지(029·076 등 기존 항목 보존)·030 `v2.0 ULTRA` 항목 반영, `assets/images/ultra-030-v2.webp` 200 (694,588 B).
 - 스크린샷: `/workspace/browser/ultra-v2/030-title.png`, `030-story.png`, `030-play.png`, `030-thumb-16x9.png` (+ `030-story-kyle.png`, `030-story-prologue.png`, `030-menu.png`, `030-garage.png`, `030-codex.png`, `030-storylog.png`, `030-boss-sera.png`, `030-boss-zero.png`, `030-ending.png`, `030-play2.png`).
 - 확인 못 한 것: 실제 오디오 출력(헤드리스 음소거), 실기기 터치 감도·프레임, 장시간 무한 야간 레이스 밸런스.
 
@@ -175,10 +175,10 @@
 | 파일 | 설명 |
 |---|---|
 | `games/030-neon-city-runner-v2.html` | v2.0 본편 (단일 HTML, ~159 KB) |
-| `assets/images/ultra-030-v2.png` | 1280×720 프로모 카드 썸네일 |
+| `assets/images/ultra-030-v2.webp` | 1280×720 프로모 카드 썸네일 |
 | `docs/030-neon-city-runner-gdd.md` | 이 문서 (v2 섹션 + v1 원문 부록) |
 | `games/030-neon-city-runner-ultra.html` | v1.0 원본 — **수정 없이 보존** |
-| `assets/images/bui-030.png` | v1.0 썸네일 — 보존 |
+| `assets/images/bui-030.webp` | v1.0 썸네일 — 보존 |
 
 ---
 

@@ -294,7 +294,7 @@ Web Audio 프로시저럴 사운드 엔진 `window.MoonlitFeastSFX` (외부 오�
 - BGM: `startBgm(chapter)` / `stopBgm()` / `setChapter(chapter)` — 명절 4테마 국악풍 96 BPM(대금 느낌 신스 선율 5음계+비브라토, 장구 궁/덕 장단, 저음 드론)
 - **라이브 데모**: `assets/demos/moonlit-feast-sfx-demo.html` — BGM 4테마 재생/정지/음소거 + SFX 25개 버튼.
 
-### 12.3 `ultra-007` (image) — `assets/images/ultra-007.png`
+### 12.3 `ultra-007` (image) — `assets/images/ultra-007.webp`
 1280×720 데스크톱 아케이드 캐비닛 프레임, 도깨비 왕 2페이즈 전투(회오리 3연격·부적 폭발·등불·잔칫상) 썸네일.
 
 ### 12.4 게임이 실제 사용하는 에셋
@@ -328,7 +328,7 @@ Web Audio 프로시저럴 사운드 엔진 `window.MoonlitFeastSFX` (외부 오�
 | 기획서 | `docs/007-moonlit-feast-ultra-gdd.md` |
 | 스프라이트 모듈/데모 | `assets/code/moonlit-feast-sprites.js` · `assets/demos/moonlit-feast-sprites-demo.html` |
 | 사운드 모듈/데모 | `assets/code/moonlit-feast-sfx.js` · `assets/demos/moonlit-feast-sfx-demo.html` |
-| 썸네일 | `assets/images/ultra-007.png` |
+| 썸네일 | `assets/images/ultra-007.webp` |
 | 소스 조각 | `/workspace/game-prototypes/ultra/_src007/` + `build007.py` |
 
 ---

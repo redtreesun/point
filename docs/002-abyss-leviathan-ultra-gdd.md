@@ -203,7 +203,7 @@
   - **수족관 도감** 3/3·랭크·최단 시간 → 닫기.
   - 콘솔/페이지 오류 **0** · 외부 요청 **0** · 가로 넘침 없음(세션 전체).
   - 데스크톱 1280×800 아케이드 프레임·스케일 클릭 발사·WASD·Shift 대시·E 궁극기·오류 0.
-- **스크린샷**: `browser/ultra/002-title.png`, `002-play.png`(입 벌림 약점 + 황금 차지 명중), `002-boss2.png`(크라켄 2P 6촉수 슬램 예고), `002-boss3.png`(리바이어던 브레스), `002-thumb-16x9.png`(1280×720 → `assets/images/ultra-002.png`).
+- **스크린샷**: `browser/ultra/002-title.png`, `002-play.png`(입 벌림 약점 + 황금 차지 명중), `002-boss2.png`(크라켄 2P 6촉수 슬램 예고), `002-boss3.png`(리바이어던 브레스), `002-thumb-16x9.png`(1280×720 → `assets/images/ultra-002.webp`).
 
 ---
 

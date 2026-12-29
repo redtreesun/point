@@ -72,7 +72,7 @@
 - **단독 HTML** `games/024-turbo-parcel-ultra.html` (~214KB) · localStorage 세이브 `turboParcelUltra_v1`
 - **공용 코드 에셋** `assets/code/turbo-parcel-sprites.js` (`window.TurboParcelSprites` / `window.GameSprites`: PALETTE·DISTRICTS·BOSSES·UPGRADES·CODEX·PARCEL_KINDS·CHARS + drawSky/drawBuilding/drawCourier/drawPip/drawDrone/drawBoss/drawTarget/drawWindowSlot/drawObstacle/drawParcel/drawTitleScene/drawMiniScene/drawPortrait) + 라이브 데모 `assets/demos/turbo-parcel-sprites-demo.html` (13장면, `window.__demo`)
 - **인게임 사운드** `window.TurboParcelSFX` (`window.GameSFX`: BGM 126 BPM·SFX 32종, `getState`) · `window.GameFX`
-- **16:9 썸네일** `assets/images/ultra-024.png` (1280×720)
+- **16:9 썸네일** `assets/images/ultra-024.webp` (1280×720)
 - **🛠️ DEV 패널** (`?dev=1` 또는 우상단 🛠️): 구역 점프 4 · 보스 점프 4 · 무적 GOD · 무한 니트로 · 배속 0.5/1/2× · 크레딧 +5000 · 강화 전부 MAX · 도감 전부 해금 · 4구역 클리어 · 즉시 클리어 · 에셋 오버라이드 초기화 + **`window.__assetHooks` / `POINT_ASSET_SWAP`**
 - **계측 API**: `window.__game.state()`(screen·run·targets·drones·obstacles·boss·hud·geom·assets) · `startDistrict/clickDistrict/openHub/enterTitle/jump/toss/slide/setProgress/enterBoss/openHatch/setBossHp/forceWin/forceLose/snapToTarget/spawnDrone/buyUpgrade/dev` · `window.__gameReady`
 - **검증 결과 (Playwright 핵심 스모크 35/35 · 허브 로컬 9/9 · 라이브 10/10 PASS)**:

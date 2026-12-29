@@ -1,7 +1,7 @@
 # 027 기어 브롤러 ULTRA v2.0 「태엽의 성채」 · 게임 기획서 (GDD)
 
 > v2.0 ULTRA 갱신 (2026-12-30) — 서사 심화 + 코드 그래픽 최상위 업그레이드.
-> v1.0 파일(`games/027-gear-brawler-ultra.html`)과 썸네일(`assets/images/bui-027.png`)은 **보존**하고, 새 파일 `games/027-gear-brawler-v2.html` · `assets/images/ultra-027-v2.png` 로 제작했다. 스토리/그래픽은 v1.0 원문(맨 아래 부록)을 계승·확장한다.
+> v1.0 파일(`games/027-gear-brawler-ultra.html`)과 썸네일(`assets/images/bui-027.webp`)은 **보존**하고, 새 파일 `games/027-gear-brawler-v2.html` · `assets/images/ultra-027-v2.webp` 로 제작했다. 스토리/그래픽은 v1.0 원문(맨 아래 부록)을 계승·확장한다.
 
 ---
 
@@ -12,7 +12,7 @@
 | 제목 | 기어 브롤러 ULTRA v2.0 「태엽의 성채」 (#027) |
 | 장르 | 벨트스크롤 격투 (그래플링·던지기 · 컨베이어 활용 RPG) |
 | 파일 | `games/027-gear-brawler-v2.html` (단일 오프라인 HTML, 외부 이미지·스크립트·폰트 0건) |
-| 썸네일 | `assets/images/ultra-027-v2.png` (1280×720, 16:9 프로모 카드) |
+| 썸네일 | `assets/images/ultra-027-v2.webp` (1280×720, 16:9 프로모 카드) |
 | 저장 | `localStorage` 키 `point.027.gear-brawler.v2` |
 | 화면 | Canvas 2D 390×800 논리 좌표 · DPR 2배 스케일(최대 780×1600 백킹 스토어) · 데스크톱 1280×800 중앙 배치 |
 | 음악 | Web Audio 절차 생성 — 인더스트리얼 메탈 128 BPM, 모드 3종(calm / story / boss) |
@@ -153,10 +153,10 @@
 | 파일 | 설명 |
 |---|---|
 | `games/027-gear-brawler-v2.html` | v2.0 본편 (단일 HTML, ~158 KB) |
-| `assets/images/ultra-027-v2.png` | 1280×720 프로모 카드 썸네일 |
+| `assets/images/ultra-027-v2.webp` | 1280×720 프로모 카드 썸네일 |
 | `docs/027-gear-brawler-gdd.md` | 이 문서 (v2 섹션 + v1 원문 부록) |
 | `games/027-gear-brawler-ultra.html` | v1.0 원본 — **수정 없이 보존** |
-| `assets/images/bui-027.png` | v1.0 썸네일 — 보존 |
+| `assets/images/bui-027.webp` | v1.0 썸네일 — 보존 |
 
 ---
 

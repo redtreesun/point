@@ -194,7 +194,7 @@
 |---|---|---|
 | `tidal-clean-sprites` | `assets/code/tidal-clean-sprites.js` | `assets/demos/tidal-clean-sprites-demo.html` |
 | `tidal-clean-sfx` | `assets/code/tidal-clean-sfx.js` | `assets/demos/tidal-clean-sfx-demo.html` |
-| `ultra-013` | `assets/images/ultra-013.png` (16:9 스냅샷) | — |
+| `ultra-013` | `assets/images/ultra-013.webp` (16:9 스냅샷) | — |
 
 ## 17. 검증 (Playwright)
 

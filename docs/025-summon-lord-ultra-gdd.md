@@ -61,7 +61,7 @@
 - **단독 HTML** `games/025-summon-lord-ultra.html` (~265KB) · localStorage 세이브 `summonLordUltra_v1`
 - **공용 코드 에셋 1종** `assets/code/summon-lord-sprites.js` (`window.SummonLordSprites`: ELEMENTS 4·CLASSES 4·ENEMIES 12·FIELDS 4·BOSSES 4·UPGRADES 4·HEROES 12 + draw 23종: drawMagicCircle/drawStainedGlass/drawAura/drawSummonIcon/drawClassGlyph/drawUnit/drawHero/drawMentor/drawBoss/drawBossPortrait/drawEnemy/drawPortal/drawFieldBg/clearBgCache/drawTitleScene/drawHubScene/drawHeroCard/drawProjectile/drawSlashArc/drawFrostNova/drawGuardShield/drawLightning/drawBurstScene) + 라이브 데모 `assets/demos/summon-lord-sprites-demo.html` (7탭 · `window.__demo` API)
 - **인게임 사운드** `window.GameSFX` (심포닉×파워메탈 BGM 4티어 + SFX 38종) · **FX** `window.GameFX` · **스프라이트** `window.GameSprites`
-- **16:9 썸네일** `assets/images/ultra-025.png` (1280×720)
+- **16:9 썸네일** `assets/images/ultra-025.webp` (1280×720)
 - **🛠️ DEV 패널** (`?dev=1` 또는 우하단 🛠️ · 버튼 18개): 전장 1~4 점프 · 무한 균열 · 분대 풀소환 · 무적 GOD · 마나 FULL · BURST 100% · 배속 0.5/1/2× · 동전 +5000 · 강화 전부 MAX · 영웅 전부 해금 · 4전장 클리어 · 즉시 클리어 · 에셋 초기화 + **`window.__assetHooks` / `POINT_ASSET_SWAP`**
 - **계측 API** `window.__game.state()`(screen·run{phase·wave·boss·lordHp·mana·burst·units·enemies·rally·chargeT}·counts·hud·geom·assets) · summon/summonBurst/setRally/chargeOrder/forceBoss/setBurst100/forceClear/…
 

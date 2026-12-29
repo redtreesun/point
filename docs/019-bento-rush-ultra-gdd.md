@@ -62,7 +62,7 @@
 - **단독 HTML** `games/019-bento-rush-ultra.html` (~222KB) · localStorage 세이브 `bentoRushUltra_v1`
 - **공용 코드 에셋 1종** `assets/code/bento-rush-sprites.js` (`window.BentoRushSprites`: PALETTE·KIND 10·HAZARD·UPGRADES 4·BOSSES 4·STATIONS 4·RECIPES 12·FIELD + draw 21종: drawIngredient/drawHazard/drawGoldItem/drawCoin/drawHeart/drawConveyor/drawChopZone/drawOrderCard/drawBentoBox/drawStationBg/drawLantern/steamPuff/drawSlashArc/sparkle/drawHero/drawBoss/drawDrone/drawTitleScene/drawHubScene/drawPortrait/drawRecipe) + 라이브 데모 `assets/demos/bento-rush-sprites-demo.html` (6탭 · `window.__demo` API)
 - **인게임 사운드** `window.GameSFX` (유로비트 BGM 4티어 + SFX 28종) · **FX** `window.GameFX` · **스프라이트** `window.GameSprites`
-- **16:9 썸네일** `assets/images/ultra-019.png` (1280×720)
+- **16:9 썸네일** `assets/images/ultra-019.webp` (1280×720)
 - **🛠️ DEV 패널** (`?dev=1` 또는 우하단 🛠️ · 버튼 17개): 역/보스 점프 4+무한 · 무적 GOD · 피버 100% · 배속 0.5/1/2× · 동전 +5000 · 강화 전부 MAX · 도감 전부 해금 · 주문 즉시 완성 · 4개 역 클리어 · 즉시 클리어 · 에셋 초기화 + **`window.__assetHooks` / `POINT_ASSET_SWAP`**
 - **계측 API** `window.__game.state()`(screen·run·order·items·fever·counts·hud·geom·assets) · chop/flick/sendRush/tryFever/spawnIng/spawnHazard/setOrder/completeOrder/forceClear/…
 

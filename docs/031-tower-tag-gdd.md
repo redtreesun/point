@@ -1,7 +1,7 @@
 # 031 타워 태그 ULTRA v2.0 「쌍둥이 방패의 탑 — 마지막 계단」 · 게임 기획서 (GDD)
 
 > v2.0 ULTRA 갱신 (2026-12-30) — 서사 심화 + 코드 그래픽 최상위 업그레이드.
-> v1.0 파일(`games/031-tower-tag-ultra.html`)과 썸네일(`assets/images/bui-031.png`)은 **보존**하고, 새 파일 `games/031-tower-tag-v2.html` · `assets/images/ultra-031-v2.png` 로 제작했다. 스토리/그래픽은 v1.0 원문(맨 아래 부록)을 계승·확장한다.
+> v1.0 파일(`games/031-tower-tag-ultra.html`)과 썸네일(`assets/images/bui-031.webp`)은 **보존**하고, 새 파일 `games/031-tower-tag-v2.html` · `assets/images/ultra-031-v2.webp` 로 제작했다. 스토리/그래픽은 v1.0 원문(맨 아래 부록)을 계승·확장한다.
 
 ---
 
@@ -12,7 +12,7 @@
 | 제목 | 타워 태그 ULTRA v2.0 「쌍둥이 방패의 탑 — 마지막 계단」 (#031) |
 | 장르 | 협동 액션 디펜스 · 카드 액션 + AI 파트너 교대(태그) |
 | 파일 | `games/031-tower-tag-v2.html` (단일 오프라인 HTML, ~204 KB, 외부 이미지·스크립트·폰트 0건) |
-| 썸네일 | `assets/images/ultra-031-v2.png` (1280×720, 16:9 프로모 카드) |
+| 썸네일 | `assets/images/ultra-031-v2.webp` (1280×720, 16:9 프로모 카드) |
 | 저장 | `localStorage` 키 `point.031.tower-tag.v2` |
 | 화면 | Canvas 2D 390×800 논리 좌표 · DPR 2배 백킹 스토어(최대 780×1600) · 데스크톱 1280×800 중앙 390×800 스테이지 |
 | 음악 | Web Audio 절차 생성 — 챕터별 BGM(숲 120 · 호수 96 · 용의 성 140 · 보스 152 · 스토리/타이틀 76~88 BPM) + SFX 24종 |
@@ -118,8 +118,8 @@
 
 ## 8. 파일/에셋
 
-- v1.0 원본(보존): `games/031-tower-tag-ultra.html` · `assets/images/bui-031.png` · `localStorage` 키 `point.031.tower-tag.v1`
-- v2.0 신규: `games/031-tower-tag-v2.html` · `assets/images/ultra-031-v2.png` · `localStorage` 키 `point.031.tower-tag.v2`
+- v1.0 원본(보존): `games/031-tower-tag-ultra.html` · `assets/images/bui-031.webp` · `localStorage` 키 `point.031.tower-tag.v1`
+- v2.0 신규: `games/031-tower-tag-v2.html` · `assets/images/ultra-031-v2.webp` · `localStorage` 키 `point.031.tower-tag.v2`
 - 추출 모듈(부이 v1.0): `assets/code/031-tower-tag-sprites.js` · `assets/code/031-tower-tag-sfx.js` · `assets/demos/031-tower-tag-demo.html`
 
 ---

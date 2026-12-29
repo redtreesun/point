@@ -5,7 +5,7 @@
 - **버전**: v2.0 ULTRA (`feat/028-flora-stick-v2`)
 - **본편 파일**: `games/028-flora-stick-v2.html` (단일 HTML · Canvas 2D · Web Audio · 오프라인)
 - **v1.0 보존**: `games/028-flora-stick-ultra.html`은 덮어쓰지 않고 그대로 보존(허브 `changelog`에 v1.0 항목 유지). 저장 키는 `point.028.flora-stick.v2`로 분리.
-- **썸네일(16:9)**: `assets/images/ultra-028-v2.png` (1280×720)
+- **썸네일(16:9)**: `assets/images/ultra-028-v2.webp` (1280×720)
 - **스크린샷**: `/workspace/browser/ultra-v2/028-title.png`, `028-story.png`, `028-play.png`, `028-boss.png`, `028-thumb-16x9.png`
 
 ## 1. 서사 — 「시든 유리 온실의 마지막 씨앗」 (프롤로그 + 4장 + 종장 · 14개 시퀀스 · 87컷)
@@ -65,7 +65,7 @@
 - **4보스 패턴 전수 검증**(모슬·가시온·갈바람·설련): 각 보스 1페이즈→2페이즈 전환과 전체 패턴(돌진·고리·소환 / 회전 탄막·가시선·꽃잎 폭발 / 부채 사격·솔방울 낙하·바람·나방 소환 / 회전 얼음 탄막·파편 연발·서리 낙하) 실행 → 격파→가호 씬 도달, 오류 0.
 - **자연 진행 검증**: 새 게임 → 프롤로그 → 1구역 진입 → 웨이브 3·정원지기 보스 스토리(z0b) 자동 트리거 → 모슬 격파 → z0o → 가호 → 장미 씨앗 해금·2구역 진입 확인.
 - **에셋 훅 검증**: `POINT_ASSET_SWAP` 메시지로 `stick` 오버라이드 → 0.5초간 31회 호출(60fps) → `reset()`으로 원복 확인.
-- **라이브 검증 PASS**: `games/028-flora-stick-v2.html` HTTP 200 (186,087 bytes, 타이틀·스토리 진입 정상, 오류 0) · `assets/images/ultra-028-v2.png` 200 (717,731 bytes, 1280×720 PNG) · `games.json` 200 (100개, `028-flora-stick` v2.0 ULTRA·`./games/028-flora-stick-v2.html`·`./assets/images/ultra-028-v2.png`·changelog [v2.0 ULTRA, v1.0 ULTRA], 027 등 타 항목 유지) · `docs/028-flora-stick-gdd.md` 200 · v1.0 `games/028-flora-stick-ultra.html` 200 (27,321 bytes 보존).
+- **라이브 검증 PASS**: `games/028-flora-stick-v2.html` HTTP 200 (186,087 bytes, 타이틀·스토리 진입 정상, 오류 0) · `assets/images/ultra-028-v2.webp` 200 (717,731 bytes, 1280×720 PNG) · `games.json` 200 (100개, `028-flora-stick` v2.0 ULTRA·`./games/028-flora-stick-v2.html`·`./assets/images/ultra-028-v2.webp`·changelog [v2.0 ULTRA, v1.0 ULTRA], 027 등 타 항목 유지) · `docs/028-flora-stick-gdd.md` 200 · v1.0 `games/028-flora-stick-ultra.html` 200 (27,321 bytes 보존).
 
 ## 8. 한계 / 후속 아이디어
 - 실제 안드로이드 기기 터치 감각(멀티터치 지연·발열)·iOS Safari 실기기 미확인.

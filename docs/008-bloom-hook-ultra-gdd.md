@@ -257,7 +257,7 @@ ZONE 진입(인트로 스토리)
 
 ### 등록 에셋
 1. `bloom-hook-sprites` (code) — 위 모듈 + `demoUrl`.
-2. `ultra-008` (image) — 1280×720 16:9 스냅샷 `assets/images/ultra-008.png` (유리 온실 2페이즈 보스전, 데스크톱 아케이드 프레임).
+2. `ultra-008` (image) — 1280×720 16:9 스냅샷 `assets/images/ultra-008.webp` (유리 온실 2페이즈 보스전, 데스크톱 아케이드 프레임).
 
 ---
 
@@ -315,7 +315,7 @@ ZONE 진입(인트로 스토리)
 - **데스크톱 1280×800 (B1~B11)**: `body.desk` 아케이드 프레임·좌우 패널·중앙 390px 스테이지 배치, 가로 넘침 없음, 방향키 이동·Space 점프·F 훅·J 채찍, 오류 0·외부 요청 0.
 - **에셋 라이브 데모 390×800 & 1280×800 (C1~C6)**: 로드·counts(적 4/꽃 12/편지 8/구역 4/소품 6), 5탭 전환, 포즈 버튼, 보스 2페이즈/예고 토글, 넘침 없음, 오류 0·로컬 JS 외 요청 0.
 - **등반 경로 검증**: `ultra008_reach.py`, `ultra008_reach2.py`, `ultra008_trace2.py`로 각 구역 수집 플랫폼 도달 경로를 실제 물리로 확인(예: s03·L1·s09·s11·L8 중립 릴리스 착지, s02 방향 유지 착지, s04/L3 2단 점프→훅 경로).
-- **대표 스크린샷**: `/workspace/browser/ultra/008-title.png`(390×800), `008-play.png`(390×800), `008-thumb-16x9.png`(1280×720, `assets/images/ultra-008.png`로 복사).
+- **대표 스크린샷**: `/workspace/browser/ultra/008-title.png`(390×800), `008-play.png`(390×800), `008-thumb-16x9.png`(1280×720, `assets/images/ultra-008.webp`로 복사).
 
 ---
 

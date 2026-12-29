@@ -213,7 +213,7 @@
 - 스크립트: `game-prototypes/_tests/ultra_v2_test_full.py` → 결과 `results_ultra_v2.json`, **104 / 104 항목 통과** (모바일 390×800 + 데스크톱 1280×800).
 - 오류 0건 · 외부 요청 0건 · 가로 넘침 없음(390/1280) · 상대 좌표 스케일 클릭 정상.
 - 주요 검증: 타이틀 v2 → DAY1 메인 스토리(대사→선택지→반응→계속) → 아침 허브(날씨/경기·구역 4·밭 요약) → 도감(12·단골6) → 직원 채용(견습 보라 -3,000→대행)·상권 개설(역전 출구 -15,000)·파견(숙련 반장 호야 -8,000) → 밀·팥 파종·물주기·수확(+3/+1)·하루 더 묵힘 ★황금(+1) → 팥밭 원정(일반/특급/★황금 통팥 수확·두더지/까치) → 결과 오버레이·재고 반영·대행 매출 적립 → 밤 영업(황금 토글·황금 붕어빵 2,400원·도감 등록·특급 자동 사용) → 지우 방문 컷신 → 특급 서빙 → 하트 1 → 사연 「첫 번째 응원」 선택지 → 버프 +7% → 영수증(대행·분점·인건비·날씨·뉴스) → 상점(승급 2단계·밭 3칸) → DAY2 스토리·밭 자동 성장·수확 → 고구마 구릉 캐기 게이지 → 날씨/경기 배수(한파+불경기 1.5 / 포근+호경기 0.765·1.5·1.5)·등장 간격(1.82s vs 3.35s)·프리미엄 ×1.5(2,500원)·팁 ×1.5 → DAY4 밤나무 숲 받아내기 → DAY6 부두 장터 상자·흥정(황금 바닐라) → 새로고침 저장 유지 → v1 세이브 마이그레이션 → DAY13→14→엔딩 컷신(선택지2)→`endingSeen`→DAY15 에필로그 무한 영업 → 데스크톱 1280×800.
-- 스크린샷: `browser/ultra/001-v2-title.png`, `001-v2-story.png`, `001-v2-morning`(dbg), `001-v2-expedition.png`, `001-v2-night.png`, `001-v2-receipt.png`, `001-v2-shop.png`, `001-v2-thumb-16x9.png`(1280×720 → `assets/images/ultra-001.png`), `dbg-v2-farm.png`, `dbg-v2-staff.png`, `dbg-v2-exp-dig.png`, `dbg-v2-exp-forest.png`, `dbg-v2-exp-dock.png`, `dbg-v2-desktop-play.png`.
+- 스크린샷: `browser/ultra/001-v2-title.png`, `001-v2-story.png`, `001-v2-morning`(dbg), `001-v2-expedition.png`, `001-v2-night.png`, `001-v2-receipt.png`, `001-v2-shop.png`, `001-v2-thumb-16x9.png`(1280×720 → `assets/images/ultra-001.webp`), `dbg-v2-farm.png`, `dbg-v2-staff.png`, `dbg-v2-exp-dig.png`, `dbg-v2-exp-forest.png`, `dbg-v2-exp-dock.png`, `dbg-v2-desktop-play.png`.
 
 ---
 
@@ -359,7 +359,7 @@
 
 - 모바일 390×800 · 데스크톱 1280×800: 콘솔/페이지 오류 0 · 외부 요청 0(file:// 1건) · 가로 넘침 없음.
 - 실제 플레이 검증 47개 항목 통과: 타이틀 라이브 데모 → 시작 → 반죽 붓기(주전자·액체) → 토핑 선택/넣기 → 황금 구간 PERFECT(앞·뒷면) → 덜 익음 soggy → 토핑 빠짐 notopped → 탄 붕어빵·쓰레기통 → 완성 서빙/결제·팁 → 하루 마감 영수증 → 상점 구매(슈크림·8구·황금 주전자) → DAY 2 8구 동작 → 포장대 보관·봉투 서빙 → 피버 → 일시정지·소리 토글 → localStorage 저장 → 데스크톱 스케일 클릭.
-- 산출 스크린샷: `browser/ultra/001-title.png`, `001-play.png`, `001-receipt.png`, `001-shop.png`, `001-thumb-16x9.png`(1280×720 → `assets/images/ultra-001.png`).
+- 산출 스크린샷: `browser/ultra/001-title.png`, `001-play.png`, `001-receipt.png`, `001-shop.png`, `001-thumb-16x9.png`(1280×720 → `assets/images/ultra-001.webp`).
 
 ---
 

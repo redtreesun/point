@@ -55,7 +55,7 @@
 
 - Playwright `390×800` & `1280×800` **핵심 스모크 22/22 PASS** (콘솔·페이지 오류 0, 외부 요청 0, 가로 넘침 0) — 타이틀→프롤로그→은신처→강화 구매(균철 검날 90🪙·lightMul 1.25)→구역 01 출격→약베기 버튼(슬라임 42→24·스태미나 -12)→포자 탄 패링(무피해·포자 +20·스태미나 회복)→구르기 무적→SPORE SHIFT 4연타(방패→불꽃→독안개→해제·도감 3폼)→보스 모스가드 PHASE 2→격파 결과→구역 2 개방→DEV 패널(균광 +5000·무적·스태미나 무한·배속 2×·즉시 클리어)→`?dev=1` 자동 열림·미코사르 직행→진엔딩 버튼·무한 숲→데스크톱 키보드 이동·약베기·구르기→일시정지→에셋 훅.
 - **허브 로컬 17/17 PASS** (카드·썸네일 1280×720·iframe 플레이·POINT_ASSET_SWAP 라이브러리 코드 스왑/리셋·iframe 내 전투+변신·데모 4/4/5/12/12/3·fns 21·GDD·히스토리·에셋 탭) · **라이브 14/14 PASS** (redtreesun.github.io/point 200 · games/assets/docs JSON · 썸네일 200 · 게임·허브 카드·iframe·데모).
-- 스크린샷: `browser/ultra/018-title.png`, `018-play.png`, `018-thumb-16x9.png` (1280×720 → `assets/images/ultra-018.png`).
+- 스크린샷: `browser/ultra/018-title.png`, `018-play.png`, `018-thumb-16x9.png` (1280×720 → `assets/images/ultra-018.webp`).
 - 소스: `game-prototypes/ultra/_src018/` → `build018.py` → `018-spore-knight-ultra.html` (233KB).
 
 ## 6. 다음 게임(#019) 차별화 메모

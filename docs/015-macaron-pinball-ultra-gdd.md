@@ -122,7 +122,7 @@
 | id | 종류 | 경로 | 데모 |
 |---|---|---|---|
 | `macaron-pinball-sprites` | code (Canvas 2D 벡터 21함수) | `assets/code/macaron-pinball-sprites.js` | `assets/demos/macaron-pinball-sprites-demo.html` |
-| `ultra-015` | image (16:9 스냅샷) | `assets/images/ultra-015.png` | — |
+| `ultra-015` | image (16:9 스냅샷) | `assets/images/ultra-015.webp` | — |
 
 ## 13. 검증 (Playwright)
 

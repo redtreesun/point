@@ -178,7 +178,7 @@
 |---|---|---|---|
 | `shutter-drift-sprites` | code | `assets/code/shutter-drift-sprites.js` | `assets/demos/shutter-drift-sprites-demo.html` |
 | `shutter-drift-sfx` | code | `assets/code/shutter-drift-sfx.js` | `assets/demos/shutter-drift-sfx-demo.html` |
-| `ultra-003` | image | `assets/images/ultra-003.png` | — (16:9 1280×720 스냅샷) |
+| `ultra-003` | image | `assets/images/ultra-003.webp` | — (16:9 1280×720 스냅샷) |
 
 - 모듈 API 요약: `Sprites.drawBackdrop(ctx,W,H,hz,theme,t,par)`, `drawPlayerCoupe(ctx,x,y,w,{steer,drift,brake,nitro,t})`, `drawRivalCar(ctx,type,cx,cy,size,opt)`, `drawProp/drawSubject`, `drawViewfinder(ctx,{cx,cy,hw,hh},t,{mode,hint,label})`, `drawPolaroid(ctx,x,y,w,h,data)`, `icon(ctx,name,cx,cy,r,opt)`, `THEMES`, `PROP_META`, `SUBJECT_META`, `RIVALS`.
 - 사운드 API: `ShutterSFX.init/resume/setEnabled/startEngine/stopEngine/setEngine(rpm,load)/setSkid(k)/setMusic(on,theme)/musicTick(dt)` + `sfx.*` 16종.

@@ -16,8 +16,8 @@ date: 2026-12-30
 - **게임 ID**: `011-pharmacy`
 - **현재 버전**: `v2.0 ULTRA` (2026-12-30) — 서사 & 코드 그래픽 대업그레이드
 - **파일**: `games/011-dr-volt-v2.html` (368,042 B · 6,139줄 · 단독 실행)
-- **보존 파일(v1.0)**: `games/011-dr-volt-ultra.html` (278,022 B · 4,829줄) · `assets/images/ultra-011.png` — 덮어쓰지 않고 그대로 유지
-- **썸네일**: `assets/images/ultra-011-v2.png` (1280×720, 16:9 데스크톱 캐비닛 — CHAIN DETONATE 순간)
+- **보존 파일(v1.0)**: `games/011-dr-volt-ultra.html` (278,022 B · 4,829줄) · `assets/images/ultra-011.webp` — 덮어쓰지 않고 그대로 유지
+- **썸네일**: `assets/images/ultra-011-v2.webp` (1280×720, 16:9 데스크톱 캐비닛 — CHAIN DETONATE 순간)
 - **빌드 소스(작업 폴더)**: `/workspace/011-v2-work/` — `base-v1.html`(v1.0 동결 원본) + `v2_sprites.js`(그래픽 확장 모듈) + `story_v2.js`(4막 스토리 데이터) → `build.py`(64개 치환 자동 검증·합본) → `v2.html`
 
 ### 버전 이력
@@ -284,8 +284,8 @@ date: 2026-12-30
 |---|---|---|
 | `games/011-dr-volt-v2.html` | 368,042 B · 6,139줄 | **v2.0 단독 실행 게임**(외부 요청 0) — DrVoltSprites(v1) + DrVoltSpritesV2 확장 + DrVoltSFX + core + UI 인라인 |
 | `games/011-dr-volt-ultra.html` | 278,022 B · 4,829줄 | v1.0 원본 **보존**(무수정, sha256 965917f9…) |
-| `assets/images/ultra-011-v2.png` | 1280×720 | v2.0 16:9 썸네일 — 데스크톱 캐비닛 CHAIN DETONATE(색수차·쇼크웨이브·슬로모 터널) |
-| `assets/images/ultra-011.png` | 1280×720 | v1.0 썸네일 보존 |
+| `assets/images/ultra-011-v2.webp` | 1280×720 | v2.0 16:9 썸네일 — 데스크톱 캐비닛 CHAIN DETONATE(색수차·쇼크웨이브·슬로모 터널) |
+| `assets/images/ultra-011.webp` | 1280×720 | v1.0 썸네일 보존 |
 | `assets/code/dr-volt-sprites.js` · `dr-volt-sfx.js` | v1 그대로 | 공용 코드 에셋(데모 2종 포함) — v2는 HTML 내장 확장 모듈 사용 |
 | `docs/011-dr-volt-ultra-gdd.md` | 이 문서 | v2.0 GDD |
 
@@ -314,7 +314,7 @@ date: 2026-12-30
 - **`?dev=1`**: 자동 열림 · stage3 점프(골수 코어 5웨이브) · speed×2·god · bossKill → bossDead · 오류 0.
 - **데스크톱 1280×800**: desk 모드 · 좌우 패널 292px · 스테이지 x=445 중앙 · 넘침 0 · Enter 시작 → 스토리 · Esc 스킵 → 전투 · ArrowUp+Space 대시(vy −980) · G 색 전환 · Esc 일시정지 · 백틱 DEV 토글 · 마우스로 선택지 표시(박서연 2지선) · 오류 0 · 외부 요청 0.
 - **프레임(헤드리스 390×800@2x, SwiftShader 소프트웨어 렌더)**: 타이틀 62fps · 전투 유휴 **61fps**(v1과 동일) · CHAIN DETONATE 순간 버스트 39fps(색수차 후처리 구간 0.4s; v1 동일 조건 51fps). 정적 레이어 캐시·패스 병합·region 클립 최적화 후 수치(최적화 전 33fps → 61fps).
-- **라이브(GitHub Pages, 2026-12-30)**: `https://redtreesun.github.io/point/games/011-dr-volt-v2.html` **HTTP 200** · `assets/images/ultra-011-v2.png` 200 · 라이브 검증 **11/11 PASS**(`/workspace/011-v2-work/live_v2.py` — games.json 011 v2.0·changelog [v2.0, v1.0]·총 100개, assets.json ultra-011-v2 추가·ultra-011 보존 총 220개, docs.json GDD v2.0, 라이브 게임 타이틀·펄스 스토리·선택지 trust 2·스테이지 1 웨이브·ECG HUD·CHAIN DETONATE aber/arcs/slow·오류 0·외부 요청 0·가로 넘침 0) · 로컬 허브 카드(v2.0 ULTRA·ultra-011-v2.png) & `#play=011-pharmacy` iframe 로드(타이틀·오류 0) 확인.
+- **라이브(GitHub Pages, 2026-12-30)**: `https://redtreesun.github.io/point/games/011-dr-volt-v2.html` **HTTP 200** · `assets/images/ultra-011-v2.webp` 200 · 라이브 검증 **11/11 PASS**(`/workspace/011-v2-work/live_v2.py` — games.json 011 v2.0·changelog [v2.0, v1.0]·총 100개, assets.json ultra-011-v2 추가·ultra-011 보존 총 220개, docs.json GDD v2.0, 라이브 게임 타이틀·펄스 스토리·선택지 trust 2·스테이지 1 웨이브·ECG HUD·CHAIN DETONATE aber/arcs/slow·오류 0·외부 요청 0·가로 넘침 0) · 로컬 허브 카드(v2.0 ULTRA·ultra-011-v2.png) & `#play=011-pharmacy` iframe 로드(타이틀·오류 0) 확인.
 
 ## 18. 밸런스 노트 · 알려진 한계
 

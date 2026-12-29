@@ -59,7 +59,7 @@
 - **단독 HTML** `games/022-ironhorn-forge-ultra.html` (~208KB) · localStorage 세이브 `ironhornForgeUltra_v1`
 - **공용 코드 에셋 1종** `assets/code/ironhorn-forge-sprites.js` (`window.IronhornForgeSprites`: ORE 10·UPGRADES 4·BOSSES 4·STATIONS 4·WEAPONS 12·FIELD + draw 20종: drawOre/drawWeapon/drawWeaponCard/drawSword/drawAnvil/drawHammer/drawForgeGauge/drawSpark/drawSlashArc/drawHero/drawHalmae/drawBoss/drawPortrait/drawTitleScene/drawHubScene/drawStationBg/drawEmberParticles/drawInkSplat/drawBrushRing/drawHorn) + 라이브 데모 `assets/demos/ironhorn-forge-sprites-demo.html` (7탭 · `window.__demo` API)
 - **인게임 사운드** `window.GameSFX` (사물놀이×모루 BGM 4티어 + SFX 30종) · **FX** `window.GameFX` · **스프라이트** `window.GameSprites`
-- **16:9 썸네일** `assets/images/ultra-022.png` (1280×720)
+- **16:9 썸네일** `assets/images/ultra-022.webp` (1280×720)
 - **🛠️ DEV 패널** (`?dev=1` 또는 우하단 🛠️ · 버튼 17개): 대장간 점프 4+무한 · 무적 GOD · 일섬 100% · 배속 0.5/1/2× · 동전 +5000 · 강화 전부 MAX · 병기 전부 해금 · PERFECT 단조 · 4개 대장간 클리어 · 즉시 클리어 · 에셋 초기화 + **`window.__assetHooks` / `POINT_ASSET_SWAP`**
 - **계측 API** `window.__game.state()`(screen·run{phase·forge·blade·battle·gauge}·counts·hud·geom·assets) · forgeStrike/setMarker/forceBattle/slash/guard/quakeSlash/forceThreat/setGauge100/forceClear/…
 

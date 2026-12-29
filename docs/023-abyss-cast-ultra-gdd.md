@@ -57,7 +57,7 @@
 - **단독 HTML** `games/023-abyss-cast-ultra.html` (~245KB) · localStorage 세이브 `abyssCastUltra_v1`
 - **공용 코드 에셋 1종** `assets/code/abyss-cast-sprites.js` (`window.AbyssCastSprites`: PAL·FIELD·REGIONS 4·BOSSES 4·SPECIES 12·UPGRADES 4·HAZARD_INFO 4 + draw 22종: drawFish/drawBoss/drawHero/drawLumi/drawBoat/drawHook/drawHazard/drawGem/drawStormAnchor/drawHarpoon/drawDepthRuler/drawRegionBg/drawSurface/drawBurstSky/drawWoodcutWave/hatch/drawRuneBorder/drawTitleScene/drawHubScene/drawPortrait/drawLantern/sparkle) + 라이브 데모 `assets/demos/abyss-cast-sprites-demo.html` (6탭 · `window.__demo` API)
 - **인게임 사운드** `window.GameSFX` (씨 샨티 아코디언 × 로우파이 808 BGM 4티어 + SFX 28종) · **FX** `window.GameFX` · **스프라이트** `window.GameSprites`
-- **16:9 썸네일** `assets/images/ultra-023.png` (1280×720 · 안개 난파선 유령상어 연출)
+- **16:9 썸네일** `assets/images/ultra-023.webp` (1280×720 · 안개 난파선 유령상어 연출)
 - **🛠️ DEV 패널** (`?dev=1` 또는 우하단 🛠️ · `data-dev` 버튼 18개): 해역/심해왕 점프 4+무한 · 무적 GOD · 폭풍 100% · 배속 0.5/1/2× · 💎+5000 · 강화 전부 MAX · 도감 전부 해금 · 심해왕 앞으로 · 수면 복귀(BURST) · 즉시 클리어 · 4개 해역 클리어 · 에셋 초기화 + **`window.__assetHooks` / `POINT_ASSET_SWAP`**
 - **계측 API** `window.__game.state()`(screen·run·hook·fish·hazards·burst·storm·cast·result·story·geom·assets) · startStage/startEndless/openHub/startDive/reel/surface/stormSmash/fireAt/shootNearest/completeBurst/touchBoss/spawnFish/spawnHazard/setDepth/setHookX/setDir/setDive/setHold/setLineHp/setStorm100/forceClear/buyUpgrade/dev/hooks …
 

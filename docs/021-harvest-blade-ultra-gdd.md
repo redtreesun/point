@@ -62,7 +62,7 @@
 - **단독 HTML** `games/021-harvest-blade-ultra.html` (~192KB) · localStorage 세이브 `harvestBladeUltra_v1`
 - **공용 코드 에셋 1종** `assets/code/harvest-blade-sprites.js` (`window.HarvestBladeSprites`: PAL·CROPS 12·UPGRADES 4·BOSSES 4·STATIONS 4·FIELD + draw 21종: drawCrop/drawCropBadge/drawTractor/drawDrone/drawCrow/drawBoss/drawHayBale/drawScytheShot/drawPumpkinBomb/drawHeart/drawCoin/drawStraw/drawFeather/sparkle/drawFieldBg/drawStationBg/drawTitleScene/drawHubScene/drawPortrait/drawTelegraph/drawBarn) + 라이브 데모 `assets/demos/harvest-blade-sprites-demo.html` (6탭 · `window.__demo` API)
 - **인게임 사운드** `window.GameSFX` (블루그래스 BGM 4티어 + SFX 24종) · **FX** `window.GameFX` · **스프라이트** `window.GameSprites`
-- **16:9 썸네일** `assets/images/ultra-021.png` (1280×720)
+- **16:9 썸네일** `assets/images/ultra-021.webp` (1280×720)
 - **🛠️ DEV 패널** (`?dev=1` 또는 우하단 🛠️ · 버튼 17개): 들판 점프 4+무한 · 무적 GOD · 부스트 100% · 배속 0.5/1/2× · 동전 +5000 · 강화 전부 MAX · 도감 전부 해금 · 건초 가득 · 4개 들판 클리어 · 즉시 클리어 · 에셋 초기화 + **`window.__assetHooks` / `POINT_ASSET_SWAP`**
 - **계측 API** `window.__game.state()`(screen·run·boost·crops·crows·hazards·shots·hud·geom·assets) · teleport/setInput/harvestAt/setGolden/fireCannon/tryBoost/spawnCrow/forceAttack/forceClear/…
 

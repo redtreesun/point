@@ -2,7 +2,7 @@
 
 > **한 줄:** 모든 음악이 소음으로 굳어 버린 밤, 마지막 지휘자 **세아**와 낡은 콘트라베이스 정령 **바스**가 여섯 공연장을 순회하며 침묵의 지휘자들과 연주 배틀을 벌이고, 열여섯 악기 정령을 되깨워 **마지막 앙코르 악장**을 울리는 4레인 리듬 액션 배틀 RPG.
 > **버전:** v2.0 ULTRA (v1.0 `games/077-rhythm-orchestra-ultra.html` 보존 · `sha256 d17741e6…bdc10`) · **단독 HTML** · 외부 요청 0 · Canvas 2D · Web Audio
-> **플레이:** `https://redtreesun.github.io/point/games/077-rhythm-orchestra-v2.html` · **썸네일:** `assets/images/ultra-077-v2.png` (1280×720)
+> **플레이:** `https://redtreesun.github.io/point/games/077-rhythm-orchestra-v2.html` · **썸네일:** `assets/images/ultra-077-v2.webp` (1280×720)
 
 ---
 
@@ -211,8 +211,8 @@
 |---|---|---|
 | `games/077-rhythm-orchestra-v2.html` | 208,808 B · 2,822줄 | **v2.0 단독 실행 게임**(외부 요청 0) — 코어+공연장 아트+초상화+스토리 111컷+게임 로직 인라인 |
 | `games/077-rhythm-orchestra-ultra.html` | 72,685 B | v1.0 원본 **보존**(무수정, sha256 `d17741e6…bdc10`) |
-| `assets/images/ultra-077-v2.png` | 1280×720 | v2.0 16:9 썸네일 — 데스크톱 캐비닛 · 제3악장 유리 온실 홀 플레이(25콤보·PERFECT·홀드) |
-| `assets/images/muse-077.png` | 1280×720 | v1.0 썸네일 보존 |
+| `assets/images/ultra-077-v2.webp` | 1280×720 | v2.0 16:9 썸네일 — 데스크톱 캐비닛 · 제3악장 유리 온실 홀 플레이(25콤보·PERFECT·홀드) |
+| `assets/images/muse-077.webp` | 1280×720 | v1.0 썸네일 보존 |
 | `assets/code/077-rhythm-orchestra-sprites.js` · `-sfx.js` · `assets/demos/077-rhythm-orchestra-demo.html` | v1 그대로 | 공용 코드 에셋(변경 없음) — v2는 HTML 내장 모듈 사용 |
 | `docs/077-rhythm-orchestra-gdd.md` | 이 문서 | v2.0 GDD |
 
@@ -248,8 +248,8 @@
 ## 12. 라이브 배포 확인 (2026-12-30)
 **라이브 검증 21 / 21 PASS** — `/workspace/077-v2-work/live_v2.py` → `results_live_v2.json` (GitHub Pages 반영 폴링 후)
 
-- `https://redtreesun.github.io/point/games/077-rhythm-orchestra-v2.html` **HTTP 200**(208,808 B) · `assets/images/ultra-077-v2.png` **200**(782,381 B · 1280×720) · v1.0 `games/077-rhythm-orchestra-ultra.html` **200**(72,685 B) · `assets/images/muse-077.png` **200**(531,442 B) 보존.
-- `games.json`: **100개 유지** · `077-rhythm-orchestra`만 `v2.0 ULTRA`·`url ./games/077-rhythm-orchestra-v2.html`·`thumb ./assets/images/ultra-077-v2.png`·`size 204 KB`·`assetsUsed`에 `ultra-077-v2`·changelog 머리 `[v2.0 ULTRA, v1.0 ULTRA]` · `001`/`011 v2`/`030 v2`/`031 v2`/`100` 등 타 항목 보존(최신 `origin/main`과 합집합 병합, 충돌 0·중복 id 0).
+- `https://redtreesun.github.io/point/games/077-rhythm-orchestra-v2.html` **HTTP 200**(208,808 B) · `assets/images/ultra-077-v2.webp` **200**(782,381 B · 1280×720) · v1.0 `games/077-rhythm-orchestra-ultra.html` **200**(72,685 B) · `assets/images/muse-077.webp` **200**(531,442 B) 보존.
+- `games.json`: **100개 유지** · `077-rhythm-orchestra`만 `v2.0 ULTRA`·`url ./games/077-rhythm-orchestra-v2.html`·`thumb ./assets/images/ultra-077-v2.webp`·`size 204 KB`·`assetsUsed`에 `ultra-077-v2`·changelog 머리 `[v2.0 ULTRA, v1.0 ULTRA]` · `001`/`011 v2`/`030 v2`/`031 v2`/`100` 등 타 항목 보존(최신 `origin/main`과 합집합 병합, 충돌 0·중복 id 0).
 - `assets.json`: **총 224개** — `ultra-077-v2` 신규 추가(usedIn `077-rhythm-orchestra` → v2 URL), 기존 자산(`ultra-011-v2`·`ultra-031-v2`·`077-rhythm-orchestra-sprites` 등) 보존 · `docs.json`: **100개** — `077-rhythm-orchestra-gdd` 제목 v2.0·summary 갱신·`true-ending` 태그·date 2026-12-30.
 - **라이브 게임(390×800 @2x)**: 로드 오류 0 · 외부 요청 0 · 가로 넘침 0 · 타이틀 menu(컷 111) → `새 이야기 시작` → 서막 10컷 → 건너뛰기 ×2 → 스타일 선택 → 1악장 연주(98 BPM·노트 55·표시 1) → 오류 0·외부 요청 0. 스크린샷 `077-live-title.png`·`077-live-play.png`.
 - **라이브 허브**: 카드 "음악 악단 ULTRA v2.0" 노출 · 썸네일 `ultra-077-v2.png` 로드(naturalWidth 1280×720).

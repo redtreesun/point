@@ -192,7 +192,7 @@
 |---|---|---|---|
 | `neo-seoul-sprites` | code | `assets/code/neo-seoul-sprites.js` | `assets/demos/neo-seoul-sprites-demo.html` |
 | `neo-seoul-sfx` | code | `assets/code/neo-seoul-sfx.js` | `assets/demos/neo-seoul-sfx-demo.html` |
-| `ultra-005` | image | `assets/images/ultra-005.png` | — (1280×720 16:9 스냅샷) |
+| `ultra-005` | image | `assets/images/ultra-005.webp` | — (1280×720 16:9 스냅샷) |
 
 ## 15. 검증 (Playwright)
 

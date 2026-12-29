@@ -12,7 +12,7 @@
 ## 파일/에셋 경로
 - **v2.0 본체**: `games/076-spirit-keeper-v2.html` (단일 오프라인 HTML · Canvas 2D · Web Audio 절차 생성, 외부 요청 0)
 - v1.0 보존본: `games/076-spirit-keeper-ultra.html` (덮어쓰지 않음)
-- 썸네일: `assets/images/ultra-076-v2.png` (1280×720, 16:9) · 기존 `muse-076.png`는 v1 기록용으로 보존
+- 썸네일: `assets/images/ultra-076-v2.webp` (1280×720, 16:9) · 기존 `muse-076.png`는 v1 기록용으로 보존
 - 스프라이트/FX 모듈(v1 공용): `assets/code/076-spirit-keeper-sprites.js` (`window.GameSprites` + `window.GameFX`)
 - 사운드 모듈(v1 공용): `assets/code/076-spirit-keeper-sfx.js` (`window.GameSFX`)
 - 데모: `assets/demos/076-spirit-keeper-demo.html`

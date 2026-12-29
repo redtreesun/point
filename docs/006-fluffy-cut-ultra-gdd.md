@@ -242,7 +242,7 @@ damage = round( base(판정) × 콤보배율(1 + min(콤보,60)×0.008) × (FEVE
 |---|---|---|---|---|
 | `fluffy-cut-sprites` | code | `assets/code/fluffy-cut-sprites.js` | `assets/demos/fluffy-cut-sprites-demo.html` | #006 ↔ 에셋 양방향 |
 | `fluffy-cut-sfx` | code | `assets/code/fluffy-cut-sfx.js` | `assets/demos/fluffy-cut-sfx-demo.html` | 〃 |
-| `ultra-006` | image | `assets/images/ultra-006.png` (16:9 1280×720) | — | 〃 |
+| `ultra-006` | image | `assets/images/ultra-006.webp` (16:9 1280×720) | — | 〃 |
 
 - 게임 HTML은 동일한 `fluffy-cut-sprites.js` · `fluffy-sfx.js` 를 **인라인으로 포함**해 단독 실행(외부 요청 0) — 허브 에셋 파일과 코드가 동일.
 

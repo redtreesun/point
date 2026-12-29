@@ -186,7 +186,7 @@
 |---|---|---|
 | `astra-nova-sprites` | `assets/code/astra-nova-sprites.js` | `assets/demos/astra-nova-sprites-demo.html` |
 | `astra-nova-sfx` | `assets/code/astra-nova-sfx.js` | `assets/demos/astra-nova-sfx-demo.html` |
-| `ultra-010` | `assets/images/ultra-010.png` (16:9 스냅샷) | — |
+| `ultra-010` | `assets/images/ultra-010.webp` (16:9 스냅샷) | — |
 
 ## 16. 검증 (Playwright)
 

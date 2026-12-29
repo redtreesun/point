@@ -60,6 +60,6 @@
 - **단독 HTML** `games/016-crescendo-knights-ultra.html` (~200KB) · localStorage 세이브 `crescendoKnightsUltra_v1`
 - **공용 코드 에셋** `assets/code/crescendo-knights-sprites.js` (`window.CrescendoSprites`: PALETTE·KNIGHT·HALLS·BOSSES·UPGRADES·CODEX + drawHall/drawKnight/drawBoss/drawNote/drawMetronome/drawStaff/drawSlash/drawTitleScene/drawMiniScene/drawPortrait) + 라이브 데모 `assets/demos/crescendo-knights-sprites-demo.html`
 - **공용 사운드 에셋** `assets/code/crescendo-knights-sfx.js` (`window.CrescendoSFX`: BGM 4티어·SFX 24종·25ms 룩어헤드 스케줄러) + 데모 `assets/demos/crescendo-knights-sfx-demo.html`
-- **16:9 썸네일** `assets/images/ultra-016.png` (1280×720)
+- **16:9 썸네일** `assets/images/ultra-016.webp` (1280×720)
 - **🛠️ DEV 패널** (`?dev=1` 또는 우하단 🛠️): 악장 점프 4+앙코르 · 무적 GOD · 자동 패링(항상 PERFECT) · 배속 0.5/1/2× · 크레센도 100% · 음표 +5000 · 단련 MAX · 도감 해금 · 4악장 클리어 · 즉시 승리 · 에셋 초기화 + **`window.__assetHooks` / `POINT_ASSET_SWAP`** (이미지·오디오·코드·FX 오버라이드).
 - **계측 API**: `window.__game.state()`(screen·run·notes·counts·stats·hud·geom·assets) · `startMove/clickMove/openHub/tap/crescendo/setBossHp/setPosture/setGauge/forceWin/forceLose/buyUpgrade/...`

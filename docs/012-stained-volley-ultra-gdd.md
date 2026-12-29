@@ -162,7 +162,7 @@
 |---|---|---|---|
 | `stained-volley-sprites` | code | `assets/code/stained-volley-sprites.js` (`window.StainedVolleySprites`) | `./assets/demos/stained-volley-sprites-demo.html` |
 | `stained-volley-sfx` | code | `assets/code/stained-volley-sfx.js` (`window.StainedVolleySFX`) | `./assets/demos/stained-volley-sfx-demo.html` |
-| `ultra-012` | image | `assets/images/ultra-012.png` (1280×720 16:9 스냅샷) | — |
+| `ultra-012` | image | `assets/images/ultra-012.webp` (1280×720 16:9 스냅샷) | — |
 
 - `StainedVolleySprites` 공개 함수: `drawBackground · drawRays · drawWall · drawCourt · drawNet · drawPlayer · drawRival · drawBall · drawShard · drawFocusLines · drawLeftBadge · drawPortrait · drawDuri · drawWorkshop · drawTitleScene` + 데이터 `TEAMS(4) · TOURNAMENTS(4) · EQUIP(4) · CODEX(12)` + `makePanes/panCenter`.
 - 스프라이트 데모: 배경 4종 / 선수·라이벌 4팀(8포즈) / 성벽(클릭으로 파편 파괴·4팀 전환) / 색빛 공·파편·집중선·두리 / 초상화 7종·공방 창 — `window.__demo` 제어 훅 포함.

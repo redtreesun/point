@@ -1,7 +1,7 @@
 # 029 서커스 블레이드 ULTRA v2.0 「자정의 천막과 돌아오지 않는 박수」 · 게임 기획서 (GDD)
 
 > v2.0 ULTRA 갱신 (2026-12-30) — 서사 심화 + 코드 그래픽 최상위 업그레이드.
-> v1.0 파일(`games/029-circus-blade-ultra.html`)과 썸네일(`assets/images/bui-029.png`)은 **보존**하고, 새 파일 `games/029-circus-blade-v2.html` · `assets/images/ultra-029-v2.png` 로 제작했다. 스토리/그래픽은 v1.0 원문(맨 아래 부록)을 계승·확장한다.
+> v1.0 파일(`games/029-circus-blade-ultra.html`)과 썸네일(`assets/images/bui-029.webp`)은 **보존**하고, 새 파일 `games/029-circus-blade-v2.html` · `assets/images/ultra-029-v2.webp` 로 제작했다. 스토리/그래픽은 v1.0 원문(맨 아래 부록)을 계승·확장한다.
 
 ---
 
@@ -12,7 +12,7 @@
 | 제목 | 서커스 블레이드 ULTRA v2.0 「자정의 천막과 돌아오지 않는 박수」 (#029) |
 | 장르 | 리듬 액션 RPG (3레인 리듬 판정 + 회피 · 곡별 BPM 변화) |
 | 파일 | `games/029-circus-blade-v2.html` (단일 오프라인 HTML, ~173 KB, 외부 이미지·스크립트·폰트 0건) |
-| 썸네일 | `assets/images/ultra-029-v2.png` (1280×720, 16:9 프로모 카드) |
+| 썸네일 | `assets/images/ultra-029-v2.webp` (1280×720, 16:9 프로모 카드) |
 | 저장 | `localStorage` 키 `point.029.circus-blade.v2` |
 | 화면 | Canvas 2D 390×800 논리 좌표 · DPR 2배 백킹 스토어(최대 780×1600) · 데스크톱 1280×800 중앙 배치 |
 | 음악 | Web Audio 절차 생성 — 스카 펑크 왈츠 3/4, 곡별 150~186 BPM · 보스 166~190 BPM · 모드 5종(menu / play / boss / story / dawn) |
@@ -158,10 +158,10 @@
 | 파일 | 설명 |
 |---|---|
 | `games/029-circus-blade-v2.html` | v2.0 본편 (단일 HTML, ~173 KB) |
-| `assets/images/ultra-029-v2.png` | 1280×720 프로모 카드 썸네일 |
+| `assets/images/ultra-029-v2.webp` | 1280×720 프로모 카드 썸네일 |
 | `docs/029-circus-blade-gdd.md` | 이 문서 (v2 섹션 + v1 원문 부록) |
 | `games/029-circus-blade-ultra.html` | v1.0 원본 — **수정 없이 보존** |
-| `assets/images/bui-029.png` | v1.0 썸네일 — 보존 |
+| `assets/images/bui-029.webp` | v1.0 썸네일 — 보존 |
 
 ---
 

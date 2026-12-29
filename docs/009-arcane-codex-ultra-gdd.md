@@ -242,7 +242,7 @@
 |---|---|---|---|
 | `arcane-codex-sprites` | `assets/code/arcane-codex-sprites.js` | `assets/demos/arcane-codex-sprites-demo.html` | `ArcaneCodexSprites` — 배경 4종 · 타이틀/휴게실 씬 · 세린 · 몬스터 12 · 보스 4 · 카드 일러스트 36 · 아이콘 30 · 금박 프레임 · FX |
 | `arcane-codex-sfx` | `assets/code/arcane-codex-sfx.js` | `assets/demos/arcane-codex-sfx-demo.html` | `ArcaneCodexSFX` — 오르간×첼로 BGM 4트랙(96 BPM) + 보스 모드 · SFX 19종 |
-| `ultra-009` | `assets/images/ultra-009.png` | — | 1280×720 데스크톱 아케이드 프레임 16:9 스냅샷 (제3서가 유리 천문대 전투) |
+| `ultra-009` | `assets/images/ultra-009.webp` | — | 1280×720 데스크톱 아케이드 프레임 16:9 스냅샷 (제3서가 유리 천문대 전투) |
 
 ## 15. 검증 (Playwright · Chromium headless)
 
