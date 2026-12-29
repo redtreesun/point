@@ -1,38 +1,66 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><title>062 길거리 축구 스트라이크 — 에셋 데모</title>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>062 길거리 축구 스트라이크 ULTRA v4 — 에셋 데모</title>
 <style>
- body{margin:0;background:#101014;color:#eee;font-family:sans-serif;display:flex;gap:20px;justify-content:center;padding:16px;flex-wrap:wrap}
- canvas{background:#000;border-radius:8px;width:390px;height:800px}
- .p{max-width:380px} h1{font-size:18px} code{background:#222;padding:2px 5px;border-radius:4px}
- button{margin:4px 4px 0 0;padding:8px 12px;border-radius:6px;border:0;background:#3b82f6;color:#fff;font-size:13px}
+ body{margin:0;background:#0b0e14;color:#eee;font-family:-apple-system,"Malgun Gothic",sans-serif;display:flex;gap:20px;justify-content:center;padding:16px;flex-wrap:wrap}
+ canvas{background:#14131a;border-radius:14px;width:min(390px,92vw);aspect-ratio:390/800;box-shadow:0 0 34px rgba(0,229,255,.3)}
+ .p{max-width:380px} h1{font-size:19px;line-height:1.35} code{background:#222;padding:2px 5px;border-radius:4px}
+ button{margin:4px 4px 0 0;padding:8px 12px;border-radius:8px;border:0;background:#00a8c8;color:#fff;font-size:13px;font-weight:700;cursor:pointer}
+ button.alt{background:#2a2a35}
 </style></head><body>
 <canvas id="cv" width="390" height="800"></canvas>
 <div class="p">
-<h1>062 길거리 축구 스트라이크</h1>
-<p>스와이프로 공을 차는 그래피티 축구 액션</p>
-<p>화풍 <b>그래피티</b> · 팔레트 <code>#14131a #00e5ff #ff2d95 #ffd166 #7cffb2</code></p>
-<p>스프라이트 키: <code>bg, ball, boss</code></p>
-<p><button onclick="POINT_SFX.bgmStart()">BGM 재생</button><button onclick="POINT_SFX.bgmStop()">정지</button></p>
-<p><button onclick="POINT_SFX.hit()">hit</button><button onclick="POINT_SFX.shoot()">shoot</button><button onclick="POINT_SFX.coin()">coin</button><button onclick="POINT_SFX.hurt()">hurt</button><button onclick="POINT_SFX.clear()">clear</button></p>
-<p style="opacity:.7;font-size:12px">이 페이지는 v3 게임에서 뽑아낸 스프라이트·사운드 코드만으로 그려집니다.</p>
+<h1>⚽ 062 길거리 축구 스트라이크 ULTRA v4.0</h1>
+<p>RPG × 스트리트 축구 스트라이커 커리어 — 궤적을 그려 커브 슛, 골키퍼의 예측을 속여라.</p>
+<p>화풍 <b>그래피티 골목 구장</b> · 팔레트 <code>#14131a #00e5ff #ff2d95 #ffd166 #7cffb2</code></p>
+<p>스프라이트 키: <code>bg, goal, keeper, defender, striker, ball, target, cone, boss</code></p>
+<p>챕터 배경:
+<button onclick="ch=1">1 첫 골목</button><button onclick="ch=2">2 야시장</button>
+<button onclick="ch=3">3 철길</button><button onclick="ch=4">4 밤의 골목</button>
+<button onclick="ch=5">5 전설</button></p>
+<p><button onclick="POINT_SFX.bgmStart()">🎵 BGM 재생</button>
+<button class="alt" onclick="POINT_SFX.bgmStop()">정지</button>
+<button onclick="POINT_SFX.setIntensity(2)">🔥 강도 MAX</button>
+<button class="alt" onclick="POINT_SFX.setIntensity(0)">강도 기본</button></p>
+<p>
+<button onclick="POINT_SFX.kick(0.9)">kick</button>
+<button onclick="POINT_SFX.net();POINT_SFX.crowd(true)">골! net+crowd</button>
+<button onclick="POINT_SFX.post()">post</button>
+<button onclick="POINT_SFX.save()">save</button>
+<button onclick="POINT_SFX.whistle(2)">whistle</button>
+<button onclick="POINT_SFX.groan()">groan</button>
+<button onclick="POINT_SFX.draft()">draft</button>
+<button onclick="POINT_SFX.clear()">clear</button></p>
+<p style="opacity:.7;font-size:12px">이 페이지는 v4 게임에서 추출한 스프라이트·사운드 코드만으로 그려집니다. 게임 본편: <code>games/062-street-soccer-ultra-v4.html</code></p>
 </div>
 <script src="../code/062-street-soccer-sprites.js"></script>
 <script src="../code/062-street-soccer-sfx.js"></script>
 <script>
-var cv=document.getElementById('cv'), c=cv.getContext('2d');
-var S=window.POINT_SPRITES||{}, keys=["bg", "ball", "boss"];
-var t0=performance.now();
-function draw(t){
-  c.clearRect(0,0,390,800);
-  if(S.bg){ try{ S.bg(c,t); }catch(e){ c.fillStyle='#222'; c.fillRect(0,0,390,800); } }
-  var n=0;
-  for(var i=0;i<keys.length;i++){
-    var k=keys[i]; if(k==='bg'||!S[k]) continue;
-    var x=80+(n%2)*230, y=220+Math.floor(n/2)*140; n++;
-    try{ S[k](c,x,y,34,t); }catch(e){}
-    try{ S[k](c,{x:x,y:y,r:34,kind:1,hp:10,weak:true},t); }catch(e){}
-  }
-  requestAnimationFrame(function(){ draw((performance.now()-t0)/1000); });
+var cv=document.getElementById('cv'),c=cv.getContext('2d'),S=window.POINT_SPRITES,ch=5,t0=performance.now();
+function draw(now){
+  var t=(now-t0)/1000;
+  S.bg(c,t,ch);
+  S.goal(c,t,{x:88,y:132,k:0.55+0.35*Math.sin(t*2.4)});
+  S.target(c,86,134,17,t);S.target(c,304,134,17,t);
+  var dive=Math.sin(t*1.6);
+  S.keeper(c,{x:195+dive*86,y:190-Math.abs(dive)*26,dive:dive,jump:Math.abs(dive)*22,
+    col:ch===5?'#ff2d95':'#7cffb2',num:ch===5?'★':'1',legend:ch===5,angry:ch>=4},t);
+  S.defender(c,{x:140+Math.sin(t*1.7)*40,y:392,jump:Math.max(0,Math.sin(t*3))*30,col:'#ff5a6e',num:'4'},t);
+  S.defender(c,{x:252,y:418,jump:0,run:t*9,col:'#ff7a3d',num:'5'},t);
+  S.cone(c,42,724);S.cone(c,348,724);
+  S.striker(c,143,662,t,Math.max(0,Math.sin(t*1.6+2.4)));
+  /* 커브 슛 궤적 + 공 */
+  var ph=(t%2.4)/2.4,u=1-ph;
+  var bx=u*u*195+2*u*ph*70+ph*ph*88,by=u*u*656+2*u*ph*360+ph*ph*132;
+  c.strokeStyle='rgba(255,45,149,.75)';c.lineWidth=4;c.setLineDash([2,11]);c.lineCap='round';
+  c.beginPath();c.moveTo(195,656);c.quadraticCurveTo(70,360,88,132);c.stroke();c.setLineDash([]);
+  S.ball(c,bx,by,21-ph*8,t*7,'#ff2d95');
+  c.textAlign='center';c.font='900 17px sans-serif';
+  c.lineWidth=5;c.strokeStyle='rgba(8,8,16,.85)';
+  c.strokeText('🍌 커브 골! 챕터 '+ch,195,300);c.fillStyle='#ffd166';
+  c.fillText('🍌 커브 골! 챕터 '+ch,195,300);
+  requestAnimationFrame(draw);
 }
-draw(0);
+requestAnimationFrame(draw);
 </script></body></html>
