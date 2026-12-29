@@ -246,10 +246,13 @@
 ---
 
 ## 12. 라이브 배포 확인 (2026-12-30)
-- `https://redtreesun.github.io/point/games/077-rhythm-orchestra-v2.html` **HTTP 200** · `assets/images/ultra-077-v2.png` **200**
-- `games.json`: 100개 유지 · `077-rhythm-orchestra`만 `v2.0 ULTRA`·`url ./games/077-rhythm-orchestra-v2.html`·`thumb ./assets/images/ultra-077-v2.png`·changelog 머리 `[v2.0 ULTRA, v1.0 ULTRA]` · v1 항목 보존 · 나머지 항목 변화 없음(합집합 병합)
-- `assets.json`: `ultra-077-v2` 신규 추가(총 223→224, 기존 항목·030/031 v2 자산 보존) · `docs.json`: `077-rhythm-orchestra-gdd` v2.0 요약 갱신
-- 라이브 게임 스모크: 타이틀 → 서막 → 1악장 연주 → 오류 0 · 외부 요청 0 · 넘침 0
+**라이브 검증 21 / 21 PASS** — `/workspace/077-v2-work/live_v2.py` → `results_live_v2.json` (GitHub Pages 반영 폴링 후)
+
+- `https://redtreesun.github.io/point/games/077-rhythm-orchestra-v2.html` **HTTP 200**(208,808 B) · `assets/images/ultra-077-v2.png` **200**(782,381 B · 1280×720) · v1.0 `games/077-rhythm-orchestra-ultra.html` **200**(72,685 B) · `assets/images/muse-077.png` **200**(531,442 B) 보존.
+- `games.json`: **100개 유지** · `077-rhythm-orchestra`만 `v2.0 ULTRA`·`url ./games/077-rhythm-orchestra-v2.html`·`thumb ./assets/images/ultra-077-v2.png`·`size 204 KB`·`assetsUsed`에 `ultra-077-v2`·changelog 머리 `[v2.0 ULTRA, v1.0 ULTRA]` · `001`/`011 v2`/`030 v2`/`031 v2`/`100` 등 타 항목 보존(최신 `origin/main`과 합집합 병합, 충돌 0·중복 id 0).
+- `assets.json`: **총 224개** — `ultra-077-v2` 신규 추가(usedIn `077-rhythm-orchestra` → v2 URL), 기존 자산(`ultra-011-v2`·`ultra-031-v2`·`077-rhythm-orchestra-sprites` 등) 보존 · `docs.json`: **100개** — `077-rhythm-orchestra-gdd` 제목 v2.0·summary 갱신·`true-ending` 태그·date 2026-12-30.
+- **라이브 게임(390×800 @2x)**: 로드 오류 0 · 외부 요청 0 · 가로 넘침 0 · 타이틀 menu(컷 111) → `새 이야기 시작` → 서막 10컷 → 건너뛰기 ×2 → 스타일 선택 → 1악장 연주(98 BPM·노트 55·표시 1) → 오류 0·외부 요청 0. 스크린샷 `077-live-title.png`·`077-live-play.png`.
+- **라이브 허브**: 카드 "음악 악단 ULTRA v2.0" 노출 · 썸네일 `ultra-077-v2.png` 로드(naturalWidth 1280×720).
 
 ---
 
