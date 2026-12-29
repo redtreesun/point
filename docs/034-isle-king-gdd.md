@@ -92,3 +92,13 @@
 - 화풍: 남국 팝아트 포스터(Canvas 하프톤·굵은 외곽선) / 레게 스카 × 칩튠 80 BPM
 - 파일: `games/034-isle-king-ultra.html` · `assets/code/034-isle-king-sprites.js` · `034-isle-king-sfx.js` · `assets/demos/034-isle-king-demo.html` · `assets/images/bui-034.webp` · localStorage `point.034.isle-king.v1`
 - v1.0 GDD 원문 요지: 5축 설정·조작(방향키/드래그, Space 돌진, C 지휘 해제)·루프·파일/에셋·개선 포인트 3가지(지휘 탭과 돌진 구분, 병사 AI 시야/집결, 섬 전환 연출 — 모두 v2.0에서 반영).
+
+## 8. 라이브 배포 확인 (2026-12-30)
+- push `8cb4c09` → origin/main · GitHub Pages 반영 후 HTTP 200 확인:
+  - `https://redtreesun.github.io/point/games/034-isle-king-v2.html` (200 · 213,428B)
+  - `https://redtreesun.github.io/point/assets/images/ultra-034-v2.webp` (200 · 150,228B)
+  - `https://redtreesun.github.io/point/assets/code/034-isle-king-sprites.v2.js` (200 · 108,547B)
+  - `https://redtreesun.github.io/point/assets/demos/034-isle-king-v2-demo.html` (200 · 18,561B)
+  - v1.0 보존: `games/034-isle-king-ultra.html` (200) · `assets/code/034-isle-king-sprites.js` (200)
+- 라이브 `games.json` 100개 · 034 `v2.0 ULTRA` url/thumb 갱신 · 라이브 `assets.json` 238개(034 항목 5개: v1 sprites·sfx + v2 sprites·v2 demo·v2 image).
+- 라이브 실브라우저: 타이틀 → 프롤로그(99컷) → 1장 출항 → 적 3 스폰, 외부 요청 0 · 오류 0. 라이브 데모: 6인·7감정·3섬·6스토리 배경 로드, 오류 0.
