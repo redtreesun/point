@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>서커스 블레이드 ULTRA v2.0 — 코드 아트 쇼케이스 (에셋 데모)</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;min-height:100%;background:radial-gradient(ellipse at 50% 8%,#161a26 0%,#090a10 52%,#040407 100%);color:#f2f4f8;font-family:system-ui,-apple-system,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",sans-serif;overflow-x:hidden}
+.wrap{width:100%;max-width:430px;margin:0 auto;padding:10px 10px 26px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.badge{font-size:9.5px;font-weight:900;letter-spacing:1.5px;color:var(--acc);border:1px solid rgba(255,255,255,.22);border-radius:99px;padding:3px 11px;white-space:nowrap}
+h1{margin:0;font-size:21px;line-height:1.15;letter-spacing:-.6px;text-align:center}
+h1 small{font-size:10px;vertical-align:middle;margin-left:6px;padding:2px 7px;border-radius:6px;background:var(--acc);color:#0a0b10;letter-spacing:.3px;text-shadow:none}
+.sub{margin:0;font-size:11.5px;opacity:.78;text-align:center;line-height:1.5;max-width:420px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.tabs button{font:inherit;font-weight:800;font-size:12px;border:1.5px solid rgba(255,255,255,.24);background:rgba(255,255,255,.06);color:#e8ecf4;border-radius:10px;padding:7px 10px;cursor:pointer;line-height:1.2}
+.tabs button.on{background:var(--acc);border-color:var(--acc);color:#0a0b10}
+.main{width:100%;display:flex;flex-direction:column;align-items:center;gap:8px}
+.stage{position:relative;width:min(100%,390px)}
+canvas{display:block;width:100%;height:auto;border-radius:14px;border:1.5px solid rgba(255,255,255,.2);background:#05060a;box-shadow:0 12px 32px rgba(0,0,0,.6);touch-action:none}
+.cap{position:absolute;left:8px;right:8px;bottom:7px;text-align:center;font-size:11px;font-weight:800;color:#f4f6fb;text-shadow:0 1px 0 #000,0 0 8px #000;pointer-events:none;line-height:1.4}
+.panel{width:100%;display:flex;flex-direction:column;gap:5px}
+.grp{font-size:10px;font-weight:900;letter-spacing:.8px;opacity:.55;margin:3px 0 0;text-align:center}
+.row{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
+.row button{font:inherit;font-weight:800;font-size:11.5px;border:1.5px solid rgba(255,255,255,.2);background:rgba(255,255,255,.055);color:#e6eaf2;border-radius:9px;padding:6px 9px;cursor:pointer;line-height:1.2}
+.row button.on{background:rgba(255,255,255,.16);border-color:var(--acc);color:#fff;box-shadow:0 0 0 1px var(--acc) inset}
+.filters{width:100%;margin-top:5px;padding-top:8px;border-top:1px dashed rgba(255,255,255,.16);display:flex;flex-direction:column;gap:5px}
+.flabel{font-size:10.5px;font-weight:900;letter-spacing:.6px;opacity:.7;text-align:center}
+.filters .row button{font-size:11.5px;padding:6px 10px}
+.note{font-size:10.5px;line-height:1.5;opacity:.65;text-align:center;max-width:420px;margin:2px 0 0}
+.foot{font-size:9.5px;letter-spacing:.4px;opacity:.42;text-align:center;line-height:1.6;word-break:break-all}
+@media (min-width:900px){
+ .wrap{max-width:1060px;padding:14px 16px 30px}
+ .main{flex-direction:row;align-items:flex-start;justify-content:center;gap:18px}
+ .stage{width:auto;flex:0 0 auto}
+ canvas{height:min(84vh,740px);width:auto}
+ .panel{width:470px;align-items:stretch}
+ .row{justify-content:flex-start}
+ .grp,.flabel{text-align:left}
+ .sub,.note{text-align:center}
+}
+</style></head>
+<body>
+<div class="wrap" style="--acc:#ffd76a">
+ <span class="badge">POINT STUDIO · #029 서커스 블레이드 · CODE ART v2.0</span>
+ <h1>서커스 블레이드 ULTRA v2.0<small>에셋 데모 v2.0</small></h1>
+ <p class="sub">「자정의 천막과 돌아오지 않는 박수」의 <b>초상화 6인 × 감정 7종 · 아리·곡예단 3종·단장 4인 · 천막 4구역</b>을 바로 구경하는 라이브 쇼케이스 — <b>029-circus-blade-sprites.v2.js</b></p>
+ <nav class="tabs" id="tabs">
+  <button data-tab="portrait" class="on">🎭 초상화</button>
+  <button data-tab="sprite">👾 캐릭터·몬스터·보스</button>
+  <button data-tab="bg">🗺️ 배경 구역</button>
+ </nav>
+ <main class="main">
+  <div class="stage"><canvas id="cv"></canvas><div class="cap" id="cap"></div></div>
+  <div class="panel" id="panel"></div>
+ </main>
+ <p class="note" id="note">초상화 인물/감정, 스프라이트, 배경 구역을 바꾸고 🎨 팔레트/필터 버튼을 눌러 즉시 다른 게임처럼 변하는 색감을 비교해 보세요.</p>
+ <p class="foot">assets/code/029-circus-blade-sprites.v2.js · window.CircusBladeSpritesV2 · 외부 요청 0<br>원본: games/029-circus-blade-v2.html · v1.0 모듈(029-circus-blade-sprites.js) 보존 · v1.0 데모(029-circus-blade-demo.html) 보존</p>
+</div>
+<script src="../code/029-circus-blade-sprites.v2.js"></script>
+<script>
+
+var M = window.CircusBladeSpritesV2;
+var noteEl = document.getElementById('note');
+if (!M) { noteEl.textContent = '모듈 로드 실패: ../code/029-circus-blade-sprites.v2.js 경로를 확인하세요.'; }
+else (function(){
+'use strict';
+var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+var W = 390, H = 800, DPR = Math.min(2, window.devicePixelRatio || 1);
+cv.width = W * DPR; cv.height = H * DPR;
+var capEl = document.getElementById('cap');
+var panelEl = document.getElementById('panel');
+var tabsEl = document.getElementById('tabs');
+var t = 0, last = performance.now();
+function rgba(hex, a) {
+  hex = String(hex || '#888888').replace('#', '');
+  if (hex.length === 3) hex = hex.split('').map(function(c){ return c + c; }).join('');
+  var n = parseInt(hex, 16);
+  return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+}
+function byId(arr, id) { for (var i = 0; i < arr.length; i++) if (arr[i].id === id) return arr[i]; return arr[0]; }
+function mkBtn(label, active, attrs, fn) {
+  var b = document.createElement('button');
+  b.type = 'button'; b.textContent = label;
+  if (active) b.className = 'on';
+  for (var k in attrs) b.setAttribute(attrs[k][0], attrs[k][1]);
+  b.onclick = fn;
+  return b;
+}
+function mkGroup(label) { var d = document.createElement('div'); d.className = 'grp'; d.textContent = label; return d; }
+function mkRow() { var d = document.createElement('div'); d.className = 'row'; return d; }
+
+function whoObj(id){ var k = M.CHARS[id] ? id : M.WHO_IDS[0]; return { id:k, name:M.CHARS[k].name, color:M.CHARS[k].color }; }
+function pObj(){ return { x:195, face:1, hurt:0, dodge:0, slash:Math.max(0,Math.sin(t*2.4))*0.22, walkT:t*2, moving:1, inv:0, sp:50, combo:0 }; }
+function bObj(id){ return { id:id, x:195, y:232, hp:40, max:44, hit:0, state:'idle', phase:1, endless:false, dir:1 }; }
+var PORTRAIT = {
+  list: M.WHO_IDS.map(function(k){ return { id:k, label:M.CHARS[k].name }; }),
+  emos: M.EMOS.map(function(e){ return { id:e, label:(M.EMO_NAME[e]||e) }; }),
+  cap: function(){ return whoObj(S.who).name + ' · ' + (M.EMO_NAME[S.emo]||S.emo) + ' 표정 (' + S.emo + ')'; },
+  draw: function(c,t){
+    var w = whoObj(S.who);
+    c.fillStyle = '#150c14'; c.fillRect(0,0,W,H);
+    var g = c.createRadialGradient(195,280,10,195,330,330);
+    g.addColorStop(0, rgba(w.color,0.26)); g.addColorStop(0.6, 'rgba(40,18,34,.20)'); g.addColorStop(1, 'rgba(10,5,12,0)');
+    c.fillStyle = g; c.fillRect(0,0,W,H);
+    // 벨벳 스포트라이트 빔
+    c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.14;
+    var bg = c.createLinearGradient(0,0,0,560); bg.addColorStop(0, rgba(w.color,0.9)); bg.addColorStop(1, rgba(w.color,0));
+    c.fillStyle = bg; c.beginPath(); c.moveTo(140,0); c.lineTo(250,0); c.lineTo(330,560); c.lineTo(60,560); c.closePath(); c.fill(); c.restore();
+    M.drawPortrait(c, S.who, S.emo, 195, 280, 1.62, t);
+    c.textAlign = 'center';
+    c.fillStyle = rgba(w.color,0.95); c.font = '800 11px system-ui,sans-serif';
+    c.fillText('EMOTION · ' + S.emo.toUpperCase() + ' (' + (M.EMO_NAME[S.emo]||'') + ')', 195, 560);
+    c.fillStyle = '#f6ecd8'; c.font = '900 24px "Noto Serif KR",serif'; c.fillText(w.name, 195, 600);
+    c.fillStyle = 'rgba(246,236,216,.6)'; c.font = '700 11.5px system-ui,sans-serif';
+    var tag = S.who==='ari' ? '주인공 · 곡예단의 칼춤 소녀' : (S.who==='mario' ? '단장의 광대 동료' : '천막 구역 단장 보스');
+    c.fillText(tag, 195, 624);
+    c.textAlign = 'left';
+  }
+};
+var SPRITES = [
+  { id:'ari', label:'🦸 아리', cap:'주인공 아리 — 1구역 불의 텐트 무대 위 (베기 모션)', draw:function(c,t){ M.drawBG(c,t,0,{stage:true}); M.drawAri(c, pObj(), t); } },
+  { id:'clown', label:'🤡 광대', cap:'곡예단 적 · 광대(clown) — 3레인을 채우는 광대', draw:function(c,t){ M.drawBG(c,t,0,{stage:true}); M.drawUnit(c,'clown',M.LANES[1],M.HIT_Y,t,0,false); } },
+  { id:'acrobat', label:'🤸 곡예사', cap:'곡예단 적 · 곡예사(acrobat) — 팔랑거리는 회피 곡예사', draw:function(c,t){ M.drawBG(c,t,1,{stage:true}); M.drawUnit(c,'acrobat',M.LANES[1],M.HIT_Y,t,0.6,false); } },
+  { id:'lion', label:'🦁 사자', cap:'곡예단 적 · 사자(lion) — 울부짖는 무대 사자', draw:function(c,t){ M.drawBG(c,t,2,{stage:true}); M.drawUnit(c,'lion',M.LANES[1],M.HIT_Y,t,1.2,false); } },
+  { id:'lumi', label:'💀 루미', cap:'단장 1 · 불꽃 광대 루미 — 1구역 불의 텐트', draw:function(c,t){ M.drawBG(c,t,0,{stage:true}); M.drawLumi(c, bObj(0), t); } },
+  { id:'sera', label:'💀 세라', cap:'단장 2 · 거울의 여왕 세라 — 2구역 거울의 돔', draw:function(c,t){ M.drawBG(c,t,1,{stage:true}); M.drawSera(c, bObj(1), t); } },
+  { id:'noa', label:'💀 노아', cap:'단장 3 · 공중의 남작 노아 — 3구역 공중 그네', draw:function(c,t){ M.drawBG(c,t,2,{stage:true}); M.drawNoa(c, bObj(2), t); } },
+  { id:'argo', label:'💀 아르고', cap:'단장 4 · 자정의 단장 아르고 — 4구역 자정의 대천막', draw:function(c,t){ M.drawBG(c,t,3,{stage:true}); M.drawArgo(c, bObj(3), t); } }
+];
+var BGS = M.ZONES.map(function(z, i){
+  return { id:'zone'+i, label:'🎪 '+z.name, cap:'배경 구역 · '+z.name+' — 단장: '+z.bossName+' · 유물: '+z.relic, draw:function(c,t){ M.drawBG(c,t,i,{stage:true}); } };
+});
+BGS.push({ id:'dawn', label:'🌅 dawn', cap:'특수 배경 · dawn — 엔딩의 새벽 천막', draw:function(c,t){ M.drawBG(c,t,'dawn',{stage:true}); } });
+BGS.push({ id:'midnight', label:'🌌 midnight', cap:'특수 배경 · midnight — 자정의 별빛 천막', draw:function(c,t){ M.drawBG(c,t,'midnight',{stage:true}); } });
+
+var S = { tab: 'portrait', who: PORTRAIT.list[0].id, emo: PORTRAIT.emos[0].id, sprite: SPRITES[0].id, bg: BGS[0].id };
+function renderPanel() {
+  panelEl.innerHTML = '';
+  if (S.tab === 'portrait') {
+    panelEl.appendChild(mkGroup('초상화 인물 · ' + PORTRAIT.list.length + '인'));
+    var r1 = mkRow();
+    PORTRAIT.list.forEach(function(w) {
+      r1.appendChild(mkBtn(w.label, S.who === w.id, [['data-who', w.id]], function() { S.who = w.id; renderPanel(); }));
+    });
+    panelEl.appendChild(r1);
+    panelEl.appendChild(mkGroup('감정 표정 · ' + PORTRAIT.emos.length + '종'));
+    var r2 = mkRow();
+    PORTRAIT.emos.forEach(function(e) {
+      r2.appendChild(mkBtn(e.label, S.emo === e.id, [['data-emo', e.id]], function() { S.emo = e.id; renderPanel(); }));
+    });
+    panelEl.appendChild(r2);
+  } else if (S.tab === 'sprite') {
+    panelEl.appendChild(mkGroup('스프라이트 · ' + SPRITES.length + '종 (프레임마다 자동 애니메이션)'));
+    var r3 = mkRow();
+    SPRITES.forEach(function(sp) {
+      r3.appendChild(mkBtn(sp.label, S.sprite === sp.id, [['data-sprite', sp.id]], function() { S.sprite = sp.id; renderPanel(); }));
+    });
+    panelEl.appendChild(r3);
+  } else {
+    panelEl.appendChild(mkGroup('배경 구역 · ' + BGS.length + '종'));
+    var r4 = mkRow();
+    BGS.forEach(function(bg) {
+      r4.appendChild(mkBtn(bg.label, S.bg === bg.id, [['data-bg', bg.id]], function() { S.bg = bg.id; renderPanel(); }));
+    });
+    panelEl.appendChild(r4);
+  }
+  var fl = document.createElement('div'); fl.className = 'filters';
+  var flb = document.createElement('div'); flb.className = 'flabel'; flb.textContent = '🎨 팔레트 / 필터 — 누르면 즉시 전체 적용';
+  fl.appendChild(flb);
+  var fr = mkRow();
+  M.FILTERS.forEach(function(f) {
+    fr.appendChild(mkBtn(f.glyph + ' ' + f.name, M.getFilter() === f.id, [['data-filter', f.id], ['title', f.note]], function() { M.setFilter(f.id); renderPanel(); }));
+  });
+  fl.appendChild(fr);
+  panelEl.appendChild(fl);
+}
+tabsEl.addEventListener('click', function(e) {
+  var b = e.target.closest ? e.target.closest('button[data-tab]') : null;
+  if (!b) return;
+  S.tab = b.getAttribute('data-tab');
+  Array.prototype.forEach.call(tabsEl.querySelectorAll('button'), function(x) { x.className = (x === b) ? 'on' : ''; });
+  renderPanel();
+});
+function frame(now) {
+  requestAnimationFrame(frame);
+  var dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.filter = 'none';
+  ctx.clearRect(0, 0, W, H);
+  if (M.setPulse) M.setPulse(0.5 + 0.5 * Math.sin(t * 4.2));
+  try {
+    if (S.tab === 'portrait') {
+      PORTRAIT.draw(ctx, t, dt);
+      capEl.textContent = PORTRAIT.cap(t);
+    } else if (S.tab === 'sprite') {
+      var sp = byId(SPRITES, S.sprite);
+      sp.draw(ctx, t, dt);
+      capEl.textContent = sp.cap;
+    } else {
+      var bg = byId(BGS, S.bg);
+      bg.draw(ctx, t, dt);
+      capEl.textContent = bg.cap;
+    }
+    if (M.getFilter() !== 'none') M.applyFilter(ctx, W, H);
+  } catch (err) {
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.fillStyle = '#200'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#ffb4b4'; ctx.font = '700 12px system-ui'; ctx.textAlign = 'left';
+    ctx.fillText('DRAW ERROR: ' + String(err && err.message || err).slice(0, 80), 14, 30);
+    if (!window.__demoErr) { window.__demoErr = String(err && err.stack || err); console.error(err); }
+  }
+}
+window.__demoState = S;
+renderPanel();
+requestAnimationFrame(frame);
+})();
+
+</script>
+</body></html>
