@@ -127,6 +127,8 @@
   - 기타: 일시정지/계속 · 체력 0 → 얼어붙음 → 다시 출진(웨이브1·HP 풀) · assetHooks apply/reset · POINT_ASSET_SWAP 수신 · DEV 초기화 → 타이틀.
   - 성능: 전투 중 FPS 41~44(헤드리스 소프트웨어 렌더) · 런타임 오류 0.
   - PC: 캔버스 390×800 비율·방향키/대시/패리/화로 · DEV 패널·보스 점프·보스 즉사·구역 점프·무한5 진보스→진엔딩.
+- **라이브 18/18** (GitHub Pages, 2026-12-30): 게임 HTTP 200 · v1.0 파일 HTTP 200(보존) · 썸네일 `ultra-032-v2.webp` 200 · 허브 200 · 타이틀 씬/훅 · 첫 탭→프롤로그(11컷) · 건너뛰기→메뉴 · 출진→1장 진입 스토리 · 1장→플레이 · 대시 · 화로 설치 · 런타임/콘솔 오류 0 · 라이브 games.json 100개·032 v2.0(`v2.html`·`ultra-032-v2.webp`)·기존 항목(030·031·029·076) 보존 · docs.json 100개·032 GDD v2.0 · assets.json 225개·`ultra-032-v2` webp.
+- **WebP 규칙 반영**: 푸시 직전 origin/main의 PNG→WebP 일괄 압축(`cf3d4df`)에 맞춰 썸네일을 `ultra-032-v2.webp`(1280×720, quality 80·method 6, 73 KB)로 제공하고 games.json·assets.json·GDD 참조를 `.webp`로 갱신. games/docs/assets JSON은 최신 origin/main 기준 + 변경 id만 덮어쓰는 합집합 병합(충돌 마커 0, games 100·docs 100·assets 225, 중복 id 0).
 - **확인 못 한 것**: 실제 오디오 출력(헤드리스 음소거), 실기기 터치 감도·프레임, 장시간 무한 야생 밸런스.
 
 ## 10. 파일
