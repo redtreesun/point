@@ -314,6 +314,7 @@ date: 2026-12-30
 - **`?dev=1`**: 자동 열림 · stage3 점프(골수 코어 5웨이브) · speed×2·god · bossKill → bossDead · 오류 0.
 - **데스크톱 1280×800**: desk 모드 · 좌우 패널 292px · 스테이지 x=445 중앙 · 넘침 0 · Enter 시작 → 스토리 · Esc 스킵 → 전투 · ArrowUp+Space 대시(vy −980) · G 색 전환 · Esc 일시정지 · 백틱 DEV 토글 · 마우스로 선택지 표시(박서연 2지선) · 오류 0 · 외부 요청 0.
 - **프레임(헤드리스 390×800@2x, SwiftShader 소프트웨어 렌더)**: 타이틀 62fps · 전투 유휴 **61fps**(v1과 동일) · CHAIN DETONATE 순간 버스트 39fps(색수차 후처리 구간 0.4s; v1 동일 조건 51fps). 정적 레이어 캐시·패스 병합·region 클립 최적화 후 수치(최적화 전 33fps → 61fps).
+- **라이브(GitHub Pages, 2026-12-30)**: `https://redtreesun.github.io/point/games/011-dr-volt-v2.html` **HTTP 200** · `assets/images/ultra-011-v2.png` 200 · 라이브 검증 **11/11 PASS**(`/workspace/011-v2-work/live_v2.py` — games.json 011 v2.0·changelog [v2.0, v1.0]·총 100개, assets.json ultra-011-v2 추가·ultra-011 보존 총 220개, docs.json GDD v2.0, 라이브 게임 타이틀·펄스 스토리·선택지 trust 2·스테이지 1 웨이브·ECG HUD·CHAIN DETONATE aber/arcs/slow·오류 0·외부 요청 0·가로 넘침 0) · 로컬 허브 카드(v2.0 ULTRA·ultra-011-v2.png) & `#play=011-pharmacy` iframe 로드(타이틀·오류 0) 확인.
 
 ## 18. 밸런스 노트 · 알려진 한계
 
