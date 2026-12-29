@@ -166,6 +166,7 @@
   - 모바일 터치: 점프/슬라이드/와이어 버튼, 화면 탭 점프
 - **자연 진행 확인**: 1구역 자동 스폰 상태로 구간 0→1→2→3→`boss_wait`→`ch1boss` 스토리 전환, 보스 자연 격파(카일 16HP · 2페이즈 · 격파 후 컷, 약 20초).
 - **기타**: `?dev=1` 패널 자동 열림, DPR 2배 백킹 스토어(780×1600), 헤드리스 FPS ~42.
+- **라이브 검증 11/11** — `https://redtreesun.github.io/point/games/030-neon-city-runner-v2.html` HTTP 200 · 타이틀·훅·프롤로그 스토리·건너뛰기→메뉴·1장 진입·플레이·터치 점프·오류 0, 허브(`/point/`) 카드가 `ultra-030-v2.png` 썸네일로 교체(구 `bui-030` 제거)·허브 오류 0, 라이브 `games.json` 100개 유지(029·076 등 기존 항목 보존)·030 `v2.0 ULTRA` 항목 반영, `assets/images/ultra-030-v2.png` 200 (694,588 B).
 - 스크린샷: `/workspace/browser/ultra-v2/030-title.png`, `030-story.png`, `030-play.png`, `030-thumb-16x9.png` (+ `030-story-kyle.png`, `030-story-prologue.png`, `030-menu.png`, `030-garage.png`, `030-codex.png`, `030-storylog.png`, `030-boss-sera.png`, `030-boss-zero.png`, `030-ending.png`, `030-play2.png`).
 - 확인 못 한 것: 실제 오디오 출력(헤드리스 음소거), 실기기 터치 감도·프레임, 장시간 무한 야간 레이스 밸런스.
 
