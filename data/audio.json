@@ -1,0 +1,170 @@
+{
+  "schema": "point-3d-audio",
+  "version": "1.0",
+  "updatedAt": "2026-12-31",
+  "title": "3D 사운드 데이터셋 (그래픽과 완전 분리)",
+  "description": "3D 스튜디오의 모든 사운드 에셋을 담는 카탈로그. 사운드 엔진은 engines, 배경음악·앰비언트 루프는 bgm, 효과음은 sfx에 1원본=1엔트리로 등록한다. 그래픽은 data/graphics.json에서 완전히 따로 관리하며 서로 참조하지 않는다.",
+  "rules": {
+    "separation": "그래픽과 사운드는 폴더(assets/graphics ↔ assets/audio), 카탈로그(data/graphics.json ↔ data/audio.json), 버전 기록 모두 별도로 관리하며 서로 참조하지 않는다.",
+    "versioning": "엔트리는 덮어쓰지 않는다. 새 버전은 새 파일(id-v2.js / id-v2.ogg)로 보존하고 changelog[]에 추가한다. 사운드 엔진과 그래픽 에셋의 버전 번호는 따로 매긴다.",
+    "noClipping": "무클리핑 마스터링: true peak -1 dBFS 이하, 리미터/소프트 클리퍼로 피크를 잡고 지지직·노이즈·DC 오프셋은 0. 배경음은 -16 LUFS 내외, 효과음은 배경음보다 최소 +6 dB 크게 잡아 또렷하게 들리게 한다.",
+    "dreamyPreset": "몽환·잔잔 프리셋 필수: 60~80 BPM의 느린 곡, 긴 어택(≥80 ms)·긴 릴리즈, 딜레이·리버브 웻 30~45%, 저역 패드 + 벨/하프 아르페지오. 게임마다 몽환·새벽·클리어 화면용으로 최소 1곡은 slow-dream 프리셋을 쓴다.",
+    "oneSourceOneEntry": "순수 기본 사운드 1원본 = 엔트리 1개. 변주(variants)는 같은 엔트리의 필드나 파라미터로만 만든다.",
+    "naming": "ID는 소문자 kebab-case. 접두사 eng-(engines) · bgm- · sfx-. 파일명은 '{id}-v{n}.{ext}'. 제목·태그에 금지 강조어를 쓰지 않는다(docs3d/ARCHITECTURE.md 표기 규칙).",
+    "size": "큰 음원 팩·압축 백업은 저장소가 아니라 GitHub Releases에 올린다."
+  },
+  "paths": {
+    "engines": "assets/audio/engines/",
+    "bgm": "assets/audio/bgm/",
+    "sfx": "assets/audio/sfx/"
+  },
+  "entryFields": {
+    "common": [
+      "id",
+      "name",
+      "kind",
+      "version",
+      "file",
+      "status",
+      "tags",
+      "changelog"
+    ],
+    "changelog": "{ version, date, note, file } — 버전마다 1항목, 이전 파일 보존",
+    "engines": [
+      "format",
+      "graph",
+      "masterGain",
+      "limiter",
+      "reverb"
+    ],
+    "bgm": [
+      "engine",
+      "bpm",
+      "key",
+      "loop",
+      "mood",
+      "durationSec",
+      "preset",
+      "gainDb",
+      "lufs"
+    ],
+    "sfx": [
+      "engine",
+      "category",
+      "durationMs",
+      "gainDb",
+      "preset",
+      "variants"
+    ]
+  },
+  "engines": [],
+  "bgm": [],
+  "sfx": [],
+  "schemaExample": {
+    "engines": [
+      {
+        "id": "eng-dream-synth",
+        "name": "3D 몽환 신스 엔진",
+        "kind": "engine",
+        "version": "v1",
+        "file": "assets/audio/engines/eng-dream-synth-v1.js",
+        "format": "js-web-audio",
+        "graph": "osc→filter→delay→reverb→limiter→master",
+        "masterGain": -3,
+        "limiter": {
+          "thresholdDb": -1,
+          "releaseMs": 80
+        },
+        "reverb": {
+          "type": "fdn",
+          "mix": 0.38,
+          "decaySec": 4.2
+        },
+        "tags": [
+          "엔진",
+          "몽환"
+        ],
+        "status": "planned",
+        "changelog": [
+          {
+            "version": "v1",
+            "date": "2026-12-31",
+            "note": "기본 엔진 등록",
+            "file": "assets/audio/engines/eng-dream-synth-v1.js"
+          }
+        ]
+      }
+    ],
+    "bgm": [
+      {
+        "id": "bgm-snow-market-dream",
+        "name": "눈 내리는 야시장 (몽환)",
+        "kind": "bgm",
+        "engine": "eng-dream-synth",
+        "version": "v1",
+        "file": "assets/audio/bgm/bgm-snow-market-dream-v1.js",
+        "bpm": 72,
+        "key": "A minor",
+        "loop": true,
+        "mood": "dreamy",
+        "preset": "slow-dream",
+        "durationSec": 96,
+        "gainDb": -8,
+        "lufs": -16,
+        "tags": [
+          "야시장",
+          "겨울",
+          "몽환"
+        ],
+        "status": "planned",
+        "changelog": [
+          {
+            "version": "v1",
+            "date": "2026-12-31",
+            "note": "slow-dream 프리셋 곡 등록",
+            "file": "assets/audio/bgm/bgm-snow-market-dream-v1.js"
+          }
+        ]
+      }
+    ],
+    "sfx": [
+      {
+        "id": "sfx-iron-sizzle",
+        "name": "철판 지글",
+        "kind": "sfx",
+        "engine": "eng-dream-synth",
+        "version": "v1",
+        "file": "assets/audio/sfx/sfx-iron-sizzle-v1.js",
+        "category": "foley",
+        "durationMs": 650,
+        "gainDb": -6,
+        "preset": "noise-lite",
+        "variants": 3,
+        "tags": [
+          "요리",
+          "철판"
+        ],
+        "status": "planned",
+        "changelog": [
+          {
+            "version": "v1",
+            "date": "2026-12-31",
+            "note": "기본 효과음 등록",
+            "file": "assets/audio/sfx/sfx-iron-sizzle-v1.js"
+          }
+        ]
+      }
+    ],
+    "compose": {
+      "note": "게임 코드는 엔진·곡·효과음을 ID로만 참조한다. 그래픽·조명 필터는 data/graphics.json에서 따로 조합한다.",
+      "game": "games3d/g01/",
+      "refs": {
+        "engine": "eng-dream-synth",
+        "bgm": "bgm-snow-market-dream",
+        "sfx": [
+          "sfx-iron-sizzle"
+        ]
+      }
+    }
+  }
+}

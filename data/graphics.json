@@ -1,0 +1,238 @@
+{
+  "schema": "point-3d-graphics",
+  "version": "1.0",
+  "updatedAt": "2026-12-31",
+  "title": "3D 그래픽 데이터셋 (정규화 카탈로그)",
+  "description": "3D 스튜디오의 모든 그래픽 에셋을 담는 단일 카탈로그. 기본 3D 메시는 models, 색·질감·팔레트는 materials, 시간대·날씨·조명·후처리는 lighting, 파티클·셰이더는 fx에 1원본=1엔트리로 등록한다. 사운드는 data/audio.json에서 완전히 따로 관리한다.",
+  "rules": {
+    "assetFirst": "게임 코드(games3d/)는 메시·색·조명·이펙트를 인라인으로 그리거나 하드코딩하지 않고 반드시 이 파일의 ID로만 참조한다.",
+    "noFilterDuplication": "필터 복제 금지. 같은 메시에 색·계절·시간대·날씨를 바꾼 모델을 새 models 엔트리로 만들지 않는다. 메시는 models에 1개만 두고, 색·질감은 materials, 시간대·날씨·조명·후처리는 lighting, 파티클·셰이더는 fx에서 조합(compose)한다.",
+    "oneSourceOneEntry": "순수 기본 3D 메시 1원본 = models 엔트리 1개. 파생 변형은 조합으로만 만든다.",
+    "versioning": "엔트리는 덮어쓰지 않는다. 새 버전은 새 파일(id-v2.glb 등)로 남기고 version과 changelog[]에 추가한다. 이전 파일은 롤백용으로 보존한다.",
+    "separation": "그래픽과 사운드는 폴더(assets/graphics ↔ assets/audio), 카탈로그(data/graphics.json ↔ data/audio.json), 버전 기록 모두 별도로 관리하며 서로 참조하지 않는다.",
+    "naming": "ID는 소문자 kebab-case. 접두사 mdl-(models) · mat-(materials) · lgt-(lighting) · fx-(fx). 파일명은 '{id}-v{n}.{ext}'. 제목·태그에 금지 강조어를 쓰지 않는다(docs3d/ARCHITECTURE.md 표기 규칙).",
+    "size": "압축 백업본·대형 빌드(대용량 GLB 묶음 등)는 저장소에 넣지 않고 GitHub Releases에 올린다."
+  },
+  "paths": {
+    "models": "assets/graphics/models/",
+    "materials": "assets/graphics/materials/",
+    "lighting": "assets/graphics/lighting/",
+    "fx": "assets/graphics/fx/"
+  },
+  "entryFields": {
+    "common": [
+      "id",
+      "name",
+      "kind",
+      "version",
+      "file",
+      "status",
+      "tags",
+      "changelog"
+    ],
+    "changelog": "{ version, date, note, file } — 버전마다 1항목, 이전 파일 보존",
+    "models": [
+      "category",
+      "format",
+      "polyBudget",
+      "bounds",
+      "slots"
+    ],
+    "materials": [
+      "type",
+      "baseColor",
+      "palette",
+      "roughness",
+      "metalness",
+      "maps"
+    ],
+    "lighting": [
+      "timeOfDay",
+      "weather",
+      "sun",
+      "ambient",
+      "fog",
+      "post"
+    ],
+    "fx": [
+      "effectType",
+      "trigger",
+      "particles",
+      "shader",
+      "durationMs"
+    ]
+  },
+  "models": [],
+  "materials": [],
+  "lighting": [],
+  "fx": [],
+  "schemaExample": {
+    "models": [
+      {
+        "id": "mdl-night-sedan",
+        "name": "야간 세단",
+        "kind": "model",
+        "category": "vehicle",
+        "version": "v1",
+        "file": "assets/graphics/models/mdl-night-sedan-v1.glb",
+        "format": "glb",
+        "polyBudget": 18000,
+        "bounds": {
+          "w": 4.4,
+          "h": 1.3,
+          "d": 1.8
+        },
+        "slots": {
+          "body": "mat-wet-asphalt-black",
+          "glass": "mat-tinted-glass"
+        },
+        "tags": [
+          "차량",
+          "드리프트"
+        ],
+        "status": "planned",
+        "changelog": [
+          {
+            "version": "v1",
+            "date": "2026-12-31",
+            "note": "기본 메시 등록",
+            "file": "assets/graphics/models/mdl-night-sedan-v1.glb"
+          }
+        ]
+      }
+    ],
+    "materials": [
+      {
+        "id": "mat-wet-asphalt-black",
+        "name": "젖은 아스팔트 블랙",
+        "kind": "material",
+        "type": "pbr",
+        "version": "v1",
+        "file": "assets/graphics/materials/mat-wet-asphalt-black-v1.json",
+        "baseColor": "#16181d",
+        "palette": [
+          "#16181d",
+          "#2a2f3a",
+          "#6fd3ff"
+        ],
+        "roughness": 0.35,
+        "metalness": 0.1,
+        "maps": {
+          "albedo": null,
+          "normal": null,
+          "roughness": null
+        },
+        "tags": [
+          "야간",
+          "비"
+        ],
+        "status": "planned",
+        "changelog": [
+          {
+            "version": "v1",
+            "date": "2026-12-31",
+            "note": "기본 재질 등록",
+            "file": "assets/graphics/materials/mat-wet-asphalt-black-v1.json"
+          }
+        ]
+      }
+    ],
+    "lighting": [
+      {
+        "id": "lgt-night-rain-neon",
+        "name": "비 오는 네온 밤",
+        "kind": "lighting",
+        "version": "v1",
+        "file": "assets/graphics/lighting/lgt-night-rain-neon-v1.json",
+        "timeOfDay": "night",
+        "weather": "rain",
+        "sun": {
+          "elevationDeg": -12,
+          "azimuthDeg": 210,
+          "intensity": 0.05,
+          "color": "#8fb4ff"
+        },
+        "ambient": {
+          "intensity": 0.35,
+          "color": "#24324d"
+        },
+        "fog": {
+          "type": "exp2",
+          "density": 0.018,
+          "color": "#0b1020"
+        },
+        "post": {
+          "toneMapping": "ACESFilmic",
+          "exposure": 1.05,
+          "bloom": 0.6,
+          "vignette": 0.25
+        },
+        "tags": [
+          "밤",
+          "비",
+          "네온"
+        ],
+        "status": "planned",
+        "changelog": [
+          {
+            "version": "v1",
+            "date": "2026-12-31",
+            "note": "기본 조명 프리셋 등록",
+            "file": "assets/graphics/lighting/lgt-night-rain-neon-v1.json"
+          }
+        ]
+      }
+    ],
+    "fx": [
+      {
+        "id": "fx-drift-smoke",
+        "name": "드리프트 타이어 연기",
+        "kind": "fx",
+        "effectType": "particle",
+        "version": "v1",
+        "file": "assets/graphics/fx/fx-drift-smoke-v1.json",
+        "trigger": "drift.enter",
+        "particles": {
+          "count": 120,
+          "lifetimeMs": 900,
+          "color": "#cfd6e6",
+          "sizeCurve": [
+            0.4,
+            1.0,
+            0.2
+          ]
+        },
+        "shader": null,
+        "durationMs": 900,
+        "tags": [
+          "드리프트",
+          "연기"
+        ],
+        "status": "planned",
+        "changelog": [
+          {
+            "version": "v1",
+            "date": "2026-12-31",
+            "note": "기본 파티클 등록",
+            "file": "assets/graphics/fx/fx-drift-smoke-v1.json"
+          }
+        ]
+      }
+    ],
+    "compose": {
+      "note": "게임 코드는 아래처럼 ID만 조합한다. 같은 메시에 다른 필터를 씌우고 싶으면 새 모델이 아니라 material·lighting·fx ID만 바꾼다.",
+      "game": "games3d/g07/",
+      "entity": "player-car",
+      "refs": {
+        "model": "mdl-night-sedan",
+        "materials": {
+          "body": "mat-wet-asphalt-black"
+        },
+        "lighting": "lgt-night-rain-neon",
+        "fx": [
+          "fx-drift-smoke"
+        ]
+      }
+    }
+  }
+}
