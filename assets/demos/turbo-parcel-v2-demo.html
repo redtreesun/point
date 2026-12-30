@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TurboParcelSpritesV2 라이브 데모 — 📦 터보 파셀 ULTRA v2.0 코드 아트</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#05070F;color:#FFF3E0;font-family:'Noto Sans CJK KR','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif}
+body{padding:14px;min-height:100vh}
+h1{margin:0 0 4px;font-size:20px;font-family:'Noto Serif CJK KR','Nanum Myeongjo',Batang,Georgia,serif;color:#FFD24A}
+.sub{font-size:11.5px;color:#9FC0EA;margin-bottom:10px;line-height:1.5}
+.wrap{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
+.stagebox{background:#0B1230;border:2px solid #22E6FF;border-radius:14px;padding:8px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+canvas#cv{display:block;width:390px;height:800px;border-radius:8px;background:#0B1230}
+@media (max-width:520px){.stagebox{width:100%;overflow:hidden}canvas#cv{width:100%;height:auto;max-width:390px}}
+.ctl{flex:1;min-width:250px;max-width:420px;display:flex;flex-direction:column;gap:8px}
+.sec{font-size:10px;font-weight:900;letter-spacing:.12em;color:#22E6FF;margin-top:4px}
+.btns{display:flex;flex-wrap:wrap;gap:5px}
+button{font-family:inherit;font-size:11px;font-weight:900;color:#DFF4FF;background:rgba(34,230,255,.14);border:1.5px solid rgba(34,230,255,.45);border-radius:9px;padding:7px 10px;cursor:pointer}
+button.on{background:#22E6FF;border-color:#FFF3E0;color:#071022}
+button:active{transform:scale(.96)}
+.info{font-size:10.5px;line-height:1.55;color:#C8D8F0;background:rgba(34,230,255,.1);border:1.5px dashed rgba(34,230,255,.4);border-radius:10px;padding:8px 10px;white-space:pre-line}
+.info b{color:#FFD24A}
+</style>
+</head>
+<body>
+<h1>TurboParcelSpritesV2 · 라이브 데모</h1>
+<div class="sub">📦 터보 파셀 ULTRA v2.0 코드 아트 모듈 — <code>assets/code/turbo-parcel-sprites.v2.js</code> (window.TurboParcelSpritesV2 · v1 window.TurboParcelSprites 보존)</div>
+<div class="wrap">
+  <div class="stagebox"><canvas id="cv" width="780" height="1600"></canvas></div>
+  <div class="ctl">
+    <div class="sec">장면 선택 (v2.0)</div>
+    <div class="btns" id="sceneBtns"></div>
+    <div class="sec">감정 / 인물 (초상화 9인 × 감정 8종)</div>
+    <div class="btns" id="emoBtns"></div>
+    <div class="sec">필터 6종 (실시간)</div>
+    <div class="btns" id="filterBtns"></div>
+    <div class="sec">장면 설명</div>
+    <div class="info" id="info"></div>
+  </div>
+</div>
+<script src="../code/turbo-parcel-sprites.v2.js"></script>
+<script>
+(function () {
+  'use strict';
+  var SPR = window.TurboParcelSprites, V2 = window.TurboParcelSpritesV2;
+  var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  var W = 390, H = 800, t0 = performance.now();
+  var scene = 'portraits', emo = 'calm', who = 'kuri';
+  var SCENES = [
+    { id: 'portraits', label: '🎭 초상화 9인×감정 8', info: 'V2.Portraits.draw — 쿠리·핍·루나·브루트박스·레인바이퍼·모노레일러·스카이바론·MEGA-0·터미널 024 × 감정 8종(평온·미소·장쾌·격노·경악·슬픔·결의·눈물). 아래 감정/인물 버튼으로 전환!' },
+    { id: 'storybg', label: '📻 스토리 배경 10종', info: 'V2.StoryBg.draw — 10시퀀스 배송 터미널 배경(로우폴리 하늘·속도 스트리크·격자 바닥·스캔라인·024 워터마크·진엔딩 빛줄기). 3초마다 다음 시퀀스' },
+    { id: 'sky', label: '🌅 하늘 4구역 (v1)', info: 'S.drawSky — 새벽 골목(패싯 태양)·비 오는 테크 빌딩(달+빗줄기)·하늘 모노레일(대형 노을+열차)·궤도 스카이포트(별·오로라·지구)' },
+    { id: 'bosses', label: '👹 라이벌 메카 보스 4종', info: 'S.drawBoss — 브루트박스·레인바이퍼·모노레일러·스카이바론 (수취구 OPEN 상태)' },
+    { id: 'courier', label: '🏃 쿠리 4상태 + 핍', info: 'S.drawCourier(run/jump/slide/cheer) · S.drawPip — 로우폴리 사이버 쿠리어와 보조 드론' },
+    { id: 'fx', label: '🎬 FX 임팩트 · 컷인', info: 'V2.FX.drawImpactFrame(아케이드 코너 브래킷·방사 스피드 라인·셰브런) + V2.FX.drawCutin(PERFECT TOSS!·CRITICAL!!)' },
+    { id: 'title', label: '📦 타이틀 v2', info: 'V2.Scenes.drawTitle — v1 타이틀 장면 + 스캔라인·아케이드 코너·v2.0 배지' },
+    { id: 'trueend', label: '🌅 진엔딩 카드', info: 'V2.Scenes.drawTrueEndingCard — 「24번 소포의 수취인」: 사구역 실루엣·열린 24번 소포 빛줄기·마스터 키·쿠리+핍' },
+    { id: 'mini', label: '🗺️ 허브 미니 4구역', info: 'S.drawMiniScene — 4개 구역 미니 비네트' }
+  ];
+  var STORY_KEYS = ['prologue', 'd1_in', 'd1_out', 'd2_in', 'd2_out', 'd3_in', 'd3_out', 'd4_in', 'd4_out', 'true_end'];
+  function label(txt, x, y, col, size) { ctx.fillStyle = col || '#FFF3E0'; ctx.font = '900 ' + (size || 12) + 'px "Noto Sans CJK KR",sans-serif'; ctx.textAlign = 'center'; ctx.fillText(txt, x, y); }
+  function drawScene(name, t) {
+    ctx.setTransform(2, 0, 0, 2, 0, 0);
+    ctx.fillStyle = '#0B1230'; ctx.fillRect(0, 0, W, H);
+    var i;
+    if (name === 'portraits') {
+      var d = SPR.DISTRICTS[3];
+      SPR.drawSky(ctx, d, t, W, H, 0);
+      ctx.fillStyle = 'rgba(5,7,15,0.72)'; ctx.fillRect(0, 0, W, H);
+      // 큰 초상화 + 3x3 미니
+      ctx.save(); ctx.translate(W / 2 - 86, 92); V2.Portraits.draw(ctx, who, emo, 172, { t: t }); ctx.restore();
+      label(V2.WHO_MAP[who].name + ' · ' + V2.EMOTION_NAMES[emo], W / 2, 288, '#FFD24A', 16);
+      label(V2.WHO_MAP[who].tag, W / 2, 308, '#9FC0EA', 10.5);
+      for (i = 0; i < V2.WHO.length; i++) {
+        var qx = 68 + (i % 3) * 127, qy = 372 + ((i / 3) | 0) * 132;
+        V2.Portraits.draw(ctx, V2.WHO[i].id, V2.WHO[i].id === who ? emo : 'calm', 92, { x: qx - 46, y: qy - 46, t: t });
+        label(V2.WHO[i].name, qx, qy + 62, V2.WHO[i].id === who ? '#FFD24A' : '#C8D8F0', 10.5);
+      }
+    } else if (name === 'storybg') {
+      var idx = Math.floor(t / 3) % STORY_KEYS.length;
+      V2.StoryBg.draw(ctx, STORY_KEYS[idx], t);
+      label('StoryBg · ' + STORY_KEYS[idx], W / 2, H - 26, '#FFF3E0', 13);
+    } else if (name === 'sky') {
+      for (i = 0; i < 4; i++) {
+        ctx.save(); ctx.beginPath(); ctx.rect(0, i * 200, W, 200); ctx.clip();
+        SPR.drawSky(ctx, SPR.DISTRICTS[i], t, W, H, 0);
+        label('제' + SPR.DISTRICTS[i].no + '구역 · ' + SPR.DISTRICTS[i].name, 200, i * 200 + 180, '#FFF3E0', 12);
+        ctx.restore();
+      }
+    } else if (name === 'bosses') {
+      for (i = 0; i < 4; i++) {
+        var dd = SPR.DISTRICTS[i], bb = SPR.BOSSES[i];
+        ctx.save(); ctx.beginPath(); ctx.rect(0, i * 200, W, 200); ctx.clip();
+        SPR.drawSky(ctx, dd, t, W, H, 0); ctx.fillStyle = 'rgba(6,8,22,0.45)'; ctx.fillRect(0, i * 200, W, 200);
+        SPR.drawBoss(ctx, bb.id, 210, i * 200 + 108, 0.82, t, { open: 1, flash: 0, phase: 1 });
+        label('👹 ' + bb.name + ' · ' + bb.title + ' (HP ' + bb.hp + ')', 195, i * 200 + 188, '#FFD24A', 12);
+        ctx.restore();
+      }
+    } else if (name === 'courier') {
+      var d2 = SPR.DISTRICTS[0]; SPR.drawSky(ctx, d2, t, W, H, 0); SPR.drawBuilding(ctx, 0, 320, 390, H, d2, 5, t);
+      var states = ['run', 'jump', 'slide', 'cheer'], names = ['달리기', '점프·2단', 'NITRO SLIDE!', 'TOSS!'];
+      for (i = 0; i < 4; i++) {
+        var cx = 95 + (i % 2) * 190, cy = 300 + ((i / 2) | 0) * 230;
+        ctx.save(); ctx.translate(cx, cy); ctx.scale(2.4, 2.4); SPR.drawCourier(ctx, 0, 0, { state: states[i], tossing: i === 3, invuln: 0 }, t + i * 0.3); ctx.restore();
+        label(names[i], cx, cy + 46, '#FFD24A', 12);
+      }
+      ctx.save(); ctx.translate(310, 660); ctx.scale(2.4, 2.4); SPR.drawPip(ctx, 0, 0, t); ctx.restore();
+    } else if (name === 'fx') {
+      var d3 = SPR.DISTRICTS[2]; SPR.drawSky(ctx, d3, t, W, H, 0);
+      SPR.drawBuilding(ctx, -10, 560, 410, H, d3, 9, t);
+      V2.FX.drawCutin(ctx, 'PERFECT TOSS!', '24번 소포 배달', '#9CFF57', 0.32, W, H);
+      V2.FX.drawImpactFrame(ctx, W, H, 0.85 + 0.15 * Math.sin(t * 4), '#FFD24A');
+    } else if (name === 'title') {
+      V2.Scenes.drawTitle(ctx, W, H, t);
+    } else if (name === 'trueend') {
+      ctx.fillStyle = '#0B1230'; ctx.fillRect(0, 0, W, H);
+      ctx.save(); ctx.translate(20, 170); V2.Scenes.drawTrueEndingCard(ctx, 700, 368, t); ctx.restore();
+      label('「24번 소포의 수취인」 — TRUE ENDING', W / 2, 640, '#FFD24A', 13);
+    } else if (name === 'mini') {
+      ctx.fillStyle = '#05070F'; ctx.fillRect(0, 0, W, H);
+      for (i = 0; i < 4; i++) {
+        var qx2 = 14 + (i % 2) * 186, qy2 = 140 + ((i / 2) | 0) * 250;
+        ctx.save(); ctx.translate(qx2, qy2); ctx.beginPath(); ctx.rect(0, 0, 176, 104); ctx.clip();
+        SPR.drawMiniScene(ctx, SPR.DISTRICTS[i].id, t, 176, 104); ctx.restore();
+        ctx.strokeStyle = '#22E6FF'; ctx.lineWidth = 2.5; ctx.strokeRect(qx2, qy2, 176, 104);
+        label(SPR.DISTRICTS[i].no + ' · ' + SPR.DISTRICTS[i].name, qx2 + 88, qy2 + 126, '#FFD24A', 12);
+      }
+    }
+  }
+  var btns = document.getElementById('sceneBtns'), info = document.getElementById('info');
+  SCENES.forEach(function (s) {
+    var b = document.createElement('button'); b.textContent = s.label; b.setAttribute('data-scene', s.id);
+    b.addEventListener('click', function () { setScene(s.id); }); btns.appendChild(b);
+  });
+  var emoBtns = document.getElementById('emoBtns');
+  V2.EMOTIONS.forEach(function (e) {
+    var b = document.createElement('button'); b.textContent = V2.EMOTION_NAMES[e]; b.setAttribute('data-emo', e);
+    b.addEventListener('click', function () { emo = e; refreshBtns(); }); emoBtns.appendChild(b);
+  });
+  V2.WHO.forEach(function (w) {
+    var b = document.createElement('button'); b.textContent = w.name; b.setAttribute('data-who', w.id);
+    b.addEventListener('click', function () { who = w.id; refreshBtns(); }); emoBtns.appendChild(b);
+  });
+  var filterBtns = document.getElementById('filterBtns');
+  V2.FILTERS.forEach(function (f) {
+    var b = document.createElement('button'); b.textContent = f.glyph + ' ' + f.name; b.setAttribute('data-filter', f.id);
+    b.addEventListener('click', function () { V2.setFilter(f.id); refreshBtns(); }); filterBtns.appendChild(b);
+  });
+  var curFilter = 'none';
+  function refreshBtns() {
+    Array.prototype.forEach.call(btns.children, function (b) { b.classList.toggle('on', b.getAttribute('data-scene') === scene); });
+    Array.prototype.forEach.call(emoBtns.children, function (b) {
+      var on = (b.getAttribute('data-emo') && b.getAttribute('data-emo') === emo) || (b.getAttribute('data-who') && b.getAttribute('data-who') === who);
+      b.classList.toggle('on', !!on);
+    });
+    curFilter = V2.getFilter();
+    Array.prototype.forEach.call(filterBtns.children, function (b) { b.classList.toggle('on', b.getAttribute('data-filter') === curFilter); });
+  }
+  function setScene(id) {
+    if (!SCENES.some(function (s) { return s.id === id; })) return false;
+    scene = id;
+    var s = SCENES.filter(function (x) { return x.id === id; })[0];
+    info.innerHTML = '<b>' + s.label + '</b>\n' + s.info;
+    refreshBtns();
+    return true;
+  }
+  function loop(ts) {
+    requestAnimationFrame(loop);
+    var t = (ts - t0) / 1000;
+    drawScene(scene, t);
+    if (curFilter !== 'none') V2.applyFilter(ctx, W, H, curFilter);
+  }
+  window.__demo = {
+    ready: true, module: 'TurboParcelSpritesV2', version: V2.version,
+    scenes: SCENES.map(function (s) { return s.id; }), setScene: setScene, getScene: function () { return scene; },
+    setEmotion: function (e) { if (V2.EMOTION_NAMES[e]) { emo = e; refreshBtns(); return e; } return emo; },
+    setWho: function (w) { if (V2.WHO_MAP[w]) { who = w; refreshBtns(); return w; } return who; },
+    setFilter: function (f) { var v = V2.setFilter(f); refreshBtns(); return v; }, getFilter: function () { return V2.getFilter(); },
+    filters: V2.FILTERS.map(function (f) { return f.id; }), who: V2.WHO.length, emotions: V2.EMOTIONS.length,
+    storyBg: STORY_KEYS.length, districts: SPR.DISTRICTS.length, bosses: SPR.BOSSES.length
+  };
+  setScene('portraits');
+  refreshBtns();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
