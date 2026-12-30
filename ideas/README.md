@@ -9,6 +9,7 @@
 | [`20x5-triz-fusion-report.md`](20x5-triz-fusion-report.md) | **20그룹 × 5종 = 100종 TRIZ 40원리 융합 보고서.** `data/master-plan-20x5.json`의 실제 100종을 기준으로 그룹별 핵심 모순·TRIZ 원리 2개·3D 코어 루프·5종 연결 고리·공용 에셋 슬롯·차별화·추천도, TRIZ #1~#40 전수 배분표, 파일럿 TOP 3, 에셋 교차 재활용 매트릭스 수록. |
 | [`MUSE_RESEARCH_BRIEF.md`](MUSE_RESEARCH_BRIEF.md) | **실존 고증 조사 지시서.** 100종의 리얼리티·설득력을 높이기 위한 고정 6칸 템플릿, 분량 상한(메인·서브 각 A4 최대 3페이지, 그룹 합계 최대 A4 15페이지), 출처 표기·미확인 규칙, `01 붕어빵 야시장` 미니 샘플. |
 | [`research/`](research/) | 그룹별 고증 조사 산출물. `ideas/research/{01..20}-{slug}.md` — **1그룹 1파일**(그룹 01부터 01~05 → 06~10 → 11~15 → 16~20 순차 작성). |
+| [`scenarios/01-bungeoppang-to-space.md`](scenarios/01-bungeoppang-to-space.md) | **그룹 01 「붕어빵 야시장」 완전판 3D 메인 시나리오 & 퀘스트 설계서.** 프롤로그~4막~에필로그 28장면 스토리보드, 등장인물, 메인 퀘스트 10 + 서브·히든 8, TRIZ #5 병합·#10 사전 작용, `slots` 초안표, 뮤즈 고증 체크리스트(27묶음) 수록. |
 | [`worklog/`](worklog/) | 날짜별 일일 작업 일지. 최신: [`worklog/2026-12-31.md`](worklog/2026-12-31.md) |
 
 ## 일일 작업 일지 작성 규칙
