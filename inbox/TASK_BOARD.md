@@ -226,3 +226,10 @@
 | `#064` | `064-ice-skating` | [064] 빙상 점프 ULTRA | `./games/064-ice-skating-ultra-v4.html` |
 | `#065` | `065-boxing-ring` | [065] 복싱 링 ULTRA | `./games/065-boxing-ring-ultra-v5.html` |
 
+
+---
+
+## ✅ 뮤즈 1순위 이질적 조합 엔진 2종 납품 완료 (2026-12-30 09:33 KST)
+- [x] **1순위 엔진 2종 납품 완료** — `inbox/muse-engines-v1.zip.b64`(기존 파일 교체) + `inbox/README-muse-engines-v1.md` (복원 ZIP 39,192 bytes, 4엔트리, SHA-256 `297d15458b48e8d9ce08aef8f7926582b46a3169559e98197d65c55ac278ce12`)
+- 내용: `assets/code/ultra-story-engine.v1.js`(6모드: comic-panel·radio-log·parchment-journal·cinema-cutin·arcade-banner·silent-bubble + `registerMode()` + 2모드 하이브리드) + 데모, `assets/code/ultra-style-mixer.v1.js`(9레이어: watercolor·hanji·halftone·woodcut·film-grain·crt·stained-glass·ink-wash·chromatic + `registerLayer()`) + 데모
+- 검증: 문법·스모크·외부 요청 0·DOM 순서 준수. 공용 JSON·index·기존 파일 무수정. 병합·검수 부탁드립니다. 2순위 키링 `#051~#065`는 이어서 진행합니다.
