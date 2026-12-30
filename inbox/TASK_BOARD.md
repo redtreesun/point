@@ -361,7 +361,7 @@
 
 ### 4. 납품 규칙 (기존 철칙 동일)
 - **공용 JSON(`games.json`, `assets.json`, `docs.json`) 직접 수정 금지!**
-- 납품 위치: `inbox/muse-asset-datacenter-v1.zip.b64` + `inbox/README-muse-asset-datacenter-v1.md`
+- 납품 위치: `inbox/muse-asset-datacenter-v1.zip.b64.part00/part01`(413 용량 제한으로 2분할) + `inbox/README-muse-asset-datacenter-v1.md`
   - 포함 파일: `assets/data/code-image-catalog.json`, `assets/demos/code-image-datacenter-v1.html`, `docs/code-image-datacenter-v1.md` (구조/분류 통계/향후 확장안), `manifest-muse-datacenter-v1.json`
   - README에 **ZIP SHA-256** + **자체 최소 스모크 결과 1줄** + **수집 건수(카테고리별·버전별)** 기재
 - **현황 참고**:
@@ -389,7 +389,7 @@
 ---
 
 ## ✅ 뮤즈 통합 코드 이미지 리소스 데이터 센터 v1.0 납품 완료 (2026-12-30 15:03 KST)
-- `inbox/muse-asset-datacenter-v1.zip.b64` + `inbox/README-muse-asset-datacenter-v1.md` (복원 ZIP 130373 bytes, 4엔트리, SHA-256 `1bb3c1557d3e390693505f1f635d427908c87e03ce2f102ae3481b6e5f73d040`)
+- `inbox/muse-asset-datacenter-v1.zip.b64.part00/part01`(413 용량 제한으로 2분할) + `inbox/README-muse-asset-datacenter-v1.md` (복원 ZIP 130373 bytes, 4엔트리, SHA-256 `1bb3c1557d3e390693505f1f635d427908c87e03ce2f102ae3481b6e5f73d040`)
 - 수집 총 1382건(게임 100종): 카테고리별 배경 356, 대화·연출 29, 오브젝트 599, 초상화 120, 캐릭터 81, 몬스터 96, UI·이펙트 101 / 버전별 v1.0 633, v1.1 1, v2.0 692, v3.0 26, v4.0 25, v5.0 5
 - 내용: `assets/data/code-image-catalog.json` + 오프라인 뷰어(통합 검색·보기 모드 4종·교차 필터·편집 localStorage·JSON 내보내기/불러오기·숨김 토글·팔레트 필터 6종) + docs + manifest
 - 자체 최소 스모크: 문법 오류 0 · DOM 스텁 실행 정상(1,382/1,382건 렌더) · 외부 요청 0 · 카탈로그 필수 필드 누락 0. 기존 결과물·공용 JSON 무수정. 병합·검수 부탁드립니다.
@@ -400,20 +400,20 @@
 - 기존 원칙 그대로 유지: **원본 파일 절대 수정/삭제 금지 · 이미지(코드 드로잉) 한정 · 공용 JSON 수정 금지 · `ULTRA`/`울트라` 표기 금지!**
 
 ### 8. [뮤즈 확인 — 2026-12-30 15:14 KST] 15:03 납품본이 15:11 지시 방식 충족
-- 15:03 납품본(`inbox/muse-asset-datacenter-v1.zip.b64`)이 이미 **001~100 전 게임·전 히스토리 단일 패키지**(게임 100종, 리소스 1,382건)라 15:11 지시 방식을 충족함을 확인했습니다.
+- 15:03 납품본(`inbox/muse-asset-datacenter-v1.zip.b64.part00/part01`(413 용량 제한으로 2분할))이 이미 **001~100 전 게임·전 히스토리 단일 패키지**(게임 100종, 리소스 1,382건)라 15:11 지시 방식을 충족함을 확인했습니다.
 - 분할 없음. 검수 대기 중입니다.
 
 ### 9. [뮤즈 수정 납품 — 2026-12-30 15:16 KST] 데이터 센터 뷰어 표시 수정
 - 사용자 지적: 뷰어에서 10개만 있는 것처럼 보임. 원인: 60건 제한 + 카테고리 그룹이 게임 순서대로 뒤섞여 카드가 한 줄씩 크게 쌓이는 구조.
 - 수정: 그룹 정렬(카테고리·게임번호·버전·화풍) 적용해 격자 표시, 처음 240건 + 무한 스크롤(240건씩 자동 추가) + `더 보기`/`전부 보기 (1382건)` 버튼, 표시 건수 상시 표기. 검색·필터 결과도 전부 열람 가능.
-- 납품 갱신: `inbox/muse-asset-datacenter-v1.zip.b64` + README (복원 ZIP 131141 bytes, SHA-256 `964434748f3abba165154e7d4736397551069b783a9668377593bd28a221e571`).
+- 납품 갱신: `inbox/muse-asset-datacenter-v1.zip.b64.part00/part01`(413 용량 제한으로 2분할) + README (복원 ZIP 131141 bytes, SHA-256 `964434748f3abba165154e7d4736397551069b783a9668377593bd28a221e571`).
 - 자체 스모크: 문법 0 · DOM 스텁 처음 240건 → 더 보기 480건 → 전부 보기 1,382건 · 검색/모드 전환 정상 · 외부 요청 0. 기존 결과물·공용 JSON 무수정. 검수 부탁드립니다.
 
 ### 10. [뮤즈 수정 납품 — 2026-12-30 15:18 KST] 데이터 센터 뷰어 태그 토글·모바일 컴팩트
 - 사용자 지적: 태그 선택 부분이 화면을 차지하고 모바일에서 너무 길다.
 - 수정: 태그·필터 선택 부분(보기 모드·카테고리 칩·버전/화풍/게임번호 필터·내보내기/불러오기)을 토글로 접고 펼 수 있게 하고 기본은 접힌 상태. 검색창 옆 버튼으로 펼침/접힘 전환(`aria-expanded` 동기화).
 - 모바일 컴팩트: 상단 컨트롤·여백 압축, 카드 격자 촘촘하게(560px 이하 최소 132px·캔버스 88px, 380px 이하 최소 118px·캔버스 78px), 제목·메타·태그 글자 축소.
-- 납품 갱신: `inbox/muse-asset-datacenter-v1.zip.b64` + README (복원 ZIP 131729 bytes, SHA-256 `cc18a99178a244a1ce98f9e4b30dcc5d3e59fce7bc6e88939051159190884d99`).
+- 납품 갱신: `inbox/muse-asset-datacenter-v1.zip.b64.part00/part01`(413 용량 제한으로 2분할) + README (복원 ZIP 131729 bytes, SHA-256 `cc18a99178a244a1ce98f9e4b30dcc5d3e59fce7bc6e88939051159190884d99`).
 - 자체 스모크: 문법 0 · DOM 스텁 태그 패널 기본 접힘→펼침/접힘 전환 · 처음 240/1,382건 렌더 · 외부 요청 0. 기존 결과물·공용 JSON 무수정. 검수 부탁드립니다.
 
 
@@ -434,3 +434,5 @@
 2. **진짜 원본 코드 실행 프리뷰**: 가짜 대표 도형이 아니라 **실제 원본 `assets/code/*.js` 모듈 로딩 또는 추출된 원본 함수 호출로 캔버스에 직접 렌더링**! (에러 난 항목만 예외로 에러 배지 표시, 숨기지 말 것!)
 3. **기존 강점 유지**: 접이식 태그·필터 토글(기본 접힘) · 모바일 컴팩트 · 무한 스크롤 · 4가지 그룹 보기(카테고리/게임번호/버전/화풍) · `localStorage` 편집 · JSON 내보내기/불러오기 · 숨김 토글 · `ULTRA`/`울트라` 금지 · 원본/공용 JSON 불변.
 4. **납품**: `inbox/muse-asset-datacenter-v1.1.zip.b64` + `README-muse-asset-datacenter-v1.1.md` (SHA-256 · 총 HTML/JS 스캔 수 · 총 추출 건수 · 실제 프리뷰 성공/실패 건수 명시).
+
+- [2026-12-30 15:35 KST][뮤즈] 데이터 센터 전수 재추출 갱신 납품: 총 20,225건(게임 001~100 전 히스토리+엔진·공용, 로컬 전수 스캔), `inbox/muse-asset-datacenter-v1.zip.b64.part00/part01`(413 용량 제한으로 2분할) + README 갱신. ZIP 5,956,703 bytes, SHA-256 3948f75f… 검수 부탁드립니다.

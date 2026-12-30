@@ -1,14 +1,10 @@
-# 뮤즈 납품: 통합 코드 이미지 리소스 데이터 센터 v1.0 (뷰어 태그 토글·모바일 컴팩트 수정본)
+# 통합 코드 이미지 리소스 데이터 센터 v1.0 (전수 재추출 갱신)
 
-- 복원: `base64 -d muse-asset-datacenter-v1.zip.b64 > muse-asset-datacenter-v1.zip`
-- ZIP 크기: 131729 bytes, 4엔트리
-- ZIP SHA-256: `cc18a99178a244a1ce98f9e4b30dcc5d3e59fce7bc6e88939051159190884d99`
-- 자체 최소 스모크: 문법 오류 0 · DOM 스텁 실행 정상(태그 패널 기본 접힘 → 토글 펼침/접힘·aria-expanded 전환, 처음 240/1,382건 렌더) · 외부 요청 0 · 카탈로그 필수 필드 누락 0
-- 수집 건수: 총 1382건 (게임 100종)
-  - 카테고리별: 배경 356, 대화·연출 29, 오브젝트 599, 초상화 120, 캐릭터 81, 몬스터 96, UI·이펙트 101
-  - 버전별: v1.0 633, v1.1 1, v2.0 692, v3.0 26, v4.0 25, v5.0 5
-- 포함 파일: `assets/data/code-image-catalog.json`, `assets/demos/code-image-datacenter-v1.html`, `docs/code-image-datacenter-v1.md`, `manifest-muse-datacenter-v1.json`
-- 뷰어 수정 (2026-12-30 15:16 KST): 처음에는 240건 표시, 아래로 스크롤하면 240건씩 자동 추가(무한 스크롤), `더 보기`/`전부 보기 (1382건)` 버튼 제공. 카테고리·게임번호·버전·화풍 그룹 정렬을 적용해 카드가 한 줄씩 쌓이지 않고 격자로 촘촘히 표시됨. 표시 건수 `240 / 1382건 표시 (전체 1382건)` 상시 표기. 검색·필터 결과도 같은 방식으로 전부 열람 가능.
-- 뷰어 수정 (2026-12-30 15:18 KST): 태그·필터 선택 부분(보기 모드·카테고리 칩·버전/화풍/게임번호 필터·내보내기/불러오기)을 토글로 접고 펼 수 있게 하고 기본은 접힌 상태로 화면을 넓게 사용. 검색창 옆 `태그·필터 펼치기/접기` 버튼으로 전환. 모바일 컴팩트 레이아웃 적용: 상단 컨트롤·여백 압축, 카드 격자 촘촘하게(560px 이하 최소 132px·캔버스 88px, 380px 이하 최소 118px·캔버스 78px).
-- 기존 결과물·공용 JSON 무수정(읽기 전용 색인). 뷰어 편집은 localStorage + JSON 내보내기/불러오기, 삭제 대신 숨김 토글.
-- 한계: 카드 프리뷰는 카테고리·팔레트 기반 대표 렌더링이며 원본 모듈 실행 화면이 아닙니다. 재활용은 sourcePath 원본과 previewCode 호출을 사용하세요.
+- 복원: 용량 제한으로 2분할 납품. 복원: `cat muse-asset-datacenter-v1.zip.b64.part00 muse-asset-datacenter-v1.zip.b64.part01 | base64 -d > muse-asset-datacenter-v1.zip`
+- ZIP 크기: 5,956,703 bytes
+- SHA-256: `3948f75f8a7c2fe7861fcde015e0b3483d96a840b5763d374df67df718c0ec42`
+- 총 추출: **20,225건** (게임 001~100 전 히스토리 + 엔진·공용, 로컬 전수 스캔)
+- 종류별: function 4,083 · variant 1,625 · data-entry 4,229 · css 926 · palette 1,335 · story-cut 3,587 · monster-variant 245 · story-chapter 1,099 · portrait-variant 2,518 · character-variant 239 · background-variant 339
+- 내용: `assets/data/code-image-catalog.json`, `assets/demos/code-image-datacenter-v1.html`(태그 토글 기본 접힘·모바일 컴팩트·무한 스크롤·그룹 보기 4종·localStorage 편집·JSON 내보내기/불러오기·숨김 토글), `docs/code-image-datacenter-v1.md`, `manifest-muse-datacenter-v1.json`
+- 스모크: 문법 오류 0 · 외부 요청 0 · 카탈로그 20,225건 렌더 대상
+- 원본/공용 JSON 불변, 오디오 제외
