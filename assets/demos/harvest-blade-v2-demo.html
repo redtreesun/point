@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>하베스트 블레이드 ULTRA v2.0 — 코드 아트 쇼케이스 (에셋 데모)</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 50% 6%,#3A2412 0%,#1E120A 48%,#0A0603 100%);color:#F5E6C4;font-family:system-ui,-apple-system,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",sans-serif;overflow-x:hidden}
+.wrap{width:100%;max-width:440px;margin:0 auto;padding:10px 10px 26px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.badge{font-size:9.5px;font-weight:900;letter-spacing:1.4px;color:#1A120B;background:#F0B33B;border:2px solid #1A120B;border-radius:99px;padding:3px 11px;white-space:nowrap;box-shadow:2px 2px 0 #1A120B}
+h1{margin:0;font-size:22px;line-height:1.12;letter-spacing:-.6px;text-align:center;font-weight:900}
+h1 small{font-size:10px;vertical-align:middle;margin-left:6px;padding:2px 7px;border-radius:6px;background:#D9432F;color:#FFF8E8;letter-spacing:.3px}
+.sub{margin:0;font-size:11.5px;opacity:.82;text-align:center;line-height:1.5;max-width:420px}
+.tabs{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
+.tab{border:1.5px solid rgba(240,179,59,.45);background:rgba(245,230,196,.07);color:#FFE9C4;border-radius:99px;padding:7px 11px;font:inherit;font-weight:800;font-size:12px;cursor:pointer;touch-action:manipulation;line-height:1.2}
+.tab.on{background:linear-gradient(180deg,#FFD067,#E89332);color:#1b1014;border-color:#FFE3A8;box-shadow:0 0 14px rgba(240,179,59,.35)}
+.main{width:100%;display:flex;flex-direction:column;align-items:center;gap:8px}
+.stage{position:relative;width:min(100%,390px)}
+canvas#cv{display:block;width:100%;height:auto;border-radius:14px;border:2.5px solid #1A120B;background:#2A1B10;box-shadow:4px 4px 0 #1A120B,0 12px 34px rgba(0,0,0,.6);touch-action:none}
+.cap{position:absolute;left:8px;right:8px;bottom:7px;text-align:center;font-size:11px;font-weight:900;color:#FFF8E8;text-shadow:0 1px 0 #000,0 0 8px #000;pointer-events:none;line-height:1.4}
+.panel{width:100%;display:flex;flex-direction:column;gap:6px}
+.grp{font-size:10px;font-weight:900;letter-spacing:.8px;opacity:.62;margin:5px 0 0;text-align:center;color:#F0B33B}
+.row{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
+.row button{font:inherit;font-weight:800;font-size:11.5px;border:1.5px solid rgba(240,179,59,.35);background:rgba(245,230,196,.07);color:#FFE9C4;border-radius:9px;padding:6px 9px;cursor:pointer;line-height:1.2}
+.row button.on{background:rgba(255,224,102,.9);border-color:#FFF;color:#1A120B}
+.filters{width:100%;margin-top:6px;padding-top:9px;border-top:1px dashed rgba(240,179,59,.3);display:flex;flex-direction:column;gap:5px}
+.flabel{font-size:10.5px;font-weight:900;letter-spacing:.6px;opacity:.78;text-align:center;color:#F0B33B}
+.filters .row button{font-size:11.5px;padding:6px 10px}
+.note{font-size:10.5px;line-height:1.55;opacity:.7;text-align:center;max-width:420px;margin:2px 0 0}
+.foot{font-size:9.5px;letter-spacing:.3px;opacity:.45;text-align:center;line-height:1.6;word-break:break-all}
+@media (min-width:900px){
+ .wrap{max-width:1120px;padding:14px 16px 30px}
+ .main{flex-direction:row;align-items:flex-start;justify-content:center;gap:18px}
+ .stage{width:auto;flex:0 0 auto}
+ canvas#cv{height:min(82vh,720px);width:auto}
+ .panel{width:480px;align-items:stretch}
+ .row{justify-content:flex-start}
+ .grp,.flabel{text-align:left}
+}
+</style></head>
+<body>
+<div class="wrap">
+  <span class="badge">POINT STUDIO · #021 ULTRA v2.0 코드 아트 데모</span>
+  <h1>하베스트 블레이드<small>v2.0 ULTRA</small></h1>
+  <p class="sub">「마지막 추수의 일지 — 네 계절의 씨앗과 황금 들녘의 맹세」 · 초상화 9인×감정 8종 · 10시퀀스 양피지 일지 배경 · 우드컷 만화 컷 패널 · 4계절 들판 v2 · FX 컷인 · 진엔딩 카드 · 필터 6종</p>
+
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-tab="portrait">🎭 초상화 9인 × 감정 8</button>
+    <button class="tab" data-tab="field">🌾 4계절 들판 v2</button>
+    <button class="tab" data-tab="storybg">📜 스토리 배경 10종</button>
+    <button class="tab" data-tab="comic">🗯️ 우드컷 만화 컷</button>
+    <button class="tab" data-tab="boss">👹 허수아비 보스 4종</button>
+    <button class="tab" data-tab="fx">🎬 FX · 의성어 컷인</button>
+    <button class="tab" data-tab="true">🌅 진엔딩 카드</button>
+  </div>
+
+  <div class="main">
+    <div class="stage"><canvas id="cv" width="780" height="1600"></canvas><div class="cap" id="cap"></div></div>
+    <div class="panel" id="panel">
+      <div class="grp" id="gWho">인물</div>
+      <div class="row" id="rowWho"></div>
+      <div class="grp" id="gEmo">감정</div>
+      <div class="row" id="rowEmo"></div>
+      <div class="grp" id="gExtra">대상</div>
+      <div class="row" id="rowExtra"></div>
+      <div class="filters">
+        <div class="flabel">팔레트 / 필터 6종 — 실시간 전환 (none · neon · sepia · mono · ink · sunset)</div>
+        <div class="row" id="rowFilter"></div>
+      </div>
+    </div>
+  </div>
+  <p class="note">외부 요청 0 · Canvas 2D 벡터/절차 드로잉 · 이 데모는 게임과 같은 코드(<b>assets/code/harvest-blade-sprites.v2.js</b>)입니다.</p>
+  <p class="foot">POINT STUDIO — assets/demos/harvest-blade-v2-demo.html · 원본 게임 games/021-harvest-blade-v2.html</p>
+</div>
+<script src="../code/harvest-blade-sprites.v2.js"></script>
+<script>
+(function () {
+  'use strict';
+  var V2 = window.HarvestBladeSpritesV2, S = window.HarvestBladeSprites;
+  var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  var W = 390, H = 800;
+  if (!V2 || !S) return;
+
+  var D = { tab: 'portrait', who: 0, emo: 0, field: 0, bg: 0, cut: 0, fx: 0, boss: 0, filter: 'none', t: 0, emoT: 0 };
+  var BOSSES = S.BOSSES.map(function (b) { return { id: b.id, name: b.short, title: b.title }; });
+  var BGS = V2.STORY_BG_KEYS;
+  var BG_LABELS = { prologue: '프롤로그 · 잿빛 계곡', spring_in: '봄 · 제1들판', spring_out: '봄 · 씨앗 회수', summer_in: '여름 · 제2들판', summer_out: '여름 · 씨앗 회수', autumn_in: '가을 · 제3들판', autumn_out: '가을 · 씨앗 회수', winter_in: '겨울 · 제4들판', winter_out: '겨울 · 씨앗 회수', true_end: '진엔딩 · 황금 들녘의 맹세' };
+  var CUTS = [
+    { key: 'spring_in', who: 'han', emo: 'resolve', sfx: '' },
+    { key: 'spring_in', who: 'sprout', emo: 'angry', sfx: '삐걱!' },
+    { key: 'summer_in', who: 'hawk', emo: 'resolve', sfx: '' },
+    { key: 'summer_in', who: 'solaria', emo: 'laugh', sfx: '꽃잎 폭풍!' },
+    { key: 'autumn_in', who: 'goldias', emo: 'angry', sfx: '바사삭!' },
+    { key: 'winter_out', who: 'frost', emo: 'shock', sfx: '쩌적—' },
+    { key: 'winter_out', who: 'bori', emo: 'smile', sfx: '' },
+    { key: 'true_end', who: 'aure', emo: 'laugh', sfx: '' },
+    { key: 'prologue', who: 'narrator', emo: 'calm', sfx: '' }
+  ];
+  var CUT_LABELS = ['한결 · 봄 제1들판', '스프라우트 격노', '호크 · 여름', '솔라리아 꽃잎 폭풍', '골디아스 이삭 베기', '프로스트 쩌적—', '보리 할매 · 겨울 회수', '아우레 · 진엔딩', '농장 일지 · 프롤로그'];
+  var FX_LIST = [
+    { text: 'MOW!!', sub: '폭풍 추수 가속', color: '#FFE27A' },
+    { text: 'K.O.!!', sub: '허수아비 격파!', color: '#FFE27A' },
+    { text: 'PHASE 3!', sub: '허수아비 격노', color: '#F26A4A' },
+    { text: 'GOLDEN!', sub: '황금 작물 연속 추수', color: '#FFE27A' }
+  ];
+  var FX_LABELS = ['MOW!!', 'K.O.!!', 'PHASE 3!', 'GOLDEN!'];
+
+  function el(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+
+  function buildButtons(box, items, activeIdx, onPick) {
+    box.innerHTML = '';
+    items.forEach(function (label, i) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = label;
+      if (i === activeIdx) b.className = 'on';
+      b.addEventListener('click', function () { onPick(i); });
+      box.appendChild(b);
+    });
+  }
+
+  function refreshPanel() {
+    var gW = el('gWho'), gE = el('gEmo'), gX = el('gExtra');
+    var rW = el('rowWho'), rE = el('rowEmo'), rX = el('rowExtra');
+    rW.style.display = 'none'; rE.style.display = 'none'; rX.style.display = 'none';
+    gW.style.display = 'none'; gE.style.display = 'none'; gX.style.display = 'none';
+    if (D.tab === 'portrait') {
+      gW.style.display = gE.style.display = 'block'; rW.style.display = rE.style.display = 'flex';
+      buildButtons(rW, V2.WHO.map(function (w) { return w.name; }), D.who, function (i) { D.who = i; D.emoT = 0; refreshPanel(); });
+      buildButtons(rE, V2.EMOTIONS.map(function (e) { return V2.EMOTION_NAMES[e]; }), D.emo, function (i) { D.emo = i; D.emoT = 0; refreshPanel(); });
+    } else if (D.tab === 'field') {
+      gX.style.display = 'block'; rX.style.display = 'flex';
+      buildButtons(rX, S.STATIONS.map(function (s) { return s.emoji + ' ' + s.name; }), D.field, function (i) { D.field = i; refreshPanel(); });
+    } else if (D.tab === 'storybg') {
+      gX.style.display = 'block'; rX.style.display = 'flex';
+      buildButtons(rX, BGS.map(function (k) { return BG_LABELS[k] || k; }), D.bg, function (i) { D.bg = i; refreshPanel(); });
+    } else if (D.tab === 'comic') {
+      gX.style.display = 'block'; rX.style.display = 'flex';
+      buildButtons(rX, CUT_LABELS, D.cut, function (i) { D.cut = i; refreshPanel(); });
+    } else if (D.tab === 'boss') {
+      gX.style.display = 'block'; rX.style.display = 'flex';
+      buildButtons(rX, BOSSES.map(function (b) { return b.name; }), D.boss, function (i) { D.boss = i; refreshPanel(); });
+    } else if (D.tab === 'fx') {
+      gX.style.display = 'block'; rX.style.display = 'flex';
+      buildButtons(rX, FX_LABELS, D.fx, function (i) { D.fx = i; refreshPanel(); });
+    }
+  }
+
+  function refreshFilters() {
+    var box = el('rowFilter'); box.innerHTML = '';
+    V2.FILTERS.forEach(function (f) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = f.glyph + ' ' + f.name; b.setAttribute('data-filter', f.id);
+      if (f.id === D.filter) b.className = 'on';
+      b.addEventListener('click', function () { setFilter(f.id); });
+      box.appendChild(b);
+    });
+  }
+
+  function setFilter(id) {
+    D.filter = V2.setFilter(id);
+    var btns = el('rowFilter').querySelectorAll('button');
+    for (var i = 0; i < btns.length; i++) btns[i].className = (btns[i].getAttribute('data-filter') === D.filter) ? 'on' : '';
+  }
+
+  function setTab(tab) {
+    D.tab = tab;
+    var tabs = document.querySelectorAll('#tabs .tab');
+    for (var i = 0; i < tabs.length; i++) tabs[i].className = 'tab' + (tabs[i].getAttribute('data-tab') === tab ? ' on' : '');
+    refreshPanel();
+  }
+
+  function text(s, x, y, size, color, align, font) {
+    ctx.save(); ctx.font = '900 ' + size + 'px ' + (font || 'system-ui,sans-serif'); ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(3, size * 0.28); ctx.strokeStyle = '#1A120B'; ctx.strokeText(s, x, y);
+    ctx.fillStyle = color || '#FFE27A'; ctx.fillText(s, x, y); ctx.restore();
+  }
+
+  function drawDark() {
+    ctx.fillStyle = '#2A1B10'; ctx.fillRect(0, 0, W, H);
+    var g = ctx.createRadialGradient(W / 2, H * 0.36, 20, W / 2, H * 0.4, W * 0.8);
+    g.addColorStop(0, 'rgba(240,179,59,.30)'); g.addColorStop(0.55, 'rgba(184,50,32,.14)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  }
+
+  var capEl = el('cap');
+  function draw() {
+    var t = D.t;
+    ctx.setTransform(2, 0, 0, 2, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    var cap = '';
+    if (D.tab === 'portrait') {
+      drawDark();
+      V2.Portraits.draw(ctx, V2.WHO[D.who].id, V2.EMOTIONS[D.emo], 330, { x: 30, y: 150, t: t });
+      text(V2.WHO[D.who].name, W / 2, 540, 24, '#FFE27A');
+      text(V2.WHO[D.who].tag + ' · ' + V2.EMOTION_NAMES[V2.EMOTIONS[D.emo]], W / 2, 576, 12.5, '#F5E6C4');
+      cap = '초상화 ' + (D.who + 1) + ' / ' + V2.WHO.length + ' · 감정 ' + (D.emo + 1) + ' / ' + V2.EMOTIONS.length;
+    } else if (D.tab === 'field') {
+      S.drawFieldBg(ctx, D.field, t);
+      V2.drawSeasonAtmos(ctx, D.field, t, W, H);
+      var st = S.STATIONS[D.field];
+      text(st.emoji + ' ' + st.name, W / 2, 400, 20, '#FFE27A');
+      text(st.sub + ' · 우드컷 그레인 + 계절 입자', W / 2, 432, 10.5, '#F5E6C4');
+      cap = '4계절 들판 v2 — ' + st.name;
+    } else if (D.tab === 'storybg') {
+      V2.StoryBg.draw(ctx, BGS[D.bg], t);
+      text(BG_LABELS[BGS[D.bg]], W / 2, 404, 18, '#1A120B', 'center', '"Noto Serif CJK KR",Georgia,serif');
+      cap = '스토리 배경 ' + (D.bg + 1) + ' / ' + BGS.length + ' — 양피지 농장 일지';
+    } else if (D.tab === 'comic') {
+      drawDark();
+      var cut = CUTS[D.cut];
+      ctx.save(); ctx.translate(18, 88); V2.Comic.drawPanel(ctx, 354, 420, cut, cut.key, t); ctx.restore();
+      text(CUT_LABELS[D.cut], W / 2, 548, 15, '#FFE27A');
+      text('우드컷 만화 컷 패널 — 계절 풍경 + 화자 + 캡션 + 의성어 스탬프', W / 2, 578, 10, '#F5E6C4');
+      cap = '만화 컷 ' + (D.cut + 1) + ' / ' + CUTS.length;
+    } else if (D.tab === 'boss') {
+      drawDark();
+      var b = BOSSES[D.boss];
+      S.drawBoss(ctx, b.id, 195, 400, 132, t, { phase: D.boss === 3 ? 2 : 1 });
+      text(b.name, W / 2, 620, 24, '#FFE27A');
+      text(b.title, W / 2, 656, 12.5, '#F5E6C4');
+      cap = '허수아비 보스 ' + (D.boss + 1) + ' / ' + BOSSES.length;
+    } else if (D.tab === 'fx') {
+      S.drawFieldBg(ctx, 2, t);
+      V2.drawSeasonAtmos(ctx, 2, t, W, H);
+      var p = (t % 1.5) / 1.5;
+      var fx = FX_LIST[D.fx];
+      V2.FX.drawCutin(ctx, fx.text, fx.sub, fx.color, p, W, H);
+      V2.FX.drawImpactFrame(ctx, W, H, Math.max(0, 0.9 * Math.min(p * 3, (1 - p) * 3)), fx.color);
+      cap = 'FX — 의성어 컷인 · 만화 임팩트 프레임 (반복 재생)';
+    } else if (D.tab === 'true') {
+      drawDark();
+      ctx.save(); ctx.translate(15, 170); V2.Scenes.drawTrueEndingCard(ctx, 360, 189, t); ctx.restore();
+      text('진엔딩 「마지막 추수의 일지」', W / 2, 420, 22, '#FFE27A');
+      text('황금 들녘의 맹세 — 사계절 문장 4개 + 콤바인 + 스카이 호크', W / 2, 456, 11.5, '#F5E6C4');
+      cap = '진엔딩 카드 — V2.Scenes.drawTrueEndingCard';
+    }
+    if (D.filter !== 'none') V2.applyFilter(ctx, W, H, D.filter);
+    capEl.textContent = cap;
+  }
+
+  function loop(ts) {
+    requestAnimationFrame(loop);
+    if (!loop.lt) loop.lt = ts;
+    var dt = Math.min(0.06, (ts - loop.lt) / 1000); loop.lt = ts;
+    D.t += dt;
+    if (D.tab === 'portrait') {
+      D.emoT += dt;
+      if (D.emoT > 1.8) {
+        D.emoT = 0; D.emo = (D.emo + 1) % V2.EMOTIONS.length;
+        var rE = el('rowEmo'), bs = rE.querySelectorAll('button');
+        for (var i = 0; i < bs.length; i++) bs[i].className = i === D.emo ? 'on' : '';
+      }
+    }
+    draw();
+  }
+
+  document.getElementById('tabs').addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('.tab') : null;
+    if (b) setTab(b.getAttribute('data-tab'));
+  });
+
+  refreshPanel(); refreshFilters(); V2.setFilter('none');
+  requestAnimationFrame(loop);
+
+  window.__demo = {
+    tabs: ['portrait', 'field', 'storybg', 'comic', 'boss', 'fx', 'true'],
+    state: function () {
+      return { tab: D.tab, filter: D.filter, who: D.who, emo: D.emo, field: D.field, bg: D.bg, cut: D.cut, fx: D.fx, boss: D.boss, whoCount: V2.WHO.length, emoCount: V2.EMOTIONS.length, bgCount: BGS.length, filters: V2.FILTERS.length, cuts: CUTS.length };
+    },
+    setTab: setTab, setFilter: setFilter, refreshPanel: refreshPanel,
+    setWho: function (i) { D.who = (i | 0) % V2.WHO.length; refreshPanel(); },
+    setEmo: function (i) { D.emo = (i | 0) % V2.EMOTIONS.length; D.emoT = 0; refreshPanel(); }
+  };
+  window.__demoReady = true;
+})();
+</script>
+</body>
+</html>

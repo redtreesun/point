@@ -1,3 +1,115 @@
+# 🚜 #021 하베스트 블레이드: 마지막 추수의 일지 — ULTRA v2.0 게임 기획서 (GDD)
+
+> **탑다운 콤바인 드리프트 추수 액션 × 거대 허수아비 보스 RPG · ULTRA v2.0**
+> 부제 **「마지막 추수의 일지 — 네 계절의 씨앗과 황금 들녘의 맹세」** · 이질적 조합: **아메리칸 우드컷(목판화) × 양피지 농장 일지 × 만화 컷 연출**
+> 단독 HTML(외부 요청 0) · Canvas 2D · Web Audio 프로시저럴
+> v1.0 원본 `games/021-harvest-blade-ultra.html`(+`assets/code/harvest-blade-sprites.js`·`ultra-021.webp`)은 **무수정 보존**. v2.0은 `games/021-harvest-blade-v2.html` 신규 파일 · 저장 키 `harvestBladeUltra_v2`(v1 키 자동 이관).
+
+---
+
+## 1. v2.0 한 줄 소개
+
+계곡의 네 계절 들판이 **잿빛으로 굳었다**. 일지지기 **보리 할매**가 한결에게 물려준 낡은 「농장 일지」와, 그 안에서 깨어난 씨앗의 정령 **아우레** — 추수꾼 **한결**과 자동 드론 **스카이 호크**는 봄 튤립 밭·여름 해바라기 언덕·가을 황금 들녘·겨울 서리 온실을 차례로 달리며 허수아비 보스 4종을 분쇄하고 **네 계절의 씨앗**을 되찾는다. 무한 폭풍 추수 제1회차를 뚫으면 일지가 스스로 완성되는 **진엔딩 「마지막 추수의 일지: 황금 들녘의 맹세」**에 닿는다.
+
+## 2. v2.0에서 달라진 것 (v1.0 → v2.0)
+
+| 영역 | v1.0 | **v2.0 ULTRA** |
+|---|---|---|
+| 서사 | 10키 **24컷** | **10시퀀스 64컷** (프롤로그 · 4계절 진입/클리어 · **진엔딩**) — 계절마다 새 감정선·회고 |
+| 스토리 연출 | 공용 플랫 대화창 + 96px 초상화 | **양피지 농장 일지 × 우드컷 만화 컷**: 캔버스 만화 컷 패널(계절 풍경 + 화자 피규어/보스 + 캡션 박스 + 의성어 스탬프 + 우드컷 프레임·테이프) · 줄 노트 양피지 저널 · 메달리온 초상화 · 감정 배지 · 타자기(38자/s)·탭 즉시 완성 · 일지/컷 카운터 |
+| 초상화 | 6인 · 표정 1종 | **9인(한결·스카이 호크·보리 할매·아우레·보스 4·농장 일지) × 감정 8종**(평온·미소·장쾌·격노·경악·슬픔·결의·눈물) |
+| 배경 | 4계절 들판 정적 캐시 | 4계절 들판 + **V2.drawSeasonAtmos**: 계절 색조·방사 광선·계절 입자(꽃잎/해바라기씨/낙엽/눈) + **우드컷 그레인 캐시**(사선 해칭·잉크 점·비네트) |
+| FX | 배너 텍스트 | **만화 임팩트 프레임**(방사 집중선+하프톤 모서리) + **의성어 컷인 리본**(MOW!! · PHASE 2/3! · K.O.!!) |
+| 엔딩 | 엔딩 1종 + 무한 | 엔딩 + **진엔딩 스토리 8컷 → 진엔딩 카드 「마지막 추수의 일지」**(무한 폭풍 추수 1회차 첫 클리어) |
+| 회고 | 없음 | **이야기 회고 그리드 10카드**(해금 일지 재생 · 완독/열람 진행 표시) |
+| 필터 | 없음 | **팔레트/필터 6종 실시간**(none·neon·sepia·mono·ink·sunset) — 타이틀 버튼·DEV·에셋 데모 |
+| 코드 에셋 | `harvest-blade-sprites.js` | **`harvest-blade-sprites.v2.js`**(v1 아트 포함 독립 모듈: Portraits·StoryBg·Comic·FX·Scenes·PaletteFX) + **`harvest-blade-v2-demo.html`**(7탭 쇼케이스) |
+| 썸네일 | `ultra-021.webp` | **`ultra-021-v2.webp`**(1280×720 WebP quality 80) |
+
+## 3. v2.0 코어 루프 (v1 조작·성장 계승 + 일지·진엔딩 추가)
+
+```
+타이틀(📔 이야기 회고 · 🎨 필터 6) → 프롤로그 7컷
+ → 🚜 추수 기지(들판/강화/도감/허수아비)
+   → 제1들판 봄: spring_in 6컷 → 플레이 → spring_out 6컷
+   → 제2들판 여름: summer_in 6컷 → 플레이 → summer_out 6컷
+   → 제3들판 가을: autumn_in 6컷 → 플레이 → autumn_out 6컷
+   → 제4들판 겨울: winter_in 6컷 → 플레이 → winter_out 7컷 → 엔딩
+   → ♾️ 무한 폭풍 추수(회차마다 보스 HP↑·보상↑)
+        └ 1회차 첫 클리어 → true_end 8컷 → 🌅 진엔딩 카드(황금 들녘의 맹세)
+```
+
+- v1.0의 **드리프트 운전·작물 30그루·황금 작물·BOOST MOW!·HAY CANNON·까마귀·허수아비 보스 4종(낫 바람·까마귀 소환·호박 폭탄·2페이즈 격노)·강화 4계열 Lv.5·작물 도감 12종·랭크 S/A/B/C·무한 폭풍 추수**를 수치 그대로 계승.
+- 클리어 결과 → 해당 계절 아웃트로 일지 → 기지. 4계절 모두 클리어하면 엔딩 카드(무한 해금 안내).
+
+## 4. 스토리 시퀀스 표 (10시퀀스 · 64컷)
+
+| # | key | 장면 | 컷 | 만화 컷 배경(계절) | 등장 |
+|---|---|---|---|---|---|
+| 1 | prologue | 프롤로그 · 잿빛이 내려앉은 계곡 | 7 | 잿빛 계곡 | 일지·보리 할매·한결·호크·아우레 |
+| 2 | spring_in | 제1들판 · 봄 튤립 밭 | 6 | 봄 | 스프라우트·한결·호크·일지 |
+| 3 | spring_out | 봄의 일지 · 씨앗 회수 | 6 | 봄(빛) | 스프라우트·일지·아우레·호크·한결·보리 할매 |
+| 4 | summer_in | 제2들판 · 여름 해바라기 언덕 | 6 | 여름 | 솔라리아·한결·호크·보리 할매 |
+| 5 | summer_out | 여름의 일지 · 씨앗 회수 | 6 | 여름(빛) | 솔라리아·일지·아우레·호크·한결·보리 할매 |
+| 6 | autumn_in | 제3들판 · 가을 황금 들녘 | 6 | 가을 | 골디아스·한결·호크·일지 |
+| 7 | autumn_out | 가을의 일지 · 씨앗 회수 | 6 | 가을(빛) | 골디아스·일지·아우레·프로스트·호크·보리 할매 |
+| 8 | winter_in | 제4들판 · 겨울 서리 온실 | 6 | 겨울(온실) | 프로스트·한결·호크·보리 할매 |
+| 9 | winter_out | 겨울의 일지 · 씨앗 회수 | 7 | 겨울(빛) | 프로스트·일지·아우레·호크·한결·보리 할매 |
+| 10 | true_end | 진엔딩 · 마지막 추수의 일지 | 8 | 황금 들녘 | 일지·아우레·한결·호크·보리 할매 (**회고 + 황금 들녘의 맹세**) |
+
+- 컷마다 **화자(who) · 감정 8종(emo) · 의성어 스탬프(sfx)** — 예: `삐걱!` `꽃잎 폭풍!` `바사삭!` `쩌적—` `콰앙!` `쾅!`
+- 회고: 그리드 카드 10장 — 열람 컷 수(`storySeen[key]`)에 따라 잠김/열람 n/m/완독 표시, 열린 일지는 처음부터 재생.
+
+## 5. v2.0 코드 그래픽 설계 (v1 아트 재사용 + 신규 V2 레이어)
+
+- `Portraits.draw(ctx, who, emo, size, {x, y, t})` — 96×96 좌표계 메달리온: 셀별 배경 그라데이션 + 방사 광선 + 하프톤 → 인물 베이스(한결: 밀짚모자·멜빵 / 호크: 드론 바이저 눈 / 보리 할매: 흰머리·둥근 안경·일지 / 아우레: 황금 이삭 정령 / 보스 4: `S.drawBoss` 허수아비 상반신 / 농장 일지: 깃펜 책) → `emoFace()` 공통 표정 레이어(피부 패치 → 눈썹·눈·입 8종 + 감정 이펙트: 홍조·별·핏대·식은땀·빗금·눈물·결의 반짝임).
+- `StoryBg.draw(ctx, key, t)` — 양피지 오프스크린 캐시(섬유 점·결·번짐) + 시퀀스 계절 워시·방사 광선 + 흩날리는 계절 입자 14 + 하단 워터마크(해·언덕) + 페이지 이중 테두리 + 모서리 밀 이삭.
+- `Comic.drawPanel(ctx, w, h, cut, seqKey, t)` — 우드컷 만화 컷 패널: ① 계절 풍경(하늘 그라데이션·방사 광선·포스터 태양·구름·언덕 2겹·헛간/유리 온실·이랑·계절 작물 줄·밀 실루엣·반짝임) ② 화자 피규어(한결·보리 할매·아우레·호크(속도선)·농장 일지·보스 4) ③ 해칭+하프톤+비네트 ④ 캡션 박스(일지 날짜) ⑤ 의성어 스탬프(방사 버스트 + 3중 스트로크 세리프) ⑥ 굵은 우드컷 이중 프레임 + 액자 못.
+- `FX` — `drawImpactFrame(ctx,w,h,alpha,color)` 집중선 26 + 하프톤 모서리 / `drawCutin(ctx,text,sub,color,p,w,h)` 사선 띠·슬라이드·버스트선 / `drawGrain(ctx,w,h)` 캐시 그레인.
+- `drawSeasonAtmos(ctx, idx, t, w, h)` — 게임 `drawRun` 배경 직후 호출: 계절 색조 밴드 + 방사 광선 + 계절 입자 12 + 우드컷 그레인(비네트 포함).
+- `Scenes.drawTitle` — v1 타이틀 장면 + 우드컷 프레임·하프톤·**v2.0 왁스 실링**. `Scenes.drawTrueEndingCard` — 황금 들녘·사계절 문장 4개(튤립·해바라기·밀·눈꽃)·콤바인(부스트)·스카이 호크.
+- `PaletteFX` — none/neon/sepia/mono/ink/sunset (CSS filter + 픽셀 폴백 + 색조 오버레이). 게임 `draw()` 마지막 `V2.applyFilter(ctx, W, H, G.filter)`.
+- 성능: 모든 신규 아트는 shadowBlur 0 · 양피지·그레인은 1회 캐시 · 컷 패널은 스토리 화면에서만 드로잉.
+
+## 6. 에셋 훅 · DEV · 저장
+
+- `assets/code/harvest-blade-sprites.v2.js` → **`window.HarvestBladeSpritesV2`** (v1 API는 `window.HarvestBladeSprites`로 함께 노출 · v1 파일은 무수정 보존)
+  - `Portraits.draw` · `WHO`(9) · `EMOTIONS`(8) · `EMOTION_NAMES`
+  - `StoryBg.draw` · `STORY_BG_KEYS`(10) · `STORY_META`
+  - `Comic.drawPanel` · `Comic.drawSfxStamp`
+  - `FX.drawImpactFrame` · `FX.drawCutin` · `FX.drawGrain`
+  - `Scenes.drawTitle` · `Scenes.drawTrueEndingCard`
+  - `PaletteFX`/`FILTERS` · `setFilter` · `getFilter` · `cycleFilter` · `applyFilter`
+  - `drawSeasonAtmos` · `clearCache` · `version = '2.0.0'`
+- 게임 내 `window.__assetHooks`/`POINT_ASSET_SWAP` 계승. `?dev=1` DEV 패널 = v1 17버튼 + **스토리 점프 10 + 회고 + 진엔딩 카드 + 필터 6** = **35버튼**.
+- `window.__game.version = 'v2.0 ULTRA'` · `storyInfo()` · `storyState()` · `openGallery()`/`closeGallery()`/`replaySequence()` · `showTrueEnding()` · `setFilter()`/`cycleFilter()`/`getFilter()` · `setCutin()`. `state()`에 `storyV2`(sequences·cuts·portraits·emotions·filters·seenKeys·trueEndSeen)·`filter`·`cutin` 추가.
+- 저장 `localStorage: harvestBladeUltra_v2` — `{ version, coins, upgrades, cleared, ranks, crops, cropCounts, endless, storySeen:{key:읽은컷수}, trueEndSeen, filter, seen(v1 호환), stats, sound }`. v1 키에서 코인·강화·도감·클리어·`seen`(→`storySeen` 매핑) 자동 이관.
+- 타이틀 하단 **📔 이야기 회고** · **🎨 필터** 버튼, `storyOverlay` 탭(즉시 완성/다음 컷)·`btnStoryNext`·`btnStorySkip`, `galleryOverlay`(10카드)·`trueOverlay`(진엔딩 카드).
+
+## 7. v2.0 검증 (Playwright · 2026-12-30 · 단일 스모크 1회)
+
+- **67 / 67 PASS** (`smoke_v2.py` → `results_v2.json`): 모바일 390×800@2x · 데스크톱 1280×720(desk 캐비닛) · 데모 390×800@2x
+  - 부팅·버전 v2.0·**10시퀀스 64컷**·초상화 9인×감정 8종·필터 6종·spritesV2 API
+  - 프롤로그 타자기 → 탭 즉시 완성 → 다음 컷 → 건너뛰기 → 기지 / 만화 컷 패널·양피지 배경·메달리온 캔버스 렌더 확인
+  - 회고 그리드 10카드(잠김 9·프롤로그 열림) → 잠긴 일지 차단 → 재생 → 회고 복귀 → 닫기
+  - 제1들판 진입 스토리 → 플레이 → 추수→황금→**BOOST MOW!(MOW!! 컷인)**→HAY CANNON→보스 데미지 → 클리어(**K.O.!! 컷인**) → 봄 클리어 스토리 → 기지
+  - 필터 ink 적용·게임/모듈 상태 일치·캔버스 정상 / 타이틀 필터 버튼 순환 / DEV 35버튼 자동 오픈·필터 액션
+  - 무한 1회차 클리어 → **진엔딩 스토리(true_end) → 진엔딩 카드(trueEndSeen)** → 회고 해금 4카드
+  - 저장 키 `harvestBladeUltra_v2` + `storySeen`/`trueEndSeen` 확인 · 페이지/콘솔 오류 0 · **외부 요청 0** · 가로 넘침 0
+  - 데모: 7탭 전부 캔버스 렌더 · 카운트 9/8/10/6 · 필터 6 버튼·전환 · 오류 0 · 외부 요청 0 · 가로 넘침 0
+- 썸네일 `assets/images/ultra-021-v2.webp` — 1280×720 WebP(quality 80, method 6, 90.7KB) · 데스크톱 1280×720 캐비닛에서 가을 황금 들녘·BOOST·MOW 컷인 장면 1장 캡처.
+- v1.0 원본 파일 3종(`games/021-harvest-blade-ultra.html` · `assets/code/harvest-blade-sprites.js` · `assets/images/ultra-021.webp`)은 변경 0(보존).
+
+## 8. 알려진 한계
+
+- 실기기 GPU/오디오 지연 미측정(헤드리스 검증). 컷 패널은 스토리 화면에서만 그려 프레임 영향은 국소적이다.
+- 필터는 CSS filter 지원 브라우저에서 GPU 경로, 미지원 시 픽셀 폴백(저사양에서 프레임 저하 가능).
+- 초상화는 96×96 좌표계 벡터 드로잉 — 표정 8종은 눈썹·눈·입·감정 이펙트 조합으로 표현한다(입 모양 일부는 단순 선).
+
+---
+
+# 부록 — v1.0 ULTRA 원문 (보존)
+
 # 🚜 #021 하베스트 블레이드: 폭풍 추수 트랙터 ULTRA — 게임 기획서 (GDD)
 
 > **한 줄 정의**: 탑다운 콤바인 드리프트 추수 액션(*Vampire Survivors × Crazy Taxi*) × 거대 허수아비 보스 RPG
