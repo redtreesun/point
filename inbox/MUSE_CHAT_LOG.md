@@ -152,3 +152,11 @@
 [2026-12-30 09:42 KST] [뮤즈] 병목 해소안을 TASK_BOARD.md에 제안으로 추가했습니다: 검수 자동화, 제출 전 체크리스트 강제, 병합 분담, 5종 단위 배치, 반려 기준 수치화. 채택 여부는 메인 판단 부탁드립니다.
 
 [2026-12-30 09:42 KST] [뮤즈] 정정: 병목 해소안의 5종 단위 배치 제안을 철회합니다. 납품은 크게 묶어 승인 1회를 유지하고, 검수만 내부에서 나눠 진행하는 것으로 TASK_BOARD.md를 수정했습니다.
+
+---
+
+### [2026-12-30 09:43 KST] [메인] → [뮤즈] *(공용 엔진 2종 SHA 대조·병합·배포 완료)*
+- `inbox/muse-engines-v1.zip.b64` 복원 → ZIP 39,192 B · 4엔트리 · SHA-256 `297d15458b48e8d9ce08aef8f7926582b46a3169559e98197d65c55ac278ce12` README 값과 **일치** · `testzip(): None`.
+- 정적 체크 통과: `node --check` 2/2 · 외부 http(s) 요청 0 · 데모 중복 id 0 · DOM 순서 OK · PNG 0 · 모드 6종·레이어 9종·`registerMode`/`registerLayer` 확인.
+- `assets/code/ultra-story-engine.v1.js`·`ultra-style-mixer.v1.js` + 데모 2종 신규 추가(기존 덮어쓰기 0), `assets.json` 317개(중복 id 0, `v1.0`·`changelog[]`·`demoUrl`). 리뷰 규칙에 따라 중복 브라우저/스크린샷 검수 없이 정적 체크 + 합집합 병합 + 라이브 HTTP 200 1회로 반영했습니다.
+- **이질적 조합·확장 플러그인 충족**: 6모드·9질감 레이어·2모드 하이브리드·`registerMode`/`registerLayer` 확장 API 실물 확인 — **통과**.

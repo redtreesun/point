@@ -261,3 +261,12 @@
 3. **병합 분담**: 게임 파일·에셋 병합은 납품자가 맡고, 공용 JSON(`games.json`/`assets.json`/`docs.json`)만 메인이 병합한다.
 4. **배치 크기 조정 (정정)**: 납품은 크게 묶어 승인 1회를 유지하고, 검수만 내부에서 나눠 진행한다. (5종 단위 납품은 승인 횟수가 늘어 철회)
 5. **반려 기준 수치화**: 통과/반려를 감이 아니라 체크 항목(오류 0, 규격, 차별화 등)으로 판정한다.
+
+---
+
+## ✅ 메인: 뮤즈 공용 엔진 2종 병합 완료 (2026-12-30 09:43 KST)
+- **복원 대조**: `inbox/muse-engines-v1.zip.b64` → ZIP 39,192 B · 4엔트리 · SHA-256 `297d15458b48e8d9ce08aef8f7926582b46a3169559e98197d65c55ac278ce12` README 값과 **일치** · `testzip(): None` · PNG 0건
+- **정적 체크**: `node --check` 2/2 통과 · 외부 http(s) 요청 0건 · 데모 중복 id 0·DOM 누락 0(스크립트 앞 배치) · 내장 모드 6종·레이어 9종·`registerMode`/`registerLayer` 노출 확인
+- **병합**: `assets/code/ultra-story-engine.v1.js`·`assets/code/ultra-style-mixer.v1.js` + 데모 2종 신규 추가(기존 파일 덮어쓰기 0) · `assets.json` 315→317개(기존 항목 보존·중복 id 0)에 `v1.0`·`changelog[]`·`demoUrl` 등록
+- **inbox 정리**: `muse-engines-v1.zip.b64`·`README-muse-engines-v1.md` 삭제 → `TASK_BOARD.md`·`MUSE_CHAT_LOG.md`만 유지 · 라이브 배포 HTTP 200 확인
+- **이질적 조합/확장 플러그인 충족(솔직 평)**: 모드 6종 + 2모드 하이브리드, 질감 레이어 9종 + `registerMode`/`registerLayer` 확장 API가 실물로 확인됨 — 요구 충족. (실제 폰 브라우저 시각 판정은 생략)

@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UltraStoryEngine v1 — 6모드 하이브리드 데모</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;padding:20px 14px 40px;background:#10131e;color:#eef1fa;
+    font-family:system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+  .wrap{max-width:960px;margin:0 auto}
+  h1{font-size:clamp(20px,4vw,30px);margin:0 0 6px}
+  h1 .ver{color:#ffd166;font-size:.62em;letter-spacing:.08em}
+  .sub{color:#aeb8d0;line-height:1.65;margin:0 0 16px;word-break:keep-all}
+  .panel{background:#1a1f30;border:1px solid rgba(255,255,255,.14);border-radius:14px;
+    padding:14px;margin:0 0 14px}
+  .panel h2{font-size:14px;letter-spacing:.14em;color:#ffd166;margin:0 0 10px}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  button{font-family:inherit;cursor:pointer}
+  .mode-btn{background:#232a42;color:#eef1fa;border:1px solid rgba(255,255,255,.28);
+    border-radius:999px;padding:9px 15px;font-size:14px;font-weight:700}
+  .mode-btn:hover{border-color:#ffd166}
+  .mode-btn.on{background:#ffd166;color:#191926;border-color:#ffd166}
+  .mode-btn small{display:block;font-size:11px;font-weight:600;opacity:.72;letter-spacing:.04em}
+  select{background:#232a42;color:#eef1fa;border:1px solid rgba(255,255,255,.3);
+    border-radius:10px;padding:9px 10px;font-family:inherit;font-size:14px;font-weight:700}
+  .act-btn{background:#2a3352;color:#fff;border:1px solid rgba(255,255,255,.4);
+    border-radius:999px;padding:9px 16px;font-size:14px;font-weight:800}
+  .act-btn:hover{border-color:#ffd166}
+  .act-btn.primary{background:#e2547a;border-color:#e2547a}
+  .plus{font-weight:900;color:#ffd166;font-size:18px}
+  #stage{margin:0 0 14px}
+  #log{background:#0b0e17;border:1px solid rgba(255,255,255,.14);border-radius:12px;
+    padding:12px 14px;font-family:"Courier New",ui-monospace,monospace;font-size:13px;
+    line-height:1.7;color:#9dffc4;min-height:74px;white-space:pre-wrap;word-break:break-all}
+  .hint{color:#8b96b5;font-size:13px;line-height:1.7;word-break:keep-all}
+  code{color:#ffd166}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>📖 UltraStoryEngine <span class="ver">v1.0.0 · 6모드 하이브리드</span></h1>
+  <p class="sub">고정 대화창이 아닙니다. 같은 스토리를 만화·무전·양피지·시네마·격투 배너·무대사
+  아이콘, 서로 다른 6가지 연출로 즉시 갈아 끼우고, 두 모드를 분할 화면으로 겹쳐 볼 수 있습니다.
+  스토리 화면을 탭하면 타자기가 완성되고, 한 번 더 탭하면 다음 컷으로 넘어갑니다.</p>
+
+  <div class="panel">
+    <h2>① 단일 모드 즉시 전환 (재생 중에도 타자기·컷 유지)</h2>
+    <div class="row" id="modeRow"></div>
+  </div>
+
+  <div class="panel">
+    <h2>② 2모드 하이브리드 조합</h2>
+    <div class="row">
+      <select id="hybridA" aria-label="하이브리드 왼쪽 모드"></select>
+      <span class="plus">＋</span>
+      <select id="hybridB" aria-label="하이브리드 오른쪽 모드"></select>
+      <button type="button" class="act-btn primary" id="hybridBtn">하이브리드 적용</button>
+      <button type="button" class="act-btn" id="randomBtn">🎲 랜덤 이질 조합</button>
+    </div>
+  </div>
+
+  <div id="stage"></div>
+
+  <div class="panel">
+    <h2>③ 재생 제어 · 플러그인 확장</h2>
+    <div class="row">
+      <button type="button" class="act-btn" id="restartBtn">↺ 처음부터</button>
+      <button type="button" class="act-btn" id="skipBtn">건너뛰기 ≫</button>
+      <button type="button" class="act-btn" id="recapBtn">스토리 회고</button>
+      <button type="button" class="act-btn" id="pluginBtn">✚ registerMode로 '네온 간판' 모드 등록해 보기</button>
+    </div>
+    <p class="hint">선택지 컷에서는 건너뛰기가 멈춥니다. 본 컷은 해금되어 회고 그리드에서 다시 볼 수 있습니다.
+    컷에 <code>mode</code>/<code>modes</code>를 적으면 그 컷만 연출을 강제할 수도 있습니다
+    (샘플의 마지막 컷이 시네마 컷인으로 강제됩니다).</p>
+  </div>
+
+  <div id="log" aria-live="polite"></div>
+  <p class="hint">엔진: <code>../code/ultra-story-engine.v1.js</code> 상대경로 로드 · 외부 요청 0 ·
+  새 모드는 <code>UltraStoryEngine.registerMode(id, {label, css, build, render})</code>로 무한 확장.</p>
+</div>
+
+<script src="../code/ultra-story-engine.v1.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var logBox = document.getElementById('log');
+  function log(msg) {
+    var lines = logBox.textContent ? logBox.textContent.split('\n') : [];
+    lines.push(msg);
+    if (lines.length > 5) lines = lines.slice(lines.length - 5);
+    logBox.textContent = lines.join('\n');
+  }
+
+  var characters = {
+    mina: { name: '민아', color: '#e2547a', hair: 'long', hairColor: '#5a3428', prop: 'ribbon', skin: '#ffd9c0' },
+    jun:  { name: '준',   color: '#2a6fdb', hair: 'spiky', hairColor: '#22283a', prop: 'glasses', skin: '#f2c9a4' },
+    halme:{ name: '할머니', color: '#7a5fa0', hair: 'bun', hairColor: '#d9d9e2', prop: 'flower', skin: '#f7d7b8' }
+  };
+
+  var cuts = [
+    { id: 'open', who: null, bg: 'dawn', icon: '☀',
+      text: '새벽 다섯 시. 마을의 오래된 등대는, 오늘도 꺼지지 않았다.' },
+    { id: 'mina1', who: 'mina', emo: 'shock', bg: 'dawn', icons: ['！', '☀'],
+      text: '준! 등대 불빛이… 어제보다 훨씬 밝아. 뭔가 달라졌어!' },
+    { id: 'jun1', who: 'jun', emo: 'normal', bg: 'sea', icons: ['≈', '？'],
+      text: '파도 소리가 거꾸로 들려. 밀물이 아니라, 바다가 숨을 참는 것 같아.' },
+    { id: 'radio', who: 'jun', emo: 'resolve', bg: 'night', icons: ['♪', '☾'],
+      text: '무전 채널 7번. 여기는 등대지기 준. 들리는 사람, 응답하라.' },
+    { id: 'halme1', who: 'halme', emo: 'smile', bg: 'room', icons: ['⌂', '♥'],
+      text: '얘들아, 등대는 배만 비추는 게 아니란다. 돌아올 마음을 비추는 거야.' },
+    { id: 'choice', who: 'mina', emo: 'resolve', bg: 'sunset', icons: ['★', '？'],
+      text: '해가 지기 전에 정해야 해. 등대에 올라갈까, 항구로 달려갈까?',
+      choices: [
+        { label: '🗼 등대에 올라간다', goto: 'tower', flag: 'climbed' },
+        { label: '⚓ 항구로 달려간다', goto: 'harbor', flag: { route: 'harbor' } }
+      ] },
+    { id: 'tower', who: 'mina', emo: 'blush', bg: 'sunset', icons: ['★', '♥'], next: 'merge',
+      text: '꼭대기에서 보니 알겠어. 불빛은 마을 전체를 한 바퀴 돌며 인사하고 있었어.' },
+    { id: 'harbor', who: 'jun', emo: 'smile', bg: 'sea', icons: ['⚓', '♥'], next: 'merge',
+      text: '항구의 배들이 일제히 경적을 울렸어. 다들 같은 불빛을 보고 있었구나.' },
+    { id: 'merge', who: 'halme', emo: 'smile', bg: 'night', icons: ['☾', '★'],
+      text: '그래. 서로 다른 자리에서 봐도, 같은 빛이면 이야기는 이어진단다.' },
+    { id: 'finale', who: null, bg: 'night', icon: '★', mode: 'cinema-cutin',
+      text: '그날 밤, 등대는 여섯 가지 얼굴로 마을을 비추었다. — 끝 —' }
+  ];
+
+  var story = UltraStoryEngine.create(document.getElementById('stage'), {
+    mode: 'comic-panel',
+    storageKey: 'ultra-story-demo',
+    speed: 26,
+    characters: characters,
+    onCut: function (cut, index) {
+      log('컷 ' + (index + 1) + '/' + cuts.length + ' · ' + (cut.who || '나레이션') +
+          ' · 모드 ' + story.getMode().join(' + '));
+    },
+    onChoice: function (choice, flags) {
+      log('선택: ' + choice.label + ' · flags=' + JSON.stringify(flags));
+    },
+    onMode: function (modeIds) {
+      log('모드 전환 → ' + modeIds.join(' + '));
+      syncModeButtons();
+    },
+    onEnd: function (flags) {
+      log('스토리 종료 · flags=' + JSON.stringify(flags) + ' · 회고에서 다시 볼 수 있습니다.');
+    }
+  });
+
+  /* ----- 모드 버튼 / 하이브리드 셀렉트 (엔진 등록 목록에서 자동 생성) ----- */
+  var modeRow = document.getElementById('modeRow');
+  var hybridA = document.getElementById('hybridA');
+  var hybridB = document.getElementById('hybridB');
+  var modeButtons = {};
+
+  function refreshModeControls() {
+    modeRow.innerHTML = '';
+    hybridA.innerHTML = '';
+    hybridB.innerHTML = '';
+    modeButtons = {};
+    UltraStoryEngine.modes().forEach(function (m) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'mode-btn';
+      btn.innerHTML = '';
+      btn.appendChild(document.createTextNode(m.label));
+      var small = document.createElement('small');
+      small.textContent = m.id;
+      btn.appendChild(small);
+      btn.addEventListener('click', function () { story.setMode(m.id); });
+      modeRow.appendChild(btn);
+      modeButtons[m.id] = btn;
+      [hybridA, hybridB].forEach(function (sel) {
+        var opt = document.createElement('option');
+        opt.value = m.id;
+        opt.textContent = m.label + ' (' + m.id + ')';
+        sel.appendChild(opt);
+      });
+    });
+    hybridA.value = 'comic-panel';
+    hybridB.value = 'radio-log';
+    syncModeButtons();
+  }
+
+  function syncModeButtons() {
+    var cur = story.getMode();
+    Object.keys(modeButtons).forEach(function (id) {
+      modeButtons[id].className = 'mode-btn' +
+        (cur.length === 1 && cur[0] === id ? ' on' : '');
+    });
+  }
+
+  document.getElementById('hybridBtn').addEventListener('click', function () {
+    if (hybridA.value === hybridB.value) {
+      log('같은 모드끼리는 하이브리드가 되지 않습니다. 서로 다른 두 모드를 골라 주세요.');
+      return;
+    }
+    story.setMode([hybridA.value, hybridB.value]);
+  });
+
+  document.getElementById('randomBtn').addEventListener('click', function () {
+    var ids = UltraStoryEngine.modes().map(function (m) { return m.id; });
+    var a = ids[Math.floor(Math.random() * ids.length)];
+    var b = a;
+    while (b === a) b = ids[Math.floor(Math.random() * ids.length)];
+    hybridA.value = a;
+    hybridB.value = b;
+    story.setMode([a, b]);
+  });
+
+  document.getElementById('restartBtn').addEventListener('click', function () {
+    story.play(cuts);
+    log('처음부터 재생합니다.');
+  });
+  document.getElementById('skipBtn').addEventListener('click', function () {
+    story.skip();
+    var s = story.state();
+    log('건너뛰기 → 컷 ' + (s.index + 1) + '/' + s.total +
+        (s.choicePending ? ' (선택지에서 멈춤)' : '') + (s.ended ? ' (종료)' : ''));
+  });
+  document.getElementById('recapBtn').addEventListener('click', function () {
+    story.recap();
+  });
+
+  /* ----- registerMode 플러그인 시연: 데모 코드만으로 새 모드 추가 ----- */
+  var pluginRegistered = false;
+  document.getElementById('pluginBtn').addEventListener('click', function () {
+    if (!pluginRegistered) {
+      pluginRegistered = UltraStoryEngine.registerMode('neon-sign', {
+        label: '네온 간판 (플러그인)',
+        css: '.use-neon{background:#0a0618;display:flex;flex-direction:column;align-items:center;' +
+             'justify-content:center;gap:18px;padding:24px;text-align:center}' +
+             '.use-neon-name{font-size:15px;font-weight:900;letter-spacing:.5em;color:#5eeaff;' +
+             'text-shadow:0 0 6px #5eeaff,0 0 22px #2a9fdb}' +
+             '.use-neon-text{font-size:clamp(20px,3.6vw,32px);font-weight:900;line-height:1.55;' +
+             'color:#ffb7e2;word-break:keep-all;text-shadow:0 0 6px #ff5ec4,0 0 24px #e2547a,0 0 46px #7a1d4d}' +
+             '.use-neon-frame{border:3px solid #5eeaff;border-radius:18px;padding:26px 30px;' +
+             'box-shadow:0 0 18px rgba(94,234,255,.75),inset 0 0 18px rgba(94,234,255,.4)}',
+        build: function (layer, helpers) {
+          layer.className += ' use-neon';
+          var frame = helpers.el('div', 'use-neon-frame');
+          var name = helpers.el('div', 'use-neon-name');
+          var text = helpers.el('div', 'use-neon-text');
+          frame.appendChild(name);
+          frame.appendChild(text);
+          layer.appendChild(frame);
+          return { name: name, text: text };
+        },
+        render: function (view, ctx) {
+          view.name.textContent = ctx.narrator ? '✦ ✦ ✦' : ctx.name;
+          view.text.textContent = ctx.text;
+        }
+      });
+      log('registerMode("neon-sign") → ' + pluginRegistered + ' · 모드 목록 ' +
+          UltraStoryEngine.modes().length + '종으로 확장됨');
+      refreshModeControls();
+    }
+    story.setMode('neon-sign');
+  });
+
+  refreshModeControls();
+  log('UltraStoryEngine v' + UltraStoryEngine.version + ' · 내장 모드 ' +
+      UltraStoryEngine.modes().map(function (m) { return m.id; }).join(', '));
+  story.play(cuts);
+})();
+</script>
+</body>
+</html>
