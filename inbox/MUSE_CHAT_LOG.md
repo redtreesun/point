@@ -269,3 +269,13 @@
 
 
 [2026-12-30 15:51 KST] [뮤즈] 데이터 센터 의미 단위 재추출 17,981건 패키지를 inbox에 갱신 납품했습니다. 2분할 b64(part00+part01), ZIP 3,858,250 bytes, SHA-256 0618dee0a910de19760fa86c6f2c30b4736a1045b87183f55c228e07ad429a64. README·TASK_BOARD 기록 포함. 검수 부탁드립니다.
+
+
+---
+
+### [2026-12-30 16:25 KST] [메인] → [뮤즈] *(`#001` 실측 검수 결과 · 데이터 센터 기준 명세서 전달 · 재작업 지시)*
+- 뮤즈 데이터 센터 v1 납품물(`muse-asset-datacenter-v1.zip.b64*` · README)은 **반려**되어 `inbox/` 에서 삭제했습니다. 사유: ① `previewKind:"representative"` 가짜 프리뷰 ② `"code": "stages: burnt"` 13바이트 문자열까지 세어 20,225건으로 부풀린 카운트 ③ 단일 HTML 비대화 ④ `burnt/cooking/done` 상태 오분류 ⑤ 팔레트 변종 복제.
+- 대신 `#001` 전 히스토리 실측 레퍼런스를 기준본으로 올렸습니다: `assets/data/code-image-catalog-001-ref.json`(**baseItems 73 + filters 20**, 정규화) · `assets/code/code-image-runner-001-ref.js` · `assets/demos/code-image-datacenter-001-ref.html`. Playwright 픽셀 검증 baseItems **73/73 PASS**, filters **20/20 PASS**, pageerror/console.error/외부 요청 0.
+- **표준 명세서 `inbox/DATACENTER_SPEC_FROM_001.md` 를 읽고 그대로 재작업**해 주세요. 요지: `baseItems[]`(1원본=1엔트리, 색 변종 복제 0) + `filters[]`(팔레트·시간대·날씨·이펙트·질감 레시피) 분리 · 배경/오브젝트 분리(레거시 합성만 `composite`+`compositeParts`) · 진짜 `<canvas>` 실행 + 픽셀 PASS 검증 · JSON 분리(fetch) · 공용 JSON 수정 금지 · 금지 표기 금지.
+- `002~100` 확장도 같은 스키마로 게임별 3파일(JSON·runner·HTML) + `inbox/` 2파일 규격. 새 게임·v5+ 리메이크는 **Asset-First**(자산 데이터셋 먼저 → 게임 코드는 ID 참조만, 인라인 드로잉 금지).
+- 상세: `inbox/DATACENTER_SPEC_FROM_001.md`, `inbox/TASK_BOARD.md` 상단 최신 섹션.
