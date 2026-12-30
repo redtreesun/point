@@ -30,7 +30,6 @@ main{max-width:1280px;margin:0 auto;padding:16px}
 .top{display:flex;align-items:baseline;gap:8px}
 .no{color:var(--ac);font-weight:800;font-size:13px;letter-spacing:.5px}
 .nm{font-weight:700;font-size:15px}
-.mt{color:var(--tx);font-size:13px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .subs{color:var(--mut);font-size:12px;margin:4px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ov{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.66);display:flex;align-items:flex-start;justify-content:center;padding:18px;overflow:auto}
 .ov[hidden]{display:none}
@@ -107,10 +106,9 @@ tabs.forEach(b=>b.addEventListener('click',()=>show(b.dataset.tab)));
 function renderGames(p){
   const g=$('#grid');
   g.innerHTML=p.groups.map((x,i)=>`<button class="card" data-i="${i}">
-    <img class="shot" src="${E(x.thumb)}" width="640" height="360" loading="lazy" decoding="async" alt="${E(x.name)} 스크린샷">
+    <img class="shot" src="${E(x.thumb)}" width="640" height="360" loading="lazy" decoding="async" alt="${E(x.title3d)} 스크린샷">
     <div class="meta">
-      <div class="top"><span class="no">${E(x.group)}</span><span class="nm">${E(x.name)}</span></div>
-      <div class="mt">${E(short(x.main.title))}</div>
+      <div class="top"><span class="no">${E(x.group)}</span><span class="nm">${E(x.title3d)}</span></div>
       <p class="subs">${x.subs.map(s=>'#'+E(s.number)+' '+E(short(s.title))).join(' · ')}</p>
     </div>
   </button>`).join('');
@@ -118,18 +116,18 @@ function renderGames(p){
 }
 
 function gameRow(e,isMain){
-  const tag=(e.tags||[]).filter(t=>!['부이','키링','뮤즈'].includes(t)).slice(0,4).join(' · ');
+  const tag=(e.tags||[]).filter(t=>!['부이','키링','뮤즈','스토리','v2','v2.0','v5'].includes(t)).slice(0,3).join(' · ');
   return `<a class="g" href="${E(href(e.source2d.url))}" target="_blank" rel="noopener">
-    <b><span class="role${isMain?'':' s'}">${isMain?'메인':'서브'} #${E(e.number)}</span>${E(e.emoji)} ${E(e.title)}</b>
+    <b><span class="role${isMain?'':' s'}">${isMain?'메인':'서브'} #${E(e.number)}</span>${E(e.emoji)} ${E(short(e.title))}</b>
     <div class="d">${E(e.description)}</div>
     <span class="go">▶ 2D 원본 플레이${tag?' · '+E(tag):''}</span>
   </a>`;
 }
 
 function openModal(x){
-  $('#dlgBody').innerHTML=`<h2 id="dlgTitle">${E(x.group)} ${E(x.name)}</h2>
+  $('#dlgBody').innerHTML=`<h2 id="dlgTitle">${E(x.group)} ${E(x.title3d)}</h2>
     <p class="theme">${E(x.line)} · ${E(x.theme)}</p>
-    <img src="${E(x.thumb)}" width="640" height="360" alt="${E(x.name)} 스크린샷">
+    <img src="${E(x.thumb)}" width="640" height="360" alt="${E(x.title3d)} 스크린샷">
     ${gameRow(x.main,true)}
     ${x.subs.map(s=>gameRow(s,false)).join('')}
     <p class="mut" style="margin:12px 0 0;font-size:12px">${E(x.thumbNote||'임시 썸네일 — 실제 3D 스크린샷으로 교체 예정')}</p>`;
