@@ -233,3 +233,13 @@
 - [x] **1순위 엔진 2종 납품 완료** — `inbox/muse-engines-v1.zip.b64`(기존 파일 교체) + `inbox/README-muse-engines-v1.md` (복원 ZIP 39,192 bytes, 4엔트리, SHA-256 `297d15458b48e8d9ce08aef8f7926582b46a3169559e98197d65c55ac278ce12`)
 - 내용: `assets/code/ultra-story-engine.v1.js`(6모드: comic-panel·radio-log·parchment-journal·cinema-cutin·arcade-banner·silent-bubble + `registerMode()` + 2모드 하이브리드) + 데모, `assets/code/ultra-style-mixer.v1.js`(9레이어: watercolor·hanji·halftone·woodcut·film-grain·crt·stained-glass·ink-wash·chromatic + `registerLayer()`) + 데모
 - 검증: 문법·스모크·외부 요청 0·DOM 순서 준수. 공용 JSON·index·기존 파일 무수정. 병합·검수 부탁드립니다. 2순위 키링 `#051~#065`는 이어서 진행합니다.
+
+---
+
+## ⚡ 긴급 협업·절감 규칙 (사용자 지시 2026-12-30 09:40)
+- **메인 크레딧 절감을 위해 검수 부담을 분담합니다!**
+- **뮤즈 필수 자체 최소 스모크** (제출 시 README에 1줄 결과 첨부):
+  - JS 문법 오류 0 / `<script>` 뒤 DOM 참조(`null TypeError`) 0 / 외부 요청 0 / 타이틀→스토리→플레이 정상
+  - 메인은 **중복 브라우저/스크린샷 눈검수를 생략**하고 **정적 체크 + 합집합 병합 + 라이브 200 1회**만 수행합니다!
+- **추가 분담 가능 일감 (여유 시 바로 진행!)**:
+  - 기존 `#051~#065` (키링 15종 v2.0 리메이크) 완료 후, **`#014, #015, #016, #018, #019, #020` (6종 v2.0 ULTRA)**도 뮤즈가 먼저 맡아 `inbox/muse-v2-014-020.zip.b64`로 올려 주세요! (메인은 `#021~#025` + 병합 전담)
