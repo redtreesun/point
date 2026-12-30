@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>057 컵 탑 수호자 v2 에셋 데모</title>
+<style>body{margin:0;background:#14121c;color:#f3ead8;font-family:sans-serif;text-align:center}
+canvas{max-width:100vw;height:auto;display:block;margin:0 auto}h1{font-size:20px;margin:14px 8px 4px}p{opacity:.8;font-size:13px;margin:4px}</style>
+</head><body>
+<h1>057 컵 탑 수호자 v2 — 스프라이트 데모</h1>
+<p>크레용 + 도화지 결 + 파스텔 · 초상화 6인 × 감정 7종 순환 · 엔티티: 컵 6종·주전자 대왕·접시·폭죽쥐</p>
+<canvas id="cv" width="960" height="620"></canvas>
+<script src="../code/057-cup-stack-sprites.v2.js"></script>
+<script>
+var cv=document.getElementById('cv'),c=cv.getContext('2d'),S=window.PointSprites057;
+function frame(now){var t=now/1000;c.fillStyle='#1d1a2a';c.fillRect(0,0,960,620);
+ S.cast.forEach(function(p,i){var x=95+i*155;
+  S.drawPortrait(c,i,S.emotions[Math.floor(t/1.4+i)%7],x,150,72,t);
+  c.fillStyle='#f3ead8';c.font='bold 15px sans-serif';c.textAlign='center';
+  c.fillText(p.name,x,262);c.font='12px sans-serif';c.globalAlpha=.75;c.fillText(p.role,x,282);c.globalAlpha=1});
+ for(var i=0;i<6;i++)S.drawEntity(c,i,95+i*155,430,1.05,t);
+ c.fillStyle='#f3ead8';c.font='13px sans-serif';c.textAlign='center';
+ c.fillText('감정: neutral · smile · sad · angry · surprise · resolve · shy (1.4초마다 순환)',480,560);
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script></body></html>

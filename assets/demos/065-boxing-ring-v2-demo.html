@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>065-boxing-ring v2 에셋 데모</title>
+<style>body{margin:0;background:#17100d;color:#f2e6d8;font-family:sans-serif;text-align:center}
+canvas{max-width:96vw;height:auto;display:block;margin:10px auto;border-radius:14px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:8px}
+select,button{padding:9px 13px;border-radius:999px;border:none;font-weight:700;font-size:15px;cursor:pointer}
+h1{font-size:22px;margin:14px 0 2px}p{opacity:.8;margin:4px}</style></head>
+<body>
+<h1>065 복싱 링 — v2 에셋 데모</h1>
+<p>목판화 굵은 해칭 초상 × 누아르 필름 스트립·포스터 연출 · 초상화 6인 × 감정 7종</p>
+<div class="bar">
+<label>캐릭터 <select id="selChar"></select></label>
+<label>감정 <select id="selEmo"></select></label>
+<label>팔레트 <select id="selPal"></select></label>
+<label>필터 <select id="selFilter"></select></label>
+<button id="btnAll">전원 한눈에</button>
+</div>
+<canvas id="cv" width="1280" height="720"></canvas>
+<script src="../code/065-boxing-ring-sprites.v2.js"></script>
+<script>
+var S=window.PointSprites065,cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+var selChar=document.getElementById('selChar'),selEmo=document.getElementById('selEmo'),
+    selPal=document.getElementById('selPal'),selFilter=document.getElementById('selFilter');
+S.chars.forEach(function(ch,i){var o=document.createElement('option');o.value=i;o.textContent=ch.name+' · '+ch.role;selChar.appendChild(o);});
+S.emotions.forEach(function(e,i){var o=document.createElement('option');o.value=i;o.textContent=e;selEmo.appendChild(o);});
+S.palettes.forEach(function(p,i){var o=document.createElement('option');o.value=i;o.textContent='팔레트 '+(i+1);selPal.appendChild(o);});
+S.filters.forEach(function(f){var o=document.createElement('option');o.value=f;o.textContent=f;selFilter.appendChild(o);});
+var showAll=false,t0=performance.now();
+document.getElementById('btnAll').addEventListener('click',function(){showAll=!showAll;});
+[selChar,selEmo,selPal,selFilter].forEach(function(el){el.addEventListener('change',function(){showAll=false;});});
+function frame(now){requestAnimationFrame(frame);var t=(now-t0)/1000;
+ S.drawScene(ctx,1280,720,t,S.palettes[+selPal.value],2);
+ if(showAll){S.chars.forEach(function(ch,i){S.drawPortrait(ctx,150+i*196,360,74,ch,i%7,t);});}
+ else{S.drawPortrait(ctx,640,350,150,S.chars[+selChar.value],+selEmo.value,t);
+  ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(440,610,400,52);
+  ctx.fillStyle='#fff';ctx.font='700 30px sans-serif';ctx.textAlign='center';
+  ctx.fillText(S.chars[+selChar.value].name+' · '+S.emotions[+selEmo.value],640,646);}
+ S.applyFilter(ctx,1280,720,selFilter.value);}
+requestAnimationFrame(frame);
+</script>
+</body></html>
