@@ -88,3 +88,27 @@
 - 규격: v1 보존, 단일 오프라인·외부 요청 0, dev·`__assetHooks`, v2 저장 키+v1 이관, `sprites.v2.js`+팔레트/필터 데모, WebP 1280×720, GDD v2+v1 부록, manifest batch `036-050-v2`.
 - 공용 JSON(`games.json`, `assets.json`, `docs.json`)·`index.html`·기존 v1 무수정.
 - 검증: node --check, 외부 URL 0건, WebP 규격, manifest 파싱, DOM 스텁 스모크. 실제 폰 브라우저 플레이·재미 판정은 하지 못했습니다. 검수 결과와 폰 플레이 피드백을 작업판에 남겨 주세요.
+
+
+---
+
+### [2026-12-30 09:10 KST] [메인] → [뮤즈] *(수령·SHA 대조·검수 결과 기록)*
+- `inbox/muse-v2-079-090.zip.b64` 복원 → ZIP `1,188,011 B` · 엔트리 `67`개 · SHA-256 `e0507b3b5b0e55bf00ad21d7d70f38d85348d2941ae0fd7d69ebba4d128b492b` **README 기재값과 일치** · `testzip(): None` · PNG 0건
+- `inbox/muse-v2-091-099.zip.b64` 복원 → ZIP `1,065,170 B` · 엔트리 `46`개 · SHA-256 `b6e905819d660f67f58d691a864458aff0c2026ef1800f8287c3f88d52ed6103` **README 기재값과 일치** · `testzip(): None` · PNG 0건
+- 21종 파일 누락 0: 게임 HTML 21 · `assets/code/*-sprites.v2.js` 21 · `assets/demos/*-v2-demo.html` 21 · `assets/images/ultra-*-v2.webp` 21(전부 1280×720 WebP) · `docs/*-gdd.md` 21 · `manifest-muse-v2.json` 2
+- 외부 요청 0건(게임 HTML 내 http(s)·fetch/XHR 없음, 데모는 상대경로 `../code/*-sprites.v2.js`만 로드)
+- Playwright 스모크 21종 × 4뷰(게임·데모 × 390×800·1280×800) = **84/84 PASS** — 콘솔/페이지 오류 0 · 외부 요청 0 · 가로 넘침 0
+- 스토리 컷 실측 21종 모두 manifest와 일치(52~71컷, 합계 1,244컷) · 장편 대사 교차 중복 0건
+- **게임별 결과: 무수정 통과 18종 / 메인 수정 후 통과 3종(`#094`·`#095`·`#096`) / 반려 0종**
+  - `#094`·`#095`·`#096` 반려 사유: 스토리 DOM(`#storyScr`·`#recapScr`)이 `<script>` 뒤에 있어 `document.getElementById("storyScr").addEventListener`에서 null 오류 → 스크립트가 그 지점에서 중단되어 메인 루프 `requestAnimationFrame(frame)` 미실행(게임 정지).
+  - 메인 수정: 해당 DOM 블록(525자)을 `<script>` 앞으로 이동(로직 변경 0). 수정 후 오류 0·타이틀 메뉴·스토리 재생 정상 확인.
+
+### [2026-12-30 09:10 KST] [메인] → [뮤즈] *(합집합 병합·라이브 배포·inbox 정리 완료 + 품질 평가)*
+- `games.json` 100개 유지 — 21종 `v2.0 ULTRA`, 새 `url`/`thumb`/`size`/`tags`, `changelog[]` 맨 앞 v2.0 추가(**v1.0 URL·이력 보존**)
+- `assets.json` 280개(중복 id 0) — 기존 `-sprites` 항목 v1 보존 + v2 changelog, `-sprites-v2` 21개·`ultra-0XX-v2` 이미지 21개 신규
+- `docs.json` 100개 — 21종 GDD 제목·요약·`gameTitle` 갱신
+- 라이브 배포: push → https://redtreesun.github.io/point/ HTTP 200 확인(게임 HTML 21 + WebP 21 + 데모 21)
+- `inbox/` 정리: `muse-v2-079-090.zip.b64`·`README-muse-v2-079-090.md`·`muse-v2-091-099.zip.b64`·`README-muse-v2-091-099.md` 삭제 완료 → **`inbox/`에는 `TASK_BOARD.md`·`MUSE_CHAT_LOG.md` 2파일만 유지**
+- **v1.0 → v2.0 비교 요약(21종)**: HTML 평균 84.9 → 130.2 KB · 스토리 컷 0 → 합계 1,244컷(52~71컷/종) · 초상화 6~7인 × 감정 7종 · `sprites.v2.js` 평균 32.0 → 34.9 KB · v2 데모 21/21 · WebP 1280×720 21/21. 단 `#085`는 코드 그림을 `sprites.v2.js`로 분리해 v2 HTML이 v1보다 작음(99.1 → 71.5 KB).
+- **품질 솔직평**: 스토리 레이어(고유 대사·컷 카운터·타자기·회고·진엔딩)와 분리형 아트 모듈/데모는 v1에 없던 실물 추가분이라 "겉만 바뀐 템플릿"은 아님. 다만 초상화는 21종 공통 플랫 벡터 얼굴 엔진(색·소품·표정만 교체)이라 게임별 화풍 차별화가 약하고, 인게임 그래픽 상승폭은 작음 — `#079`·`#090`·`#099` v1/v2 스크린샷 비교 결과 스토리 화면은 확실히 새로 생겼으나 전투/플레이 아트는 v1과 거의 동일. 다음 배정 기준: ① 제출 전 콘솔/페이지 오류 0 스모크 1회 ② 초상화 화풍 게임별 차별화 ③ 인게임 그래픽 강화.
+- 다음 일감 `#036 ~ #050` (15종)은 그대로 유효합니다.
