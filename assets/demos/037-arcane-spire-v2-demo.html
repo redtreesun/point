@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>아케인 스파이어 V2 스프라이트 데모</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10101c;color:#fff;font-family:system-ui,sans-serif;padding:16px}
+h1{font-size:22px;margin:0 0 4px}.sub{opacity:.8;font-size:13.5px;margin-bottom:12px;line-height:1.55}
+canvas{display:block;width:min(100%,760px);height:auto;border:2px solid rgba(255,255,255,.3);border-radius:14px;background:#000}
+.row{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0;align-items:center}
+.row b{font-size:13px;opacity:.85;margin-right:2px}
+button{font:inherit;font-weight:800;font-size:13.5px;border:2px solid rgba(255,255,255,.45);
+ background:#1c1c30;color:#fff;border-radius:99px;padding:7px 14px;cursor:pointer}
+button.on{background:#c79bff;border-color:#fff}
+</style></head><body>
+<h1>037 아케인 스파이어 V2 — 스프라이트 라이브 데모</h1>
+<div class="sub">화풍: 룬 스테인드글라스 × 납 선·색유리 패럴랙스 · 초상화 7인 × 감정 7종 / 주인공 / 몬스터 / 보스 / 배경 구역 / 필터·틴트 전환 · 외부 요청 0</div>
+<canvas id="cv" width="760" height="560"></canvas>
+<div class="row" id="emoRow"><b>감정</b></div>
+<div class="row" id="charRow"><b>캐릭터</b></div>
+<div class="row" id="bgRow"><b>배경</b></div>
+<div class="row" id="monRow"><b>몬스터</b></div>
+<div class="row" id="fxRow"><b>필터</b></div>
+<script src="../code/037-arcane-spire-sprites.v2.js"></script>
+<script>
+"use strict";
+const S=window.GameSpritesV2,cv=document.getElementById("cv"),c=cv.getContext("2d");
+let emo="neutral",charId=S.characters[0].id,chap=0,filter="none",tint="",mon="goblin";
+function mkRow(id,items,set){const row=document.getElementById(id);
+ items.forEach(it=>{const b=document.createElement("button");b.textContent=it.label;
+  b.onclick=()=>{set(it.value);sync();};b.dataset.v=it.value;row.appendChild(b);});}
+function sync(){[["emoRow",emo],["charRow",charId],["bgRow",String(chap)],["monRow",mon],
+  ["fxRow",filter+"|"+tint]].forEach(pair=>{
+  document.querySelectorAll("#"+pair[0]+" button").forEach(b=>
+   b.classList.toggle("on",b.dataset.v===pair[1]));});}
+mkRow("emoRow",S.emotions.map(e=>({label:S.emotionNames[e]+" "+e,value:e})),v=>emo=v);
+mkRow("charRow",S.characters.map(ch=>({label:ch.name,value:ch.id})),v=>charId=v);
+mkRow("bgRow",S.chapters.map((ch,i)=>({label:(i+1)+". "+ch.name,value:String(i)})),
+ v=>chap=parseInt(v,10));
+mkRow("monRow",[{"label": "고블린 병사", "value": "goblin"}, {"label": "철갑 기사", "value": "knight"}],v=>mon=v);
+mkRow("fxRow",[{label:"none 없음",value:"none|"},
+ {label:"neon 네온",value:"neon|"},{label:"sepia 세피아",value:"sepia|"},
+ {label:"mono 흑백",value:"mono|"},{label:"halftone 하프톤",value:"halftone|"},
+ {label:"ink 잉크",value:"ink|"},
+ {label:"tint 틴트",value:"none|#c79bff"}],
+ v=>{const p=v.split("|");filter=p[0];tint=p[1];});
+sync();
+function frame(now){const t=now/1000,opts={filter:filter,tint:tint||undefined,bob:t*2.2};
+ S.drawBackground(c,760,560,chap+1,t*46,opts);
+ S.drawPortrait(c,26,36,252,300,charId,emo,opts);
+ S.drawHero(c,392,168,86,t,opts);
+ S.drawMonster(c,392,392,74,t,mon,opts);
+ S.drawBoss(c,612,232,104,t,chap+1,opts);
+ S.drawFX(c,"burst",612,448,58,t,"#ffd680");
+ S.drawFX(c,"sparkle",120,462,64,t,"#ffffff");
+ S.drawFX(c,"ring",392,286,44,t,"#c79bff");
+ c.fillStyle="rgba(0,0,0,.55)";c.fillRect(0,516,760,44);
+ c.fillStyle="#fff";c.font="bold 15px system-ui,sans-serif";c.textAlign="left";
+ const ch=S.characters.find(k=>k.id===charId);
+ c.fillText(ch.name+" · "+ch.role+" · "+S.emotionNames[emo]+"("+emo+") · "+S.chapters[chap].name+
+  " · filter="+filter+(tint?" · tint="+tint:""),16,544);
+ requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+</script></body></html>
