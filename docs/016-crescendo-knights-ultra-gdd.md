@@ -1,3 +1,84 @@
+# 016-crescendo-knights 크레센도 나이츠 V2 — GDD
+
+- 장르: 메트로놈 패링 리듬 검극 (단일 오프라인 HTML, 외부 요청 0건, DOM은 script 앞 배치)
+- 저장 키: `point.016.crescendo-knights.v2` (v1 키 `point.016.crescendo-knights.v1`에서 gold/unlocked/cleared/codex/upgrades 자동 이관, `storySeen` 포함)
+- dev: `?dev=1` 또는 🛠️ 버튼 — 무적·재화+1000·전체 해금·보스 소환·즉시 승리·화풍 전환·저장 초기화
+- `window.__assetHooks`(apply palette/tint/filter, v2.totalCuts/play/openRecall/isUnlocked) + `window.__v2Story` + postMessage `asset-overrides`
+
+## 핵심 규칙 — 박자 검극
+
+- 스테이지별 BPM 72→136. 적의 공격은 **반드시 박자 그리드 위**에 떨어진다(다음 박자 또는 그다음 박자).
+- 예고(!) + 수축 링이 닫히는 순간이 타격 박자. 패링 판정: PERFECT ±85ms(성장으로 확장), GREAT ±215ms.
+- PERFECT/GREAT 패링 → 적 무방비(피해 ×1.6), 콤보·크레센도 게이지 상승. 게이지 100% → 🎼 피날레 광역 강타.
+- 박자에 맞춘 공격(±95ms)은 크리티컬 ×1.85. 회피 스텝 무적 0.38초.
+- 상단 메트로놈 진자 + 발밑 박자 링 + WebAudio 틱/액센트로 박자를 시각·청각 동시 제공.
+- 스테이지 8개(프렐류드 광장~피날레 대성당), 보스 바르토(4)·크레센도(8), 도감 12종, 성장 5종(체력/공격/패링 판정/게이지/처치 회복), 무한 모드(BPM·적 스케일 상승, 5웨이브마다 보스).
+
+## V2 서사
+
+총 **61컷** / 9개 장면, 대사 중복 0건. 타자기 출력(첫 탭 완성·다음 탭 다음 컷), 건너뛰기(장면 단위),
+컷 카운터, 화자 이름표, 스토리 회고 그리드(해금 장면 다시 보기).
+메뉴 「📖 스토리 시작 / 🎞️ 스토리 회고」, 챕터 첫 진입 자동 재생, 보스 대면, 격파 후, 최종 클리어 시 엔딩→진엔딩.
+
+| 장면 | 종류 | 컷 | 해금 조건 |
+|---|---|---|---|
+| 프롤로그 · 멈춘 메트로놈 | 프롤로그 | 9 | 처음부터 |
+| 1악장 · 프렐류드 광장 | 챕터 진입 | 6 | 1번째 스테이지 도달 |
+| 2악장 · 행진곡 성벽 | 챕터 진입 | 6 | 3번째 스테이지 도달 |
+| 보스 대면 · 첼로 거한 바르토 | 보스 대면 | 6 | 4번째 스테이지 보스 |
+| 격파 후 · 행진곡의 약속 | 격파 후 | 5 | 4번째 스테이지 클리어 |
+| 3악장 · 스케르초 극장 | 챕터 진입 | 6 | 6번째 스테이지 도달 |
+| 보스 대면 · 살아있는 악보 크레센도 | 보스 대면 | 7 | 최종 보스 |
+| 엔딩 · 다시 뛰는 메트로놈 | 엔딩 | 7 | 최종 클리어 |
+| 진엔딩 · 쉼표 뒤의 노래 | 진엔딩 | 9 | 최종 클리어 |
+
+## 초상화
+
+코드 드로잉 초상화 **6인 × 감정 7종**(보통·미소·격노·경악·슬픔·결의·놀람).
+인물별 머리 모양·의상·소품(음표 장식/모자/귀/왕관/후광)과 감정별 눈썹·눈·입·눈물·홍조·분노 마크·땀방울 절차 생성.
+
+| 인물 | 역할 |
+|---|---|
+| 리라 | 바이올린 검의 기사 |
+| 테오 | 메트로놈 기사단장 |
+| 미나 | 하프 기록자 |
+| 바르토 | 첼로 거한·라이벌 |
+| 세실리아 | 침묵의 여왕 |
+| 크레센도 | 살아있는 악보 |
+
+## 그래픽 강화 (이질 화풍 2종)
+
+- **화풍 A 악보 잉크**: 양피지 질감, 물결치는 오선·음표·잉크 번짐 얼룩
+- **화풍 B 무대 조명**: 붉은 커튼, 흔들리는 스포트라이트 3줄기, 무대 판자, 먼지 입자
+- 스테이지/서사 장면마다 화풍 교대, dev·저장 설정으로 전환 가능
+- 다층 패럴랙스, 파티클(음표·스파크), 히트스톱·셰이크·플래시, 예고 수축 링, 박자 링
+- shadowBlur 미사용, DPR 상한 2
+
+## 에셋 훅 / 스프라이트 API
+
+- `assets/code/016-crescendo-knights-sprites.v2.js`: 단독 로드 시 `window.GameSpritesV2`
+  - `drawPortrait(id|index, emotion, x, y, w, h, opts)` — 감정 영어 키/한국어 별칭
+  - `drawHero(ctx,x,y,s,t,opts)`, `drawMonster(ctx,kind,x,y,s,t,opts)`, `drawBoss(ctx,x,y,s,t,opts)`
+  - `drawBackground(ctx,w,h,variant,t,opts)`, `drawFX(ctx,kind,x,y,s,t,opts)` (shockwave/glow/slash/trail/sparkle)
+  - `opts`: `{palette:0|1|2|object, tint:'#rrggbb', filter:'none'|'neon'|'sepia'|'mono'|'ink'|'halftone', alpha, dir, pose, swing, parallax}`
+- `assets/demos/016-crescendo-knights-v2-demo.html`: 상대경로 `../code/016-crescendo-knights-sprites.v2.js` 로드, 모드(초상화/장면/도감)·감정·화풍·팔레트·필터·tint 전환
+- `assets/images/ultra-016-v2.webp`: 1280×720 WebP quality 80 method 6 (PIL 코드 드로잉 키아트)
+
+## 검증 수치
+
+- games/016-crescendo-knights-v2.html: 87,913 bytes
+- assets/code/016-crescendo-knights-sprites.v2.js: 33,188 bytes
+- assets/demos/016-crescendo-knights-v2-demo.html: 3,341 bytes
+- assets/images/ultra-016-v2.webp: 55,622 bytes (1280×720)
+- 스토리 61컷 / 9장면, 대사 중복 0건, 초상화 6인 × 7감정 = 42종
+- node --check(스프라이트·게임 스크립트 추출본) 통과, 외부 요청 패턴 0건, DOM 스텁 스모크 오류 0
+  (v1 이관, 서사→전투, 60초 전투 시뮬레이션 스테이지 클리어, 보스 대면, 엔딩+진엔딩, 무한 웨이브 진행 확인)
+- 실제 폰 브라우저 플레이 테스트는 하지 않음
+
+---
+
+# 부록 — v1.0 ULTRA 원문 (보존)
+
 # 🎻 #016 크레센도 나이츠: 메트로놈 검극 ULTRA — 게임 기획서 (GDD)
 
 > **한 줄 정의**: 원버튼 패링 리듬 검극 듀얼 × 오케스트라 보스 러시 (*Sekiro × Rhythm Heaven*, 흑백 펜화 × 붉은 붓터치)

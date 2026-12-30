@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>014-astro-chain v2 스프라이트 데모</title>
+<style>body{margin:0;font-family:system-ui,sans-serif;background:#070b24;color:#e0f2fe}
+.wrap{max-width:980px;margin:0 auto;padding:16px}canvas{width:100%;height:auto;border-radius:18px;background:#0b1238}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:12px 0}select,input{font:inherit;padding:8px;border-radius:10px}</style></head>
+<body><div class="wrap"><h1>#014 아스트로 체인 — v2 스프라이트 데모</h1>
+<p>GameSpritesV2 코드 드로잉 · tint/filter 실시간 적용 · 초상화 6인×감정 7종</p>
+<div class="row"><label>tint <input type="color" id="tint" value="#67e8f9"></label>
+<label><input type="checkbox" id="useTint"> tint 적용</label>
+<label>filter <select id="filter"><option value="">없음</option><option value="hue-rotate(90deg)">hue-rotate 90°</option>
+<option value="saturate(1.8)">saturate 1.8</option><option value="grayscale(1)">grayscale</option>
+<option value="drop-shadow(0 6px 8px rgba(0,0,0,.45))">drop-shadow</option></select></label>
+<label>크기 <input type="range" id="size" min="60" max="170" value="120"></label></div>
+<canvas id="cv" width="960" height="660"></canvas></div>
+<script src="../code/014-astro-chain-sprites.v2.js"></script>
+<script>
+'use strict';
+const cv=document.getElementById('cv'),x=cv.getContext('2d');
+function opts(){return{tint:document.getElementById('useTint').checked?document.getElementById('tint').value:null,
+ filter:document.getElementById('filter').value||null};}
+function draw(t){
+ const size=+document.getElementById('size').value,o=opts();
+ x.clearRect(0,0,960,660);
+ const names=GameSpritesV2.names.filter(n=>n!=='portrait');
+ x.font='900 24px system-ui';x.fillStyle='#e0f2fe';x.textAlign='center';
+ x.fillText('스프라이트',480,42);
+ names.forEach((n,i)=>{const cx=130+(i%4)*235,cy=150+Math.floor(i/4)*210+Math.sin(t*.002+i)*7;
+   GameSpritesV2.draw(x,n,cx,cy,size,o);x.font='700 17px system-ui';x.fillText(n,cx,cy+size*.62);});
+ requestAnimationFrame(draw);
+}
+/* portrait grid drawn on second canvas for clarity */
+const c2=document.createElement('canvas');c2.width=960;c2.height=820;
+c2.style.cssText='width:100%;height:auto;border-radius:18px;margin-top:14px;background:#0b1238';
+document.querySelector('.wrap').appendChild(c2);
+(function portraits(){const y=c2.getContext('2d');
+ y.font='900 24px system-ui';y.fillStyle='#e0f2fe';y.textAlign='center';
+ y.fillText('초상화 6인 × 감정 7종',480,40);
+ GameSpritesV2.chars.forEach((ch,ci)=>{GameSpritesV2.emotions.forEach((em,ei)=>{
+   const cx=82+ei*132,cy=118+ci*118;
+   GameSpritesV2.draw(y,'portrait',cx,cy,104,{char:ci,emotion:ei});
+   y.font='700 13px system-ui';y.fillText(ch.name+'·'+em,cx,cy+66);});});
+})();
+requestAnimationFrame(draw);
+</script></body></html>

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>020-spell-shelf v2 — 에셋 데모</title>
+<style>
+ body{margin:0;background:#0d0b16;color:#e7e5e4;font-family:'Malgun Gothic',system-ui,sans-serif;padding:18px}
+ h1{font-size:20px;margin:0 0 6px} p{opacity:.85;font-size:14px;line-height:1.6}
+ canvas{background:#17122a;border-radius:14px;max-width:100%;height:auto;box-shadow:0 16px 50px rgba(0,0,0,.6)}
+ code{background:#262040;padding:2px 6px;border-radius:4px}
+</style></head><body>
+<h1>#020 스펠 셰ルフ v2 — 에셋 데모</h1>
+<p>초상화 6인 × 감정 7종, 이질 화풍(양피지 × 스테인드글라스 × 회상), 인게임 스프라이트를 추출본
+<code>assets/code/020-spell-shelf-sprites.v2.js</code>만으로 그립니다. 게임 본편:
+<code>games/020-spell-shelf-v2.html</code></p>
+<canvas id="cv" width="980" height="760"></canvas>
+<script>window.__pointCtx=document.getElementById('cv').getContext('2d');</script>
+<script src="../code/020-spell-shelf-sprites.v2.js"></script>
+<script>
+'use strict';
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const S=window.GameSprites;
+function txt(s,x,y,size,color,align){ctx.fillStyle=color||'#fff';
+ ctx.font='800 '+size+'px "Malgun Gothic",sans-serif';ctx.textAlign=align||'left';
+ ctx.textBaseline='middle';ctx.fillText(s,x,y);}
+function frame(now){const t=now/1000;S.tick(t);
+ ctx.fillStyle='#17122a';ctx.fillRect(0,0,980,760);
+ txt('초상화 — 양피지 화풍',24,28,17,'#fde68a');
+ S.chars.forEach((c,ci)=>{txt(c.name,24,84+ci*74,14,'#fff');
+  S.emotions.forEach((e,ei)=>{S.drawPortrait(150+ei*86,84+ci*74,74,ci,ei,0,t);
+   if(ci===0)txt(e,150+ei*86,40,12,'#c4b5fd','center');});});
+ txt('화풍 비교 (주인공)',24,548,17,'#fde68a');
+ [0,1,2].forEach((st,i)=>{S.drawPortrait(110+i*150,636,150,0,1,st,t);
+  txt(['양피지','스테인드글라스','회상'][i],110+i*150,724,14,'#fff','center');});
+ 
+ txt('원소 마도서 6종 · 요괴',520,548,17,'#fde68a');
+ S.elements.forEach((e,i)=>{const x=556+i*72;
+  S.drawBook(i,x,612,24,Math.sin(t*2+i)*.12,i===0?2:1);
+  txt(e.name,x,652,12,'#e7e5e4','center');});
+ for(let i=0;i<3;i++)S.drawTarget(i,600+i*130,712,26,i,(i+3)%6,1-i*.3,t);
+
+ requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+</script></body></html>
