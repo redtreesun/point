@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>[035] 플레이그 닥터 ULTRA v2.0 — 코드 아트 라이브 쇼케이스 데모</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 0%,#181228,#08060f 70%);color:#efe6cf;font:14px/1.5 system-ui,"Malgun Gothic","Apple SD Gothic Neo",sans-serif}
+#app{max-width:1100px;margin:0 auto;padding:14px 12px 30px}
+header h1{margin:0;font-size:22px;color:#7dfce4}
+header p{margin:4px 0 10px;font-size:12.5px;opacity:.85}
+#tabs{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+#tabs .tab{padding:8px 13px;border-radius:11px;border:1.5px solid rgba(57,255,208,.4);background:rgba(57,255,208,.07);color:#efe6cf;font:800 13px system-ui;cursor:pointer}
+#tabs .tab.on{background:linear-gradient(180deg,#39ffd0,#14b896);color:#03140f;border-color:#7dfce4}
+#filters{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+#filters .tab{padding:6px 11px;border-radius:99px;border:1.5px solid rgba(155,107,255,.4);background:rgba(155,107,255,.08);color:#d9caff;font:800 12px system-ui;cursor:pointer}
+#filters .tab.on{background:linear-gradient(180deg,#b68dff,#7c3aed);color:#fff;border-color:#d9caff}
+#stage{position:relative;width:100%;border:1.5px solid rgba(57,255,208,.35);border-radius:16px;overflow:hidden;background:#0a0812}
+canvas{display:block;width:100%;touch-action:pan-y}
+#note{font-size:11.5px;opacity:.7;margin-top:8px}
+.hidden{display:none!important}
+</style></head><body>
+<div id="app">
+ <header>
+  <h1>🎭 플레이그 닥터 ULTRA v2.0 — 코드 아트 쇼케이스</h1>
+  <p>035-plague-doctor-sprites.v2.js 모듈 하나로 그리는 라이브 갤러리 · 외부 요청 0 · Canvas 2D 절차 드로잉 · 필터 6종 즉시 전환</p>
+ </header>
+ <div id="filters"></div>
+ <div id="tabs">
+  <button class="tab on" data-tab="portraits">🎭 초상화 6인</button>
+  <button class="tab" data-tab="foes">☠ 역병 적 · 보스 3인</button>
+  <button class="tab" data-tab="zones">🌫 3구역 배경</button>
+  <button class="tab" data-tab="fx">✨ 베스퍼 · 구체 · 패리 FX</button>
+  <button class="tab" data-tab="story">📖 스토리 배경 6종</button>
+ </div>
+ <div id="stage"><canvas id="cv" width="1080" height="760"></canvas></div>
+ <div id="note">탭: 말풍선 대상 전환 · 초상화 탭은 자동 감정 순환(클릭 시 정지/재개) · 필터 버튼으로 팔레트·후처리 즉시 적용 · 원본 게임 games/035-plague-doctor-v2.html</div>
+</div>
+<script src="../code/035-plague-doctor-sprites.v2.js"></script>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const cv = $('#cv'), ctx = cv.getContext('2d');
+const W = 1080, H = 760;
+let TAB = 'portraits', T = 0, pause = false, emoIdx = 0, emoT = 0, last = 0;
+Sky.configure(W, H, 1);
+
+/* 필터 버튼 */
+const fwrap = $('#filters');
+for (const f of Filters.NAMES) {
+  const b = document.createElement('button');
+  b.className = 'tab' + (f === 'none' ? ' on' : ''); b.textContent = Filters.label(f); b.dataset.f = f;
+  b.onclick = () => { Filters.set(f); fwrap.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === b)); };
+  fwrap.appendChild(b);
+}
+/* 탭 */
+$('#tabs').addEventListener('click', e => {
+  const t = e.target.closest('.tab'); if (!t) return;
+  TAB = t.dataset.tab;
+  document.querySelectorAll('#tabs .tab').forEach(x => x.classList.toggle('on', x === t));
+});
+cv.addEventListener('click', () => { pause = !pause; });
+
+const PORTS = ['vesper', 'kor', 'hanna', 'olden', 'matheus', 'archadius'];
+const FOES = ['rat', 'ghoul', 'bloat', 'warden', 'gravedigger', 'bellringer'];
+const FOE_N = { rat: '역병 쥐', ghoul: '흑사병 구울', bloat: '부푼 감염체', warden: '역병 간수장', gravedigger: '묘지기 거인', bellringer: '종지기 역병주' };
+const ORBS = [];
+
+function drawCard(x, y, w, h, title, sub) {
+  ctx.save();
+  GameArt.vignette(ctx, W, H, 0.5);
+  ctx.fillStyle = 'rgba(6,5,12,.72)'; ctx.beginPath(); ctx.roundRect(x, y, w, 40, 10); ctx.fill();
+  ctx.strokeStyle = rgba(pal.neon, 0.5); ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.font = '900 17px "Malgun Gothic",sans-serif'; ctx.fillStyle = '#7dfce4'; ctx.fillText(title, x + 12, y + 26);
+  if (sub) { ctx.font = '700 12px "Malgun Gothic",sans-serif'; ctx.fillStyle = 'rgba(239,230,207,.75)'; ctx.fillText(sub, x + w - 12, y + 25); }
+  ctx.restore();
+}
+
+function render(dt) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#0a0812'; ctx.fillRect(0, 0, W, H);
+  if (TAB === 'portraits') {
+    const cw = W / 3, ch = H / 2;
+    PORTS.forEach((p, i) => {
+      const cx = (i % 3) * cw + cw / 2, cy = Math.floor(i / 3) * ch + ch * 0.56;
+      ctx.save(); ctx.beginPath(); ctx.rect((i % 3) * cw, Math.floor(i / 3) * ch, cw, ch); ctx.clip();
+      ctx.fillStyle = '#0d0a18'; ctx.fillRect((i % 3) * cw, Math.floor(i / 3) * ch, cw, ch);
+      const emo = pause ? Portraits.EMOS[emoIdx % 10] : Portraits.EMOS[(emoIdx + i) % 10];
+      Portraits.draw(ctx, p, emo, cx, cy, Math.min(cw / 300, ch / 500) * 1.5, T);
+      ctx.font = '900 15px "Malgun Gothic",sans-serif'; ctx.fillStyle = 'rgba(6,5,12,.85)';
+      ctx.fillRect((i % 3) * cw + 6, Math.floor(i / 3) * ch + ch - 34, cw - 12, 26);
+      ctx.fillStyle = '#efe6cf'; ctx.textAlign = 'center';
+      ctx.fillText(Portraits.NAMES[p] + ' · ' + emo, cx, Math.floor(i / 3) * ch + ch - 15);
+      ctx.textAlign = 'left'; ctx.restore();
+    });
+    drawCard(14, 14, 320, 40, '🎭 초상화 6인 × 감정 10종', '클릭: 순환 정지');
+  } else if (TAB === 'foes') {
+    const cw = W / 3, ch = H / 2;
+    FOES.forEach((f, i) => {
+      const bx = (i % 3) * cw, by = Math.floor(i / 3) * ch, cx = bx + cw / 2, cy = by + ch * 0.56;
+      ctx.save(); ctx.beginPath(); ctx.rect(bx, by, cw, ch); ctx.clip();
+      ctx.fillStyle = '#0d0a18'; ctx.fillRect(bx, by, cw, ch);
+      GameArt.drawGlow(ctx, cx, cy, 120, pal.violet, 0.12);
+      const boss = ['warden', 'gravedigger', 'bellringer'].includes(f);
+      GameSprites.enemy(ctx, f, cx, cy + Math.sin(T * 2 + i) * 4, T + i * 1.3, { facing: Math.sin(T * 0.7 + i) > 0 ? 1 : -1, st: 'chase', enrage: false });
+      ctx.fillStyle = 'rgba(6,5,12,.85)'; ctx.fillRect(bx + 6, by + ch - 34, cw - 12, 26);
+      ctx.font = '900 15px "Malgun Gothic",sans-serif'; ctx.fillStyle = boss ? '#c4b0ff' : '#efe6cf'; ctx.textAlign = 'center';
+      ctx.fillText(FOE_N[f] + (boss ? ' · 원혼' : ''), cx, by + ch - 15); ctx.textAlign = 'left';
+      ctx.restore();
+    });
+    drawCard(14, 14, 320, 40, '☠ 역병 적 3종 · 원혼 보스 3인', '');
+  } else if (TAB === 'zones') {
+    const zones = ['harbor', 'graveyard', 'church'], cw = W / 3;
+    zones.forEach((z, i) => {
+      ctx.save(); ctx.beginPath(); ctx.rect(i * cw, 0, cw, H); ctx.clip();
+      Sky.configure(cw, H, 1); Sky.invalidate();
+      Sky.draw(ctx, z, cw, H, T, dt, { dpr: 1 });
+      ctx.fillStyle = 'rgba(6,5,12,.85)'; ctx.fillRect(i * cw + 6, H - 40, cw - 12, 30);
+      ctx.font = '900 15px "Malgun Gothic",sans-serif'; ctx.fillStyle = '#efe6cf'; ctx.textAlign = 'center';
+      ctx.fillText(['잿빛 항구 골목', '흑사병 묘지', '역병의 교회'][i], i * cw + cw / 2, H - 18);
+      ctx.textAlign = 'left'; ctx.restore();
+    });
+    Sky.configure(W, H, 1);
+    drawCard(14, 14, 320, 40, '🌫 3구역 고딕 배경', '다층 패럴랙스');
+  } else if (TAB === 'fx') {
+    Sky.draw(ctx, 'harbor', W, H, T, dt, { px: Math.sin(T * 0.4) * 0.5, py: 0, dpr: 1 });
+    ctx.fillStyle = 'rgba(5,4,10,.34)'; ctx.fillRect(0, 0, W, H);
+    // 베스퍼(드래그 위치 추적) + 코르
+    const px = W * 0.42 + Math.sin(T * 0.9) * W * 0.16, py = H * 0.62 + Math.sin(T * 1.4) * 22;
+    GameSprites.vesper(ctx, px, py, T, { facing: Math.cos(T * 0.9) > 0 ? 1 : -1, moving: true, parry: (Math.sin(T * 2.2) > 0.86 ? 0.3 : 0), scale: 1.7 });
+    GameSprites.kor(ctx, px - 74, py - 120, T, { facing: 1, scale: 1.35 });
+    // 구체 궤적 (발사 → 되돌아옴 저글링)
+    if (Math.random() < 0.02 && ORBS.length < 3) ORBS.push({ x: px, y: py - 28, vx: Math.cos(rand(-1, 0)) * 330, vy: Math.sin(rand(-1, 0)) * 330, life: 1.4, back: false });
+    for (const o of ORBS) {
+      o.life -= dt;
+      if (o.back) { const dx = px - o.x, dy = py - 28 - o.y, L = Math.hypot(dx, dy) || 1; o.x += dx / L * 430 * dt; o.y += dy / L * 430 * dt; if (L < 20) o.done = true; GameFX.embers(o.x, o.y, pal.neon, 1); }
+      else { o.x += o.vx * dt; o.y += o.vy * dt; if (o.life <= 0) o.back = true; }
+    }
+    for (let i = ORBS.length - 1; i >= 0; i--) if (ORBS[i].done) ORBS.splice(i, 1);
+    for (const o of ORBS) GameSprites.orb(ctx, o.x, o.y, T, { back: o.back });
+    // 패리 파동 데모
+    if (Math.sin(T * 2.2) > 0.86) GameSprites.parryWave(ctx, px, py - 24, 44 + Math.sin(T * 10) * 4, T, 1);
+    GameFX.update(dt); GameFX.draw(ctx);
+    drawCard(14, 14, 380, 40, '✨ 베스퍼 · 코르 · 구체 · 패리', '망토 물리 · 네온 궤적');
+  } else {
+    const bgs = ['harbor', 'graveyard', 'church', 'belfry', 'dawn', 'void'];
+    const cw = W / 3, ch = H / 2;
+    bgs.forEach((bg, i) => {
+      const bx = (i % 3) * cw, by = Math.floor(i / 3) * ch;
+      ctx.save(); ctx.beginPath(); ctx.rect(bx, by, cw, ch); ctx.clip();
+      Sky.configure(cw, ch, 1); Sky.invalidate();
+      Sky.paintStory(ctx, bg, cw, ch, T, dt);
+      ctx.fillStyle = 'rgba(6,5,12,.85)'; ctx.fillRect(bx + 6, by + ch - 34, cw - 12, 26);
+      ctx.font = '900 14px "Malgun Gothic",sans-serif'; ctx.fillStyle = '#efe6cf'; ctx.textAlign = 'center';
+      ctx.fillText({ harbor: '제1장 · 항구', graveyard: '제2장 · 묘지', church: '제3장 · 교회', belfry: '진엔딩 · 종루', dawn: '후일담 · 여명', void: '검은 안개' }[bg], bx + cw / 2, by + ch - 15);
+      ctx.textAlign = 'left'; ctx.restore();
+    });
+    Sky.configure(W, H, 1);
+    drawCard(14, 14, 340, 40, '📖 스토리 배경 6종', '');
+  }
+  Filters.post(ctx, W, H);
+  GameArt.grain(ctx, W, H, 0.3);
+}
+function frame(ts) {
+  const dt = Math.min(0.05, (ts - last) / 1000 || 0.016); last = ts; T += dt;
+  if (!pause) { emoT += dt; if (emoT > 2.2) { emoT = 0; emoIdx++; } }
+  try { render(dt); } catch (e) { console.error(e); }
+  requestAnimationFrame(frame);
+}
+window.__demoErr = null;
+window.addEventListener('error', e => { window.__demoErr = String(e.message); });
+const rgba = (c, a) => { const v = c.replace('#',''); const n = parseInt(v.length===3 ? v.split('').map(x=>x+x).join('') : v, 16); return 'rgba(' + ((n>>16)&255) + ',' + ((n>>8)&255) + ',' + (n&255) + ',' + a + ')'; };
+const rand = (a, b) => a + Math.random() * (b - a);
+const pal = PlagueDoctorArtV2.pal;
+requestAnimationFrame(frame);
+</script>
+</body></html>
