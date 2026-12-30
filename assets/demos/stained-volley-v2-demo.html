@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>색빛 발리 ULTRA v2.0 — 코드 아트 쇼케이스 (에셋 데모)</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 50% 6%,#3B2A5E 0%,#1E1638 46%,#0C0818 100%);color:#FFF6E2;font-family:system-ui,-apple-system,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",sans-serif;overflow-x:hidden}
+.wrap{width:100%;max-width:440px;margin:0 auto;padding:10px 10px 26px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.badge{font-size:9.5px;font-weight:900;letter-spacing:1.4px;color:#231a1a;background:#7FD3C9;border:2px solid #231a1a;border-radius:99px;padding:3px 11px;white-space:nowrap;box-shadow:2px 2px 0 #231a1a}
+h1{margin:0;font-size:22px;line-height:1.12;letter-spacing:-.6px;text-align:center;font-weight:900}
+h1 small{font-size:10px;vertical-align:middle;margin-left:6px;padding:2px 7px;border-radius:6px;background:#F2B233;color:#231a1a;letter-spacing:.3px}
+.sub{margin:0;font-size:11.5px;opacity:.82;text-align:center;line-height:1.5;max-width:420px}
+.tabs{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
+.tab{border:1.5px solid rgba(242,178,51,.45);background:rgba(249,236,212,.07);color:#FFE9C4;border-radius:99px;padding:7px 11px;font:inherit;font-weight:800;font-size:12px;cursor:pointer;touch-action:manipulation;line-height:1.2}
+.tab.on{background:linear-gradient(180deg,#FFD067,#E89332);color:#1b1014;border-color:#FFE3A8;box-shadow:0 0 14px rgba(242,178,51,.35)}
+.main{width:100%;display:flex;flex-direction:column;align-items:center;gap:8px}
+.stage{position:relative;width:min(100%,390px)}
+canvas#cv{display:block;width:100%;height:auto;border-radius:14px;border:2.5px solid #231a1a;background:#1E1638;box-shadow:4px 4px 0 #231a1a,0 12px 34px rgba(0,0,0,.6);touch-action:none}
+.cap{position:absolute;left:8px;right:8px;bottom:7px;text-align:center;font-size:11px;font-weight:900;color:#FFF6E2;text-shadow:0 1px 0 #000,0 0 8px #000;pointer-events:none;line-height:1.4}
+.panel{width:100%;display:flex;flex-direction:column;gap:6px}
+.grp{font-size:10px;font-weight:900;letter-spacing:.8px;opacity:.62;margin:5px 0 0;text-align:center;color:#F2B233}
+.row{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
+.row button{font:inherit;font-weight:800;font-size:11.5px;border:1.5px solid rgba(242,178,51,.35);background:rgba(249,236,212,.07);color:#FFE9C4;border-radius:9px;padding:6px 9px;cursor:pointer;line-height:1.2}
+.row button.on{background:rgba(255,224,102,.9);border-color:#FFF;color:#231a1a}
+.filters{width:100%;margin-top:6px;padding-top:9px;border-top:1px dashed rgba(242,178,51,.3);display:flex;flex-direction:column;gap:5px}
+.flabel{font-size:10.5px;font-weight:900;letter-spacing:.6px;opacity:.78;text-align:center;color:#F2B233}
+.filters .row button{font-size:11.5px;padding:6px 10px}
+.note{font-size:10.5px;line-height:1.55;opacity:.7;text-align:center;max-width:420px;margin:2px 0 0}
+.foot{font-size:9.5px;letter-spacing:.3px;opacity:.45;text-align:center;line-height:1.6;word-break:break-all}
+@media (min-width:900px){
+ .wrap{max-width:1120px;padding:14px 16px 30px}
+ .main{flex-direction:row;align-items:flex-start;justify-content:center;gap:18px}
+ .stage{width:auto;flex:0 0 auto}
+ canvas#cv{height:min(82vh,720px);width:auto}
+ .panel{width:480px;align-items:stretch}
+ .row{justify-content:flex-start}
+ .grp,.flabel{text-align:left}
+}
+</style></head>
+<body>
+<div class="wrap">
+  <span class="badge">POINT STUDIO · #012 ULTRA v2.0 코드 아트 데모</span>
+  <h1>색빛 발리<small>v2.0 ULTRA</small></h1>
+  <p class="sub">「깨진 잔의 조각들 — 네 공방과 일곱 빛의 맹세」 · 초상화 9인×감정 8종 · 4개 공방 다층 패럴랙스 · 성벽·파편 · METEOR 임팩트 · 스토리 배경 11종 · 필터 6종</p>
+
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-tab="portrait">🎭 초상화 9인 × 감정 8</button>
+    <button class="tab" data-tab="bg">🎨 4개 공방 패럴랙스</button>
+    <button class="tab" data-tab="wall">🪟 성벽 격파 · 파편</button>
+    <button class="tab" data-tab="actor">🏐 선수·라이벌·공</button>
+    <button class="tab" data-tab="storybg">📜 스토리 배경 11종</button>
+    <button class="tab" data-tab="fx">🎬 FX · 임팩트 컷인</button>
+    <button class="tab" data-tab="true">🌈 진엔딩 카드</button>
+  </div>
+
+  <div class="main">
+    <div class="stage"><canvas id="cv" width="390" height="800"></canvas><div class="cap" id="cap"></div></div>
+    <div class="panel" id="panel">
+      <div class="grp">대상 / 팔레트</div>
+      <div class="row" id="rowWho"></div>
+      <div class="grp">감정 (초상화 탭)</div>
+      <div class="row" id="rowEmo"></div>
+      <div class="grp">배경 구역 / 포즈 / 스토리 배경</div>
+      <div class="row" id="rowExtra"></div>
+      <div class="filters">
+        <div class="flabel">팔레트 / 필터 6종 — 실시간 전환</div>
+        <div class="row" id="rowFilter"></div>
+      </div>
+    </div>
+  </div>
+  <p class="note">외부 요청 0 · Canvas 2D 벡터/절차 드로잉 · 이 데모는 게임과 같은 코드(<b>assets/code/stained-volley-sprites.v2.js</b>)입니다.</p>
+  <p class="foot">POINT STUDIO — assets/demos/stained-volley-v2-demo.html · 원본 게임 games/012-stained-volley-v2.html</p>
+</div>
+<script src="../code/stained-volley-sprites.v2.js"></script>
+<script>
+(function () {
+  'use strict';
+  var V2 = window.StainedVolleySpritesV2, S = window.StainedVolleySprites;
+  var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  var W = 390, H = 800;
+  var state = { tab: 'portrait', who: 'danbi', emo: 'calm', autoEmo: true, tier: 0, pose: 'idle', bgKey: 't0in', filter: 'none', shards: [], fxT: 0, impact: null, cutin: null, wall: null, teamIdx: 0, dur: 0 };
+
+  var STORY_KEYS = ['prologue', 't0in', 't0out', 't1in', 't1out', 't2in', 't2out', 't3in', 't3out', 'worldIn', 'end', 'trueEnd'];
+  var STORY_LABEL = { prologue: '프롤로그 · 공방', t0in: '1공방 진입', t0out: '1공방 클리어', t1in: '2공방 진입', t1out: '2공방 클리어', t2in: '3공방 진입', t2out: '3공방 클리어', t3in: '4공방 진입', t3out: '4공방 클리어', worldIn: '월드 진입', end: '엔딩', trueEnd: '진엔딩' };
+  var TABS = { portrait: true, bg: true, wall: true, actor: true, storybg: true, fx: true, 'true': true };
+
+  function el(tag, txt, cls) { var e = document.createElement(tag); if (txt != null) e.textContent = txt; if (cls) e.className = cls; return e; }
+  function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+
+  function buildWho() {
+    var r = document.getElementById('rowWho'); clear(r);
+    for (var i = 0; i < V2.WHO.length; i++) {
+      var b = el('button', V2.WHO[i].name);
+      if (V2.WHO[i].id === state.who) b.className = 'on';
+      (function (id) { b.onclick = function () { state.who = id; state.autoEmo = false; buildWho(); buildEmo(); }; })(V2.WHO[i].id);
+      r.appendChild(b);
+    }
+  }
+  function buildEmo() {
+    var r = document.getElementById('rowEmo'); clear(r);
+    for (var i = 0; i < V2.EMOTIONS.length; i++) {
+      var id = V2.EMOTIONS[i];
+      var b = el('button', V2.EMOTION_NAMES[id]);
+      if (id === state.emo) b.className = 'on';
+      (function (e) { b.onclick = function () { state.emo = e; state.autoEmo = false; buildEmo(); }; })(id);
+      r.appendChild(b);
+    }
+  }
+  function buildExtra() {
+    var r = document.getElementById('rowExtra'); clear(r);
+    var push = function (label, on, fn) { var b = el('button', label); if (on) b.className = 'on'; b.onclick = fn; r.appendChild(b); };
+    if (state.tab === 'portrait') {
+      push('자동 감정 순환 ' + (state.autoEmo ? 'ON' : 'OFF'), state.autoEmo, function () { state.autoEmo = !state.autoEmo; buildExtra(); });
+    } else if (state.tab === 'bg') {
+      for (var t = 0; t < 4; t++) (function (tt) {
+        push(['① 오방색 마을', '② 청자 해안', '③ 단청 산사', '④ 왕실 유리궁'][tt], state.tier === tt, function () { state.tier = tt; buildExtra(); });
+      })(t);
+    } else if (state.tab === 'wall') {
+      for (var w = 0; w < 4; w++) (function (ww) {
+        push(['호랑이 콤비', '까치 형제', '봉황 쌍둥이', '유리 장인'][ww], state.teamIdx === ww, function () { state.teamIdx = ww; state.tier = ww; newWall(); buildExtra(); });
+      })(w);
+      push('💥 성벽 3조각 부수기', false, function () { hitWall(3); });
+      push('🔁 성벽 복구', false, function () { newWall(); });
+    } else if (state.tab === 'actor') {
+      var poses = ['idle', 'ready', 'run', 'jump', 'spike', 'serve', 'hit', 'dive'];
+      for (var p = 0; p < poses.length; p++) (function (pp) { push(pp, state.pose === pp, function () { state.pose = pp; buildExtra(); }); })(poses[p]);
+    } else if (state.tab === 'storybg') {
+      for (var i2 = 0; i2 < STORY_KEYS.length; i2++) (function (kk) {
+        push(STORY_LABEL[kk], state.bgKey === kk, function () { state.bgKey = kk; buildExtra(); });
+      })(STORY_KEYS[i2]);
+    } else if (state.tab === 'fx') {
+      push('☄️ METEOR SPIKE!', false, function () { fireMeteor(); });
+      push('🪟 쨍그랑 컷인', false, function () { hitWall(2); });
+      push('🌈 필살 서브', false, function () { fireRainbow(); });
+    } else if (state.tab === 'true') {
+      push('🌈 일곱 빛의 잔', true, function () {});
+    }
+  }
+  function buildFilter() {
+    var r = document.getElementById('rowFilter'); clear(r);
+    for (var i = 0; i < V2.FILTERS.length; i++) {
+      var f = V2.FILTERS[i];
+      var b = el('button', f.glyph + ' ' + f.name + ' · ' + f.en);
+      if (f.id === state.filter) b.className = 'on';
+      (function (id) { b.onclick = function () { state.filter = V2.setFilter(id); buildFilter(); }; })(f.id);
+      r.appendChild(b);
+    }
+  }
+  function buildCap() {
+    var cap = document.getElementById('cap');
+    var caps = {
+      portrait: '초상화 ' + (V2.WHO.filter(function (w) { return w.id === state.who; })[0] || { name: '' }).name + ' · ' + V2.EMOTION_NAMES[state.emo] + ' — 메달리온 원형 + 스테인드글라스 빛살',
+      bg: '제' + (state.tier + 1) + '공방 — 오프스크린 베이크 베이스 + 중경·근경 합성 패럴랙스 + 대각선 빛 굴절 · 모자이크 반사광',
+      wall: '스테인드글라스 성벽 — 유리 굴절 스윕 · 조각 반짝임 · 부서진 조각은 회전·중력 파편',
+      actor: '단비 · 라이벌 4팀 · 색빛 공 · 두리 — 포즈 ' + state.pose + ' (가산 림 글로우 · 스윙 글로우)',
+      storybg: '스토리 배경 — ' + STORY_LABEL[state.bgKey] + ' (12시퀀스 84컷 중)',
+      fx: 'METEOR SPIKE 임팩트 프레임 · 의성어 컷인 · 집중선 · 유리 파편',
+      'true': '진엔딩 「일곱 빛의 잔」 — 일곱 빛 고리 · 무지개 아치 · 스테인드글라스 잔'
+    };
+    cap.textContent = caps[state.tab] || '';
+  }
+  function refresh() { buildWho(); buildEmo(); buildExtra(); buildFilter(); buildCap(); }
+
+  document.querySelectorAll('#tabs .tab').forEach(function (b) {
+    b.onclick = function () {
+      document.querySelectorAll('#tabs .tab').forEach(function (x) { x.classList.toggle('on', x === b); });
+      state.tab = b.dataset.tab;
+      state.impact = null; state.cutin = null; state.shards.length = 0;
+      if (state.tab === 'wall') newWall();
+      refresh();
+    };
+  });
+
+  // ---------------------------------------------------------------- 성벽/파편
+  function newWall() {
+    var team = S.TEAMS[state.teamIdx];
+    state.wall = { teamIdx: state.teamIdx, cols: 4, rows: 3, panes: S.makePanes(4, 3, state.teamIdx) };
+    state.shards.length = 0;
+  }
+  function hitWall(n) {
+    var w = state.wall; if (!w) newWall(), w = state.wall;
+    for (var i = 0; i < n && w.panes.some(function (p) { return p.alive; }); i++) {
+      var alive = w.panes.filter(function (p) { return p.alive; });
+      var pn = alive[Math.floor(Math.random() * alive.length)];
+      pn.alive = false;
+      var pc = S.paneCenter(pn.col, pn.row, w.cols, w.rows);
+      for (var k = 0; k < 9; k++) {
+        state.shards.push({ kind: 'shard', x: pc.x + (Math.random() - 0.5) * 26, y: pc.y + (Math.random() - 0.5) * 26, vx: (Math.random() - 0.5) * 300, vy: -260 + Math.random() * 120, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 12, r: 4 + Math.random() * 5, col: pn.color, life: 1.6, t: 0 });
+      }
+      state.cutin = { text: ['쨍그랑!', '짜랑!', '유리 파열!'][Math.floor(Math.random() * 3)], sub: '성벽 조각 파괴 · 빛줄기 방출', t: 0, dur: 0.5, col: pn.color, y: 292 + Math.random() * 50, dir: Math.random() < 0.5 ? 'left' : 'right', rot: -0.12 + Math.random() * 0.24 };
+      state.impact = { x: pc.x, y: pc.y, t: 0, dur: 0.18, col: '#FFF0A8', rot: Math.random() };
+    }
+    if (!w.panes.some(function (p) { return p.alive; })) { w.panes.forEach(function (p) { p.alive = true; }); }
+  }
+  function fireMeteor() {
+    state.impact = { x: 300, y: 300, t: 0, dur: 0.22, col: '#FFE066', rot: 0.4 };
+    state.cutin = { text: 'METEOR SPIKE!', sub: '정점 타격 · 히트스톱 50ms · 성벽 파편 +2', t: 0, dur: 0.7, col: '#FFE066', big: true, y: 214, dir: 'right', rot: -0.12 };
+    hitWall(2);
+  }
+  function fireRainbow() {
+    state.cutin = { text: '색빛 필살 서브!', sub: '무지개 서브 — 성벽 파편 +2', t: 0, dur: 0.7, col: '#FF9AD5', big: true, y: 236, dir: 'left', rot: -0.1 };
+    state.impact = { x: 195, y: 300, t: 0, dur: 0.2, col: '#FF9AD5', rot: 0.2 };
+  }
+
+  // ---------------------------------------------------------------- 렌더
+  var t0 = 0, last = 0, emoT = 0;
+  function draw(dt) {
+    var t = t0;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    if (state.tab === 'portrait') {
+      V2.drawStoryBg(ctx, 'prologue', t);
+      var g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, 'rgba(14,9,26,.2)'); g.addColorStop(1, 'rgba(14,9,26,.62)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      V2.Portraits.draw(ctx, state.who, state.emo, 300, { x: W / 2, y: 330, t: t, emoBadge: true });
+      // 감정 이름 큰 라벨
+      var who = V2.WHO.filter(function (w) { return w.id === state.who; })[0] || {};
+      ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '900 30px "Noto Serif CJK KR",Georgia,serif'; ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#231a1a'; ctx.lineWidth = 8; ctx.strokeText(who.name || '', W / 2, 560);
+      ctx.fillStyle = '#FFF6E2'; ctx.fillText(who.name || '', W / 2, 560);
+      ctx.font = '900 15px system-ui'; ctx.fillStyle = '#F2B233'; ctx.fillText(who.tag || '', W / 2, 592);
+      ctx.font = '900 22px "Noto Serif CJK KR",Georgia,serif'; ctx.fillStyle = '#7FD3C9';
+      ctx.fillText('“' + (V2.EMOTION_NAMES[state.emo] || '') + '”  ' + state.emo, W / 2, 640);
+      ctx.restore();
+    } else if (state.tab === 'bg') {
+      V2.Backgrounds.draw(ctx, state.tier, t, { cam: Math.sin(t * 0.5) * 14 });
+      ctx.save();
+      ctx.fillStyle = 'rgba(14,9,26,.35)'; ctx.fillRect(0, 0, W, 74);
+      ctx.font = '900 17px system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = '#FFF6E2';
+      ctx.fillText(['오방색 마을', '청자 해안', '단청 산사', '왕실 유리궁'][state.tier] + ' — 다층 패럴랙스', W / 2, 44);
+      ctx.restore();
+    } else if (state.tab === 'wall') {
+      V2.Backgrounds.draw(ctx, state.teamIdx, t, { cam: 6 });
+      S.drawCourt(ctx, state.teamIdx, t);
+      V2.Walls.draw(ctx, state.wall, state.teamIdx, t);
+      S.drawNet(ctx, t);
+      drawShards(dt);
+    } else if (state.tab === 'actor') {
+      V2.Backgrounds.draw(ctx, 0, t, { cam: 8 });
+      S.drawCourt(ctx, 0, t); S.drawNet(ctx, t);
+      V2.Players.draw(ctx, 96, 545, { t: t, pose: state.pose, facing: 1, anim: t, swing: state.pose === 'spike' ? 0.6 : 0, meteorGlow: state.pose === 'spike', dive: state.pose === 'dive' });
+      V2.Rivals.draw(ctx, 'tiger', 306, 545, { t: t, pose: 'idle', facing: -1, anim: t, swing: 0 });
+      V2.Players.drawBall(ctx, 195 + Math.sin(t) * 30, 300 + Math.cos(t * 1.4) * 16, 12, t, { spin: t * 1.6, special: state.pose === 'serve' });
+      S.drawDuri(ctx, 250, 700, 0.9, t, { cheer: 1 });
+      ctx.save(); ctx.font = '900 13px system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = '#FFF6E2';
+      ctx.fillText('선수 단비 · 라이벌 호랑이 콤비 · 색빛 공(특수) · 두리 — 포즈 ' + state.pose, W / 2, 90); ctx.restore();
+    } else if (state.tab === 'storybg') {
+      V2.drawStoryBg(ctx, state.bgKey, t);
+      var sg = ctx.createLinearGradient(0, 380, 0, H);
+      sg.addColorStop(0, 'rgba(14,9,26,0)'); sg.addColorStop(1, 'rgba(9,5,16,.9)');
+      ctx.fillStyle = sg; ctx.fillRect(0, 380, W, H - 380);
+      ctx.save(); ctx.textAlign = 'center'; ctx.font = '900 16px system-ui'; ctx.fillStyle = '#FFE9C4';
+      ctx.fillText(STORY_LABEL[state.bgKey] + ' — 스토리 배경', W / 2, 60); ctx.restore();
+    } else if (state.tab === 'fx') {
+      V2.Backgrounds.draw(ctx, 0, t, { cam: 6 });
+      S.drawCourt(ctx, 0, t);
+      V2.Walls.draw(ctx, state.wall, 0, t);
+      S.drawNet(ctx, t);
+      drawShards(dt);
+      if (state.impact) V2.FX.drawImpact(ctx, state.impact, t);
+      if (state.cutin) V2.FX.drawCutin(ctx, state.cutin, t);
+      ctx.save(); ctx.font = '900 12px system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,246,226,.85)';
+      ctx.fillText('아래 버튼으로 임팩트 · 컷인 · 유리 파편을 다시 재생', W / 2, 96); ctx.restore();
+    } else if (state.tab === 'true') {
+      V2.Scenes.drawTrue(ctx, t);
+    }
+    if (state.filter !== 'none') V2.applyFilter(ctx, W, H, state.filter);
+  }
+  function drawShards(dt) {
+    for (var i = state.shards.length - 1; i >= 0; i--) {
+      var pa = state.shards[i];
+      pa.t += dt; pa.vy += 760 * dt; pa.x += pa.vx * dt; pa.y += pa.vy * dt; pa.rot += pa.vr * dt;
+      if (pa.y > 560) { pa.y = 560; pa.vy *= -0.42; pa.vx *= 0.7; pa.vr *= 0.6; }
+      if (pa.t >= pa.life) { state.shards.splice(i, 1); continue; }
+      V2.FX.drawShardPlus(ctx, pa, t0);
+    }
+  }
+  function tick(ts) {
+    requestAnimationFrame(tick);
+    if (!last) last = ts;
+    var dt = Math.min(0.05, (ts - last) / 1000); last = ts;
+    t0 += dt;
+    if (state.impact) { state.impact.t += dt; if (state.impact.t >= state.impact.dur) state.impact = null; }
+    if (state.cutin) { state.cutin.t += dt; if (state.cutin.t >= state.cutin.dur) state.cutin = null; }
+    if (state.tab === 'portrait' && state.autoEmo) {
+      emoT += dt;
+      if (emoT > 1.6) {
+        emoT = 0;
+        var idx = V2.EMOTIONS.indexOf(state.emo);
+        state.emo = V2.EMOTIONS[(idx + 1) % V2.EMOTIONS.length];
+        buildEmo(); buildCap();
+      }
+    }
+    draw(dt);
+  }
+
+  newWall();
+  refresh();
+  requestAnimationFrame(tick);
+  window.__demo = { state: state, hitWall: hitWall, fireMeteor: fireMeteor, setTab: function (t) { state.tab = t; refresh(); } };
+})();
+</script>
+</body></html>
