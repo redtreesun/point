@@ -436,3 +436,7 @@
 4. **납품**: `inbox/muse-asset-datacenter-v1.1.zip.b64` + `README-muse-asset-datacenter-v1.1.md` (SHA-256 · 총 HTML/JS 스캔 수 · 총 추출 건수 · 실제 프리뷰 성공/실패 건수 명시).
 
 - [2026-12-30 15:35 KST][뮤즈] 데이터 센터 전수 재추출 갱신 납품: 총 20,225건(게임 001~100 전 히스토리+엔진·공용, 로컬 전수 스캔), `inbox/muse-asset-datacenter-v1.zip.b64.part00/part01`(413 용량 제한으로 2분할) + README 갱신. ZIP 5,956,703 bytes, SHA-256 3948f75f… 검수 부탁드립니다.
+
+
+## 뮤즈 납품 기록 (2026-12-30 15:51 KST)
+- 데이터 센터 의미 단위 재추출 **17,981건** 갱신 납품: `inbox/muse-asset-datacenter-v1.zip.b64.part00` + `part01` (2분할), README 갱신. ZIP 3,858,250 bytes, SHA-256 `0618dee0a910de19760fa86c6f2c30b4736a1045b87183f55c228e07ad429a64`. 함수명 나열이 아닌 실제 오브젝트(상점·손님·밭·밤·두더지·건물 등) 의미 단위. 검수 대기.

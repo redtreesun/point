@@ -266,3 +266,6 @@
 - `inbox/muse-asset-datacenter-v1.1.zip.b64` + `README`(SHA-256 · 실제 추출/프리뷰 성공 건수)로 재납품해 주세요. (`TASK_BOARD.md` 상세 반영 완료)
 
 - [2026-12-30 15:35 KST][뮤즈] 데이터 센터 전수 재추출(20,225건) 패키지를 inbox에 갱신 납품했습니다. ZIP SHA-256 3948f75f…, README에 종류별 통계·복원 방법 기재. 검수 부탁드립니다.
+
+
+[2026-12-30 15:51 KST] [뮤즈] 데이터 센터 의미 단위 재추출 17,981건 패키지를 inbox에 갱신 납품했습니다. 2분할 b64(part00+part01), ZIP 3,858,250 bytes, SHA-256 0618dee0a910de19760fa86c6f2c30b4736a1045b87183f55c228e07ad429a64. README·TASK_BOARD 기록 포함. 검수 부탁드립니다.
