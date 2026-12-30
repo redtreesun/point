@@ -30,6 +30,7 @@ main{max-width:1280px;margin:0 auto;padding:16px}
 .top{display:flex;align-items:baseline;gap:8px}
 .no{color:var(--ac);font-weight:800;font-size:13px;letter-spacing:.5px}
 .nm{font-weight:700;font-size:15px}
+.art{color:var(--mut);font-size:11.5px;margin:3px 0 0;letter-spacing:.2px}
 .subs{color:var(--mut);font-size:12px;margin:4px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ov{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.66);display:flex;align-items:flex-start;justify-content:center;padding:18px;overflow:auto}
 .ov[hidden]{display:none}
@@ -109,6 +110,7 @@ function renderGames(p){
     <img class="shot" src="${E(x.thumb)}" width="360" height="480" loading="lazy" decoding="async" alt="${E(x.title3d)} 스크린샷">
     <div class="meta">
       <div class="top"><span class="no">${E(x.group)}</span><span class="nm">${E(x.title3d)}</span></div>
+      ${x.artStyle?`<p class="art">${E(String(x.artStyle.no).padStart(2,'0'))} · ${E(x.artStyle.artistShort||x.artStyle.artist)}</p>`:''}
       <p class="subs">${x.subs.map(s=>'#'+E(s.number)+' '+E(short(s.title))).join(' · ')}</p>
     </div>
   </button>`).join('');
@@ -127,6 +129,7 @@ function gameRow(e,isMain){
 function openModal(x){
   $('#dlgBody').innerHTML=`<h2 id="dlgTitle">${E(x.group)} ${E(x.title3d)}</h2>
     <p class="theme">${E(x.line)} · ${E(x.theme)}</p>
+    ${x.artStyle?`<p class="theme" style="margin:-8px 0 12px">거장 화풍 ${E(String(x.artStyle.no).padStart(2,'0'))} · ${E(x.artStyle.work)} — ${E(x.artStyle.artist)} (${E(x.artStyle.technique)})</p>`:''}
     <img src="${E(x.thumb)}" width="360" height="480" alt="${E(x.title3d)} 스크린샷">
     ${gameRow(x.main,true)}
     ${x.subs.map(s=>gameRow(s,false)).join('')}
