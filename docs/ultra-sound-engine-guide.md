@@ -225,3 +225,84 @@ bossSpawn         = () => snd.setMood('boss');
 storyMode         = () => snd.setMood('story');
 gameOver          = () => { snd.stopMusic(400); snd.playSfx('warning'); };
 ```
+
+---
+
+# 🎵 UltraSoundEngine v2.0 — 몽환·무잡음 (v1.0 원문은 위에 그대로 보존)
+
+> 실제 폰 청음 피드백: **"잔잔하거나 몽환적인 분위기의 느린 곡은 구사하지 못하는 것 같아. 그리고 지지직거려."**
+> v1.0 파일(`ultra-sound-engine.v1.js` · `ultra-sound-engine-v1-demo.html`)은 **한 글자도 수정하지 않고 영구 보존**한다. 롤백은 `assets.json`의 `changelog[]` → `▶ 이 버전 파일 열기`로 v1.0을 그대로 다시 쓰면 된다.
+
+| 항목 | v2.0 값 |
+| --- | --- |
+| 엔진 본체 | `assets/code/ultra-sound-engine.v2.js` (61 KB) — `UltraSoundEngine.version === '2.0.0'` |
+| 라이브 데모 | `assets/demos/ultra-sound-engine-v2-demo.html` (🌙 몽환 4 / 🔥 리듬 6 탭 + v1↔v2 실측 비교 + 피크 미터) |
+| 절대 URL | `https://redtreesun.github.io/point/assets/code/ultra-sound-engine.v2.js` |
+| v1.0 (영구 보존) | `assets/code/ultra-sound-engine.v1.js` · `assets/demos/ultra-sound-engine-v1-demo.html` |
+
+## 1. 지지직·클리핑·팝을 없앤 방법
+
+| 원인(v1.0) | v2.0 처리 |
+| --- | --- |
+| 무거운 2.6s 컨볼루션 리버브(모바일 CPU 크랙클) | **경량 FDN 리버브**(8 컴브 + 올패스 2단, DelayNode만 사용) |
+| 1~3ms 어택(팝/클릭) | 모든 엔벨로프 최소 어택 **0.006s**, 모든 감쇠는 **0.0001로 페이드**(0 직행 금지) |
+| 출력 상한 없음 | 마스터 기본 0.68 · **소프트 클립 0.86 + 가드 0.90**(4x 오버샘플 링잉까지 차단) · 글루 컴프(-20dB, 2.4:1) |
+| 스케줄러 밀리면 몰아서 예약(버스트 클릭) | 룩어헤드 **0.20s** · 인터벌 **40ms** · 밀리면 그리드로 건너뜀(`stats.lateSkips`) |
+| 동시 발음 무제한 | **보이스 풀 32**(악기별 잔향 길이로 점유 계산, 초과 시 새 음만 생략) |
+| 리버브/딜레이 리턴이 다시 센드로(되먹임) | dry/wet 합류점(`outIn`) 분리 — 젖은 소리는 센드로 돌아가지 않음 |
+| 화음 음별 게인 미정규화 | 화음은 `gain × 0.9 / √(음수)`로 정규화 |
+| SFX 12종 음량 편차(대시 0.09 vs 폭발 0.76) | `SFX_TRIM`으로 체감 음량 통일(0.24~0.62) |
+
+### 실측 (Playwright · Float32 타임도메인, 390×800 / 1280×800 동일)
+
+| 측정 | v1.0 | v2.0 |
+| --- | --- | --- |
+| 프리셋 10종 최대 피크 | 0.81 (6종 중) | **0.823** |
+| 0.99 이상 클리핑 샘플 | 0 | **0** |
+| 8연타 스트레스 피크 | 0.943 | **0.874** (리미터 ON) |
+| RMS(스팀펑크) | 0.245 | **0.204** |
+| RMS(다크 누아르) | 0.211 | **0.135** |
+| 리미터 OFF + 마스터 0.95 | (상한 없음) | 1.24 · 클리핑 541샘플 → ON이면 0.85 · **0** |
+
+> 주의: 리미터를 끄면 v1.0과 같은 무제한 경로가 되어 마스터를 올릴 때 실제로 1.0을 넘는다. 기본값은 항상 ON.
+
+## 2. 새 프리셋 4종 (총 10종 = 잔잔·몽환 4 + 활기찬 리듬 6)
+
+| id (별칭) | 이름 | BPM | 박자 | 악기 구성 |
+| --- | --- | --- | --- | --- |
+| `dawn-mist-ambient` (dawn·ambient·mist) | 🌫️ 새벽 안개 앰비언트 | 56 | 4/4 | **드럼 없음** · softPad(2마디 코드) + airChoir + 먼 glassBell + wind 베드 |
+| `moonlight-musicbox` (moon·musicbox·lullaby) | 🌙 달빛 유리 오르골 | 64 | 3/4 | musicBox 왈츠 아르페지오 + glassPiano + softPad + 깊은 리버브(0.56) |
+| `rain-lofi-pad` (rain·lofi·lo-fi) | 🌧️ 빗소리 로파이 패드 | 68 | 4/4 | softPad + rain 베드 + vinyl 잡음 + brush 림 + 낮은 베이스 + marimba |
+| `abyss-dream-drone` (abyss·drone·deep) | 🌀 심해 드림 드론 | 52 | 4/4 | subDrone(55Hz A1) + fmPad 하모닉스 + softPad + 긴 딜레이 에코(0.48) |
+
+- `spanBars`(한 코드가 몇 마디 지속되는지) 지원 — `dawn`, `abyss`는 `spanBars: 2`.
+- 새 무드 **`dream`**(bpmScale 0.97 · cutoff 0.52 · air 1.15 · amb 1.1) 추가. 기존 `calm/battle/boss/story` 유지.
+
+## 3. v2.0 API 추가분 (v1 API는 그대로 동작)
+
+| 추가 | 설명 |
+| --- | --- |
+| `UltraSoundEngine.groups` | `{ dream: '잔잔·몽환', rhythm: '활기찬 리듬' }` |
+| `UltraSoundEngine.tune` | 헤드룸·보이스·스케줄러 상수(마스터 0.68 · 0.86/0.90 · 32보이스 · 0.20s/40ms) |
+| `engine.startMeter(ms)` / `stopMeter()` / `getMeters()` / `resetMeters()` | 실측 피크 미터: `{ peak, prePeak, rms, live, clip, polls }` (peak = 최종 출력, prePeak = 리미터 전) |
+| `create({ maxVoices, mix: { limiter, headroom } })` | 보이스 상한·리미터·헤드룸 조절 |
+| 악기 6종 추가 | `softPad` · `airChoir` · `musicBox` · `glassBell` · `subDrone` · `fmPad` (총 14종) |
+| 트랙 종류 `bed` | `{ k:'bed', bed:'wind'|'rain'|'vinyl', pat, gain, len }` — 바람·빗소리·LP 잡음 바닥 |
+| `seq` 트랙의 `pat` 게이팅 | `seq`에서도 `pat`의 `x` 위치에서만 소리 (멜로디 리듬 제어) |
+| `mix.delayFeedback` 최대 0.55 | 되먹임 폭주 방지(v1은 0.9까지 허용) |
+
+### 게임에서 쓰는 법
+
+```html
+<script src="https://redtreesun.github.io/point/assets/code/ultra-sound-engine.v2.js"></script>
+<script>
+  const snd = UltraSoundEngine.create();        // 기본값이 이미 안전(마스터 0.68 · 리미터 ON)
+  snd.playMusic('dawn-mist-ambient', { mood: 'dream' });   // 잔잔한 몽환 BGM
+  snd.playMusic('steampunk-metal', { mood: 'battle' });     // 활기찬 리듬
+  snd.playSfx('hit');
+  snd.startMeter(60);                            // 실측 피크/클리핑을 화면에 표시하려면
+</script>
+```
+
+- 저사양 폰에서 더 가볍게: `UltraSoundEngine.create({ maxVoices: 18, mix: { reverb: 0.2 } })`.
+- 롤백: 위 v1.0 절대 URL로 `src`만 바꾸면 즉시 v1 동작으로 돌아간다.
