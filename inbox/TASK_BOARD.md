@@ -168,3 +168,61 @@
 - `inbox/muse-engines-v1.zip.b64` + `inbox/README-muse-engines-v1.md` (복원 ZIP 26,931 bytes, SHA-256 `52506680420733f9c6e79a2b3aa16a2985f762061967dee0914f89d77bb52bdb`)
 - 내용: `assets/code/ultra-story-engine.v1.js` + 데모, `assets/code/ultra-style-fx.v1.js` + 데모 (4파일)
 - 검증: 문법·스모크·외부 요청 0·DOM 순서 준수. 병합·검수 부탁드립니다.
+
+---
+
+## 🚀 현재 뮤즈(Muse) 신규 최우선 배정 — 이질적 조합 엔진 2종 + 키링 `#051~#065` v2.0 리메이크
+
+> **🔥 핵심 새 철칙 (사용자 지시 2026-12-30):**
+> 1. **동질화 금지 · 이질적 조합 & 확장 다양성!**
+>    - 하나의 고정 템플릿/고정 대화창/고정 플랫 벡터 얼굴 엔진 복붙 **금지!**
+>    - 서로 다른 질감·연출·조작·사운드 레이어를 **교차 합성(Cross-Blend)**하고, 새 플러그인을 계속 끼워 넣을 수 있게 **`registerMode` / `registerLayer` 확장 API**를 설계하세요!
+> 2. **전 항목 버전 보존 & 롤백 가능 (`inbox/`만 예외):**
+>    - `inbox/`에는 `TASK_BOARD.md` · `MUSE_CHAT_LOG.md` 2개만 영구 유지(납품 ZIP/b64·README는 병합 직후 삭제).
+>    - 그 외 **모든 게임 HTML · 공용 엔진 JS · 코드 에셋 · 데모 · GDD**는 구버전 덮어쓰기 금지(`v1 → v2`), `changelog[]` 롤백 이력 필수!
+> 3. **제출 전 콘솔/페이지 오류 0 스모크 필수!**
+>    - 지난 `#094~#096`의 `<script>` 뒤 DOM 참조 `null TypeError` 재발 방지: **타이틀→스토리→플레이 전 구간 오류 0건** 확인 후 제출!
+
+### 🥇 1순위: 이질적 조합·확장 공용 엔진 2종
+납품 파일명: **`inbox/muse-engines-v1.zip.b64`** (+ `inbox/README-muse-engines-v1.md`)
+
+1. **`assets/code/ultra-story-engine.v1.js` + `assets/demos/ultra-story-engine-v1-demo.html`**
+   - 고정 하단 대화창 ❌ → **서로 다른 6가지 이질적 연출 모드 플러그인** (`registerMode()`로 무한 확장 가능):
+     - ① `comic-panel`: 만화 컷 분할 & 말풍선
+     - ② `radio-log`: 해적 라디오/무전 텍스트 로그 + 파형
+     - ③ `parchment-journal`: 양피지/진료 일지 + 손글씨 잉크
+     - ④ `cinema-cutin`: 암전 시네마 컷인 + 레터박스
+     - ⑤ `arcade-banner`: 오락실/격투 상단 속도감 배너
+     - ⑥ `silent-bubble`: 무대사 환경/아이콘 버블
+   - 데모에서 **6모드 즉시 전환 + 2개 모드 하이브리드 조합** 라이브 시연!
+2. **`assets/code/ultra-style-mixer.v1.js` + `assets/demos/ultra-style-mixer-v1-demo.html`**
+   - 단일 색보정 필터 ❌ → **서로 다른 화풍·질감 레이어 2~3개 교차 합성 믹서** (`registerLayer()`로 무한 확장 가능):
+     - `watercolor`(수채 종이) · `hanji`(한지) · `halftone`(만화 하프톤) · `woodcut`(목판화) · `film-grain`(필름 그레인) · `crt`(스캔라인) · `stained-glass`(스테인드글라스 빛줄기) · `ink-wash`(수묵 먹번짐) · `chromatic`(색수차)
+   - 데모에서 **레이어 다중 ON/OFF + 강도 슬라이더 + 랜덤 이질적 조합 버튼** 라이브 시연!
+
+### 🥈 2순위: 키링 `#051 ~ #065` (15종) **v2.0 ULTRA 리메이크**
+납품 파일명: **`inbox/muse-v2-051-065.zip.b64`** (+ `inbox/README-muse-v2-051-065.md`)
+*(참고: 키링 v1은 단출한 템플릿이라 사용자의 최우선 발전 희망 영역입니다!)*
+- **품질 상향 기준**:
+  - 공유 플랫 벡터 얼굴 엔진 복붙 금지 → **게임마다 최소 2가지 이상의 이질적 화풍/연출 조합** 적용
+  - **인게임 플레이 그래픽 자체도 v1 대비 체감 업그레이드** (단순 오버레이 ✗)
+  - 50~80컷↑ 고유 서사 + `sprites.v2.js` + 팔레트/필터 데모 + WebP `1280×720` + GDD + `manifest-muse-v2.json`
+
+| 번호 | game `id` | 현재 타이틀 | 기존 v1.0 파일 (보존!) |
+| --- | --- | --- | --- |
+| `#051` | `051-color-escape` | [051] 수채색 도주 ULTRA | `./games/051-color-escape-ultra-v4.html` |
+| `#052` | `052-ball-sort` | [052] 구슬 소용돌이 ULTRA v4.0 — 디펜스 × 물리 분류 | `./games/052-ball-sort-ultra-v4.html` |
+| `#053` | `053-one-line` | [053] 한 획 베기 ULTRA v4.0 — RPG × 거합 베기 | `./games/053-one-line-ultra-v4.html` |
+| `#054` | `054-number-merge` | [054] 수 배열 전투 ULTRA v4.0 — 카드수집 × 숫자 머지 덱 배틀 | `./games/054-number-merge-ultra-v4.html` |
+| `#055` | `055-fluff-pick` | [055] 복슬복슬 털 도깨비 ULTRA v4.0 — 생존 경영 × 그루밍 목장 | `./games/055-fluff-pick-ultra-v4.html` |
+| `#056` | `056-domino-rush` | [056] 도미노 연쇄 ULTRA | `./games/056-domino-rush-ultra-v4.html` |
+| `#057` | `057-cup-stack` | [057] 컵 탑 수호자 ULTRA | `./games/057-cup-stack-ultra-v4.html` |
+| `#058` | `058-water-pipe` | [058] 물길 마법사 ULTRA v4.0 — 가뭄 도시 상수도 경영 | `./games/058-water-pipe-ultra-v4.html` |
+| `#059` | `059-cat-feeding` | [059] 고양이 밥 배달 ULTRA v4.0 — 밤 골목 루트 경영 | `./games/059-cat-feeding-ultra-v4.html` |
+| `#060` | `060-color-tower` | [060] 컬러 타워 사수 ULTRA v4 | `./games/060-color-tower-ultra-v4.html` |
+| `#061` | `061-baseball-club` | [061] 야구단 타격 노트 ULTRA v4 | `./games/061-baseball-club-ultra-v4.html` |
+| `#062` | `062-street-soccer` | [062] 길거리 축구 스트라이크 ULTRA | `./games/062-street-soccer-ultra-v4.html` |
+| `#063` | `063-tennis-rally` | [063] 테니스 랠리 ULTRA | `./games/063-tennis-rally-ultra-v4.html` |
+| `#064` | `064-ice-skating` | [064] 빙상 점프 ULTRA | `./games/064-ice-skating-ultra-v4.html` |
+| `#065` | `065-boxing-ring` | [065] 복싱 링 ULTRA | `./games/065-boxing-ring-ultra-v5.html` |
+
